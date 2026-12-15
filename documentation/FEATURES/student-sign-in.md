@@ -6,7 +6,7 @@ Signing in is optional. Learning, practice and mock exams work without an accoun
 
 - `/vhod` — "Вход и регистрация": one button, "Вход или регистрация с Google". With Google the first sign-in creates the account, so signing in and registering are the same step. The page says plainly that no password is kept, that only the name and the verified email are stored, and that learning needs no account.
 - `/registraciya` — redirects to `/vhod`, keeping a safe `next` path.
-- Header — an anonymous visitor sees "Вход"; a signed-in student sees their name and "Изход"; an admin also sees "Администрация". The same controls sit in the mobile menu.
+- Header — an anonymous visitor sees "Вход". From 1024px wide a signed-in student sees a button with their name that opens a small menu: "Профил", "Моята история", "Администрация" (admins only) and "Изход"; Escape, a press outside, or moving to another page closes it. Below that width the same links sit in the "Меню" panel under the destinations. The account area keeps room for "Вход" while `/api/account/me` loads, so a visitor sees no layout shift; a signed-in name is wider (truncated at 12rem) and moves the navigation slightly once, about 0.002 CLS.
 
 ## How it works
 

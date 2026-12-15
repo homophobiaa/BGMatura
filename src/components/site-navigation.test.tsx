@@ -1,0 +1,87 @@
+// @vitest-environment jsdom
+import "@/test-support/dom";
+
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { SiteNavigation } from "./site-navigation";
+
+let pathname = "/testove";
+vi.mock("next/navigation", () => ({ usePathname: () => pathname }));
+
+function respondWith(user: { name: string; role: "admin" | "student" } | null) {
+  vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(new Response(JSON.stringify({ user }), { status: 200 }))));
+}
+
+beforeEach(() => { pathname = "/testove"; });
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+
+describe("SiteNavigation", () => {
+  it("marks the current destination, also for an author page under Литература", () => {
+    respondWith(null);
+    const { rerender } = render(<SiteNavigation />);
+    const main = screen.getByRole("navigation", { name: "Основна навигация" });
+    expect(main.querySelector('[aria-current="page"]')?.textContent).toBe("Тестове");
+
+    pathname = "/avtori/ivan-vazov";
+    rerender(<SiteNavigation />);
+    expect(main.querySelector('[aria-current="page"]')?.textContent).toBe("Литература");
+  });
+
+  it("offers sign-in to a visitor once the account is known", async () => {
+    respondWith(null);
+    render(<SiteNavigation />);
+    expect(await screen.findByRole("link", { name: "Вход" })).toBeDefined();
+  });
+
+  it("keeps a signed-in student's links in a profile menu that Escape and an outside press close", async () => {
+    respondWith({ name: "Мария", role: "student" });
+    const user = userEvent.setup();
+    render(<><SiteNavigation /><p>Съдържание</p></>);
+
+    const profile = await screen.findByRole("button", { name: "Мария" });
+    expect(screen.queryByRole("button", { name: "Изход" })).toBeNull();
+
+    await user.click(profile);
+    expect(profile.getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByRole("link", { name: "Моята история" }).getAttribute("href")).toBe("/istoriya");
+    expect(screen.getByRole("link", { name: "Профил" }).getAttribute("href")).toBe("/profil");
+    expect(screen.getByRole("button", { name: "Изход" })).toBeDefined();
+    expect(screen.queryByRole("link", { name: "Администрация" })).toBeNull();
+
+    await user.keyboard("{Escape}");
+    expect(profile.getAttribute("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(profile);
+
+    await user.click(profile);
+    await user.click(screen.getByText("Съдържание"));
+    expect(profile.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("shows the administration link to an admin only", async () => {
+    respondWith({ name: "Редактор", role: "admin" });
+    const user = userEvent.setup();
+    render(<SiteNavigation />);
+    await user.click(await screen.findByRole("button", { name: "Редактор" }));
+    expect(screen.getByRole("link", { name: "Администрация" }).getAttribute("href")).toBe("/admin");
+  });
+
+  it("opens the phone menu with every destination and the account, and closes it with Escape", async () => {
+    respondWith({ name: "Мария", role: "student" });
+    const user = userEvent.setup();
+    render(<SiteNavigation />);
+    await waitFor(() => expect(screen.getByRole("button", { name: "Мария" })).toBeDefined());
+
+    const menu = screen.getByRole("button", { name: "Меню" });
+    await user.click(menu);
+    expect(menu.getAttribute("aria-expanded")).toBe("true");
+    const mobile = screen.getByRole("navigation", { name: "Мобилна навигация" });
+    expect(Array.from(mobile.querySelectorAll("a"), (link) => link.textContent)).toEqual(["Учи", "Литература", "Български език", "Тестове", "Пробна матура"]);
+    expect(screen.getAllByRole("button", { name: "Изход" })).toHaveLength(1);
+
+    await user.keyboard("{Escape}");
+    expect(menu.getAttribute("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(menu);
+  });
+});

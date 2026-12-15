@@ -72,7 +72,7 @@ Performance, same harness, three runs each (headless Chromium rasterises in soft
 | Measure | Result |
 | --- | --- |
 | Script on `/` | The storyboard's client components are one homepage-only chunk of 4.1 KB gzip (the only chunk in the homepage HTML that other routes do not list), under the 10 KB showcase budget. Other pages fetch it only when a link to `/` prefetches the route, so a `transferSize` sum taken after load includes it there too. |
-| Cumulative Layout Shift, load and full scroll | 0 on phones; about 0.001 on desktop, all from the header's account link appearing after its request (not from motion) |
+| Cumulative Layout Shift, load and full scroll | 0 for visitors at every width (the header keeps room for its account link while it loads); about 0.002 on desktop for a signed-in student, whose name is wider than the reserved room |
 | Frame time, desktop 1280×800, full scroll | median 16.6–16.7ms, p95 17.9–18.9ms, frames over 33ms: 1, 0, 0 |
 | Frame time, phone 390×844 at 4× CPU | median 16.7ms, p95 19.4–23.8ms, frames over 33ms: 18, 10, 13 (max 138–281ms, while new steps first render) |
 | Largest Contentful Paint | desktop 188–284ms; phone at 4× CPU 476–612ms (title text) |

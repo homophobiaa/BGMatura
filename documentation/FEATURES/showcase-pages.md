@@ -38,4 +38,13 @@ Production build, Playwright Chromium (headless), /uchi and /za-proekta at 320×
 - no horizontal overflow; with reduced motion `document.getAnimations()` is empty; at the end of the scroll no heading, paragraph, or link in view is below full opacity;
 - frame time median 16.6–16.7ms, worst frame 17.8–20.3ms;
 - no route-specific script: neither page adds a chunk of its own (all motion is CSS);
-- Cumulative Layout Shift 0 on phones; 0.0013–0.0021 at tablet and desktop width, all from the header's account link appearing after its request (not from these pages).
+- Cumulative Layout Shift 0 for visitors at every width once the header reserves room for its account link (0.0013–0.0021 at tablet and desktop width before that change); about 0.002 on desktop for a signed-in student, whose name is wider than that room.
+
+## Site header and footer
+
+`src/components/site-navigation.tsx` (client) and `src/components/site-footer.tsx` (server) frame every public page.
+
+- **Header.** The full navigation shows from 1024px; below that, "Меню" opens a panel under the header with the destinations, then the account links. The current page and hover are marked by a bar under the label that grows from the left; "Пробна матура" stays the primary button. A signed-in student's links (Профил, Моята история, Администрация for admins, Изход) live in a small menu behind their name on desktop. Both popups close on Escape (focus returns to their button), on a press outside, and when the page changes. Popups fade in with CSS `@starting-style`. The header is not sticky, because the homepage pins its storyboard stages under the top of the viewport.
+- **Footer.** A short description and three link groups (Учи, Упражнявай, Проектът including Поверителност and Вход за редактори), each a labelled `nav`, then the independence statement and an "Нагоре" link to `#main-content`. Underlines are always present and only change colour on hover.
+- **Reduced motion.** Every header and footer transition carries `motion-reduce:transition-none`; nothing in either moves position.
+- **Tests.** `src/components/site-navigation.test.tsx` covers the current page (including an author page under Литература), the visitor's sign-in link, the profile menu and its closing rules, the admin-only link, and the phone menu. `tests/browser/student-sign-in.spec.ts` opens the profile menu on desktop before signing out.
