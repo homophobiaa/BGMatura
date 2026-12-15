@@ -10,6 +10,8 @@ import { requireAdmin } from "./authorization";
 export type QuestionListItem = {
   id: string; prompt: string; type: QuestionTypeValue; assessmentMode: "OBJECTIVE" | "SELF_REVIEW" | "UNGRADED";
   status: "DRAFT" | "PUBLISHED"; updatedAt: string; topics: string[];
+  /** Points of an objective question; null for written answers, which get no automatic score. */
+  maximumPoints: number | null;
 };
 
 /** Editor list of bank questions, newest change first. */
@@ -27,11 +29,12 @@ export async function listQuestions(filters: QuestionListFilters, requestHeaders
   const page = Math.min(filters.page, pageCount);
   const records = await connection.question.findMany({
     where, orderBy: [{ updatedAt: "desc" }, { id: "asc" }], skip: (page - 1) * questionListPageSize, take: questionListPageSize,
-    select: { id: true, prompt: true, type: true, assessmentMode: true, status: true, updatedAt: true, topics: { select: { topic: { select: { title: true } } } } },
+    select: { id: true, prompt: true, type: true, assessmentMode: true, status: true, updatedAt: true, maximumPoints: true, topics: { select: { topic: { select: { title: true } } } } },
   });
   const items: QuestionListItem[] = records.map((record) => ({
     id: record.id, prompt: record.prompt, type: record.type, assessmentMode: record.assessmentMode, status: record.status,
     updatedAt: record.updatedAt.toISOString(), topics: record.topics.map(({ topic }) => topic.title),
+    maximumPoints: record.maximumPoints?.toNumber() ?? null,
   }));
   return { items, total, page, pageCount };
 }

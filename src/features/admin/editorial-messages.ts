@@ -75,6 +75,23 @@ const translations: Record<string, string> = {
   "Record the editor who wrote or adapted the question.": "Попълни редактора на въпроса.",
   "Add the attribution that credits the source of adapted or official material.": "Посочи източника на адаптирания или официалния материал.",
   "Have an editor review the question and record the review before publishing.": "Прегледай въпроса и потвърди прегледа, преди да го публикуваш.",
+  "Use distinct existing bank questions.": "Използвай различни съществуващи въпроси от банката.",
+  "A question is missing or duplicated.": "Въпрос липсва или е добавен два пъти.",
+  "Select an existing exam configuration.": "Избери съществуваща конфигурация.",
+  "Configuration not found.": "Конфигурацията не е намерена.",
+  "Complete the exam and resolve blueprint violations before publishing.": "Довърши матурата и я съгласувай с разпределението, преди да я публикуваш.",
+  "Select a valid reviewed or conditional exam configuration.": "Избери валидна проверена или условно проверена конфигурация.",
+  "Add an exam title.": "Добави заглавие.",
+  "Add an exam description.": "Добави описание.",
+  "Attribute the source of the exam.": "Посочи източника на матурата.",
+  "Only a verified configuration can be used for an official past paper.": "Официален минал вариант изисква проверена конфигурация.",
+  "Match the number of questions in the selected blueprint.": "Броят на въпросите трябва да съвпада с разпределението.",
+  "Question positions must be consecutive.": "Позициите на въпросите трябва да са поредни.",
+  "Match the question type and point allocation for this blueprint position.": "Видът и точките трябва да съвпадат с тази позиция от разпределението.",
+  "Use a published question under a published topic.": "Използвай публикуван въпрос с публикувана тема.",
+  "An official past paper requires official questions.": "Официалният минал вариант изисква официални въпроси.",
+  "Too small: expected number to be >=0": "Точките не може да са отрицателни.",
+  "Invalid input: expected number, received null": "Въведи число.",
 };
 
 const generalFieldHint = "Провери стойността на това поле.";
