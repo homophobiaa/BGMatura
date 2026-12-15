@@ -106,13 +106,13 @@ describe routes, data flow, publication boundaries, and required deployment meta
 npm run db:start               # local PostgreSQL; creates .env.local
 npm run db:deploy              # apply migrations
 npm run db:seed:starter          # authors, works, lessons, questions and two mock exams
-npm run setup:local            # adds SITE_URL and local editor sign-in to .env.local (never overwrites)
+npm run setup:local            # adds SITE_URL and auth settings to .env.local and gives the local editor a password
 npm run dev
 ```
 
-Then open [http://localhost:3000/admin/sign-in](http://localhost:3000/admin/sign-in) and choose
-**Влез като локален редактор**. That button exists only on a `next dev` server on localhost with
-`LOCAL_EDITOR_SIGN_IN=1`; see [admin authentication](documentation/FEATURES/admin-authentication.md).
+Then open [http://localhost:3000/admin/sign-in](http://localhost:3000/admin/sign-in) and sign in with the email and
+password in `.local/editor-sign-in.txt`. To give another administrator (an address on `ADMIN_EMAILS`) a password, run
+`npm run admin:password -- <email>`; see [admin authentication](documentation/FEATURES/admin-authentication.md).
 
 For a production build and local production server (set `SITE_URL`, which `setup:local` does, or
 exams and practice refuse to start):
@@ -138,9 +138,9 @@ Prisma load the appropriate environment files; they must never be committed.
 | `SITE_URL` | Application origin for canonical URLs and assessment request checks. Use the actual HTTPS origin for deployments. Use the explicit loopback origin when testing assessment APIs in a local production build. |
 | `BETTER_AUTH_URL` | Exact application origin; HTTPS outside loopback development. Google callback is `/api/auth/callback/google`. |
 | `BETTER_AUTH_SECRET` | Server-only random signing/encryption secret, at least 32 characters; different per environment. |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Server-only OAuth client credentials from Google Cloud Console. |
-| `ADMIN_EMAILS` | Comma-separated verified Google emails allowed to administer content. Checked on every admin request. |
-| `LOCAL_EDITOR_SIGN_IN`, `LOCAL_EDITOR_EMAIL` | Local development only. `1` and an email on `ADMIN_EMAILS` enable the local editor sign-in button on `next dev` on localhost. Ignored by every production build. Never set in hosting. |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Optional server-only OAuth client credentials from Google Cloud Console. Without them there is no Google sign-in (students cannot sign in; administrators use passwords). |
+| `CLIENT_IP_HEADER`, `TRUSTED_PROXIES` | Where the real client IP comes from for sign-in rate limiting. Set for the host's proxy before deploying; see [admin authentication](documentation/FEATURES/admin-authentication.md#administrator-passwords). |
+| `ADMIN_EMAILS` | Comma-separated emails allowed to administer content. Checked on every admin request. Only these addresses can be given a password (`npm run admin:password`). |
 
 No `NEXT_PUBLIC_*` variables are needed. Do not put database URLs, tokens, admin
 credentials, or answer keys in public environment variables. Validation errors

@@ -22,6 +22,7 @@
     "db:seed:demo": "node scripts/seed-demo.ts",
     "db:seed:starter": "node scripts/seed-starter.ts",
     "setup:local": "node scripts/local-setup.ts",
+    "admin:password": "node --env-file-if-exists=.env.local scripts/admin-password.ts",
     "test:integration": "node scripts/run-database-tests.ts integration",
     "test:e2e": "node scripts/run-database-tests.ts browser",
     "test:visual": "node scripts/run-database-tests.ts visual",
