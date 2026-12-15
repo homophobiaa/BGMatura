@@ -96,7 +96,9 @@ alone so the skip link stays first. On detail pages, the blocks after the header
 place in a short sequence (`.learning-reveal`); catalog cards use a scroll-scrubbed entry
 (`.learning-scroll-reveal`). Both live in `src/app/learning-motion.css`, animate only
 `opacity` and `translate`, and leave the finished markup without JavaScript, without support,
-or with reduced motion. Each route segment has a static skeleton `loading.tsx`.
+or with reduced motion. These routes deliberately have no segment `loading.tsx`: a segment
+boundary streams the page behind a fallback that only JavaScript can swap out, so without
+JavaScript the reader saw the skeleton instead of the text. The root loading message applies.
 
 Verified with Playwright Chromium against a production build: the surface and title groups
 pair on catalog → detail and on the back links, focus lands on the heading, reduced motion

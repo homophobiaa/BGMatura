@@ -9,7 +9,7 @@ import { MultipleChoiceAnswer } from "@/features/questions/components/MultipleCh
 import { QuestionNavigator } from "@/features/questions/components/QuestionNavigator";
 import { WrittenAnswer } from "@/features/questions/components/WrittenAnswer";
 import type { SubmittedAnswer } from "@/features/questions/types";
-import type { AttemptQuestionView, AttemptView } from "../attempt-view";
+import { feedbackAnnouncement, type AttemptQuestionView, type AttemptView } from "../attempt-view";
 import { finishPracticeAttempt, readPracticeAttempt, savePracticePosition, submitPracticeAnswer } from "./practice-api";
 import { PracticeSummary } from "./practice-summary";
 import { AnsweredQuestion } from "./question-feedback";
@@ -39,7 +39,12 @@ export function PracticeSession({ attemptId, topicId, lessons }: { attemptId: st
   const { drafts, setDraft } = useAnswerDrafts();
   const inFlight = useRef(false);
   const serverPosition = useRef(0);
+  const positionSaves = useRef<Promise<void>>(Promise.resolve());
   const questionHeading = useRef<HTMLHeadingElement>(null);
+  // The question graded by the last answer sent from this page. Only it plays the feedback
+  // choreography (#187); moving to another question clears it, so nothing replays on return.
+  const [justGradedId, setJustGradedId] = useState<string | null>(null);
+  const [announcement, setAnnouncement] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -65,6 +70,7 @@ export function PracticeSession({ attemptId, topicId, lessons }: { attemptId: st
 
   if (loadError) {
     return <div className="max-w-reading space-y-6">
+      <p className="text-label text-primary">Упражнение</p>
       <h1>Упражнението не е достъпно</h1>
       <Feedback tone="error">{loadError}</Feedback>
       <div className="flex flex-wrap items-start gap-3">
@@ -73,7 +79,7 @@ export function PracticeSession({ attemptId, topicId, lessons }: { attemptId: st
       </div>
     </div>;
   }
-  if (!view) return <Feedback>Зареждане на упражнението…</Feedback>;
+  if (!view) return <PracticeSessionSkeleton />;
   if (view.state !== "ACTIVE") return <PracticeSummary view={view} topicId={topicId} lessons={lessons} />;
 
   const current = view.questions[position];
@@ -87,10 +93,16 @@ export function PracticeSession({ attemptId, topicId, lessons }: { attemptId: st
     setPosition(index);
     setActionError(null);
     setConfirmingFinish(false);
+    setJustGradedId(null);
+    setAnnouncement("");
     questionHeading.current?.focus();
     // Remembering the position is a convenience for refreshes; a failure must not block studying.
-    const expected = serverPosition.current;
-    void savePracticePosition(attemptId, index, expected).then((result) => { if (result.ok) serverPosition.current = result.value.position; });
+    // Saves run one after another: each must name the position the previous one stored, so
+    // quick back-and-forth clicks would otherwise conflict and leave a stale position behind.
+    positionSaves.current = positionSaves.current.then(async () => {
+      const result = await savePracticePosition(attemptId, index, serverPosition.current);
+      if (result.ok) serverPosition.current = result.value.position;
+    });
   }
 
   function submitAnswer(item: AttemptQuestionView) {
@@ -102,6 +114,10 @@ export function PracticeSession({ attemptId, topicId, lessons }: { attemptId: st
         ...previous,
         questions: previous.questions.map((existing) => existing.question.id === saved.question.id ? saved : existing),
       });
+      setJustGradedId(saved.question.id);
+      setAnnouncement(feedbackAnnouncement(saved));
+      // The send button is gone; keep focus in the question instead of losing it to the page.
+      questionHeading.current?.focus({ preventScroll: true });
     });
   }
 
@@ -114,42 +130,77 @@ export function PracticeSession({ attemptId, topicId, lessons }: { attemptId: st
     });
   }
 
-  return <div className="space-y-8">
-    <header className="space-y-2">
-      <p className="text-label text-primary">Упражнение</p>
-      <h1 className="[overflow-wrap:anywhere]">{view.title}</h1>
+  const progress = view.questions.length > 0 ? answeredCount / view.questions.length : 0;
+
+  return <div className="practice-session space-y-8" data-feedback-reveal={justGradedId === current.question.id ? "" : undefined}>
+    <header className="space-y-4">
+      <div className="space-y-2">
+        <p className="text-label text-primary">Упражнение</p>
+        <h1 className="[overflow-wrap:anywhere]">{view.title}</h1>
+      </div>
+      <div aria-hidden="true" className="h-1.5 overflow-hidden rounded-pill bg-surface-card">
+        <div className="practice-progress-fill h-full origin-left rounded-pill bg-primary" style={{ transform: `scaleX(${progress})` }} />
+      </div>
     </header>
+    <p role="status" className="sr-only">{announcement}</p>
 
-    <QuestionNavigator items={view.questions.map((item) => ({ id: item.question.id, answered: item.answer !== null }))} currentIndex={position} onNavigate={navigate} />
+    <div className="grid gap-8 lg:grid-cols-[17rem_minmax(0,1fr)] lg:items-start lg:gap-12">
+      <div className="lg:sticky lg:top-8">
+        <QuestionNavigator items={view.questions.map((item) => ({ id: item.question.id, answered: item.answer !== null }))} currentIndex={position} onNavigate={navigate} />
+      </div>
 
-    <section aria-labelledby="current-question" className="space-y-6 rounded-lg bg-surface-card p-4 md:p-6">
-      <h2 id="current-question" ref={questionHeading} tabIndex={-1} className="text-title">Въпрос {position + 1}</h2>
-      {current.answer
-        ? <div aria-live="polite" className="space-y-4"><AnsweredQuestion item={current} /></div>
-        : <div className="space-y-4">
-          {current.question.type === "multiple-choice"
-            ? <MultipleChoiceAnswer question={current.question} selectedOptionId={choiceFromDraft(draft)} disabled={busy}
-              onSelect={(optionId) => setDraft(current.question.id, optionId)} />
-            : <WrittenAnswer question={current.question} value={draft} disabled={busy} onChange={(value) => setDraft(current.question.id, value)} />}
-          <Button type="button" busy={busy} disabled={!isAnswered(current.question, draft)} onClick={() => submitAnswer(current)}>
-            {written ? "Изпрати отговора" : "Провери отговора"}
-          </Button>
-          <p className="text-caption text-muted">След като изпратиш отговора, той не може да се промени.</p>
-        </div>}
-      {actionError && <Feedback tone="error">{actionError}</Feedback>}
-    </section>
+      <div className="min-w-0 space-y-8">
+        <section aria-labelledby="current-question" className="space-y-6 rounded-lg bg-surface-card p-4 md:p-8">
+          <h2 id="current-question" ref={questionHeading} tabIndex={-1} className="text-title">Въпрос {position + 1}</h2>
+          {current.answer
+            ? <div className="space-y-4"><AnsweredQuestion item={current} /></div>
+            : <div className="space-y-4">
+              {current.question.type === "multiple-choice"
+                ? <MultipleChoiceAnswer question={current.question} selectedOptionId={choiceFromDraft(draft)} disabled={busy}
+                  onSelect={(optionId) => setDraft(current.question.id, optionId)} />
+                : <WrittenAnswer question={current.question} value={draft} disabled={busy} onChange={(value) => setDraft(current.question.id, value)} />}
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2">
+                <Button type="button" busy={busy} disabled={!isAnswered(current.question, draft)} onClick={() => submitAnswer(current)}>
+                  {written ? "Изпрати отговора" : "Провери отговора"}
+                </Button>
+                <p className="text-caption text-muted">След като изпратиш отговора, той не може да се промени.</p>
+              </div>
+            </div>}
+          {actionError && <Feedback tone="error">{actionError}</Feedback>}
+        </section>
 
-    <section aria-labelledby="finish-heading" className="space-y-3">
-      <h2 id="finish-heading" className="sr-only">Приключване</h2>
-      {!confirmingFinish
-        ? <Button type="button" variant="secondary" disabled={busy} onClick={() => unansweredCount > 0 ? setConfirmingFinish(true) : finish()}>Приключи упражнението</Button>
-        : <div role="group" aria-label="Потвърди приключването" className="space-y-3 rounded-lg bg-surface-soft p-4">
-          <p>{unansweredCount === 1 ? "Един въпрос е без отговор." : `${unansweredCount} въпроса са без отговор.`} Ще се отчетат като пропуснати. Да приключа ли?</p>
-          <div className="flex flex-wrap gap-3">
-            <Button type="button" busy={busy} onClick={finish}>Да, приключи</Button>
-            <Button type="button" variant="secondary" disabled={busy} onClick={() => setConfirmingFinish(false)}>Продължи упражнението</Button>
-          </div>
-        </div>}
-    </section>
+        <section aria-labelledby="finish-heading" className="space-y-3 border-t border-hairline pt-6">
+          <h2 id="finish-heading" className="sr-only">Приключване</h2>
+          {!confirmingFinish
+            ? <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <Button type="button" variant="secondary" disabled={busy} onClick={() => unansweredCount > 0 ? setConfirmingFinish(true) : finish()}>Приключи упражнението</Button>
+              <p className="text-caption text-muted">{unansweredCount === 0 ? "Отговорил си на всички въпроси." : "Можеш да приключиш по всяко време."}</p>
+            </div>
+            : <div role="group" aria-label="Потвърди приключването" className="space-y-3 rounded-lg bg-surface-soft p-4">
+              <p>{unansweredCount === 1 ? "Един въпрос е без отговор." : `${unansweredCount} въпроса са без отговор.`} Ще се отчетат като пропуснати. Да приключа ли?</p>
+              <div className="flex flex-wrap gap-3">
+                <Button type="button" busy={busy} onClick={finish}>Да, приключи</Button>
+                <Button type="button" variant="secondary" disabled={busy} onClick={() => setConfirmingFinish(false)}>Продължи упражнението</Button>
+              </div>
+            </div>}
+        </section>
+      </div>
+    </div>
+  </div>;
+}
+
+/** Shaped like the session, so nothing jumps when it arrives. Static: no shimmer. */
+function PracticeSessionSkeleton() {
+  return <div className="space-y-8" aria-busy="true">
+    <p role="status" className="sr-only">Зареждане на упражнението…</p>
+    <div aria-hidden="true" className="space-y-3">
+      <div className="h-5 w-28 rounded-md bg-surface-soft" />
+      <div className="h-9 w-2/3 rounded-md bg-surface-card" />
+      <div className="h-1.5 rounded-pill bg-surface-card" />
+    </div>
+    <div aria-hidden="true" className="grid gap-8 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-12">
+      <div className="h-32 rounded-lg bg-surface-soft" />
+      <div className="h-80 rounded-lg bg-surface-card" />
+    </div>
   </div>;
 }

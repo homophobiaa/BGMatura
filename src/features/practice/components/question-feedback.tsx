@@ -26,17 +26,17 @@ export function AnsweredQuestion({ item }: { item: AttemptQuestionView }) {
     {question.type === "multiple-choice" && answer.type === "multiple-choice"
       ? <MultipleChoiceAnswer question={question} selectedOptionId={answer.selectedOptionId} onSelect={() => undefined}
         {...(feedback.correctOptionId ? { feedback: { correctOptionId: feedback.correctOptionId } } : { disabled: true })} />
-      : <div className="space-y-2">
+      : <div data-feedback-answer="" className="space-y-2">
         <p className="max-w-reading font-serif text-body-lg text-ink">{question.prompt}</p>
         <p className="text-caption text-muted">Твоят отговор</p>
         <p className="whitespace-pre-wrap rounded-md bg-surface-soft p-3 [overflow-wrap:anywhere]">{"text" in answer ? answer.text : ""}</p>
       </div>}
     <OutcomeLine item={item} />
-    {feedback.acceptedAnswers && feedback.acceptedAnswers.length > 0 && <p>
+    {feedback.acceptedAnswers && feedback.acceptedAnswers.length > 0 && <p data-feedback-explanation="">
       <span className="text-label">{feedback.acceptedAnswers.length === 1 ? "Верен отговор: " : "Приемливи отговори: "}</span>
       {feedback.acceptedAnswers.join("; ")}
     </p>}
-    {feedback.explanation.trim() && <div className="space-y-2 rounded-lg bg-surface-soft p-4">
+    {feedback.explanation.trim() && <div data-feedback-explanation="" className="space-y-2 rounded-lg bg-surface-soft p-4">
       <p className="text-label">Обяснение</p>
       <p className="whitespace-pre-wrap">{feedback.explanation}</p>
     </div>}
@@ -49,7 +49,7 @@ export function OutcomeLine({ item }: { item: AttemptQuestionView }) {
   const label = outcomeLabels[outcome];
   const evaluation = item.evaluation;
   const points = evaluation?.status === "scored" ? ` · ${formatPoints(evaluation.earnedPoints)} от ${formatPoints(evaluation.maximumPoints)} т.` : "";
-  if (outcome === "correct") return <p className="flex items-center gap-2 text-label text-success"><CircleCheckIcon />{label}{points}</p>;
-  if (outcome === "incorrect") return <p className="flex items-center gap-2 text-label text-error"><CircleXIcon />{label}{points}</p>;
-  return <p className="flex items-center gap-2 text-label text-muted"><Clock aria-hidden="true" className="size-5" />{label}</p>;
+  if (outcome === "correct") return <p data-feedback-marker="" className="flex items-center gap-2 text-label text-success"><CircleCheckIcon />{label}{points}</p>;
+  if (outcome === "incorrect") return <p data-feedback-marker="" className="flex items-center gap-2 text-label text-error"><CircleXIcon />{label}{points}</p>;
+  return <p data-feedback-marker="" className="flex items-center gap-2 text-label text-muted"><Clock aria-hidden="true" className="size-5" />{label}</p>;
 }

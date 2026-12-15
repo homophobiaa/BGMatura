@@ -82,3 +82,20 @@ export const outcomeLabels = {
 export function formatPoints(value: number): string {
   return value.toLocaleString("bg-BG", { maximumFractionDigits: 2 });
 }
+
+/**
+ * What assistive technology hears once, right after the server grades an answer. It repeats
+ * the visible outcome; navigating back to an answered question announces nothing.
+ */
+export function feedbackAnnouncement(question: AttemptQuestionView): string {
+  const outcome = questionOutcome(question);
+  const evaluation = question.evaluation;
+  if (outcome === "correct" || outcome === "incorrect") {
+    const points = evaluation?.status === "scored" ? ` ${formatPoints(evaluation.earnedPoints)} от ${formatPoints(evaluation.maximumPoints)} т.` : "";
+    // Worded differently from the visible outcome line, so the page never shows the same phrase twice.
+    return `Отговорът е ${outcome === "correct" ? "верен" : "грешен"}.${points}`;
+  }
+  if (outcome === "self-review") return "Отговорът е изпратен. Сравни го с насоките под него.";
+  if (outcome === "ungraded") return "Отговорът е изпратен и не се оценява автоматично.";
+  return "";
+}

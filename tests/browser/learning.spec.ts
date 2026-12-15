@@ -105,6 +105,23 @@ test("the author map links each published author to their published works", asyn
   await expect(page.getByRole("heading", { name: title, level: 1 })).toBeVisible();
 });
 
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("catalogs and reading pages show their finished content", async ({ page }) => {
+    const pages: [string, string][] = [
+      ["/literatura", "Литература"], ["/avtori", "Автори"], ["/balgarski-ezik", "Български език"],
+      [`/literatura/${workSlug}`, title], [`/avtori/${authorSlug}`, `Тестов автор ${suffix}`], [`/balgarski-ezik/${lessonSlug}`, lessonTitle],
+    ];
+    for (const [path, heading] of pages) {
+      await page.goto(path);
+      await expect(page.getByRole("heading", { name: heading, exact: true, level: 1 })).toBeVisible();
+    }
+    await expect(page.getByRole("heading", { name: "Правило", exact: true })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Навигация на урока" })).toBeVisible();
+  });
+});
+
 test("language hierarchy leads to safe, readable lesson blocks", async ({ page }) => {
   await page.goto("/balgarski-ezik");
   await expect(page.getByText(`Тестова тема ${suffix}`, { exact: true })).toBeVisible();
