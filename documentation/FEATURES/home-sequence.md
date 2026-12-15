@@ -1,63 +1,78 @@
-# Homepage scene sequence
+# Homepage scene sequence and study-loop storyboard
 
-> Issue #182. Follows the motion rules in [DESIGN.md section 10](../../.claude/DESIGN.md#10-motion) and the tooling decision in [MOTION.md](../MOTION.md). The homepage is a showcase surface.
+> Issues #182 (scene sequence) and #183 (storyboard). Follows the motion rules in [DESIGN.md section 10](../../.claude/DESIGN.md#10-motion) and the tooling decision in [MOTION.md](../MOTION.md). The homepage is a showcase surface.
 
 ## Where it lives
 
 | File | Owns |
 | --- | --- |
-| `src/app/page.tsx` | Composes the sequence and the "Ясна обратна връзка" section. |
-| `src/features/home/components/HomeSequence.tsx` | The five scenes as finished, readable markup (a Server Component, no client JavaScript). |
-| `src/features/home/components/HomeSceneArt.tsx` | Decorative line art, hidden from assistive technology and without text. |
-| `src/features/home/components/home.module.css` | The static layout and, inside one guard, the pinned scroll-driven version. |
-| `src/app/layout.tsx` | Imports the stylesheet in the page shell (see "Markup budget"). |
+| `src/app/page.tsx` | Composes the sequence and the "in development" note. |
+| `src/features/home/components/HomeSequence.tsx` | The title scene, the storyboard, and the closing call to action, as finished markup (a Server Component). |
+| `src/features/home/components/HomeSceneArt.tsx` | The book drawn in the title scene: decorative, hidden from assistive technology, without text. |
+| `src/features/home/components/home.module.css` | The title and closing scenes: static layout and, inside one guard, the pinned scroll-driven version. |
+| `src/features/home/components/StudyLoopStoryboard.tsx` | The five storyboard steps, their captions, the step navigation, and the back and next controls (a Server Component). |
+| `src/features/home/components/StudyLoopDemos.tsx` | The only client code: the real answering components with demo data, and the demo countdown with its stop control. |
+| `src/features/home/components/storyboard.module.css` | The storyboard: the stacked list of steps and, inside one guard, the pinned version. |
+| `src/features/home/study-loop-demo.ts` | The synthetic demo question, lesson, exam position, and self-review. |
 
-## The scenes
+## The page
 
-| # | Scene | While it holds (pinned) | Hand-over to the next scene |
-| --- | --- | --- | --- |
-| 1 | Title, introduction, primary action, links to every scene, and a "Превърти надолу" cue fixed to the bottom of the screen (a link to the first path; it fades out as soon as the reader scrolls, and is left out on screens under 40rem tall, where the text already runs past the fold) | A book's cover turns open, its pages are written, a ribbon drops. | The title splits into its two lines and drifts apart; scrolling back reassembles it. |
-| 2 | Учи: Литература, then Български език | „ and Ъ settle on the two pages, lines are written, a page turns. | Cards rise in one after another as the scene arrives. |
-| 3 | Тестове | The selection hesitates between three options and settles with a check. | — |
-| 4 | Пробна матура | A clock hand sweeps once around the face. | — |
-| 5 | Започни безплатно, без регистрация. + primary action | The underline is drawn. | Hands over to the ordinary page below. |
+1. **Title scene.** Title, introduction, primary action, links to every storyboard step, and a "Превърти надолу" cue fixed to the bottom of the screen (a link to the storyboard; it fades out as soon as the reader scrolls and is left out on screens under 40rem tall). While pinned, a book's cover turns open, its pages are written, and a ribbon drops. Scrolling away splits the title into its two lines; scrolling back reassembles it.
+2. **Storyboard „Един въпрос, целият път“.** One demo question card goes through the study loop (below).
+3. **Closing scene.** „Започни безплатно, без регистрация.“ and the primary action; the underline is drawn while it holds.
 
-All wording is the approved homepage copy from #19; the only new visible text is the scene links, which reuse the navigation labels, and the closing heading, which reuses the introduction's own sentence. There are no numbers apart from "12. клас".
+## The storyboard
+
+| # | Step (anchor) | Caption heading | What the card shows | Real component |
+| --- | --- | --- | --- | --- |
+| 1 | Учи (`#stapka-uchi`) | Започни с урока | A lesson card for the work the question is about. | — |
+| 2 | Тестове (`#stapka-testove`) | Провери се с въпрос | The question with an answer chosen. | `MultipleChoiceAnswer` |
+| 3 | Обратна връзка (`#stapka-obratna-vrazka`) | Виж защо | „Вярно“, the explanation, and the graded options. | `MultipleChoiceAnswer` with `feedback` |
+| 4 | Пробна матура (`#stapka-probna-matura`) | Опитай с време | The running countdown and the question navigator on the same question. | `ExamCountdown`, `QuestionNavigator` |
+| 5 | Преглед (`#stapka-pregled`) | Прегледай и сравни | A written answer next to the guidance and criteria. | `WrittenSelfReview` |
+
+### Demo content
+
+- Every card carries „Демо · Пример, не е изпитен материал“. The data lives in `study-loop-demo.ts`, never comes from the question bank, and asks only about a plain fact (the author of „Под игото“). The single "answer key" there is the demo's own and exists only to show what feedback looks like; real feedback is graded on the server.
+- The cards are pictures of the product: everything inside them is `inert`, so no radio button or navigator button can be focused, clicked, or reached by a screen reader. Each step's caption says in words what the card shows.
+- The demo countdown is the real `ExamCountdown` counting down from a demo time that says nothing about the length of the real exam. A clock that keeps changing next to other content needs a way to stop it (DESIGN.md 10.5), so the card has „Спри часовника“ / „Пусни часовника“; stopping keeps the time shown. With reduced motion, and on the server before the preference is known, the clock does not run and shows its start time in the countdown's own style; the button then keeps its place invisibly, so nothing shifts when it appears.
+
+### Moving between steps
+
+- A step navigation (numbers 1–5 with the step names; on phones in the pinned version only the numbers are shown, and every link keeps its full name for screen readers) links to every step.
+- Every step has **Назад** and **Напред** controls to its neighbours (links with the neighbour's name for screen readers). They are in-page links, so they work without JavaScript, move the keyboard focus starting point, and keep back and forward working.
+- The title scene's „Твоята подготовка, стъпка по стъпка“ list links to the same anchors.
 
 ## How it works
 
-- **Static first.** The markup is the finished page. Without JavaScript, with `prefers-reduced-motion: reduce`, without `animation-timeline` support, or on screens shorter than 34rem it is a plain stack of sections.
-- **Pinning.** Inside the guard each scene is a tall section (`--scene-length`) whose stage is `position: sticky` and 100svh tall. Scrolling is never intercepted.
-- **Progress.** Each section is a view timeline (`--scene`): *entry* while it slides in, *contain* while pinned, *exit* while it slides out. All choreography is keyframed against those ranges, so it follows the scroll one to one and plays backwards exactly.
-- **Holding during hand-overs.** During entry and exit a linear translation cancels the scroll, so the outgoing scene dissolves in place (exit 5–50%) and the incoming one rises in place (entry 45–91%): exit before enter. The translation has no fill, so outside those ranges the stage sits at its real position, which is what anchors, focus, and find in page scroll to.
+- **Static first.** The markup is the finished page. Without JavaScript, with `prefers-reduced-motion: reduce`, without `animation-timeline` support, or on short screens (under 34rem for the title and closing scenes, under 42rem for the storyboard, which needs room for a caption and a card on one screen) it is a plain stack: the steps are an ordinary list with each card shown whole.
+- **Pinning.** Inside the guard each scene and each step is a tall section whose stage is `position: sticky` and 100svh tall. Scrolling is never intercepted. The step navigation is sticky above the steps and fades out with the last step.
+- **Progress.** Each section is a view timeline (`--scene` for the scenes, `--step` for the steps): *entry* while it slides in, *contain* while pinned, *exit* while it slides out. All choreography is keyframed against those ranges, so it follows the scroll one to one and plays backwards exactly. The steps also expose their timelines as `--step-1` … `--step-5` (with `timeline-scope` on the storyboard), so the navigation can ring the step that is on screen, and the storyboard is the `--story` timeline that fills the progress line under the navigation.
+- **Holding during hand-overs.** During entry and exit a linear translation cancels the scroll, so the outgoing stage dissolves in place and the incoming one rises in place: exit before enter. The translation has no fill, so outside those ranges the stage sits at its real position, which is what anchors, focus, and find in page scroll to. The first step scrolls in normally instead of holding, so it never overlaps the storyboard introduction.
+- **One card.** Every step draws the card frame at exactly the same place (beside the caption from tablet width, above it on phones, at a fixed height). During a hand-over the outgoing face dissolves (exit 5–35%), the incoming frame fades in over the identical outgoing one (entry 30–55%), and the incoming face rises into it (entry 50–85%): the reader sees one card whose content changes. While a step holds, its rows (theme chips, answer options, navigator buttons, criteria) settle one after another and the explanation unrolls. In the pinned version a card that is longer than the frame fades out at its bottom edge.
 - **No invisible targets.** Stages ignore pointer events; content takes them only once it is at least half visible (a discrete `pointer-events` keyframe).
-- **Find in page and anchors.** Readable text has arrived by entry 91% and starts leaving after exit 5%, so the browser's scroll positions for an anchor, a focused link, or a find match (a scene's start or end) always show readable text.
+- **Find in page and anchors.** Readable text has arrived by entry 88–91% and starts leaving after exit 5%, so the browser's scroll positions for an anchor, a focused link, or a find match always show readable text.
 - **First frame.** Only the title scene is rendered when the page opens: later stages use `content-visibility: auto`, and on phones the book is rendered only once the title scene pins.
 
-## Markup budget
+## No loading boundary above the homepage
 
-The homepage sits inside the root `loading.tsx` Suspense boundary. React streams a boundary *out of line*, to be revealed by a script, once the bytes already sent plus the boundary's HTML pass its 12,800-byte chunk size, and it does the same when a stylesheet is first imported inside the boundary. Out-of-line content stays hidden without JavaScript: the page shows only "Зареждане на съдържанието…".
+React streams a Suspense boundary *out of line*, to be revealed by a script, once the bytes already sent plus the boundary's HTML pass its 12,800-byte chunk size, or when a stylesheet is first imported inside the boundary. Out-of-line content stays hidden without JavaScript. The root `src/app/loading.tsx` put every page inside such a boundary, which capped the homepage at about 12.8 KB of HTML and forced its stylesheet into the root layout. The storyboard, which renders the real components, does not fit that budget, so the root `loading.tsx` was removed (the follow-up that #182 recorded). Pages now render without a generic loading message; a route that needs one can add its own `loading.tsx`. The admin area keeps its own. The browser test "homepage without JavaScript" fails if the content is ever outlined again.
 
-So the drawings are mostly CSS (gradients, pseudo-elements) instead of elements, repeated utility strings live in the module, and the stylesheet is imported from the root layout. On 2026-11-03 the shell before `<main>` was 4.1 KB and `<main>` 7.3 KB, about 1.3 KB under the limit. The browser test "homepage without JavaScript" fails if the content is ever outlined again. A more robust fix is to move `loading.tsx` from the root to the routes that actually load data (follow-up).
+## Verification (2026-12-15, #183)
 
-## Verification (2026-11-03)
+Production build, Playwright Chromium (headless), at 320×568, 390×844, 768×1024, and 1280×800, each with reduced motion on and off and with JavaScript on and off:
 
-Production build, Playwright Chromium, at 320×568, 390×844, 768×1024, and 1280×800, each with reduced motion on and off and with JavaScript on and off:
+- no horizontal overflow, no loading message;
+- reduced motion: nothing pinned, no animations, every step heading fully visible; 320×568 gets the stacked storyboard (too short to pin), the others pin with motion on;
+- every step link lands on a fully visible step heading; find in page lands on visible, in-view step text;
+- the demo clock does not run with reduced motion and can be stopped and restarted otherwise (component test).
 
-- no horizontal overflow; reduced motion: nothing pinned, no animations, every card fully visible;
-- without JavaScript: every scene and the call to action visible, no loading message;
-- every scene link lands on a fully visible card; find in page (`window.find`, from the top and from the bottom) lands on visible card text; Page Down scrolls; back returns to the previous position;
-- Tab never focused a link below 94% opacity (two links at 390×844 at 0.94 during the last frames of their reveal), all targets at least 44px tall.
+Performance, same harness, three runs each (headless Chromium rasterises in software; a real mid-range phone has not been measured):
 
-Performance, same harness, `main` and this branch served side by side and measured alternately (the machine was under unrelated heavy load, so single runs vary widely):
-
-| Measure | `main` | This branch |
-| --- | --- | --- |
-| Script transferred | 144.5 KB | 144.5 KB (0 KB added) |
-| Cumulative Layout Shift (load and full scroll) | 0 | 0 |
-| Frame time, desktop 1280×800, full scroll, 3 runs | — | median 16.7ms, max 18.8ms, no frame over 33ms |
-| Frame time, phone 390×844 at 4× CPU, 3 runs | — | median 16.6–18.8ms; frames over 33ms: 3, 4, and 59 (max 258ms) in the three runs |
-| Largest Contentful Paint, phone 390×844 at 4× CPU, 12 alternating runs | median 436ms | median 556ms |
-| Largest Contentful Paint, desktop, 3 runs | 380–456ms | 308–452ms |
-
-The remaining throttled-phone LCP difference (about +120ms at 4× CPU) also appears with reduced motion on both sides, so it comes from the larger page and its second stylesheet rather than from the motion. Headless Chromium rasterises in software; a real mid-range phone over remote debugging is the better reference (DESIGN.md 10.6) and has not been measured.
+| Measure | Result |
+| --- | --- |
+| Script transferred on `/` | 150.9 KB (144.5 KB recorded for #182; the storyboard's client components add about 6.4 KB, under the 10 KB showcase budget) |
+| Cumulative Layout Shift, load and full scroll | 0 on phones; about 0.001 on desktop, all from the header's account link appearing after its request (not from motion) |
+| Frame time, desktop 1280×800, full scroll | median 16.6–16.7ms, p95 17.9–18.9ms, frames over 33ms: 1, 0, 0 |
+| Frame time, phone 390×844 at 4× CPU | median 16.7ms, p95 19.4–23.8ms, frames over 33ms: 18, 10, 13 (max 138–281ms, while new steps first render) |
+| Largest Contentful Paint | desktop 188–284ms; phone at 4× CPU 476–612ms (title text) |

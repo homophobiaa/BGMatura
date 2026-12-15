@@ -9,76 +9,134 @@ import { describe, expect, it } from "vitest";
 
 import { HomeSequence } from "./HomeSequence";
 
+// Server rendering, as the student receives it before (or without) JavaScript.
 const markup = renderToStaticMarkup(createElement(HomeSequence));
 const document = new DOMParser().parseFromString(markup, "text/html");
-// Line endings depend on the checkout (Git on Windows may write CRLF).
-const stylesheet = readFileSync(join(import.meta.dirname, "home.module.css"), "utf8")
-  .replaceAll("\r\n", "\n")
-  .replace(/\/\*[\s\S]*?\*\//g, "");
 
-function textOf(selector: string): string[] {
-  return Array.from(document.querySelectorAll(selector), (element) => element.textContent?.trim() ?? "");
+function stylesheet(name: string): string {
+  // Line endings depend on the checkout (Git on Windows may write CRLF).
+  return readFileSync(join(import.meta.dirname, name), "utf8")
+    .replaceAll("\r\n", "\n")
+    .replace(/\/\*[\s\S]*?\*\//g, "");
 }
 
+function textOf(selector: string, root: ParentNode = document): string[] {
+  return Array.from(root.querySelectorAll(selector), (element) => element.textContent?.trim() ?? "");
+}
+
+const stepIds = ["stapka-uchi", "stapka-testove", "stapka-obratna-vrazka", "stapka-probna-matura", "stapka-pregled"];
+const stepLabels = ["Учи", "Тестове", "Обратна връзка", "Пробна матура", "Преглед"];
+
 describe("HomeSequence content", () => {
-  it("keeps the scenes in reading order and ends on the primary call to action", () => {
+  it("keeps the title, the storyboard, and the closing call to action in reading order", () => {
     expect(textOf("h1")).toEqual(["Учи с разбиране. Подготви се спокойно."]);
-    expect(textOf("h3")).toEqual(["Литература", "Български език", "Тестове", "Пробна матура"]);
-    const headings = textOf("h1, h2, h3");
-    expect(headings.at(-1)).toBe("Започни безплатно, без регистрация.");
+    expect(textOf("h1, h2")).toEqual([
+      "Учи с разбиране. Подготви се спокойно.",
+      "Твоята подготовка, стъпка по стъпка",
+      "Един въпрос, целият път",
+      "Започни безплатно, без регистрация.",
+    ]);
     const lastLink = Array.from(document.querySelectorAll("a")).at(-1);
     expect(lastLink?.getAttribute("href")).toBe("/uchi");
     expect(lastLink?.textContent).toBe("Избери какво да учиш ");
   });
 
-  it("links every learning path to its page", () => {
-    const links = Object.fromEntries(Array.from(document.querySelectorAll("h3 a"), (link) => [link.textContent, link.getAttribute("href")]));
-    expect(links).toEqual({ "Литература": "/literatura", "Български език": "/balgarski-ezik", "Тестове": "/testove", "Пробна матура": "/matura" });
-  });
-
-  it("reaches every scene without scrolling through the others", () => {
-    const anchors = Array.from(document.querySelectorAll('nav[aria-labelledby="preparation-choices"] a'));
-    expect(anchors.map((anchor) => anchor.textContent)).toEqual(["Литература", "Български език", "Тестове", "Пробна матура"]);
-    for (const anchor of anchors) {
-      const target = document.getElementById(anchor.getAttribute("href")?.slice(1) ?? "");
-      expect(target?.querySelector("h3")?.textContent).toBe(anchor.textContent);
-    }
-  });
-
-  it("tells the reader there is more below and links to the first learning path", () => {
+  it("tells the reader there is more below and links to the storyboard", () => {
     const cue = Array.from(document.querySelectorAll("a")).find((link) => link.textContent?.startsWith("Превърти надолу"));
-    expect(cue?.getAttribute("href")).toBe("#literatura");
+    expect(cue?.getAttribute("href")).toBe("#kak-raboti");
+    expect(document.getElementById("kak-raboti")).not.toBeNull();
   });
 
-  it("states free access without registration and shows no statistics", () => {
-    const text = document.body.textContent ?? "";
-    expect(text).toContain("Започни безплатно, без регистрация.");
-    // The only number on the page is the school year in the approved introduction.
-    expect(text.match(/\d+/g)).toEqual(["12"]);
+  it("states free access without registration", () => {
+    expect(document.body.textContent).toContain("Започни безплатно, без регистрация.");
   });
 
-  it("keeps the drawings decorative: hidden from assistive technology and without text", () => {
-    const drawings = document.querySelectorAll('[aria-hidden="true"]:not(svg)');
-    expect(drawings).toHaveLength(4);
-    for (const drawing of drawings) expect(drawing.textContent).toBe("");
+  it("keeps the book drawing decorative: hidden from assistive technology and without text", () => {
+    const drawing = document.querySelector("#home-title")?.closest("section")?.querySelector('[aria-hidden="true"]:not(svg)');
+    expect(drawing).not.toBeNull();
+    expect(drawing?.textContent).toBe("");
   });
 });
 
-describe("home.module.css motion guard", () => {
-  const guard = "@media (prefers-reduced-motion: no-preference) and (min-height: 34rem) {\n  @supports (animation-timeline: view()) {";
-  const guardStart = stylesheet.indexOf(guard);
-  const guardEnd = stylesheet.indexOf("\n}\n", guardStart);
+describe("Study-loop storyboard", () => {
+  const steps = Array.from(document.querySelectorAll("#kak-raboti > ol > li"));
+
+  it("shows the five steps of the loop in order, each with a caption", () => {
+    expect(steps.map((step) => step.id)).toEqual(stepIds);
+    for (const [index, step] of steps.entries()) {
+      expect(step.textContent).toContain(`Стъпка ${index + 1} от 5 · ${stepLabels[index]}`);
+      expect(step.querySelector("h3")?.textContent).toBeTruthy();
+    }
+  });
+
+  it("reaches every step by an anchor from the title scene and from the step navigation", () => {
+    for (const label of ["Твоята подготовка, стъпка по стъпка", "Стъпки"]) {
+      const heading = Array.from(document.querySelectorAll("h2, h3")).find((element) => element.textContent === label);
+      const navigation = document.querySelector(`nav[aria-labelledby="${heading?.id}"]`);
+      const anchors = Array.from(navigation?.querySelectorAll("a") ?? []);
+      expect(anchors.map((anchor) => anchor.getAttribute("href")), label).toEqual(stepIds.map((id) => `#${id}`));
+      // The step navigation shows a number before each label; the number is hidden from screen readers.
+      expect(anchors.map((anchor) => anchor.textContent?.replace(/^\d/, "")), label).toEqual(stepLabels);
+    }
+  });
+
+  it("moves between neighbouring steps with back and next controls", () => {
+    for (const [index, step] of steps.entries()) {
+      const controls = Array.from(step.querySelectorAll('a[href^="#stapka-"]'), (link) => [link.getAttribute("aria-label"), link.getAttribute("href")]);
+      const expected: string[][] = [];
+      if (index > 0) expected.push([`Назад: ${stepLabels[index - 1]}`, `#${stepIds[index - 1]}`]);
+      if (index < stepIds.length - 1) expected.push([`Напред: ${stepLabels[index + 1]}`, `#${stepIds[index + 1]}`]);
+      expect(controls).toEqual(expected);
+    }
+  });
+
+  it("uses the real components: the answer before and after feedback, the countdown, the navigator, and self-review", () => {
+    const [, practice, feedback, exam, review] = steps;
+    expect(practice?.querySelectorAll('input[type="radio"]')).toHaveLength(4);
+    expect(practice?.textContent).not.toContain("Вярно");
+    expect(feedback?.textContent).toContain("Твоят отговор");
+    expect(feedback?.textContent).toContain("Вярно");
+    expect(exam?.textContent).toContain("Оставащо време");
+    expect(exam?.querySelector('nav[aria-label="Навигация по въпросите"]')).not.toBeNull();
+    expect(review?.textContent).toContain("За самооценка");
+    expect(review?.textContent).toContain("Насоки за самооценка");
+  });
+
+  it("labels every demo card as an example and keeps the demo controls out of reach of focus", () => {
+    for (const step of steps) {
+      expect(textOf("p", step)).toContain("ДемоПример, не е изпитен материал");
+    }
+    const controls = document.querySelectorAll('#kak-raboti input, #kak-raboti nav[aria-label="Навигация по въпросите"] button');
+    expect(controls.length).toBeGreaterThan(0);
+    for (const control of controls) expect(control.closest("[inert]"), control.outerHTML).not.toBeNull();
+  });
+
+  it("does not run the demo clock before the reduced-motion preference is known", () => {
+    const exam = steps[3];
+    expect(exam?.querySelector('[role="timer"]')).toBeNull();
+    expect(exam?.querySelector("time")?.textContent).toBe("1:12:40");
+  });
+});
+
+describe.each([
+  ["home.module.css", "34rem"],
+  ["storyboard.module.css", "42rem"],
+])("%s motion guard", (name, minimumHeight) => {
+  const css = stylesheet(name);
+  const guard = `@media (prefers-reduced-motion: no-preference) and (min-height: ${minimumHeight}) {\n  @supports (animation-timeline: view()) {`;
+  const guardStart = css.indexOf(guard);
+  const guardEnd = css.indexOf("\n}\n", guardStart);
 
   it("pins and animates only inside the reduced-motion and support guard", () => {
     expect(guardStart).toBeGreaterThan(-1);
+    const outside = css.slice(0, guardStart) + css.slice(guardEnd);
     for (const property of ["position: sticky", "view-timeline", "animation-timeline", "animation:", "animation-name"]) {
-      const outside = stylesheet.slice(0, guardStart) + stylesheet.slice(guardEnd);
       expect(outside, property).not.toContain(property);
     }
   });
 
   it("animates only compositor-friendly properties", () => {
-    const keyframes = stylesheet.slice(guardEnd).match(/@keyframes [\w-]+ \{[\s\S]*?\n\}/g) ?? [];
+    const keyframes = css.slice(guardEnd).match(/@keyframes [\w-]+ \{[\s\S]*?\n\}/g) ?? [];
     expect(keyframes.length).toBeGreaterThan(0);
     // content-visibility and pointer-events are discrete switches, not values that change every frame.
     const allowed = new Set(["opacity", "translate", "scale", "rotate", "transform", "clip-path", "content-visibility", "pointer-events", "animation-timing-function"]);
@@ -88,7 +146,7 @@ describe("home.module.css motion guard", () => {
   });
 
   it("holds the stage against the scroll with linear timing only", () => {
-    const stageRule = stylesheet.slice(guardStart).match(/\n {4}\.stage \{[\s\S]*?\n {4}\}/)?.[0] ?? "";
+    const stageRule = css.slice(guardStart).match(/\n {4}\.stage \{[\s\S]*?\n {4}\}/)?.[0] ?? "";
     expect(stageRule).toContain("animation-name: hold-in, hold-out;");
     expect(stageRule).toContain("animation-timing-function: linear, linear;");
   });
