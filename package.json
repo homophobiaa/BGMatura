@@ -20,6 +20,7 @@
     "db:status": "prisma migrate status --config prisma7.config.ts",
     "db:reset": "node scripts/local-database.ts reset development",
     "db:seed:demo": "node scripts/seed-demo.ts",
+    "setup:local": "node scripts/local-setup.ts",
     "test:integration": "node scripts/run-database-tests.ts integration",
     "test:e2e": "node scripts/run-database-tests.ts browser",
     "test:visual": "node scripts/run-database-tests.ts visual",

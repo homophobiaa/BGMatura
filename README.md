@@ -100,7 +100,22 @@ still in development. See [public learning](documentation/FEATURES/learning-cont
 for the format; [public learning pages](documentation/FEATURES/public-learning.md)
 describe routes, data flow, publication boundaries, and required deployment metadata.
 
-For a production build and local production server:
+**The whole site locally, including the admin panel**, without Google credentials:
+
+```sh
+npm run db:start               # local PostgreSQL; creates .env.local
+npm run db:deploy              # apply migrations
+npm run db:seed:demo -- --publish
+npm run setup:local            # adds SITE_URL and local editor sign-in to .env.local (never overwrites)
+npm run dev
+```
+
+Then open [http://localhost:3000/admin/sign-in](http://localhost:3000/admin/sign-in) and choose
+**Влез като локален редактор**. That button exists only on a `next dev` server on localhost with
+`LOCAL_EDITOR_SIGN_IN=1`; see [admin authentication](documentation/FEATURES/admin-authentication.md).
+
+For a production build and local production server (set `SITE_URL`, which `setup:local` does, or
+exams and practice refuse to start):
 
 ```sh
 npm run build
@@ -125,6 +140,7 @@ Prisma load the appropriate environment files; they must never be committed.
 | `BETTER_AUTH_SECRET` | Server-only random signing/encryption secret, at least 32 characters; different per environment. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Server-only OAuth client credentials from Google Cloud Console. |
 | `ADMIN_EMAILS` | Comma-separated verified Google emails allowed to administer content. Checked on every admin request. |
+| `LOCAL_EDITOR_SIGN_IN`, `LOCAL_EDITOR_EMAIL` | Local development only. `1` and an email on `ADMIN_EMAILS` enable the local editor sign-in button on `next dev` on localhost. Ignored by every production build. Never set in hosting. |
 
 No `NEXT_PUBLIC_*` variables are needed. Do not put database URLs, tokens, admin
 credentials, or answer keys in public environment variables. Validation errors

@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Menu, X } from "lucide-react";
+import { ChevronDown, LayoutDashboard, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type RefObject } from "react";
@@ -100,7 +100,7 @@ function AccountMenu({ account }: { account: NonNullable<Account> }) {
       )}>
       <Link href="/profil" className={itemClass} onClick={() => setOpenPath(null)}>Профил</Link>
       <Link href="/istoriya" className={itemClass} onClick={() => setOpenPath(null)}>Моята история</Link>
-      {account.role === "admin" ? <Link href="/admin" className={itemClass} onClick={() => setOpenPath(null)}>Администрация</Link> : null}
+      {account.role === "admin" ? <Link href="/admin" className={itemClass} onClick={() => setOpenPath(null)}>Админ панел</Link> : null}
       <div className="my-1 border-t border-hairline" />
       <button type="button" className={itemClass} onClick={() => { void signOut(); }}>Изход</button>
     </div>}
@@ -126,7 +126,7 @@ export function SiteNavigation() {
       <p className="px-3 pb-1 text-caption text-muted">Влязъл си като <span className="text-ink">{account.name}</span></p>
       <Link href="/profil" className={linkClass} onClick={closeMenu}>Профил</Link>
       <Link href="/istoriya" className={linkClass} onClick={closeMenu}>Моята история</Link>
-      {account.role === "admin" ? <Link href="/admin" className={linkClass} onClick={closeMenu}>Администрация</Link> : null}
+      {account.role === "admin" ? <Link href="/admin" className={linkClass} onClick={closeMenu}>Админ панел</Link> : null}
       <button type="button" className={cn(linkClass, "w-full text-left")} onClick={() => { void signOut(); }}>Изход</button>
     </>;
   }
@@ -146,7 +146,11 @@ export function SiteNavigation() {
           {destinations.map(({ href, label }) => <Link key={href} href={href} aria-current={isCurrent(href, pathname) ? "page" : undefined} className={desktopLinkClass(href)}>{label}</Link>)}
         </nav>
         {/* Holds its place while the account is loading, so the navigation does not shift when it arrives. */}
-        <div className="flex min-w-24 justify-end border-l border-hairline pl-3">
+        <div className="flex min-w-24 items-center justify-end gap-2 border-l border-hairline pl-3">
+          {account?.role === "admin" ? <Link href="/admin" aria-current={isCurrent("/admin", pathname) ? "page" : undefined}
+            className={cn("inline-flex min-h-11 items-center gap-2 rounded-md border border-border-control px-3 text-label text-ink hover:bg-surface-soft aria-[current=page]:bg-surface-strong", motion)}>
+            <LayoutDashboard aria-hidden="true" className="size-4" /> Админ панел
+          </Link> : null}
           {account === null ? <Link href="/vhod" className={desktopLinkClass("/vhod")}>Вход</Link> : null}
           {account ? <AccountMenu account={account} /> : null}
           {account === undefined ? <span aria-hidden="true" className="min-h-11" /> : null}

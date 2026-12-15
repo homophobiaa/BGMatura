@@ -10,11 +10,23 @@ function isLoopback(url: URL) {
   return ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
 }
 
+let reportedMissingOrigin = false;
+
+/** Attempts are refused without a trusted origin; say why once in the server log, since the student only sees "unavailable". */
+function reportMissingOrigin() {
+  if (reportedMissingOrigin) return;
+  reportedMissingOrigin = true;
+  console.error("Exams and practice are unavailable: set SITE_URL to this site's origin (https, or http://localhost:<port> for a local production build).");
+}
+
 function trustedOrigin(request: NextRequest): URL {
   const requestUrl = new URL(request.url);
   const localOrigin = process.env.NODE_ENV !== "production" && isLoopback(requestUrl) ? requestUrl : undefined;
   const origin = getSiteOrigin() ?? localOrigin;
-  if (!origin || (origin.protocol !== "https:" && !isLoopback(origin))) throw new AttemptError("unavailable");
+  if (!origin || (origin.protocol !== "https:" && !isLoopback(origin))) {
+    reportMissingOrigin();
+    throw new AttemptError("unavailable");
+  }
   return origin;
 }
 
