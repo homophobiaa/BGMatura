@@ -25,6 +25,13 @@ without changing any URL. `/admin/preview/...` moved into the group unchanged. T
 `/admin` sits outside the group: a layout that rendered the student's "no access" message would
 stop the group's other pages from redirecting, so only the start page explains and every other page redirects.
 
+## Start page (#233)
+
+`/admin` shows `EditorialDashboard` with data from `readEditorialOverview` (`src/features/admin/server/overview.ts`):
+published and draft totals for authors, works, topics, lessons, questions and exams, each card opening its list with a
+create action; the eight latest edits across all kinds; and the number of practice and exam attempts started and
+completed in the last 7 days. Activity is counts only, never who made an attempt.
+
 ## Flow
 
 `Form → useLearningEditor.save → POST /api/admin/learning/[kind] → requireAdmin + origin check →
