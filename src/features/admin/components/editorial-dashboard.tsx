@@ -78,7 +78,7 @@ export function EditorialDashboard({ overview }: { readonly overview: EditorialO
     </section>
 
     <div className="grid gap-8 lg:grid-cols-[2fr_1fr]">
-      <section aria-labelledby="recent-heading" className="space-y-4">
+      <section aria-labelledby="recent-heading" className="min-w-0 space-y-4">
         <h2 id="recent-heading" className="text-title">Последни промени</h2>
         {overview.recent.length === 0
           ? <p className="rounded-lg bg-surface-soft p-5 text-muted">Още няма записи. Започни с автор или урок.</p>
@@ -96,7 +96,7 @@ export function EditorialDashboard({ overview }: { readonly overview: EditorialO
           </ol>}
       </section>
 
-      <section aria-labelledby="activity-heading" className="space-y-4">
+      <section aria-labelledby="activity-heading" className="min-w-0 space-y-4">
         <h2 id="activity-heading" className="text-title">Последните 7 дни</h2>
         <dl className="grid gap-3 rounded-lg bg-surface-soft p-5">
           <ActivityRow label="Започнати упражнения" value={practiceStarted} />

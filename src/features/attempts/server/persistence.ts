@@ -2,8 +2,10 @@ import "server-only";
 
 import { createHash, randomBytes } from "node:crypto";
 import { z } from "zod";
-import { Prisma, type PrismaClient } from "@/generated/prisma/client";
+import type { Prisma } from "@/generated/prisma/client";
+import { type PrismaClient } from "@/generated/prisma/client";
 import { getDatabase } from "@/server/database";
+import { isSerializationFailure, waitBeforeRetry } from "@/server/serialization-retry";
 import { AttemptError } from "./errors";
 
 export const accessLifetimeSeconds = 30 * 24 * 60 * 60;
@@ -48,8 +50,9 @@ export async function startTransaction<T>(database: PrismaClient, operation: (tr
     try {
       return await database.$transaction(operation, { isolationLevel: "Serializable", timeout: 15000 });
     } catch (error) {
-      if (!(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== "P2034") throw error;
+      if (!isSerializationFailure(error)) throw error;
       if (retry === 2) throw new AttemptError("conflict");
+      await waitBeforeRetry(retry);
     }
   }
 }

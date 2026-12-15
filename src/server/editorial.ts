@@ -3,6 +3,7 @@ import { z } from "zod";
 import { Prisma, type PrismaClient } from "@/generated/prisma/client";
 import { requireAdmin, requireMutationOrigin } from "@/features/admin/server/authorization";
 import { getDatabase } from "./database";
+import { isSerializationFailure, waitBeforeRetry } from "./serialization-retry";
 
 export class EditorialError extends Error {
   constructor(public readonly code: "invalid" | "conflict" | "not-found" | "linked" | "unpublish-required", message: string,
@@ -37,12 +38,14 @@ export async function editorialMutation<T>(requestHeaders: Headers,
         isolationLevel: Prisma.TransactionIsolationLevel.Serializable, timeout: 15000,
       });
     } catch (error) {
+      if (isSerializationFailure(error)) {
+        if (attempt < 2) { await waitBeforeRetry(attempt); continue; }
+        throw new EditorialError("conflict", "The record changed. Reload and try again.");
+      }
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
-        if (error.code === "P2034" && attempt < 2) continue;
         if (error.code === "P2002") throw new EditorialError("conflict", "This slug or identifier is already in use.", { slug: ["Choose a unique slug."] });
         if (error.code === "P2003") throw new EditorialError("linked", "A required relation is missing or still in use.");
         if (error.code === "P2025") throw new EditorialError("not-found", "The record no longer exists.");
-        if (error.code === "P2034") throw new EditorialError("conflict", "The record changed. Reload and try again.");
       }
       throw error;
     }
