@@ -92,6 +92,22 @@ requests; `src/features/admin/server/environment.ts` validates its configuration
 without exposing supplied values. Public builds/pages need no Google credentials.
 Apply `npm run db:deploy` before signing in to create the four sign-in tables: `AuthUser`, `AuthSession`, `AuthAccount`, and `AuthVerification` (renamed from `Admin*` in #194; existing rows and sessions are kept).
 
+## Local editor sign-in (development only, #228)
+
+Until Google credentials exist (#203) the admin panel could not be opened locally. `npm run setup:local` adds
+local-only values to `.env.local` (placeholder Google values, a random secret, `ADMIN_EMAILS=editor@bgmatura.local`,
+`LOCAL_EDITOR_SIGN_IN=1`, `LOCAL_EDITOR_EMAIL=editor@bgmatura.local`) and the admin sign-in page then shows
+**Влез като локален редактор**.
+
+- **Where:** `src/features/admin/server/local-sign-in.ts` (conditions and session minting),
+  `src/app/api/dev/editor-sign-in/route.ts` (POST only), the button in `src/app/admin/sign-in/page.tsx`.
+- **When it works:** only if `NODE_ENV` is `development` (every `next build`/`next start` is `production`), the flag is
+  exactly `1`, the email is on `ADMIN_EMAILS`, and both the request URL and the `Host` header are loopback. The
+  `Origin` must match. Otherwise the route answers 404 (403 for a foreign origin) and the button is not rendered.
+- **What it does:** mints a real Better Auth session (Better Auth's test helpers, the same as the browser tests) for
+  that email, signed with the app's secret. The role still comes only from `ADMIN_EMAILS`, as for Google sign-in.
+- Unit tests: `local-sign-in.test.ts` (production, test mode, flag, allowlist and host refusals).
+
 ## Implementation and verification
 
 - `/admin/sign-in` has the labeled Google control; `/admin` checks the session and

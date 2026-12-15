@@ -65,7 +65,7 @@ test("a signed-in student sees their name and can sign out from the header", asy
     await openAccountControls(page);
     const signOut = page.getByRole("button", { name: "Изход" }).first();
     await expect(signOut).toBeVisible();
-    await expect(page.getByRole("link", { name: "Администрация" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /Админ панел/ })).toHaveCount(0);
 
     await signOut.click();
     // Signing out reloads the page, which closes the phone menu, so the menu is opened again on the new page.

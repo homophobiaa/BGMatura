@@ -48,7 +48,7 @@ describe("SiteNavigation", () => {
     expect(screen.getByRole("link", { name: "Моята история" }).getAttribute("href")).toBe("/istoriya");
     expect(screen.getByRole("link", { name: "Профил" }).getAttribute("href")).toBe("/profil");
     expect(screen.getByRole("button", { name: "Изход" })).toBeDefined();
-    expect(screen.queryByRole("link", { name: "Администрация" })).toBeNull();
+    expect(screen.queryByRole("link", { name: /Админ панел/ })).toBeNull();
 
     await user.keyboard("{Escape}");
     expect(profile.getAttribute("aria-expanded")).toBe("false");
@@ -63,8 +63,12 @@ describe("SiteNavigation", () => {
     respondWith({ name: "Редактор", role: "admin" });
     const user = userEvent.setup();
     render(<SiteNavigation />);
+    // Visible in the header without opening anything, and again inside the account menu.
+    expect((await screen.findByRole("link", { name: /Админ панел/ })).getAttribute("href")).toBe("/admin");
     await user.click(await screen.findByRole("button", { name: "Редактор" }));
-    expect(screen.getByRole("link", { name: "Администрация" }).getAttribute("href")).toBe("/admin");
+    const links = screen.getAllByRole("link", { name: /Админ панел/ });
+    expect(links).toHaveLength(2);
+    expect(links.every((link) => link.getAttribute("href") === "/admin")).toBe(true);
   });
 
   it("opens the phone menu with every destination and the account, and closes it with Escape", async () => {

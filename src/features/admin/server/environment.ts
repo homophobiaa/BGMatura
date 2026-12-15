@@ -25,7 +25,7 @@ const schema = z.object({
 
 export type AdminEnvironment = z.infer<typeof schema>;
 
-export function hasAdminConfiguration(environment = process.env): boolean {
+export function hasAdminConfiguration(environment: Record<string, string | undefined> = process.env): boolean {
   return requiredNames.every((name) => Boolean(environment[name]));
 }
 
