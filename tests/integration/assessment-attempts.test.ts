@@ -329,3 +329,71 @@ it("enforces cookie ownership and same-origin writes at the actual Next.js handl
   expect(response.status).toBe(200);
   expect(await response.text()).toContain("PRIVATE_FIXTURE_EXPLANATION");
 });
+
+describe("protected exam results", () => {
+  const origin = "https://bgmatura.example.test";
+  const cookieFor = (token: string) => ({ origin, "content-type": "application/json", cookie: `__Secure-bgm_attempt=${token}` });
+  const read = (id: string, headers: Record<string, string> = { origin }) =>
+    readRoute(new NextRequest(`${origin}/api/attempts/${id}`, { headers }), { params: Promise.resolve({ id }) });
+
+  it("reveal no key before finalization and answer every other holder with the same not-found", async () => {
+    vi.stubEnv("SITE_URL", origin);
+    const owner = await startExam({ examId }, database);
+    const stranger = await startExam({ examId }, database);
+    await saveAttemptAnswer(owner, short(), database);
+
+    const active = await read(owner.id, cookieFor(owner.token));
+    expect(active.status).toBe(200);
+    const activeBody = await active.text();
+    for (const secret of ["PRIVATE_FIXTURE", "acceptedAnswers", "\"feedback\"", "\"evaluation\"", "\"correct\""]) {
+      expect(activeBody).not.toContain(secret);
+    }
+    expect(JSON.parse(activeBody)).toMatchObject({ state: "ACTIVE", result: null });
+
+    // A stranger cannot submit someone else's exam, and the refused request changes nothing.
+    const forgedFinish = await changeRoute(new NextRequest(`${origin}/api/attempts/${owner.id}`, {
+      method: "POST", headers: cookieFor(stranger.token), body: JSON.stringify({ operation: "finish" }),
+    }), { params: Promise.resolve({ id: owner.id }) });
+    expect(forgedFinish.status).toBe(404);
+    expect((await database.attempt.findUniqueOrThrow({ where: { id: owner.id } })).state).toBe("ACTIVE");
+
+    await finishAttempt(owner, database);
+    const finished = await read(owner.id, cookieFor(owner.token));
+    expect(await finished.json()).toMatchObject({ state: "SUBMITTED", result: { answered: 1, earnedPoints: 2.25 } });
+
+    // Another attempt's token, a well-formed made-up token, no token, a guessed id and a malformed id are
+    // indistinguishable, so probing cannot tell which attempts exist.
+    const refusals = await Promise.all([
+      read(owner.id, cookieFor(stranger.token)),
+      read(owner.id, cookieFor("A".repeat(43))),
+      read(owner.id),
+      read(randomUUID(), cookieFor(owner.token)),
+      read("1", cookieFor(owner.token)),
+    ]);
+    const bodies = await Promise.all(refusals.map((response) => response.text()));
+    for (const response of refusals) expect(response.status).toBe(404);
+    expect(new Set(bodies).size).toBe(1);
+    expect(bodies[0]).not.toContain("PRIVATE_FIXTURE");
+  });
+
+  it("keep a finished result unchanged after its exam is unpublished, reordered and reallocated", async () => {
+    const exam = await createExam();
+    await setExamPublication({ id: exam.id, publish: true }, adminHeaders(), database);
+    const attempt = await startExam({ examId: exam.id }, database);
+    await saveAttemptAnswer(attempt, short(), database);
+    await saveAttemptAnswer(attempt, written(), database);
+    const before = await finishAttempt(attempt, database);
+
+    await setExamPublication({ id: exam.id, publish: false }, adminHeaders(), database);
+    const { updatedAt } = await database.exam.findUniqueOrThrow({ where: { id: exam.id } });
+    await saveExamDraft(draft({
+      id: exam.id, expectedUpdatedAt: updatedAt.toISOString(),
+      questions: [{ questionId: writtenId, points: 8 }, { questionId: shortId, points: 5 }],
+    }), adminHeaders(), database);
+
+    const after = await readAttempt(attempt, database);
+    expect(after.result).toEqual(before.result);
+    expect(after.result).toMatchObject({ earnedPoints: 2.25, objectiveMaximumPoints: 2.25, selfReview: 1 });
+    expect(after.questions.map(({ question }) => question.id)).toEqual([shortId, writtenId]);
+  });
+});

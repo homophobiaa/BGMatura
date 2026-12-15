@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { assertTestDatabaseUrl } from "../../scripts/database-target";
 import { PrismaClient } from "../../src/generated/prisma/client";
@@ -122,4 +122,103 @@ test("a visitor takes a timed exam, keeps answers across a refresh, submits and 
   // The finished exam no longer offers to resume, and its page goes to the result.
   await page.goto(attemptUrl);
   await expect(page).toHaveURL(/\/rezultati\//);
+});
+
+async function startAttempt(page: Page) {
+  await page.goto(`/matura/${examId}`);
+  await page.getByRole("button", { name: "Започни матурата" }).click();
+  await page.getByRole("button", { name: "Да, започни сега" }).click();
+  await expect(page).toHaveURL(/\/matura\/opit\/[0-9a-f-]{36}$/);
+  await expect(page.getByRole("heading", { name: "Задача 1" })).toBeVisible();
+  const attemptId = page.url().split("/").pop();
+  if (!attemptId) throw new Error("Attempt id is missing from the address");
+  return attemptId;
+}
+
+const secrets = ["Тестово обяснение", "Тестови насоки", "correctOptionId", "acceptedAnswers", "\"evaluation\"", "\"feedback\""];
+
+test("a failed save and a failed submission are retried without losing work, a repeated submission changes nothing, and no key reaches the page first", async ({ page, baseURL }) => {
+  if (!baseURL) throw new Error("Browser test server origin is missing");
+  const activeBodies: string[] = [];
+  page.on("response", (response) => {
+    if (response.url().includes("/api/attempts/") && !response.url().endsWith("/api/attempts")) {
+      void response.text().then((body) => { if (!body.includes("\"state\":\"SUBMITTED\"")) activeBodies.push(body); }, () => undefined);
+    }
+  });
+  let failNextSave = true;
+  let failNextFinish = true;
+  await page.route("**/api/attempts/*", async (route) => {
+    const body = route.request().postData() ?? "";
+    if (failNextSave && body.includes("\"operation\":\"save\"")) { failNextSave = false; await route.abort("failed"); return; }
+    if (failNextFinish && body.includes("\"operation\":\"finish\"")) {
+      failNextFinish = false;
+      await route.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ error: "internal", message: "Операцията не бе изпълнена. Опитай отново." }) });
+      return;
+    }
+    await route.continue();
+  });
+
+  const attemptId = await startAttempt(page);
+
+  // The first save never reaches the server: the choice stays selected and can be sent again.
+  await page.getByText("маса", { exact: true }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "Текстът ти остава тук." })).toBeVisible();
+  await page.getByRole("button", { name: "Опитай пак" }).click();
+  await expect(page.getByText("Всички отговори са запазени")).toBeVisible();
+
+  await page.getByRole("button", { name: /^Въпрос 2,/ }).click();
+  await page.getByRole("textbox").fill("тест");
+  await expect(page.getByText(/^Запазено в /)).toBeVisible();
+
+  // Before submitting, neither the page nor any attempt response carries an answer key or guidance.
+  const html = await page.content();
+  for (const secret of secrets) {
+    expect(html).not.toContain(secret);
+    for (const body of activeBodies) expect(body).not.toContain(secret);
+  }
+  expect(activeBodies.length).toBeGreaterThan(0);
+
+  // The first submission fails; the answers are kept and a retry submits them.
+  await page.getByRole("button", { name: "Предай матурата" }).click();
+  const review = page.getByRole("region", { name: "Предаване на матурата" });
+  await review.getByRole("button", { name: "Предай окончателно" }).click();
+  await expect(review.getByText("Отговорите ти са запазени", { exact: false }).first()).toBeVisible();
+  expect((await database.attempt.findUniqueOrThrow({ where: { id: attemptId } })).state).toBe("ACTIVE");
+  await review.getByRole("button", { name: "Опитай отново" }).click();
+  await expect(page).toHaveURL(new RegExp(`/rezultati/${attemptId}$`));
+  await expect(page.getByRole("region", { name: "Точки от автоматично проверените задачи" })).toContainText("/ 3");
+
+  // Late duplicate submissions from the same browser return the one stored result.
+  const stored = await database.attempt.findUniqueOrThrow({ where: { id: attemptId } });
+  const repeats = await Promise.all([1, 2].map(() => page.request.post(`/api/attempts/${attemptId}`, {
+    headers: { Origin: baseURL }, data: { operation: "finish" },
+  })));
+  for (const repeat of repeats) {
+    expect(repeat.status()).toBe(200);
+    expect(await repeat.json()).toMatchObject({ state: "SUBMITTED", result: stored.result, completedAt: stored.completedAt?.toISOString() });
+  }
+  expect(await database.attempt.findUniqueOrThrow({ where: { id: attemptId } })).toMatchObject({ state: "SUBMITTED", completedAt: stored.completedAt, result: stored.result });
+});
+
+test("an exam left open past its deadline is finished with the saved answers when the student returns", async ({ page }) => {
+  const attemptId = await startAttempt(page);
+  await page.getByRole("button", { name: /^Въпрос 2,/ }).click();
+  await page.getByRole("textbox").fill("тест");
+  await expect(page.getByText(/^Запазено в /)).toBeVisible();
+  await page.goto("/matura");
+
+  // The time runs out while no page of the exam is open.
+  await database.$executeRaw`
+    UPDATE "Attempt" SET "startedAt" = clock_timestamp() - INTERVAL '20 minutes', "deadline" = clock_timestamp() - INTERVAL '1 second'
+    WHERE "id" = ${attemptId}::uuid
+  `;
+  await page.goto(`/matura/opit/${attemptId}`);
+  await expect(page).toHaveURL(new RegExp(`/rezultati/${attemptId}$`));
+  await expect(page.getByText("Отчетени са последните запазени отговори.", { exact: false })).toBeVisible();
+  const summary = page.getByRole("region", { name: "Точки от автоматично проверените задачи" });
+  await expect(summary).toContainText("2");
+  await expect(summary).toContainText("/ 3");
+  const record = await database.attempt.findUniqueOrThrow({ where: { id: attemptId } });
+  expect(record.state).toBe("EXPIRED");
+  expect(record.completedAt).toEqual(record.deadline);
 });

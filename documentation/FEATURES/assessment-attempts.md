@@ -99,21 +99,96 @@ and self-review separately. Its maximum includes scoreable unanswered items
 and excludes written and ungradable answers. It is an objective-only score,
 with no inferred written score, official grade, or passing prediction.
 
+## Exam state transitions
+
+An exam attempt has three states (`AttemptState` in `prisma/schema.prisma`). Every
+transition happens inside `withOwnedAttempt`, which takes the attempt's row lock and only
+then samples the database clock (`databaseClock`), so a request that waited for the lock is
+judged by the time it actually runs.
+
+| From | Event | To | What is written |
+| --- | --- | --- | --- |
+| (none) | `startExam` | `ACTIVE` | Attempt, ordered `AttemptQuestion` rows with captured snapshot and point allocation, `deadline = startedAt + Σ section minutes`, `accessUntil = startedAt + 30 days` |
+| `ACTIVE` | save before `deadline` | `ACTIVE` | One answer, `revision + 1`, `savedAt`. No evaluation |
+| `ACTIVE` | save at or after `deadline` | `ACTIVE` | Nothing; `409 closed` |
+| `ACTIVE` | finish before `deadline` | `SUBMITTED` | Evaluations of saved answers, `result`, `completedAt = now` |
+| `ACTIVE` | any owner read or finish at or after `deadline` | `EXPIRED` | Same as submit, but `completedAt = deadline` |
+| `SUBMITTED` / `EXPIRED` | finish or read again | unchanged | Nothing; the stored result is returned |
+
+Finalization (`finalizeLocked` in `session.ts`) grades every saved answer and writes the
+evaluations, the summary and the state change in the same transaction. If any part fails,
+the attempt stays `ACTIVE` and the next request retries it. There is no background job: an
+exam left open past its deadline is finalized the next time its owner opens it, using only
+answers saved before the deadline. Practice has no deadline and is graded per answer.
+
+### Snapshot boundary
+
+Everything that affects a finished result is fixed at start: the question versions
+(`QuestionSnapshot`, see [question-snapshots.md](question-snapshots.md)), their order, the
+exam's point allocation, the configuration version, and the deadline. Later edits,
+re-ordering, re-allocation, or unpublication of the exam or its questions block new starts
+and never change an existing attempt's review or result.
+
+### Honest scoring
+
+`summarizeAttempt` (`src/features/attempts/server/result.ts`) stores the summary with
+`scoringBasis: "objective-only"`. Earned points and `objectiveMaximumPoints` come only from
+`scored` evaluations plus the allocation of unanswered objective items. Written answers are
+counted as `selfReview` or `ungraded` and carry no points, so the page never shows a total
+out of the official 100 points or a pass/fail prediction. Point sums use hundredths to
+avoid floating-point drift.
+
+## Result access
+
+The result page `/rezultati/{attemptId}` (`src/app/rezultati/[attemptId]/page.tsx`) renders
+no attempt data on the server. `ExamResult` reads `GET /api/attempts/{id}` in the browser,
+where the attempt cookie travels, and returns an active attempt to its exam page.
+
+- The read succeeds only for the attempt's own token (until `accessUntil`) or for the
+  signed-in student it is linked to.
+- An unknown ID, a malformed ID, another attempt's token, a forged token and no token all
+  get the same `404` body, so the response does not reveal which attempts exist.
+- An active exam's response carries prompts and the student's drafts only: no evaluation,
+  explanation, correct option, accepted answers, guidance or result.
+- Recovery limits: clearing cookies, another browser, or 30 days after start make an
+  anonymous result unreachable. A result claimed by a signed-in student stays readable
+  through „Моята история“ from any device.
+
 ## Implementation and checks
+
+The main entry points are
+[`start.ts`](../../src/features/attempts/server/start.ts),
+[`session.ts`](../../src/features/attempts/server/session.ts),
+[`result.ts`](../../src/features/attempts/server/result.ts),
+[`persistence.ts`](../../src/features/attempts/server/persistence.ts),
+[`editorial.ts`](../../src/features/exams/server/editorial.ts), and
+[`catalog.ts`](../../src/features/exams/server/catalog.ts).
+
+| What is verified | Where |
+| --- | --- |
+| Summary arithmetic, mixed exams, no written score | `src/features/attempts/server/result.test.ts` |
+| Ownership, revisions, deadlines, concurrent finishes, rollback, lock-then-clock, unpublication | `tests/integration/assessment-attempts.test.ts` |
+| Uniform 404s for result probes, no keys before finalization, results stable after exam edits | `tests/integration/assessment-attempts.test.ts` („protected exam results“) |
+| Results stable after question edits | `tests/integration/question-snapshots.test.ts` |
+| Account-linked access | `tests/integration/attempt-claim.test.ts`, `tests/integration/student-history.test.ts` |
+| Admin-only exam writes and previews | `tests/integration/admin-student-boundary.test.ts`, `tests/integration/admin-exam-editing.test.ts`, `tests/browser/admin-exams.spec.ts` |
+| Autosave and submission UI | `src/features/exams/exam-autosaver.test.ts`, `src/features/exams/components/SubmissionReview.test.tsx` |
+| Full exam in a browser: refresh, save and submit failures with retry, duplicate submits, expiry while away, no keys in the page | `tests/browser/exam.spec.ts` |
+
+
 
 The main entry points are
 [`start.ts`](../../src/features/attempts/server/start.ts),
 [`session.ts`](../../src/features/attempts/server/session.ts),
 [`editorial.ts`](../../src/features/exams/server/editorial.ts), and
 [`catalog.ts`](../../src/features/exams/server/catalog.ts).
-The PostgreSQL integration suite exercises the Next.js handlers and real
-database writes, including mismatched credentials, revision checks,
-blueprint validation, answer visibility, publication changes, and deadline
-races. Run it using the isolated test database:
+Run the checks with the isolated test database:
 
 ```sh
+npm test
 npm run db:test:start
-npm run test:integration
+npm run test:integration -- tests/integration/assessment-attempts.test.ts
+npm run test:e2e -- tests/browser/exam.spec.ts
 ```
 
 ## Linking an attempt to a student account (optional)
