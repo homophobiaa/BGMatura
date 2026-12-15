@@ -86,3 +86,109 @@
     }
   }
 }
+
+/* ---------- Reading pages: progress and kinetic typography (#186) ---------- */
+
+/* The article is the subject of the reading progress timeline. */
+.reading-article {
+  view-timeline-name: --reading-article;
+}
+
+/* Hidden unless scroll-driven animations are supported and motion is welcome: a bar that
+   cannot follow the scroll would only mislead. The table of contents carries the same links. */
+.reading-progress-bar {
+  display: none;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reading-progress-bar {
+      position: fixed;
+      inset-inline: 0;
+      top: 0;
+      z-index: 40;
+      display: block;
+      height: 4px;
+      background: var(--hairline);
+      pointer-events: none;
+    }
+
+    .reading-progress-fill {
+      position: absolute;
+      inset: 0;
+      background: var(--primary);
+      transform-origin: left center;
+      animation: reading-progress linear both;
+      animation-timeline: --reading-article;
+      /* From the article's top at the top of the viewport to its end at the bottom. */
+      animation-range: contain 0% contain 100%;
+    }
+
+    .reading-progress-tick {
+      position: absolute;
+      top: 0;
+      width: 2px;
+      height: 100%;
+      background: var(--canvas);
+    }
+  }
+}
+
+@keyframes reading-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* Headings land just below the top edge when reached through the table of contents. */
+.reading-body :is(h2, h3) {
+  scroll-margin-top: 2rem;
+}
+
+/* Example labels: a highlight band behind the text. This is the finished state. */
+.reading-highlight {
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+}
+
+.reading-highlight::before {
+  position: absolute;
+  z-index: -1;
+  inset-inline: -0.2em;
+  bottom: -0.05em;
+  height: 0.5em;
+  border-radius: var(--radius-sm, 0.375rem);
+  background: color-mix(in srgb, var(--coral-decorative) 30%, transparent);
+  content: "";
+  transform-origin: left center;
+}
+
+/* Elements marked pending by RevealOnApproach (only below the fold, only with motion welcome)
+   wait in their start state and move to the finished state when they enter the viewport. */
+@media (prefers-reduced-motion: no-preference) {
+  .reading-body :is(h2, h3) {
+    transition:
+      clip-path var(--duration-moderate) var(--ease-enter, cubic-bezier(0.16, 1, 0.3, 1)),
+      translate var(--duration-moderate) var(--ease-enter, cubic-bezier(0.16, 1, 0.3, 1));
+  }
+
+  /* A top-to-bottom wipe uncovers a wrapped heading one line after another. */
+  .reading-body :is(h2, h3)[data-reading-pending] {
+    clip-path: inset(0 0 100% 0);
+    translate: 0 var(--motion-distance-sm);
+  }
+
+  .reading-highlight::before {
+    transition: transform var(--duration-moderate) var(--ease-enter, cubic-bezier(0.16, 1, 0.3, 1)) var(--stagger-base);
+  }
+
+  .reading-highlight[data-reading-pending]::before {
+    transform: scaleX(0);
+  }
+
+  /* After a jump to an anchor everything is shown at once, without movement. */
+  [data-reading-settled] :is(h2, h3),
+  [data-reading-settled] .reading-highlight::before {
+    transition: none;
+  }
+}

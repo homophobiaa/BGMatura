@@ -6,10 +6,13 @@ import { ArrowLeft } from "lucide-react";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { LearningContent, StudyText } from "@/components/learning-content";
 import { DetailHeader } from "@/features/learning/components/detail-header";
+import { ReadingLayout } from "@/features/learning/components/reading-layout";
 import { readPublicWork } from "@/features/learning/server/page-reading";
 import { learningPageMetadata, missingLearningMetadata, studyDescription } from "@/features/learning/server/page-metadata";
 import { StartPracticeButton } from "@/features/practice/components/start-practice-button";
 import { listPracticeTopicsForWork } from "@/features/practice/server/practice-topics";
+
+const readingArticleId = "work-article";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   await connection();
@@ -29,7 +32,13 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
     { id: "geroi", title: "Герои", items: work.characters },
     { id: "idei", title: "Важни идеи", items: work.importantIdeas },
   ].filter(({ items }) => items.length > 0);
-  return <article className="space-y-8 md:space-y-12">
+  const chapters = [
+    ...(work.summary?.trim() ? [{ id: "nakratko", title: "Накратко" }] : []),
+    ...lists.map(({ id, title }) => ({ id, title })),
+    ...(work.interpretation?.trim() ? [{ id: "nasoki", title: "Насоки за прочит" }] : []),
+    ...(practiceTopics.length > 0 ? [{ id: "practice-heading", title: "Упражнения" }] : []),
+  ];
+  return <article id={readingArticleId} className="reading-article space-y-8 md:space-y-12">
     <div className="flex flex-wrap items-center justify-between gap-x-6">
       <Breadcrumbs items={[
         { label: "Литература", href: "/literatura" },
@@ -44,7 +53,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
       eyebrow={work.genre ? <>Произведение · <span className="text-ink">{work.genre}</span></> : "Произведение"}>
       {work.author && <p><Link href={`/avtori/${encodeURIComponent(work.author.slug)}`} prefetch={true} className="inline-flex min-h-11 items-center text-body-lg text-primary underline underline-offset-4">{work.author.name}</Link></p>}
     </DetailHeader>
-    <div className="learning-reveal space-y-12">
+    <ReadingLayout articleId={readingArticleId} chapters={chapters}>
       {work.summary?.trim() && <section aria-labelledby="nakratko" className="space-y-4"><h2 id="nakratko">Накратко</h2><StudyText text={work.summary} /></section>}
       {lists.length > 0 && <div className={lists.length > 1 ? "grid gap-8 lg:grid-cols-2" : ""}>
         {lists.map(({ id, title, items }) => <section key={id} aria-labelledby={id} className="min-w-0 space-y-4 rounded-lg bg-surface-soft p-4 md:p-6">
@@ -61,6 +70,6 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
           <StartPracticeButton topicId={topic.id} label={`Упражни „${topic.title}“`} variant="secondary" />
         </li>)}</ul>
       </section>}
-    </div>
+    </ReadingLayout>
   </article>;
 }
