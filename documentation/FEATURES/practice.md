@@ -67,6 +67,8 @@ check mark advance. The steps are distinct parts of one change, not a staggered 
 
 Position saves are queued so each one names the position the previous save stored; quick
 back-and-forth navigation no longer produces conflicting saves that left a stale position.
+Sending an answer and finishing wait for the queued position saves first, so by the time
+feedback or the summary appears, the position is stored and a refresh restores it.
 
 ## Which topics appear
 
