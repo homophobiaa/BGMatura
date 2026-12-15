@@ -122,7 +122,7 @@ test("the history page needs sign-in, shows an honest empty state and never open
   try {
     await context.addCookies(student.cookies);
     await page.goto("/");
-    await openMenuIfCollapsed(page);
+    await openAccountControls(page);
     await page.getByRole("link", { name: "Моята история" }).first().click();
     await expect(page).toHaveURL(/\/istoriya$/);
     await expect(page.getByRole("heading", { name: "Моята история", level: 1 })).toBeVisible();
