@@ -93,6 +93,18 @@ test("the authors index lists published authors and focuses the opened author pa
   await expect(page).toHaveURL(/\/avtori$/);
 });
 
+test("the author map links each published author to their published works", async ({ page }) => {
+  await page.goto("/avtori");
+  await page.getByRole("navigation", { name: "Изглед" }).getByRole("link", { name: "Карта на произведенията" }).click();
+  await expect(page).toHaveURL(/izgled=karta/);
+  await expect(page.getByRole("link", { name: "Карта на произведенията" })).toHaveAttribute("aria-current", "page");
+  const works = page.getByRole("list", { name: `Произведения: Тестов автор ${suffix}` });
+  await expect(works.getByRole("link", { name: title, exact: true })).toBeVisible();
+  await expect(works.getByText("Скрито произведение", { exact: true })).toHaveCount(0);
+  await works.getByRole("link", { name: title, exact: true }).click();
+  await expect(page.getByRole("heading", { name: title, level: 1 })).toBeVisible();
+});
+
 test("language hierarchy leads to safe, readable lesson blocks", async ({ page }) => {
   await page.goto("/balgarski-ezik");
   await expect(page.getByText(`Тестова тема ${suffix}`, { exact: true })).toBeVisible();
