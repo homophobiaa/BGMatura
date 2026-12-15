@@ -68,6 +68,19 @@
   .learning-reveal > :nth-child(3) { animation-delay: calc(var(--stagger-base) * 3); }
 }
 
+/* ---------- Catalog items: skip rendering what is far off screen (#143) ---------- */
+
+/* Catalogs list dozens of cards, each with a scroll-driven reveal and hover styles. Measured on /literatura with a
+   4x CPU slowdown, setting them all up at load blocked the main thread for about a second. With
+   content-visibility: auto the browser lays out and paints a card only as it nears the viewport; `auto` in the
+   intrinsic size remembers the real height once rendered, so scrolling back does not shift. The clip margin keeps
+   the hover lift, the coral top rule and focus rings visible past the item's edge despite paint containment. */
+.learning-scroll-reveal {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 15rem;
+  overflow-clip-margin: 0.75rem;
+}
+
 /* ---------- Catalog cards: a short scrubbed reveal as each card enters the viewport ---------- */
 
 @keyframes learning-card-enter {
