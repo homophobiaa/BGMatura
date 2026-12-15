@@ -7,7 +7,7 @@ import { Feedback } from "@/components/ui/feedback";
 import { StudentAuthControl } from "@/features/account/components/student-auth-control";
 import { safeReturnPath } from "@/features/account/return-path";
 import { getSignedInUser } from "@/features/admin/server/authorization";
-import { hasAdminConfiguration } from "@/features/admin/server/environment";
+import { hasAdminConfiguration, isGoogleSignInConfigured } from "@/features/admin/server/environment";
 
 export const metadata: Metadata = {
   title: "Вход и регистрация — BG Matura",
@@ -41,7 +41,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
             <StudentAuthControl mode="logout" returnTo="/" />
           </div>
         </section>
-      ) : configured ? (
+      ) : configured && isGoogleSignInConfigured() ? (
         <StudentAuthControl mode="login" returnTo={returnTo} />
       ) : (
         <Feedback>Входът още не е настроен. Опитай по-късно. Можеш да учиш и да се упражняваш и без профил.</Feedback>

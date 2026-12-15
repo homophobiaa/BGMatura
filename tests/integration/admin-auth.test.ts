@@ -54,9 +54,10 @@ describe("real database sessions and production admin authorization", () => {
     expect(await database.session.findUnique({ where: { id: admin.session.id } })).toBeNull();
     await expect(requireAdmin(admin.headers)).rejects.toBeInstanceOf(AdminAuthorizationError);
   });
-  it("offers Google only, validates verified allowlisted profiles before provisioning, and disables password signup", async () => {
+  it("validates verified Google profiles before provisioning and disables password sign-up", async () => {
     const auth = createAdminAuth(database, getAdminEnvironment());
     const google = auth.options.socialProviders.google;
+    if (!google) throw new Error("The test environment configures Google sign-in.");
     const profile = { aud: "test", azp: "test", email: "ADMIN@example.test", email_verified: true, exp: 9999999999, iat: 0, family_name: "Editor", given_name: "Test", iss: "https://accounts.google.com", name: "Test Editor", picture: "https://example.test/photo", sub: "test-google-subject" };
     expect(google.mapProfileToUser(profile)).toEqual({ name: "Test Editor" });
     expect(() => google.mapProfileToUser({ ...profile, email_verified: false })).toThrow();

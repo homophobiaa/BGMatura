@@ -10,7 +10,7 @@ export const adminTestEnvironment = {
   BETTER_AUTH_URL: "http://127.0.0.1:3102",
   GOOGLE_CLIENT_ID: "test-client.apps.googleusercontent.com",
   GOOGLE_CLIENT_SECRET: "test-only-not-a-google-credential",
-  ADMIN_EMAILS: "admin@example.test,desktop-chromium@example.test,mobile-chromium@example.test,tablet-chromium@example.test," +
+  ADMIN_EMAILS: "admin@example.test,password-admin@example.test,password-desktop-chromium@example.test,password-mobile-chromium@example.test,password-tablet-chromium@example.test,desktop-chromium@example.test,mobile-chromium@example.test,tablet-chromium@example.test," +
     "editor-desktop-chromium@example.test,editor-mobile-chromium@example.test,editor-tablet-chromium@example.test," +
     "questions-desktop-chromium@example.test,questions-mobile-chromium@example.test,questions-tablet-chromium@example.test," +
     "exams-desktop-chromium@example.test,exams-mobile-chromium@example.test,exams-tablet-chromium@example.test",

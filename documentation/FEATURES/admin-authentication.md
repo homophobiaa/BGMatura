@@ -20,7 +20,7 @@
 | **Better Auth** (open source library) | Runs inside our Next.js app; first-class Prisma/PostgreSQL adapter; database sessions; Google/GitHub sign-in built in; actively developed. The Auth.js maintainers now point new projects to it. | Younger than Auth.js; fewer older tutorials. | **Selected** |
 | Auth.js (NextAuth) | Well known, many examples. | Now maintained by the Better Auth team, which recommends Better Auth for new projects ([announcement](https://www.better-auth.com/blog/authjs-joins-better-auth)). | Not selected |
 | Hosted service (Clerk, Auth0, Supabase Auth) | Little code, polished UI. | Extra external dependency and account; possible ongoing cost; admin identities stored with a third party. Too much for a few admins. | Not selected |
-| Own email + password | No external provider. | We would store password hashes and build reset, rate limiting, and lockout ourselves. Most security risk for the least benefit. | Not selected |
+| Own email + password | No external provider. | We would store password hashes and build reset, rate limiting, and lockout ourselves. | Not selected as a general sign-in; Better Auth's email-and-password support is used for administrators only (see below). |
 
 ### Sign-in method
 
@@ -28,7 +28,7 @@
 | --- | --- |
 | **Google OAuth** | **Selected** (decided by the project owner on 2026-10-27). Everyone has a Google account, we store no passwords, and we need no email service. Google's own two-step verification protects the account. |
 | GitHub OAuth | Can be added later as a second Better Auth provider if needed. |
-| Email + password | Rejected, see above. |
+| Email + password | **Administrators only**, added 2026-12-15 at the project owner's request: the admin panel must be usable before and without Google credentials. No sign-up, no reset by email, passwords created by an operator command. See [Administrator passwords](#administrator-passwords). Students still sign in only with Google. |
 
 ## Who is allowed
 
@@ -83,8 +83,10 @@ Names only. Real values live in the hosting provider's secret settings and a loc
 | --- | --- |
 | `BETTER_AUTH_SECRET` | Random secret (at least 32 characters) for signing cookies and tokens. Different per environment. |
 | `BETTER_AUTH_URL` | Public base URL of the app, e.g. `http://localhost:3000` locally. |
-| `GOOGLE_CLIENT_ID` | Google OAuth client ID. |
-| `GOOGLE_CLIENT_SECRET` | Google OAuth client secret. |
+| `GOOGLE_CLIENT_ID` | Google OAuth client ID. Optional: without both Google values there is no Google button and student sign-in is off. |
+| `GOOGLE_CLIENT_SECRET` | Google OAuth client secret. Optional, as above. |
+| `CLIENT_IP_HEADER` | Header that holds the real client IP for rate limiting. Default `x-forwarded-for`. Must be a header the host's proxy sets or overwrites (for example `x-real-ip`, `cf-connecting-ip`, or `x-forwarded-for` on hosts that overwrite it). |
+| `TRUSTED_PROXIES` | Optional comma-separated proxy IPs/CIDRs to skip when the header is an appended `x-forwarded-for` list. |
 | `ADMIN_EMAILS` | Comma-separated Google account emails allowed to administer the site. |
 
 These names are in `.env.example`. Authentication initializes lazily on admin
@@ -92,29 +94,49 @@ requests; `src/features/admin/server/environment.ts` validates its configuration
 without exposing supplied values. Public builds/pages need no Google credentials.
 Apply `npm run db:deploy` before signing in to create the four sign-in tables: `AuthUser`, `AuthSession`, `AuthAccount`, and `AuthVerification` (renamed from `Admin*` in #194; existing rows and sessions are kept).
 
-## Local editor sign-in (development only, #228)
+## Administrator passwords
 
-Until Google credentials exist (#203) the admin panel could not be opened locally. `npm run setup:local` adds
-local-only values to `.env.local` (placeholder Google values, a random secret, `ADMIN_EMAILS=editor@bgmatura.local`,
-`LOCAL_EDITOR_SIGN_IN=1`, `LOCAL_EDITOR_EMAIL=editor@bgmatura.local`) and the admin sign-in page then shows
-**Влез като локален редактор**.
+Administrators can sign in with an email and password as well as with Google. It exists so the admin panel works
+before and without Google credentials (#203), and it is deliberately narrow.
 
-- **Where:** `src/features/admin/server/local-sign-in.ts` (conditions and session minting),
-  `src/app/api/dev/editor-sign-in/route.ts` (POST only), the button in `src/app/admin/sign-in/page.tsx`.
-- **When it works:** only if `NODE_ENV` is `development` (every `next build`/`next start` is `production`), the flag is
-  exactly `1`, the email is on `ADMIN_EMAILS`, and both the request URL and the `Host` header are loopback. The
-  `Origin` must match. Otherwise the route answers 404 (403 for a foreign origin) and the button is not rendered.
-- **What it does:** mints a real Better Auth session (Better Auth's test helpers, the same as the browser tests) for
-  that email, signed with the app's secret. The role still comes only from `ADMIN_EMAILS`, as for Google sign-in.
-- Unit tests: `local-sign-in.test.ts` (production, test mode, flag, allowlist and host refusals).
+- **No sign-up.** `disableSignUp` is on. The only way to get a password is the operator command
+  `npm run admin:password -- <email>` (`scripts/admin-password.ts`, logic in `src/features/admin/password-accounts.ts`),
+  which refuses any email that is not on `ADMIN_EMAILS`. It generates a random 24-character password (about 144 bits),
+  prints it once, stores only Better Auth's scrypt hash, and ends that administrator's existing sessions.
+  `--revoke` removes the password and ends their sessions. There is no reset by email.
+- **Allowlist, three times.** The command checks `ADMIN_EMAILS`; the account-create hook in `auth.ts` refuses a
+  credential account for anyone not on it, whatever path tries; and the session-create hook refuses a password
+  sign-in for an email that is not, or no longer, on it. That last check runs after Better Auth has validated the
+  input and the password, so unusual input (for example an over-long password) gets the same answer for every email.
+  Admin access itself is still decided on every request.
+- **Nothing leaks.** A wrong password, an unknown email and a non-administrator all get the same 401 and the same
+  hashing work, so neither the response nor its timing tells whether an address exists or is an administrator.
+- **Attempt limit.** `/sign-in/email` allows 5 attempts per 5 minutes per client IP, counted in the database and shared
+  by all server instances. The client IP is read only from `CLIENT_IP_HEADER`. Set it to a header the host's proxy
+  controls: on a server reachable directly, a client could otherwise send its own `x-forwarded-for` and dodge the
+  limit. If the header is missing, or is an appended `x-forwarded-for` list without `TRUSTED_PROXIES`, Better Auth
+  cannot resolve an IP and puts every such request into one shared bucket: then anyone could block all password
+  sign-ins with 5 requests every 5 minutes. Check the header on the real host before launch (#148). Even without
+  the limit, guessing a generated password online is not feasible.
+- **Google after a password:** account linking is off, so an administrator whose user was created by
+  `admin:password` cannot later also sign in with Google under the same email (Better Auth answers "account not
+  linked"). Use one method per administrator.
+- **The command prints the password once to the terminal;** don't run it where output is logged (for example CI).
+- **Sessions** are the same as for Google: database sessions, signed HttpOnly SameSite=Lax cookies (Secure on HTTPS),
+  12 hours.
+- **Locally**, `npm run setup:local` gives `editor@bgmatura.local` a password once and writes it to the gitignored
+  `.local/editor-sign-in.txt`. (This replaced the development-only "local editor" shortcut from #228.)
+- **Tests:** `tests/integration/admin-passwords.test.ts` (allowlist, hashing, identical failures, demotion, the
+  account hook, disabled sign-up and reset, the attempt limit, the forged-header case, session ending on reset and
+  revoke, no Google without credentials) and `tests/browser/admin-password.spec.ts` (the form on a production build).
 
 ## Implementation and verification
 
-- `/admin/sign-in` has the labeled Google control; `/admin` checks the session and
+- `/admin/sign-in` has the email and password form, and the Google control when Google is configured; `/admin` checks the session and
   offers sign-out. `/api/auth/[...all]` delegates to Better Auth. The Google provider
   requires a verified profile; the user-create hook checks again.
-  The account-create hook permits Google only. Password authentication and account
-  linking are disabled. No test plugin exists in the production auth factory.
+  The account-create hook permits Google accounts and administrators' password accounts only. Account linking is
+  disabled. No test plugin exists in the production auth factory.
 - `src/features/admin/server/authorization.ts` reloads the database session with
   cookie caching disabled and rechecks the current allowlist on every request.
   Editorial services call it themselves, including direct internal calls. Mutations

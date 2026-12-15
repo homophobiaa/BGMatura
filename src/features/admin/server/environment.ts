@@ -1,7 +1,8 @@
 import "server-only";
 import { z } from "zod";
 
-const requiredNames = ["BETTER_AUTH_SECRET", "BETTER_AUTH_URL", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "ADMIN_EMAILS"] as const;
+// Google credentials are optional: without them administrators sign in with a password and student sign-in is off.
+const requiredNames = ["BETTER_AUTH_SECRET", "BETTER_AUTH_URL", "ADMIN_EMAILS"] as const;
 
 export class AdminConfigurationError extends Error {
   constructor() { super("Admin authentication is not configured. Check the documented server environment variables."); }
@@ -14,11 +15,18 @@ function isAuthOrigin(value: string) {
     (url.protocol === "https:" || (url.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)));
 }
 
+/** An optional setting where an empty value (as in `.env.example`) means "not set". */
+const optionalSetting = z.string().trim().optional().transform((value) => value === "" ? undefined : value);
+
 const schema = z.object({
   BETTER_AUTH_SECRET: z.string().min(32),
   BETTER_AUTH_URL: z.string().refine(isAuthOrigin),
-  GOOGLE_CLIENT_ID: z.string().trim().min(1),
-  GOOGLE_CLIENT_SECRET: z.string().min(1),
+  GOOGLE_CLIENT_ID: optionalSetting,
+  GOOGLE_CLIENT_SECRET: optionalSetting,
+  // Which request header holds the real client IP for rate limiting, and which proxy addresses to skip in it.
+  // Must name a header the host's proxy sets or overwrites; see documentation/FEATURES/admin-authentication.md.
+  CLIENT_IP_HEADER: optionalSetting.transform((value) => (value ?? "x-forwarded-for").toLowerCase()).pipe(z.string().regex(/^[a-z0-9-]+$/)),
+  TRUSTED_PROXIES: z.string().optional().transform((value) => (value ?? "").split(",").map((entry) => entry.trim()).filter(Boolean)),
   ADMIN_EMAILS: z.string().transform((value) => value.split(",").map((email) => email.trim().toLowerCase()))
     .pipe(z.array(z.email()).min(1)),
 });
@@ -27,6 +35,11 @@ export type AdminEnvironment = z.infer<typeof schema>;
 
 export function hasAdminConfiguration(environment: Record<string, string | undefined> = process.env): boolean {
   return requiredNames.every((name) => Boolean(environment[name]));
+}
+
+/** Google sign-in (students, and optionally administrators) is available only when both credentials are set. */
+export function isGoogleSignInConfigured(environment: { GOOGLE_CLIENT_ID?: string | undefined; GOOGLE_CLIENT_SECRET?: string | undefined; [name: string]: unknown } = process.env): boolean {
+  return Boolean(environment.GOOGLE_CLIENT_ID?.trim() && environment.GOOGLE_CLIENT_SECRET);
 }
 
 export function getAdminEnvironment(environment: Record<string, string | undefined> = process.env): AdminEnvironment {

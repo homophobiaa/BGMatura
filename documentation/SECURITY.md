@@ -8,7 +8,7 @@ feature documents linked below; this page is the map.
 | Area | Protection | Where |
 | --- | --- | --- |
 | Admin access | Every admin page and API authorizes on the server from the `ADMIN_EMAILS` allowlist, on each request; same-origin checks on writes | `src/features/admin/server/authorization.ts`, [admin-authentication.md](FEATURES/admin-authentication.md) |
-| Local editor sign-in | Development only: `next dev`, explicit flag, loopback URL and Host, same origin; 404 otherwise | `src/features/admin/server/local-sign-in.ts` |
+| Administrator passwords | Allowlisted admins only, created by an operator command; no sign-up or email reset; scrypt hashes; identical failures; 5 attempts per 5 minutes per client IP, shared across instances | `src/features/admin/password-accounts.ts`, `src/features/admin/server/auth.ts`, [admin-authentication.md](FEATURES/admin-authentication.md#administrator-passwords) |
 | Attempts and results | Unguessable token in an HttpOnly, path-scoped cookie (Secure on HTTPS); only its SHA-256 digest is stored; origin checks on writes | `src/features/attempts/server/` |
 | Answer keys | Never in an active attempt's response; graded on the server; snapshots preserve completed attempts | `tests/integration/assessment-attempts.test.ts` asserts the private fixtures stay out |
 | Input | Zod validation on every server entry point | feature `server/` modules |
