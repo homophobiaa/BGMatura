@@ -101,8 +101,7 @@ test("a visitor takes a timed exam, keeps answers across a refresh, submits and 
 
   await page.getByRole("button", { name: "Предай матурата" }).click();
   await expect(page.getByRole("region", { name: "Предаване на матурата" })).toBeVisible();
-  await page.getByRole("region", { name: "Предаване на матурата" }).getByRole("button", { name: "Предай матурата" }).click();
-  await page.getByRole("button", { name: "Да, предай матурата" }).click();
+  await page.getByRole("region", { name: "Предаване на матурата" }).getByRole("button", { name: "Предай окончателно" }).click();
 
   await expect(page).toHaveURL(/\/rezultati\/[0-9a-f-]{36}$/);
   await expect(page.getByRole("heading", { level: 1, name: examTitle })).toBeVisible();

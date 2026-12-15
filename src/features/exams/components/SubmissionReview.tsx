@@ -1,7 +1,7 @@
 "use client";
 
 import { LoaderCircle } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Feedback } from "@/components/ui/feedback";
@@ -31,13 +31,13 @@ export interface SubmissionReviewProps {
 }
 
 /**
- * The last screen of an exam: the counts of answered and unanswered questions, a plain statement that
- * submitting is final, and an explicit second step to confirm. It shows a submitting state, never
+ * The last screen of an exam: the counts of answered and unanswered questions and a plain statement that
+ * submitting is final. The student reaches it through its own "Предай матурата" button, so this screen is
+ * the confirmation step: one more click here submits. (An extra "are you sure?" box made it three clicks.) It shows a submitting state, never
  * sends the same request twice, and on a failure keeps the answers and offers to try again. When the
  * attempt is already submitted it shows the way to the result instead of the submit button.
  */
 export function SubmissionReview({ total, unansweredIndexes, status, onConfirm, onGoToQuestion }: SubmissionReviewProps) {
-  const [confirming, setConfirming] = useState(false);
   // Blocks a second request in the moment between a click and the page updating `status`. It is
   // released once the submission has failed or the page is back to reviewing, so a retry works.
   const requestSent = useRef(false);
@@ -135,30 +135,9 @@ export function SubmissionReview({ total, unansweredIndexes, status, onConfirm, 
         </p>
       ) : null}
 
-      {confirming || status.phase !== "reviewing" ? (
-        <div role="group" aria-labelledby="confirm-heading" className="flex flex-col gap-4 rounded-lg border border-border-control p-4">
-          <p
-            id="confirm-heading"
-            tabIndex={-1}
-            ref={(element) => element?.focus()}
-            className="max-w-reading text-title text-ink outline-none"
-          >
-            Сигурен ли си, че искаш да предадеш матурата?
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <Button onClick={confirm} disabled={submitting} aria-busy={submitting}>
-              {submitting ? "Предаване…" : status.phase === "failed" ? "Опитай отново" : "Да, предай матурата"}
-            </Button>
-            <Button variant="secondary" disabled={submitting} onClick={() => setConfirming(false)}>
-              Назад към въпросите
-            </Button>
-          </div>
-        </div>
-      ) : (
-        <Button className="w-fit" onClick={() => setConfirming(true)}>
-          Предай матурата
-        </Button>
-      )}
+      <Button className="w-fit" onClick={confirm} disabled={submitting} aria-busy={submitting}>
+        {submitting ? "Предаване…" : status.phase === "failed" ? "Опитай отново" : "Предай окончателно"}
+      </Button>
     </section>
   );
 }
