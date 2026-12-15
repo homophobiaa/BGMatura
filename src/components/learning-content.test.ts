@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { LearningContent, StudyText } from "./learning-content";
+import { LearningContent, learningContentChapters, StudyText } from "./learning-content";
 
 describe("educational content renderer", () => {
   it("escapes markup in text, attributes, lists, examples, quotes, and link labels", () => {
@@ -34,5 +34,20 @@ describe("educational content renderer", () => {
     expect(html).toContain("Материалът временно не е достъпен.");
     expect(html).not.toContain("javascript:");
     expect(html).not.toContain("<img");
+  });
+
+  it("gives level-2 headings the ids its chapters link to", () => {
+    const content = { version: 1, blocks: [
+      { type: "heading", level: 2, text: "Правило" },
+      { type: "paragraph", content: [{ type: "text", text: "Текст" }] },
+      { type: "heading", level: 3, text: "Подробност" },
+      { type: "heading", level: 2, text: "Изключения" },
+    ] };
+    expect(learningContentChapters(content, "razdel-")).toEqual([{ id: "razdel-0", title: "Правило" }, { id: "razdel-3", title: "Изключения" }]);
+    const html = renderToStaticMarkup(createElement(LearningContent, { content, headingIdPrefix: "razdel-" }));
+    expect(html).toContain('<h2 id="razdel-0">');
+    expect(html).toContain('<h2 id="razdel-3">');
+    expect(renderToStaticMarkup(createElement(LearningContent, { content }))).not.toContain("id=");
+    expect(learningContentChapters({ version: 2 }, "razdel-")).toEqual([]);
   });
 });

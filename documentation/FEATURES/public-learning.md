@@ -102,6 +102,37 @@ Verified with Playwright Chromium against a production build: the surface and ti
 pair on catalog → detail and on the back links, focus lands on the heading, reduced motion
 removes the group animation, 0 layout shift, and about 0.7 KB of added route JavaScript.
 
+## Reading pages: progress and kinetic typography (#186)
+
+Lesson and work pages put their body in `ReadingLayout`
+(`src/features/learning/components/reading-layout.tsx`):
+
+- **Table of contents** (`ReadingProgress`): one link per chapter (lesson level-2 headings, whose
+  ids `razdel-<block index>` come from `LearningContent`'s `headingIdPrefix` and
+  `learningContentChapters`; the fixed sections of a work page), plus the practice section. It
+  comes before the text in the DOM, sits in a sticky side column from 1024px, and marks the
+  chapter being read with `aria-current="location"` (a passive, frame-throttled scroll listener).
+  Shown for two or more chapters; it works without JavaScript.
+- **Progress bar**: a 4px bar fixed to the top of the viewport, filled by a CSS scroll-driven
+  animation on the article's view timeline (`contain` range), with a tick where each chapter
+  begins (measured by the script, re-measured on resize). It is decorative (`aria-hidden`) and
+  is not shown without scroll-timeline support or with reduced motion.
+- **Kinetic typography** (`RevealOnApproach`): headings that start below the first screen wipe
+  in top to bottom (`clip-path` and an `sm` rise, `moderate`), which reveals a wrapped heading
+  line by line, and example labels get a highlight that sweeps across them. Each plays once, as
+  the element enters at the bottom edge, so it has finished before the reader gets there. Nothing
+  visible at first paint is touched, jumping to an anchor shows everything at once, and without
+  JavaScript or with reduced motion the finished markup is all there is. No per-letter elements.
+
+The content format has no inline emphasis (only text and links), so the highlight is applied to
+the structural emphasis that exists: example block labels. Inline emphasis would be a content
+format change (version 2) and an editorial decision.
+
+Verified with Playwright Chromium on a production build (390×420 viewport so content starts
+below the fold): pending elements clear as they enter, the bar fills 0→1 across the article, the
+current chapter follows the scroll, CLS 0, and frame times median 16.6ms / max 18.6ms without
+CPU throttling (headless). All learning client components share one 4.0 KB gzip chunk.
+
 ## Metadata and recovery
 
 Learning pages generate Bulgarian titles/descriptions from published data only.
