@@ -44,7 +44,7 @@ Practice and exams use a shared question bank and grading foundation. Objective 
 | Forms | React Hook Form where appropriate |
 | Server behavior | Server Components, Server Actions, and Route Handlers |
 
-One full-stack application owns the public experience and administration. Database access, authorization, and authoritative grading stay on the server. Managed hosting is selected as Vercel plus Neon PostgreSQL; see [HOSTING.md](documentation/HOSTING.md) for environment isolation, connection needs, cost assumptions, and release responsibility. No hosted resources have been provisioned by this decision. See [admin authentication](documentation/FEATURES/admin-authentication.md) for Google setup and initial provisioning, and [editorial operations](documentation/FEATURES/editorial-operations.md) for server contracts and publication rules.
+One full-stack application owns the public experience and administration. Database access, authorization, and authoritative grading stay on the server. Managed hosting is selected as Vercel plus Neon PostgreSQL; see [HOSTING.md](documentation/HOSTING.md) for environment isolation, connection needs, cost assumptions, and release responsibility. No hosted resources have been provisioned by this decision. See [admin authentication](documentation/FEATURES/admin-authentication.md) for Google setup and initial provisioning, [editorial operations](documentation/FEATURES/editorial-operations.md) for server contracts and publication rules, and [admin editors](documentation/FEATURES/admin-editors.md) for the editor pages at `/admin`, and [practice](documentation/FEATURES/practice.md) for the student practice pages at `/testove`.
 
 ## Repository organization
 
@@ -179,6 +179,7 @@ npm run db:status
 | `npm run db:status` | Inspect migration status. |
 | `npm run db:stop` | Stop only the project-local development cluster; retain its data. |
 | `npm run db:reset` | Destructively reset only the generated project-local development database; never a shell/hosted URL. |
+| `npm run db:seed:demo` | Add demo records (author, work, topics, lesson, four questions) to the local development database as drafts. Add `-- --publish` to publish them for public pages and practice. Every record is labelled `[ДЕМО]`, slugs start with `demo-`, and rerunning never duplicates or overwrites anything. Never use it for real content. Code: `prisma/demo-content.ts`. |
 | `npm run db:test:start` / `npm run db:test:stop` | Start/stop the separate local test cluster. |
 
 To verify persistence and the browser foundation:

@@ -1,32 +1,36 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
-import { redirect } from "next/navigation";
+import Link from "next/link";
+import { learningKinds } from "@/features/learning/kinds";
+import { learningKindLabels, learningListPath } from "@/features/admin/learning-kind-labels";
 import { Feedback } from "@/components/ui/feedback";
 import { AdminAuthControl } from "@/features/admin/components/auth-controls";
-import { AdminAuthorizationError, getSignedInUser, requireAdmin } from "@/features/admin/server/authorization";
-import { AdminConfigurationError } from "@/features/admin/server/environment";
+import { EditorialShell } from "@/features/admin/components/editorial-shell";
+import { readAdminPageAccess } from "@/features/admin/server/page-authorization";
 
 export const metadata: Metadata = { title: "Администрация — BG Matura", robots: { index: false, follow: false } };
 
 export default async function AdminPage() {
-  const requestHeaders = new Headers(await headers());
-
-  try { await requireAdmin(requestHeaders); }
-  catch (error) {
-    if (error instanceof AdminConfigurationError) redirect("/admin/sign-in");
-    if (!(error instanceof AdminAuthorizationError)) throw error;
-
+  const access = await readAdminPageAccess();
+  if (access.access === "denied") {
     // Someone who is signed in but is not an editor sees why, instead of being sent round to the sign-in page.
-    const user = await getSignedInUser(requestHeaders);
-    if (user === null) redirect("/admin/sign-in");
     return <section className="max-w-reading space-y-6"><h1>Администрация</h1>
       <Feedback tone="error">Нямаш достъп до администрацията. Тази част е само за одобрени редактори.</Feedback>
-      <p>Влязъл си като {user.name}. Учебните материали и упражненията не изискват вход.</p>
+      <p>Влязъл си като {access.user.name}. Учебните материали и упражненията не изискват вход.</p>
       <AdminAuthControl mode="logout" />
     </section>;
   }
-  return <section className="max-w-reading space-y-6"><h1>Администрация</h1>
-    <p>Редакторският достъп е потвърден. Формулярите за съдържание се разработват отделно.</p>
-    <AdminAuthControl mode="logout" />
-  </section>;
+  return <EditorialShell admin={access.admin}><section className="space-y-6">
+    <h1>Администрация</h1>
+    <p className="max-w-reading">Избери вид съдържание. Новите записи се създават като чернови и се виждат на сайта едва след публикуване.</p>
+    <ul aria-label="Съдържание" className="grid gap-4 md:grid-cols-2">
+      {learningKinds.map((kind) => <li key={kind} className="rounded-lg bg-surface-card p-4 md:p-6">
+        <h2 className="text-title"><Link href={learningListPath(kind)} className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">{learningKindLabels[kind].plural}</Link></h2>
+        <p>{learningKindLabels[kind].description}</p>
+      </li>)}
+      <li className="rounded-lg bg-surface-card p-4 md:p-6">
+        <h2 className="text-title"><Link href="/admin/questions" className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">Въпроси</Link></h2>
+        <p>Банка с въпроси за упражнения и пробни матури.</p>
+      </li>
+    </ul>
+  </section></EditorialShell>;
 }
