@@ -41,7 +41,7 @@ Reading width is at most 70ch, with long-word wrapping and Bulgarian typography.
 | `/`, `/uchi` | Bulgarian preparation choices and learning hub |
 | `/literatura` | Published works, URL-backed title/author search and author/genre facets |
 | `/literatura/[slug]` | Author, genre, summary, themes, applicable characters, ideas, interpretation |
-| `/avtori` | Published authors grouped by first letter, with a context preview and published-work count |
+| `/avtori` | Published authors grouped by first letter, with a context preview and published-work count; `?izgled=karta` shows the author–work map |
 | `/avtori/[slug]` | Published author context and available published works |
 | `/balgarski-ezik` | Published language-topic hierarchy and lesson links |
 | `/balgarski-ezik/[slug]` | Validated lesson blocks with topic/return links |
@@ -132,6 +132,23 @@ Verified with Playwright Chromium on a production build (390×420 viewport so co
 below the fold): pending elements clear as they enter, the bar fills 0→1 across the article, the
 current chapter follows the scroll, CLS 0, and frame times median 16.6ms / max 18.6ms without
 CPU throttling (headless). All learning client components share one 4.0 KB gzip chunk.
+
+## Author–work map (#185, partial)
+
+`/avtori?izgled=karta` (`AuthorWorkMap` in `src/features/literature/components/`, data from
+`listAuthorWorkConnections`) shows each published author as a node with curves to their
+published works. The markup is an ordered list of authors, each with a labelled list of work
+links, so keyboard and screen reader users get the same information; the curves are
+decorative SVG whose paths are computed on the server from fixed-height work nodes
+(`connectionPath`). On screens from 640px the curves draw with the scroll (a `clip-path` scrub
+on the row's view timeline) and the work nodes follow; phones get an indented list with a
+branch line. With reduced motion or without support the finished drawing is shown. It is pure
+CSS: no added JavaScript, and each row animates independently, so many authors stay cheap.
+
+**Open editorial decision.** The schema has no literary period or date fields for authors or
+works, so the period timeline from #185 is not built and the map is ordered alphabetically,
+which the page says. Adding periods (for example a reviewed `period` on authors, or birth and
+death years) is a content-model decision for editors before any timeline can be drawn.
 
 ## Metadata and recovery
 

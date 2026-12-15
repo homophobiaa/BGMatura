@@ -192,3 +192,32 @@
     transition: none;
   }
 }
+
+/* ---------- Author–work map on /avtori?izgled=karta (#185) ---------- */
+
+/* Each author's connecting curves draw from the author towards the works as the row scrolls
+   into view, and the work nodes follow. A scrub on decorative lines and not-yet-read labels;
+   the static map (no support, reduced motion) is the finished drawing. */
+@keyframes author-map-draw {
+  from { clip-path: inset(0 100% 0 0); }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .author-map-row {
+      view-timeline-name: --author-map-row;
+    }
+
+    .author-map-lines {
+      animation: author-map-draw linear both;
+      animation-timeline: --author-map-row;
+      animation-range: entry 10% cover 40%;
+    }
+
+    .author-map-works > li {
+      animation: learning-card-enter linear both;
+      animation-timeline: --author-map-row;
+      animation-range: entry 30% cover 45%;
+    }
+  }
+}

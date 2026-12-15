@@ -7,7 +7,8 @@ import { countPhrase, groupByInitial } from "@/features/learning/catalog-text";
 import { CatalogIntro } from "@/features/learning/components/catalog-intro";
 import { LearningCard } from "@/features/learning/components/learning-card";
 import { learningPageMetadata } from "@/features/learning/server/page-metadata";
-import { listPublishedAuthors } from "@/features/literature/server/authors";
+import { AuthorWorkMap } from "@/features/literature/components/author-work-map";
+import { listAuthorWorkConnections, listPublishedAuthors } from "@/features/literature/server/authors";
 
 export function generateMetadata() {
   return learningPageMetadata("Автори", "Българските автори от учебната програма: контекст и произведения за подготовка за ДЗИ по БЕЛ.", "/avtori");
@@ -18,8 +19,29 @@ function letterAnchor(initial: string) {
   return `bukva-${encodeURIComponent(initial).replaceAll("%", "")}`;
 }
 
-export default async function AuthorsPage() {
+/** The index has two views of the same published authors: cards (default) and the author–work map. */
+type AuthorsView = "cards" | "map";
+
+function readView(value: string | string[] | undefined): AuthorsView {
+  return value === "karta" ? "map" : "cards";
+}
+
+function ViewSwitch({ view }: { view: AuthorsView }) {
+  const options = [
+    { view: "cards", href: "/avtori", label: "По азбучен ред" },
+    { view: "map", href: "/avtori?izgled=karta", label: "Карта на произведенията" },
+  ] as const;
+  return <nav aria-label="Изглед" className="inline-flex flex-wrap gap-1 rounded-lg bg-surface-soft p-1">
+    {options.map((option) => <Link key={option.view} href={option.href} aria-current={option.view === view ? "page" : undefined}
+      className={`inline-flex min-h-11 items-center rounded-md px-4 text-label ${option.view === view ? "bg-canvas text-ink shadow-[inset_0_0_0_1px_var(--border-control)]" : "text-primary underline underline-offset-4 hover:bg-surface-card"}`}>
+      {option.label}
+    </Link>)}
+  </nav>;
+}
+
+export default async function AuthorsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await connection();
+  const view = readView((await searchParams).izgled);
   const authors = await listPublishedAuthors();
   const groups = groupByInitial(authors, (author) => author.name);
   const workCount = authors.reduce((sum, author) => sum + author.publishedWorkCount, 0);
@@ -39,7 +61,16 @@ export default async function AuthorsPage() {
         <Feedback>Все още няма публикувани автори. Подготвяме проверени учебни материали.</Feedback>
         <Link href="/uchi" className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">Към учебните материали</Link>
       </div>
+      : view === "map" ? <section aria-labelledby="author-map-heading" className="space-y-8">
+        <ViewSwitch view={view} />
+        <div className="max-w-reading space-y-2">
+          <h2 id="author-map-heading">Автори и произведения</h2>
+          <p>Всяка линия свързва автор с негово публикувано произведение. Авторите са подредени по азбучен ред.</p>
+        </div>
+        <AuthorWorkMap authors={await listAuthorWorkConnections()} />
+      </section>
       : <>
+        <ViewSwitch view={view} />
         {groups.length > 1 && <nav aria-label="Автори по буква">
           <ol className="flex flex-wrap gap-2">{groups.map(({ initial }) => <li key={initial}>
             <a href={`#${letterAnchor(initial)}`} className="inline-flex size-11 items-center justify-center rounded-md border border-border-control bg-canvas text-label text-ink hover:bg-surface-soft">{initial}</a>

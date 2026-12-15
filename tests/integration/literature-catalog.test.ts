@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { expect, it } from "vitest";
 
 import { getLiteratureCatalog, listPublishedAuthorWorks } from "@/features/literature/server/catalog";
-import { findPublishedAuthorBySlug, listPublishedAuthors } from "@/features/literature/server/authors";
+import { findPublishedAuthorBySlug, listAuthorWorkConnections, listPublishedAuthors } from "@/features/literature/server/authors";
 import { withDatabaseFixture } from "./fixtures";
 
 it("searches Bulgarian titles and authors, combines facets, and hides draft relations", async () => {
@@ -47,5 +47,22 @@ it("lists published authors for the index with only published works counted", as
     expect(listed[0]?.contextPreview).toBe("Кратък тестов контекст");
     expect(listed[1]?.contextPreview?.length).toBeLessThanOrEqual(221);
     expect(listed[1]).not.toHaveProperty("context");
+  });
+});
+
+it("connects published authors only to their published works for the author map", async () => {
+  await withDatabaseFixture(async (database) => {
+    const suffix = randomUUID();
+    const author = await database.author.create({ data: { name: `Елин Пелин ${suffix}`, slug: `fixture-${suffix}`, context: "Само тестови данни.", status: "PUBLISHED" } });
+    const hidden = await database.author.create({ data: { name: `Скрит автор ${suffix}`, slug: `fixture-${randomUUID()}` } });
+    const later = await database.work.create({ data: { title: `Ян Бибиян ${suffix}`, slug: `fixture-${randomUUID()}`, authorId: author.id, genre: "Повест", summary: "Само тестови данни", status: "PUBLISHED" } });
+    const earlier = await database.work.create({ data: { title: `Андрешко ${suffix}`, slug: `fixture-${randomUUID()}`, authorId: author.id, genre: "Разказ", summary: "Само тестови данни", status: "PUBLISHED" } });
+    await database.work.create({ data: { title: `Чернова ${suffix}`, slug: `fixture-${randomUUID()}`, authorId: author.id } });
+    await database.work.create({ data: { title: `Скрито ${suffix}`, slug: `fixture-${randomUUID()}`, authorId: hidden.id, genre: "Разказ", summary: "Само тестови данни", status: "PUBLISHED" } });
+    const connections = (await listAuthorWorkConnections(database)).filter((entry) => entry.name.endsWith(suffix));
+    expect(connections).toEqual([{ name: author.name, slug: author.slug, works: [
+      { title: earlier.title, slug: earlier.slug, genre: "Разказ" },
+      { title: later.title, slug: later.slug, genre: "Повест" },
+    ] }]);
   });
 });
