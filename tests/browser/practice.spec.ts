@@ -3,6 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { assertTestDatabaseUrl } from "../../scripts/database-target";
 import { PrismaClient } from "../../src/generated/prisma/client";
+import { seriousAxeViolations } from "./support/axe";
 
 const database = new PrismaClient({ adapter: new PrismaPg({ connectionString: assertTestDatabaseUrl(process.env.DATABASE_URL ?? "") }) });
 const prefix = `browser-practice-${randomUUID()}`;
@@ -76,6 +77,7 @@ test("a visitor practices a topic, gets feedback, resumes after refresh, and see
   await page.getByRole("button", { name: "Провери отговора" }).click();
   await expect(page.getByText("Грешен отговор")).toBeVisible();
   await expect(page.getByText("Тестово обяснение за избора.")).toBeVisible();
+  expect(await seriousAxeViolations(page)).toEqual([]);
 
   // Typed text survives moving away and back.
   await page.getByRole("button", { name: "Напред" }).click();
@@ -107,6 +109,7 @@ test("a visitor practices a topic, gets feedback, resumes after refresh, and see
   await expect(page.getByText("Точки от автоматично оценените въпроси: 2 от 3")).toBeVisible();
   await expect(page.getByText("Писмените отговори не получават точки от системата.")).toBeVisible();
   await expect(page.getByRole("link", { name: `Тестов урок ${prefix}` })).toBeVisible();
+  expect(await seriousAxeViolations(page)).toEqual([]);
 
   // A retry is a new attempt; the earlier summary stays readable.
   await waitForPage(page);

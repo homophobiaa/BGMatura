@@ -2,20 +2,21 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { BookOpen, CircleCheck, CircleMinus, CircleX, Clock, PenLine } from "lucide-react";
+import { BookOpen, CircleCheck, CircleMinus, CircleX, Clock, Lightbulb, ListFilter, PenLine } from "lucide-react";
 
 import type { AttemptQuestionView } from "@/features/attempts/attempt-view";
 import { WrittenSelfReview } from "@/features/questions/components/WrittenSelfReview";
 import { cn } from "@/lib/utils";
 import { formatScore, matchesFilter, outcomeLabels, questionOutcome, type QuestionOutcome, type ReviewFilter } from "../outcome";
 
-const outcomeStyle: Record<QuestionOutcome, { Icon: typeof CircleCheck; className: string }> = {
-  correct: { Icon: CircleCheck, className: "text-success" },
-  partial: { Icon: CircleX, className: "text-warning" },
-  incorrect: { Icon: CircleX, className: "text-error" },
-  unanswered: { Icon: CircleMinus, className: "text-muted" },
-  "self-review": { Icon: PenLine, className: "text-primary" },
-  ungraded: { Icon: Clock, className: "text-muted" },
+/** Icon, text colour, and the coloured start edge of each outcome; the label always says it in words. */
+const outcomeStyle: Record<QuestionOutcome, { Icon: typeof CircleCheck; className: string; edge: string }> = {
+  correct: { Icon: CircleCheck, className: "text-success", edge: "border-s-success" },
+  partial: { Icon: CircleX, className: "text-warning", edge: "border-s-warning" },
+  incorrect: { Icon: CircleX, className: "text-error", edge: "border-s-error" },
+  unanswered: { Icon: CircleMinus, className: "text-muted", edge: "border-s-border-control" },
+  "self-review": { Icon: PenLine, className: "text-primary", edge: "border-s-coral-decorative" },
+  ungraded: { Icon: Clock, className: "text-muted", edge: "border-s-border-control" },
 };
 
 const filters: { value: ReviewFilter; label: string }[] = [
@@ -53,7 +54,7 @@ export function ResultReview({ questions }: { questions: readonly AttemptQuestio
       </div>
 
       {visible.length === 0 ? (
-        <p className="rounded-lg bg-surface-soft p-4 text-muted">Няма задачи в този изглед.</p>
+        <p className="flex items-center gap-3 rounded-lg border border-dashed border-border-control bg-canvas p-4 text-muted"><ListFilter aria-hidden="true" className="size-5 shrink-0" />Няма задачи в този изглед.</p>
       ) : (
         <ol className="space-y-4">
           {visible.map(({ item, index, outcome }) => <ReviewItem key={item.question.id} item={item} index={index} outcome={outcome} />)}
@@ -64,14 +65,17 @@ export function ResultReview({ questions }: { questions: readonly AttemptQuestio
 }
 
 function ReviewItem({ item, index, outcome }: { item: AttemptQuestionView; index: number; outcome: QuestionOutcome }) {
-  const { Icon, className } = outcomeStyle[outcome];
+  const { Icon, className, edge } = outcomeStyle[outcome];
   const { question, answer, evaluation, feedback, related } = item;
   const headingId = `review-${question.id}`;
 
   return (
-    <li aria-labelledby={headingId} className="space-y-4 rounded-lg border border-hairline bg-canvas p-4 md:p-6">
+    <li aria-labelledby={headingId} className={cn("outcome-edge space-y-4 rounded-lg border border-hairline bg-canvas p-4 transition-opacity duration-(--duration-base) ease-standard starting:opacity-0 md:p-6", edge)}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 id={headingId} className="text-title">Задача {index + 1}</h3>
+        <div className="flex items-center gap-3">
+          <span aria-hidden="true" className="number-badge">{index + 1}</span>
+          <h3 id={headingId} className="text-title">Задача {index + 1}</h3>
+        </div>
         <div className="flex flex-wrap items-center gap-3">
           {evaluation?.status === "scored" && (
             <span className="text-caption text-muted">{formatScore(evaluation.earnedPoints)} от {formatScore(evaluation.maximumPoints)} т.</span>
@@ -119,8 +123,8 @@ function ReviewItem({ item, index, outcome }: { item: AttemptQuestionView; index
       )}
 
       {feedback && "explanation" in feedback && feedback.explanation && (
-        <div className="rounded-md bg-surface-soft p-4">
-          <p className="text-label text-ink">Обяснение</p>
+        <div className="space-y-1 rounded-md bg-surface-soft p-4">
+          <p className="inline-flex items-center gap-2 text-label text-ink"><Lightbulb aria-hidden="true" className="size-4 text-primary" />Обяснение</p>
           <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{feedback.explanation}</p>
         </div>
       )}

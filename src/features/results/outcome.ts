@@ -39,3 +39,19 @@ export function matchesFilter(outcome: QuestionOutcome, filter: ReviewFilter): b
 export function formatScore(points: number): string {
   return points.toLocaleString("bg-BG", { maximumFractionDigits: 2 });
 }
+
+/**
+ * How long the attempt took, in whole minutes as „1 ч 12 мин“, for the result's heading. Only a
+ * display: the server's deadline, not this, decides whether answers were on time. Returns null for a
+ * missing or impossible span, so nothing is shown rather than something wrong.
+ */
+export function formatElapsed(startedAt: string, completedAt: string | null): string | null {
+  if (completedAt === null) return null;
+  const milliseconds = Date.parse(completedAt) - Date.parse(startedAt);
+  if (!Number.isFinite(milliseconds) || milliseconds < 0) return null;
+  const totalMinutes = Math.max(1, Math.round(milliseconds / 60_000));
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  if (hours === 0) return `${minutes} мин`;
+  return minutes === 0 ? `${hours} ч` : `${hours} ч ${minutes} мин`;
+}

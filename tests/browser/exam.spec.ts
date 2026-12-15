@@ -3,6 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { assertTestDatabaseUrl } from "../../scripts/database-target";
 import { PrismaClient } from "../../src/generated/prisma/client";
+import { seriousAxeViolations } from "./support/axe";
 
 const database = new PrismaClient({ adapter: new PrismaPg({ connectionString: assertTestDatabaseUrl(process.env.DATABASE_URL ?? "") }) });
 const prefix = `browser-exam-${randomUUID()}`;
@@ -77,6 +78,13 @@ test("a visitor takes a timed exam, keeps answers across a refresh, submits and 
   await expect(page.getByRole("heading", { name: "Задача 1" })).toBeVisible();
   await page.getByText("маса", { exact: true }).click();
   await expect(page.getByText("Всички отговори са запазени")).toBeVisible();
+  expect(await seriousAxeViolations(page)).toEqual([]);
+
+  // The step button under the task leads on, beside the navigator.
+  await page.getByRole("button", { name: "Следваща задача" }).click();
+  await expect(page.getByRole("heading", { name: "Задача 2" })).toBeVisible();
+  await page.getByRole("button", { name: "Предишна задача" }).click();
+  await expect(page.getByRole("heading", { name: "Задача 1" })).toBeVisible();
 
   await page.getByRole("button", { name: /^Въпрос 2,/ }).click();
   await expect(page.getByRole("heading", { name: "Задача 2" })).toBeVisible();
@@ -101,6 +109,7 @@ test("a visitor takes a timed exam, keeps answers across a refresh, submits and 
 
   await page.getByRole("button", { name: "Предай матурата" }).click();
   await expect(page.getByRole("region", { name: "Предаване на матурата" })).toBeVisible();
+  expect(await seriousAxeViolations(page)).toEqual([]);
   await page.getByRole("region", { name: "Предаване на матурата" }).getByRole("button", { name: "Предай окончателно" }).click();
 
   await expect(page).toHaveURL(/\/rezultati\/[0-9a-f-]{36}$/);
@@ -113,6 +122,8 @@ test("a visitor takes a timed exam, keeps answers across a refresh, submits and 
   await expect(page.getByText("Тестови насоки за самооценка.")).toBeVisible();
   await expect(page.getByText("Моят писмен отговор.")).toBeVisible();
   await expect(page.getByText("Тестово обяснение за избора.")).toBeVisible();
+  await expect(page.getByRole("list", { name: "За опита" })).toContainText("3 задачи");
+  expect(await seriousAxeViolations(page)).toEqual([]);
 
   // Filtering the review shows only the written work.
   await page.getByRole("button", { name: /^Писмени/ }).click();

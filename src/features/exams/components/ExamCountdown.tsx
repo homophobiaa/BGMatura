@@ -144,10 +144,14 @@ function CountdownDisplay({ deadline, serverNow, onExpire, onResync }: ExamCount
 
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-      <span className="text-label text-muted">Оставащо време</span>
-      <time dateTime={remainingDuration(remaining)} role="timer" className="text-title text-ink tabular-nums">
-        {formatRemaining(remaining)}
-      </time>
+      {/* The chip only frames the time; in the last minutes its edge turns `warning` beside the words below. */}
+      <span data-state={state} className="timer-chip">
+        <span className={state === "running" ? "text-primary" : "text-warning"}><ClockIcon /></span>
+        <span className="text-label text-muted">Оставащо време</span>
+        <time dateTime={remainingDuration(remaining)} role="timer" className="text-title text-ink tabular-nums">
+          {formatRemaining(remaining)}
+        </time>
+      </span>
       {state === "low" ? (
         <span className="flex items-center gap-1 text-label text-warning">
           <TriangleAlertIcon />

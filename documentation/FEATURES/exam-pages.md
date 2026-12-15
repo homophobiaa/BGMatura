@@ -63,8 +63,10 @@ the exam, and one this browser cannot reach explains where results are kept (thi
 
 - **Summary** (`result-summary.tsx`): points only from automatically checked tasks, out of their maximum, and the
   count of every outcome: correct, wrong or partly correct, unanswered, self-review, without automatic grading.
-  Written work never gets a number. A plain note says the result is not an official grade. The bars grow once
-  on first view (`@starting-style`, `moderate`/`base`); with reduced motion they are simply there.
+  Written work never gets a number. A plain note says the result is not an official grade. The points sit in the
+  middle of a `ProgressRing` whose arc fills once within `base`; each outcome is a tile with an icon, a count and a
+  label. The heading band also shows when the attempt was handed in, how long it took (`formatElapsed` in
+  `outcome.ts`, a display only) and how many tasks it had. Visual notes: [student-flow-surfaces.md](student-flow-surfaces.md).
 - **Review** (`result-review.tsx`): every task from the attempt's snapshot (later edits to a question do not change
   it), with the student's answer, the correct answer or accepted answers, points, the explanation, and for written
   work the self-review panel with the reference guidance and rubric. Filters: all, mistakes, unanswered, written.

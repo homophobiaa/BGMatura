@@ -5,6 +5,8 @@
 @import "./practice-feedback-motion.css";
 /* Hero panels, card feedback, and entrances shared by the public pages (#230). */
 @import "./public-surfaces.css";
+/* Panels, rings, the timer chip, and navigator feedback of the exam, practice, and result flows (#245). */
+@import "./assessment-surfaces.css";
 
 :root {
   --canvas: #faf9f5;

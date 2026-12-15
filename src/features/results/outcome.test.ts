@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { AttemptQuestionView } from "@/features/attempts/attempt-view";
-import { matchesFilter, questionOutcome } from "./outcome";
+import { formatElapsed, matchesFilter, questionOutcome } from "./outcome";
 
 const base = {
   question: { id: "00000000-0000-4000-8000-000000000001", type: "short-response" as const, prompt: "?" },
@@ -25,5 +25,25 @@ describe("question outcome", () => {
     expect(matchesFilter("unanswered", "unanswered")).toBe(true);
     expect(matchesFilter("ungraded", "written")).toBe(true);
     expect(matchesFilter("correct", "all")).toBe(true);
+  });
+});
+
+describe("elapsed time", () => {
+  const start = "2026-05-20T07:00:00.000Z";
+
+  it("writes hours and minutes the way the exam timer reads", () => {
+    expect(formatElapsed(start, "2026-05-20T07:12:20.000Z")).toBe("12 мин");
+    expect(formatElapsed(start, "2026-05-20T08:00:00.000Z")).toBe("1 ч");
+    expect(formatElapsed(start, "2026-05-20T09:35:00.000Z")).toBe("2 ч 35 мин");
+  });
+
+  it("shows at least a minute for a very short attempt", () => {
+    expect(formatElapsed(start, "2026-05-20T07:00:05.000Z")).toBe("1 мин");
+  });
+
+  it("shows nothing when the span is missing or impossible", () => {
+    expect(formatElapsed(start, null)).toBeNull();
+    expect(formatElapsed(start, "2026-05-20T06:59:00.000Z")).toBeNull();
+    expect(formatElapsed("not a date", "2026-05-20T07:10:00.000Z")).toBeNull();
   });
 });

@@ -1,6 +1,6 @@
 "use client";
 
-import { Clock } from "lucide-react";
+import { Clock, Lightbulb } from "lucide-react";
 import { MultipleChoiceAnswer } from "@/features/questions/components/MultipleChoiceAnswer";
 import { WrittenSelfReview } from "@/features/questions/components/WrittenSelfReview";
 import { CircleCheckIcon, CircleXIcon } from "@/features/questions/components/feedback-icons";
@@ -37,11 +37,13 @@ export function AnsweredQuestion({ item }: { item: AttemptQuestionView }) {
       {feedback.acceptedAnswers.join("; ")}
     </p>}
     {feedback.explanation.trim() && <div data-feedback-explanation="" className="space-y-2 rounded-lg bg-surface-soft p-4">
-      <p className="text-label">Обяснение</p>
+      <p className="inline-flex items-center gap-2 text-label"><Lightbulb aria-hidden="true" className="size-4 text-primary" />Обяснение</p>
       <p className="whitespace-pre-wrap">{feedback.explanation}</p>
     </div>}
   </div>;
 }
+
+const outcomePill = "flex w-fit items-center gap-2 rounded-pill border border-hairline bg-canvas px-3 py-1.5 text-label";
 
 /** Text and icon, never color alone. Points are shown only for server-scored answers. */
 export function OutcomeLine({ item }: { item: AttemptQuestionView }) {
@@ -49,7 +51,7 @@ export function OutcomeLine({ item }: { item: AttemptQuestionView }) {
   const label = outcomeLabels[outcome];
   const evaluation = item.evaluation;
   const points = evaluation?.status === "scored" ? ` · ${formatPoints(evaluation.earnedPoints)} от ${formatPoints(evaluation.maximumPoints)} т.` : "";
-  if (outcome === "correct") return <p data-feedback-marker="" className="flex items-center gap-2 text-label text-success"><CircleCheckIcon />{label}{points}</p>;
-  if (outcome === "incorrect") return <p data-feedback-marker="" className="flex items-center gap-2 text-label text-error"><CircleXIcon />{label}{points}</p>;
-  return <p data-feedback-marker="" className="flex items-center gap-2 text-label text-muted"><Clock aria-hidden="true" className="size-5" />{label}</p>;
+  if (outcome === "correct") return <p data-feedback-marker="" className={`${outcomePill} text-success`}><CircleCheckIcon />{label}{points}</p>;
+  if (outcome === "incorrect") return <p data-feedback-marker="" className={`${outcomePill} text-error`}><CircleXIcon />{label}{points}</p>;
+  return <p data-feedback-marker="" className={`${outcomePill} text-muted`}><Clock aria-hidden="true" className="size-5" />{label}</p>;
 }

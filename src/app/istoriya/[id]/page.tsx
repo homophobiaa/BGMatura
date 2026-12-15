@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
+import { ProgressRing } from "@/components/progress-ring";
 import { Button } from "@/components/ui/button";
 import { getSignedInUser } from "@/features/admin/server/authorization";
 import { hasAdminConfiguration } from "@/features/admin/server/environment";
@@ -51,19 +52,25 @@ export default async function HistoryEntryPage({ params }: { params: Promise<{ i
   const { result } = attempt;
 
   return (
-    <article className="max-w-reading space-y-8">
-      <header className="space-y-3">
+    <article className="max-w-4xl space-y-8">
+      <header className="hero-panel space-y-3 p-6 md:p-10">
         <p className="text-caption text-muted">{attempt.mode === "EXAM" ? "Пробна матура" : "Упражнение"}{attempt.completedAt ? <> · {dateFormat.format(attempt.completedAt)}</> : null}</p>
         <h1>{attempt.title}</h1>
         {attempt.state === "ACTIVE" ? <p>Този опит още не е приключен.</p> : null}
       </header>
 
       {result ? (
-        <section aria-labelledby="summary" className="space-y-2 rounded-lg bg-surface-card p-4 md:p-6">
-          <h2 id="summary" className="text-title">Обобщение</h2>
-          <p>Отговорени: {result.answered} от {attempt.questions.length}</p>
-          {result.objectiveMaximumPoints > 0 ? <p>Точки от автоматично оценяваните въпроси: {result.earnedPoints} от {result.objectiveMaximumPoints}</p> : null}
-          {result.selfReview > 0 ? <p>Писмени задачи за самооценка: {result.selfReview}. Нямаме официална оценка за тях и не ги добавяме към точките.</p> : null}
+        <section aria-labelledby="summary" className="assessment-panel flex flex-wrap items-center gap-6 p-4 md:p-6">
+          {/* Pictures the points written beside it. */}
+          {result.objectiveMaximumPoints > 0 ? <ProgressRing share={result.earnedPoints / result.objectiveMaximumPoints} className="size-24">
+            <span aria-hidden="true" className="font-serif text-title tabular-nums text-ink">{result.earnedPoints}/{result.objectiveMaximumPoints}</span>
+          </ProgressRing> : null}
+          <div className="min-w-0 flex-1 space-y-2">
+            <h2 id="summary" className="text-title">Обобщение</h2>
+            <p>Отговорени: {result.answered} от {attempt.questions.length}</p>
+            {result.objectiveMaximumPoints > 0 ? <p>Точки от автоматично оценяваните въпроси: {result.earnedPoints} от {result.objectiveMaximumPoints}</p> : null}
+            {result.selfReview > 0 ? <p>Писмени задачи за самооценка: {result.selfReview}. Нямаме официална оценка за тях и не ги добавяме към точките.</p> : null}
+          </div>
         </section>
       ) : null}
 
@@ -72,7 +79,7 @@ export default async function HistoryEntryPage({ params }: { params: Promise<{ i
           const text = answerText(question);
           const feedback = "feedback" in question ? question.feedback : undefined;
           return (
-            <li key={question.question.id} className="space-y-2 rounded-lg border border-hairline p-4">
+            <li key={question.question.id} className="space-y-2 rounded-lg border border-hairline bg-canvas p-4 md:p-6">
               <p className="text-caption text-muted">Въпрос {index + 1} · {outcome(question)}</p>
               <p className="font-semibold">{question.question.prompt}</p>
               <p><span className="text-muted">Твоят отговор: </span>{text ?? "—"}</p>

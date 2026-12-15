@@ -12,6 +12,7 @@
 | `src/components/empty-state.tsx` | `EmptyState`: a drawing, the status message, and links onward, for catalogues with nothing published or nothing found. |
 | `src/features/learning/components/catalog-intro.tsx` | `CatalogIntro`: `PageHero` for the catalogues, with heading focus after client navigation. |
 | `src/features/exams/components/duration-dial.tsx` | `DurationDial`: an exam's length as the filled arc of a four-hour dial, beside the written duration. |
+| `src/components/progress-ring.tsx` | `ProgressRing`: the ring `DurationDial` draws, shared with results, practice summaries and history (#245, [student-flow-surfaces.md](student-flow-surfaces.md)). |
 
 ## Where it is used
 

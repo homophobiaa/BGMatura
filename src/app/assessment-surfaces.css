@@ -1,0 +1,160 @@
+/*
+ * The visual layer of the student flows (#245): the timed exam, practice sessions, results, and the
+ * small rings and meters they share. These are FOCUS-tier surfaces (.claude/DESIGN.md section 10.1):
+ * only essential feedback, each change at most `base` long and at most `sm` far, the calm curves
+ * only, nothing staggered, looping, or scroll-linked, and nothing moves while a student reads.
+ * Feature notes: documentation/FEATURES/student-flow-surfaces.md.
+ *
+ * As everywhere in BG Matura, the markup is the finished state: every animation starts *from* an
+ * offset, and with reduced motion everything is simply in place.
+ */
+
+@layer components {
+  /* ---------- Panels ---------- */
+
+  /*
+   * The surface a question, a summary, or a review item sits on: `surface-card` with a hairline edge
+   * and a short coral rule along the top, the same rule `.card-lift` grows on the public pages. Here
+   * it is still: a student's working surface does not react to the pointer.
+   */
+  .assessment-panel {
+    position: relative;
+    isolation: isolate;
+    border: 1px solid var(--hairline);
+    border-radius: 1rem;
+    background: var(--surface-card);
+  }
+
+  .assessment-panel::before {
+    content: "";
+    position: absolute;
+    inset-inline: 1.5rem;
+    top: -1px;
+    height: 3px;
+    border-radius: 0 0 9999px 9999px;
+    background: var(--coral-decorative);
+    pointer-events: none;
+  }
+
+  /* A numbered square that leads a question or a review item: `.icon-badge` with a serif number. */
+  .number-badge {
+    display: inline-grid;
+    flex-shrink: 0;
+    place-items: center;
+    min-width: 3rem;
+    height: 3rem;
+    padding-inline: 0.5rem;
+    border-radius: 0.875rem;
+    background: var(--canvas);
+    box-shadow: inset 0 0 0 1px var(--hairline);
+    color: var(--primary);
+    font-family: var(--font-literata), Georgia, "Times New Roman", serif;
+    font-size: 1.25rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+
+  /* An outcome tile on a result: a tinted icon square beside a count and a label. */
+  .outcome-tile {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    border: 1px solid var(--hairline);
+    border-radius: 0.875rem;
+    background: var(--canvas);
+    padding: 0.75rem 1rem;
+  }
+
+  .outcome-tile-icon {
+    display: inline-grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.75rem;
+    background: color-mix(in srgb, currentColor 10%, var(--canvas));
+  }
+
+  /*
+   * A review item marks its outcome with a coloured edge on the start side, beside the icon and the
+   * label that carry the meaning (colour is never the only signal).
+   */
+  .outcome-edge {
+    border-inline-start-width: 4px;
+  }
+
+  /* ---------- Rings and meters ---------- */
+
+  /* The filled arc of a `ProgressRing` (src/components/progress-ring.tsx) fills once, within `base`. */
+  @keyframes assessment-arc-fill {
+    from { stroke-dasharray: 0 100; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .progress-ring-arc {
+      animation: assessment-arc-fill var(--duration-base) var(--ease-enter) backwards;
+    }
+  }
+
+  /* A thin meter whose fill follows a share. It moves only when the share changes. */
+  .progress-meter-fill {
+    transform-origin: left center;
+    transition: transform var(--duration-base) var(--ease-standard);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .progress-meter-fill {
+      transition: none;
+    }
+  }
+
+  /* ---------- The exam timer ---------- */
+
+  .timer-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1px solid var(--hairline);
+    border-radius: 9999px;
+    background: var(--canvas);
+    padding: 0.25rem 0.875rem 0.25rem 0.625rem;
+    transition:
+      background-color var(--duration-base) var(--ease-standard),
+      border-color var(--duration-base) var(--ease-standard);
+  }
+
+  /* The last five minutes: `warning` edge and a pale warning wash; the text stays `ink` (AA). */
+  .timer-chip[data-state="low"],
+  .timer-chip[data-state="expired"] {
+    border-color: var(--warning);
+    background: color-mix(in srgb, var(--warning) 8%, var(--canvas));
+  }
+
+  /* ---------- The question navigator ---------- */
+
+  /* A tile's check mark arrives when the question gets an answer: a fade and a small settle. */
+  @keyframes assessment-check-arrive {
+    from {
+      opacity: 0;
+      scale: 0.96;
+    }
+  }
+
+  .navigator-tile {
+    transition:
+      background-color var(--duration-fast) var(--ease-standard),
+      border-color var(--duration-fast) var(--ease-standard);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .navigator-check {
+      animation: assessment-check-arrive var(--duration-base) var(--ease-standard) backwards;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .navigator-tile {
+      transition: none;
+    }
+  }
+}

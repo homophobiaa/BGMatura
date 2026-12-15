@@ -79,7 +79,8 @@ The topic list explains the three steps of a session and shows each topic as a c
 question count, lessons to review first, and the start button. A session shows the title and a
 progress bar of answered questions, the question navigator in a sticky left column from 1024px
 (before the question in the DOM, so visual and reading order match), the question card, and the
-finish controls. While the attempt loads, a static skeleton with a status message holds its place.
+finish controls. While the attempt loads, a static skeleton with a status message holds its place. Panels, the summary ring and
+the outcome tiles are described in [student-flow-surfaces.md](student-flow-surfaces.md) (#245).
 
 Answer feedback follows one fixed sequence that ends by 560ms (practice is the focus tier of
 DESIGN.md section 10, so each step is at most `base` long and `sm` far, without overshoot):

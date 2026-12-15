@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import Link from "next/link";
 import { redirect } from "next/navigation";
+import { UserRound } from "lucide-react";
 
+import { heroLinkClass, PageHero } from "@/components/page-hero";
+import { Feedback } from "@/components/ui/feedback";
 import { HistoryList } from "@/features/account/components/history-list";
 import { getSignedInUser } from "@/features/admin/server/authorization";
 import { hasAdminConfiguration } from "@/features/admin/server/environment";
@@ -15,13 +19,12 @@ export default async function HistoryPage() {
   const page = await listStudentHistory(user.id).catch(() => null);
 
   return (
-    <article className="max-w-reading space-y-8">
-      <header className="space-y-4">
-        <h1>Моята история</h1>
-        <p className="text-body-lg">Резултатите, които си запазил, най-новите първи.</p>
-      </header>
+    <article className="space-y-8">
+      <PageHero eyebrow="Профил" title="Моята история" illustration="checklist"
+        lede="Резултатите, които си запазил, най-новите първи."
+        actions={<Link href="/profil" className={heroLinkClass}><UserRound aria-hidden="true" className="size-4" />Моят профил</Link>} />
       {page === null
-        ? <p role="alert">Не успяхме да заредим историята ти. Опитай отново след малко.</p>
+        ? <Feedback tone="error">Не успяхме да заредим историята ти. Опитай отново след малко.</Feedback>
         : <HistoryList initialItems={page.items} initialCursor={page.nextCursor} />}
     </article>
   );
