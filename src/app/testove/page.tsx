@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
-import { BookOpen, ListChecks } from "lucide-react";
+import { BookOpen, Lightbulb, ListChecks, MousePointerClick, SpellCheck } from "lucide-react";
 
 import { Breadcrumbs } from "@/components/breadcrumbs";
-import { Feedback } from "@/components/ui/feedback";
-import { countPhrase } from "@/features/learning/catalog-text";
+import { EmptyState } from "@/components/empty-state";
+import { countFact, countPhrase } from "@/features/learning/catalog-text";
 import { CatalogIntro } from "@/features/learning/components/catalog-intro";
 import { StartPracticeButton } from "@/features/practice/components/start-practice-button";
 import { listPracticeTopics, practiceSessionSize, type PracticeTopic } from "@/features/practice/server/practice-topics";
@@ -17,14 +17,14 @@ export const metadata: Metadata = {
 };
 
 const subjects = [
-  { subject: "LITERATURE", title: "Литература" },
-  { subject: "BULGARIAN_LANGUAGE", title: "Български език" },
+  { subject: "LITERATURE", title: "Литература", Icon: BookOpen },
+  { subject: "BULGARIAN_LANGUAGE", title: "Български език", Icon: SpellCheck },
 ] as const;
 
 const steps = [
-  { title: "Избери тема", text: "Всяко упражнение е до 10 въпроса по една тема." },
-  { title: "Отговаряй поред", text: "Можеш да се връщаш назад и да пропускаш въпроси." },
-  { title: "Виж защо", text: "След всеки отговор има обяснение или насоки за самооценка." },
+  { title: "Избери тема", text: "Всяко упражнение е до 10 въпроса по една тема.", Icon: ListChecks },
+  { title: "Отговаряй поред", text: "Можеш да се връщаш назад и да пропускаш въпроси.", Icon: MousePointerClick },
+  { title: "Виж защо", text: "След всеки отговор има обяснение или насоки за самооценка.", Icon: Lightbulb },
 ] as const;
 
 export default async function PracticeTopicsPage() {
@@ -33,30 +33,38 @@ export default async function PracticeTopicsPage() {
   return <div className="space-y-12 md:space-y-16">
     <CatalogIntro
       breadcrumbs={<Breadcrumbs items={[{ label: "Учи", href: "/uchi" }, { label: "Тестове" }]} />}
+      eyebrow="Упражнения по теми"
       title="Тестове"
       lede="Избери тема и отговаряй на въпросите един по един. След всеки отговор ще видиш дали е верен и защо. Не е нужна регистрация."
-      aside={topics.length > 0 ? <p className="text-caption text-muted">{countPhrase(topics.length, "тема", "теми")} за упражнение</p> : undefined}
+      illustration="checklist"
+      facts={topics.length > 0 ? [countFact(topics.length, "тема", "теми"), { value: `до ${practiceSessionSize}`, label: "въпроса на упражнение" }] : []}
     />
 
-    <ol aria-label="Как работят тестовете" className="grid gap-4 md:grid-cols-3">
-      {steps.map((step, index) => <li key={step.title} className="flex gap-4 rounded-lg border border-hairline p-4">
-        <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-pill bg-surface-card font-serif text-title text-ink">{index + 1}</span>
-        <span className="space-y-1"><span className="block text-label text-ink">{step.title}</span><span className="block text-caption text-muted">{step.text}</span></span>
+    <ol aria-label="Как работят тестовете" className="enter-stagger grid gap-4 md:grid-cols-3">
+      {steps.map(({ title, text, Icon }, index) => <li key={title} className="flex gap-4 rounded-lg border border-hairline bg-canvas p-4 md:p-5">
+        <span aria-hidden="true" className="icon-badge bg-surface-card"><Icon /></span>
+        <span className="space-y-1">
+          <span className="block text-caption text-primary">Стъпка {index + 1}</span>
+          <span className="block text-label text-ink">{title}</span>
+          <span className="block text-caption text-muted">{text}</span>
+        </span>
       </li>)}
     </ol>
 
     {topics.length === 0
-      ? <div className="max-w-reading space-y-4">
-        <Feedback>Все още няма публикувани тестове. Можеш да започнеш с учебните материали.</Feedback>
-        <Link href="/uchi" className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">Към учебните материали</Link>
-      </div>
-      : subjects.map(({ subject, title }) => {
+      ? <EmptyState illustration="checklist"
+        actions={<Link href="/uchi" className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">Към учебните материали</Link>}>
+        Все още няма публикувани тестове. Можеш да започнеш с учебните материали.
+      </EmptyState>
+      : subjects.map(({ subject, title, Icon }) => {
         const group = topics.filter((topic) => topic.subject === subject);
         if (group.length === 0) return null;
         return <section key={subject} aria-labelledby={`subject-${subject}`} className="space-y-6">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-            <h2 id={`subject-${subject}`}>{title}</h2>
-            <p className="text-caption text-muted">{countPhrase(group.length, "тема", "теми")}</p>
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-hairline pb-4">
+            <h2 id={`subject-${subject}`} className="flex items-center gap-3">
+              <span aria-hidden="true" className="icon-badge bg-surface-card"><Icon /></span>{title}
+            </h2>
+            <p className="rounded-pill bg-surface-card px-3 py-1 text-label text-ink">{countPhrase(group.length, "тема", "теми")}</p>
           </div>
           <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">{group.map((topic) => <TopicCard key={topic.id} topic={topic} />)}</ul>
         </section>;
@@ -66,18 +74,31 @@ export default async function PracticeTopicsPage() {
 
 function TopicCard({ topic }: { topic: PracticeTopic }) {
   const questions = Math.min(topic.questionCount, practiceSessionSize);
-  return <li id={`tema-${topic.id}`} className="learning-scroll-reveal flex min-w-0 scroll-mt-8 flex-col gap-4 rounded-lg bg-surface-card p-4 md:p-6">
-    <h3 className="font-serif text-title text-ink [overflow-wrap:anywhere]">{topic.title}</h3>
-    <p className="flex items-center gap-2 text-caption text-muted">
-      <ListChecks aria-hidden="true" className="size-4 shrink-0" />{questions === 1 ? "1 въпрос" : `${questions} въпроса`} в упражнението
-    </p>
-    {topic.lessons.length > 0 && <div className="flex gap-2 text-caption">
-      <BookOpen aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted" />
-      <p>Преговори първо: {topic.lessons.map((lesson, index) => <span key={lesson.slug}>
-        {index > 0 && ", "}
-        <Link href={`/balgarski-ezik/${encodeURIComponent(lesson.slug)}`} className="text-primary underline underline-offset-4">{lesson.title}</Link>
-      </span>)}</p>
-    </div>}
-    <div className="mt-auto pt-2"><StartPracticeButton topicId={topic.id} /></div>
+  return <li id={`tema-${topic.id}`} className="learning-scroll-reveal min-w-0 scroll-mt-8">
+    <div className="card-lift flex h-full flex-col gap-4 rounded-lg bg-surface-card p-4 md:p-6">
+      <h3 className="font-serif text-title text-ink [overflow-wrap:anywhere]">{topic.title}</h3>
+      <div className="space-y-2">
+        <p className="flex items-center gap-2 text-caption text-muted">
+          <ListChecks aria-hidden="true" className="size-4 shrink-0" />{questions === 1 ? "1 въпрос" : `${questions} въпроса`} в упражнението
+        </p>
+        <QuestionMeter count={questions} />
+      </div>
+      {topic.lessons.length > 0 && <div className="flex gap-2 text-caption">
+        <BookOpen aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted" />
+        <p>Преговори първо: {topic.lessons.map((lesson, index) => <span key={lesson.slug}>
+          {index > 0 && ", "}
+          <Link href={`/balgarski-ezik/${encodeURIComponent(lesson.slug)}`} className="text-primary underline underline-offset-4">{lesson.title}</Link>
+        </span>)}</p>
+      </div>}
+      <div className="mt-auto pt-2"><StartPracticeButton topicId={topic.id} /></div>
+    </div>
   </li>;
+}
+
+/** One segment per question in a session, out of the largest session: a picture of the count beside it. */
+function QuestionMeter({ count }: { count: number }) {
+  return <span aria-hidden="true" className="flex gap-1">
+    {Array.from({ length: practiceSessionSize }, (_, index) => <span key={index}
+      className={`h-1.5 flex-1 rounded-pill ${index < count ? "bg-coral-decorative" : "bg-surface-strong"}`} />)}
+  </span>;
 }

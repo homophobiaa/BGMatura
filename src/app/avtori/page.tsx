@@ -1,9 +1,12 @@
 import Link from "next/link";
 import { connection } from "next/server";
 
+import { ArrowRight } from "lucide-react";
+
 import { Breadcrumbs } from "@/components/breadcrumbs";
-import { Feedback } from "@/components/ui/feedback";
-import { countPhrase, groupByInitial } from "@/features/learning/catalog-text";
+import { heroLinkClass } from "@/components/page-hero";
+import { EmptyState } from "@/components/empty-state";
+import { countFact, countPhrase, groupByInitial } from "@/features/learning/catalog-text";
 import { CatalogIntro } from "@/features/learning/components/catalog-intro";
 import { LearningCard } from "@/features/learning/components/learning-card";
 import { learningPageMetadata } from "@/features/learning/server/page-metadata";
@@ -53,18 +56,18 @@ export default async function AuthorsPage({ searchParams }: { searchParams: Prom
     <CatalogIntro
       breadcrumbs={<Breadcrumbs items={[{ label: "Учи", href: "/uchi" }, { label: "Литература", href: "/literatura" }, { label: "Автори" }]} />}
       title="Автори"
+      eyebrow="Учи · литература"
       lede="Разгледай авторите от програмата: кратък контекст за всеки от тях и произведенията му за преговор."
-      aside={authors.length > 0 ? <>
-        <p className="text-caption text-muted">{countPhrase(authors.length, "автор", "автори")} · {countPhrase(workCount, "произведение", "произведения")}</p>
-        <Link href="/literatura" prefetch={true} className="inline-flex min-h-11 items-center text-label text-primary underline underline-offset-4">Всички произведения</Link>
-      </> : undefined}
+      illustration="quill"
+      facts={authors.length > 0 ? [countFact(authors.length, "автор", "автори"), countFact(workCount, "произведение", "произведения")] : []}
+      actions={<Link href="/literatura" prefetch={true} className={heroLinkClass}>Всички произведения <ArrowRight aria-hidden="true" className="size-4" /></Link>}
     />
 
     {authors.length === 0
-      ? <div className="max-w-reading space-y-4">
-        <Feedback>Все още няма публикувани автори. Подготвяме проверени учебни материали.</Feedback>
-        <Link href="/uchi" className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">Към учебните материали</Link>
-      </div>
+      ? <EmptyState illustration="quill"
+        actions={<Link href="/uchi" className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">Към учебните материали</Link>}>
+        Все още няма публикувани автори. Подготвяме проверени учебни материали.
+      </EmptyState>
       : view === "timeline" ? <section aria-labelledby="timeline-heading" className="space-y-8">
         <ViewSwitch view={view} />
         <div className="max-w-reading space-y-2">

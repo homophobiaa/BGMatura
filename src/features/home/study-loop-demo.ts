@@ -3,7 +3,7 @@ import type { NavigatorItem } from "@/features/questions/components/QuestionNavi
 import type { SelfReviewCriterion } from "@/features/questions/components/WrittenSelfReview";
 
 /**
- * Synthetic demo data for the homepage storyboard (issue #183). None of it comes from the
+ * Synthetic demo data for the homepage previews (issues #183 and #230). None of it comes from the
  * question bank, none of it is exam material, and every place that shows it is labelled
  * „Демо“. The single "answer key" below exists only to show what feedback looks like; it is not
  * a key to any real question.
@@ -55,4 +55,13 @@ export const demoSelfReview = {
     { id: "demo-criterion-episodes", description: "Позовава се на конкретни епизоди от творбата." },
     { id: "demo-criterion-thesis", description: "Изразява ясна теза и я подкрепя с аргументи." },
   ] satisfies readonly SelfReviewCriterion[],
+} as const;
+
+/** The demo result shown in the homepage's review preview: points for the auto-graded tasks only. */
+export const demoResult = {
+  earnedPoints: 18,
+  maximumPoints: 24,
+  correctCount: 6,
+  incorrectCount: 2,
+  selfReviewCount: 2,
 } as const;

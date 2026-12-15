@@ -1,4 +1,4 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, BookOpen, ListChecks, SpellCheck, Timer } from "lucide-react";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
@@ -37,10 +37,10 @@ const principles = [
 ] as const;
 
 const sections = [
-  { href: "/literatura", title: "Литература", text: "Автори и произведения с насоки за прочит." },
-  { href: "/balgarski-ezik", title: "Български език", text: "Правила, обяснения и примери по теми." },
-  { href: "/testove", title: "Тестове", text: "Въпроси по теми с проверка и обяснение." },
-  { href: "/matura", title: "Пробна матура", text: "Решаване с време и преглед на отговорите." },
+  { href: "/literatura", title: "Литература", text: "Автори и произведения с насоки за прочит.", Icon: BookOpen },
+  { href: "/balgarski-ezik", title: "Български език", text: "Правила, обяснения и примери по теми.", Icon: SpellCheck },
+  { href: "/testove", title: "Тестове", text: "Въпроси по теми с проверка и обяснение.", Icon: ListChecks },
+  { href: "/matura", title: "Пробна матура", text: "Решаване с време и преглед на отговорите.", Icon: Timer },
 ] as const;
 
 /** Each principle's own timeline class, so the index beside them can follow it. */
@@ -86,6 +86,7 @@ export function AboutProject() {
       <h2 id="about-sections" className="text-display-md">Какво ще намериш</h2>
       <ul className={styles.sectionGrid}>
         {sections.map((section) => <li key={section.href} className={styles.sectionCard}>
+          <span aria-hidden="true" className="icon-badge"><section.Icon /></span>
           <h3 className="text-title"><Link href={section.href} className={styles.link}>{section.title}</Link></h3>
           <p>{section.text}</p>
         </li>)}

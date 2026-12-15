@@ -3,6 +3,8 @@
 @import "./learning-motion.css";
 /* Calm answer-feedback motion in practice (#187). */
 @import "./practice-feedback-motion.css";
+/* Hero panels, card feedback, and entrances shared by the public pages (#230). */
+@import "./public-surfaces.css";
 
 :root {
   --canvas: #faf9f5;

@@ -1,0 +1,297 @@
+/*
+ * The shared visual layer of the public pages (#230): page heroes, decorated panels, cards that
+ * answer the pointer, and short entrances. Rules: .claude/DESIGN.md sections 6 and 10.
+ * Feature notes: documentation/FEATURES/public-surfaces.md.
+ *
+ * As everywhere in BG Matura, the markup is the finished page. Every animation here starts *from*
+ * an offset, uses only transform, opacity, and clip-path or stroke offsets, and is either short
+ * (entrances, at most `moderate` and `md`: content tier) or a scroll scrub. With reduced motion the
+ * distance tokens are 0, so entrances become a fade of `base` and nothing travels.
+ */
+
+/* In the components layer, so Tailwind utilities on the same element can still adjust a detail. */
+@layer components {
+  /* ---------- Hero panel: the decorated opening of a page ---------- */
+
+  /*
+   * A soft band behind a page's heading. The coral washes sit in the corners away from the text and
+   * are pale enough that `muted` text on them keeps at least 5:1 (checked with axe on every page).
+   */
+  .hero-panel {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    border: 1px solid var(--hairline);
+    border-radius: 1.25rem;
+    background:
+      radial-gradient(60% 90% at 100% 0%, color-mix(in srgb, var(--coral-decorative) 14%, transparent), transparent 70%),
+      radial-gradient(50% 80% at 0% 100%, color-mix(in srgb, var(--surface-strong) 80%, transparent), transparent 70%),
+      var(--surface-soft);
+  }
+
+  /* A dotted paper grid that fades out towards the text. */
+  .hero-panel::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background-image: radial-gradient(color-mix(in srgb, var(--ink) 14%, transparent) 1px, transparent 1.5px);
+    background-size: 22px 22px;
+    mask-image: linear-gradient(to left, black, transparent 65%);
+    pointer-events: none;
+  }
+
+  /* ---------- Decorative line drawings that draw themselves once ---------- */
+
+  /* Paths use pathLength="1", so one dash covers the whole stroke whatever its real length. */
+  @keyframes surface-stroke-draw {
+    from { stroke-dashoffset: 1; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .stroke-draw :is(path, circle, rect, line, polyline) {
+      stroke-dasharray: 1;
+      animation: surface-stroke-draw var(--duration-deliberate) var(--ease-standard) backwards;
+      animation-delay: var(--draw-delay, var(--stagger-base));
+    }
+
+    /* Content-tier pages keep entrances at `moderate`. */
+    .stroke-draw-quick :is(path, circle, rect, line, polyline) {
+      animation-duration: var(--duration-moderate);
+    }
+  }
+
+  .hero-illustration-disc {
+    fill: color-mix(in srgb, var(--coral-decorative) 18%, transparent);
+    transform-origin: center;
+    transform-box: fill-box;
+  }
+
+  .hero-illustration-ring {
+    stroke: var(--coral-decorative);
+    stroke-width: 1.5;
+    stroke-dasharray: 0.012 0.018;
+  }
+
+  .hero-illustration-marks {
+    fill: var(--coral-decorative);
+    stroke: var(--coral-decorative);
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+
+  @keyframes surface-pop {
+    from {
+      opacity: 0;
+      scale: 0.85;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* The dashed ring keeps its dashes: it turns into place instead of being drawn. */
+    .stroke-draw .hero-illustration-ring {
+      stroke-dasharray: 0.012 0.018;
+      transform-origin: center;
+      transform-box: fill-box;
+      animation: surface-ring-turn var(--duration-deliberate) var(--ease-enter) backwards;
+    }
+
+    .stroke-draw .hero-illustration-disc {
+      animation: surface-pop var(--duration-slow) var(--ease-spring-expressive) backwards;
+    }
+
+    .stroke-draw-quick .hero-illustration-ring,
+    .stroke-draw-quick .hero-illustration-disc {
+      animation-duration: var(--duration-moderate);
+    }
+  }
+
+  @keyframes surface-ring-turn {
+    from {
+      opacity: 0;
+      rotate: -40deg;
+    }
+  }
+
+  /* The arc of an exam's duration dial fills once, within `moderate` (content tier). */
+  @keyframes surface-arc-fill {
+    from { stroke-dasharray: 0 100; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .duration-dial-arc {
+      animation: surface-arc-fill var(--duration-moderate) var(--ease-enter) backwards;
+      animation-delay: var(--stagger-base);
+    }
+  }
+
+  /* ---------- Entrances: children arrive one after another on first paint ---------- */
+
+  @keyframes surface-rise {
+    from {
+      opacity: 0;
+      translate: 0 var(--motion-distance-md);
+    }
+  }
+
+  /*
+   * Direct children of .enter-stagger rise into place in order, `tight` apart and never later than
+   * `max-total`. The page heading is never inside one: it is visible at first paint.
+   * With reduced motion the distance is 0 and the duration `base`: a short fade in place.
+   */
+  .enter-stagger > * {
+    --enter-index: 0;
+    animation: surface-rise var(--duration-moderate) var(--ease-enter) backwards;
+    animation-delay: min(calc(var(--enter-start, 0ms) + var(--enter-index) * var(--stagger-tight)), var(--stagger-max-total));
+  }
+
+  .enter-stagger > :nth-child(2) { --enter-index: 1; }
+  .enter-stagger > :nth-child(3) { --enter-index: 2; }
+  .enter-stagger > :nth-child(4) { --enter-index: 3; }
+  .enter-stagger > :nth-child(5) { --enter-index: 4; }
+  .enter-stagger > :nth-child(6) { --enter-index: 5; }
+  .enter-stagger > :nth-child(7) { --enter-index: 6; }
+  .enter-stagger > :nth-child(8) { --enter-index: 7; }
+  .enter-stagger > :nth-child(9) { --enter-index: 8; }
+  .enter-stagger > :nth-child(n + 10) { --enter-index: 9; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .enter-stagger > * {
+      animation-duration: var(--duration-base);
+      animation-delay: 0ms;
+    }
+  }
+
+  /* ---------- Cards that answer the pointer ---------- */
+
+  /*
+   * A card that is one large target lifts by `xs` on hover and settles back to 0.98 while pressed.
+   * This goes past DESIGN.md 10.3 rule 6 (hover only changes colour); the amendment is proposed with
+   * issue #230. Only transform and colours change, so the layout box never moves, and with reduced
+   * motion only the colours change. A coral rule along the top edge grows with it: decoration only.
+   */
+  .card-lift {
+    position: relative;
+    isolation: isolate;
+    border: 1px solid transparent;
+    transition:
+      translate var(--duration-fast) var(--ease-standard),
+      scale var(--duration-fast) var(--ease-standard),
+      border-color var(--duration-fast) var(--ease-standard),
+      background-color var(--duration-fast) var(--ease-standard);
+  }
+
+  .card-lift::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset-inline: 1rem;
+    top: -1px;
+    height: 3px;
+    border-radius: 0 0 9999px 9999px;
+    background: var(--coral-decorative);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform var(--duration-moderate) var(--ease-enter);
+    pointer-events: none;
+  }
+
+  .card-lift:hover,
+  .card-lift:focus-within {
+    border-color: var(--border-control);
+  }
+
+  .card-lift:hover::after,
+  .card-lift:focus-within::after {
+    transform: scaleX(1);
+  }
+
+  @media (hover: hover) {
+    .card-lift:hover {
+      translate: 0 calc(-1 * var(--motion-distance-xs));
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .card-lift:active {
+      scale: 0.98;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card-lift,
+    .card-lift::after {
+      transition-property: border-color, background-color, opacity;
+    }
+
+    .card-lift::after {
+      transform: none;
+      opacity: 0;
+    }
+
+    .card-lift:hover::after,
+    .card-lift:focus-within::after {
+      opacity: 1;
+    }
+  }
+
+  /* An icon badge: the coloured square that leads a card. */
+  .icon-badge {
+    display: inline-grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 0.875rem;
+    background: var(--canvas);
+    color: var(--primary);
+    box-shadow: inset 0 0 0 1px var(--hairline);
+    transition: rotate var(--duration-moderate) var(--ease-spring-expressive), background-color var(--duration-fast) var(--ease-standard);
+  }
+
+  .icon-badge svg {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .card-lift:hover .icon-badge {
+      rotate: -6deg;
+    }
+  }
+
+  /* An arrow that nudges forward when its card is hovered: decoration beside a label. */
+  .card-arrow {
+    transition: translate var(--duration-fast) var(--ease-standard);
+  }
+
+  .card-lift:hover .card-arrow,
+  .card-lift:focus-within .card-arrow {
+    translate: var(--motion-distance-xs) 0;
+  }
+
+  /* ---------- Empty states ---------- */
+
+  .empty-state {
+    position: relative;
+    display: grid;
+    justify-items: start;
+    gap: 1rem;
+    overflow: clip;
+    border: 1px dashed var(--border-control);
+    border-radius: 1rem;
+    background:
+      radial-gradient(40% 70% at 100% 100%, color-mix(in srgb, var(--coral-decorative) 12%, transparent), transparent 70%),
+      var(--canvas);
+    padding: 1.5rem;
+  }
+
+  @media (min-width: 48rem) {
+    .empty-state {
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      gap: 1.5rem;
+      padding: 2rem;
+    }
+  }
+}

@@ -163,7 +163,7 @@ test.describe("accessibility of motion states", () => {
 });
 
 test.describe("keyboard paths", () => {
-  test("the skip link and every storyboard step are reachable, visible and focused in order", async ({ page }, testInfo) => {
+  test("the skip link and the homepage controls are reachable, visible and focused in order", async ({ page }, testInfo) => {
     test.skip(testInfo.project.name === "mobile-chromium", "Phones have no hardware keyboard by default.");
     await open(page, "/");
     await page.keyboard.press("Tab");

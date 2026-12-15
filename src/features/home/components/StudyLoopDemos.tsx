@@ -12,9 +12,9 @@ import { usePrefersReducedMotion } from "@/lib/reduced-motion";
 import { demoExamCurrentIndex, demoExamItems, demoFeedback, demoQuestion, demoRemainingMs, demoSelectedOptionId } from "../study-loop-demo";
 
 /**
- * The real answering components with the storyboard's synthetic demo data. They are pictures of
- * the product: the storyboard renders them inside an `inert` frame, so nothing in them can be
- * focused or changed, and the step captions say in words what they show.
+ * The real answering components with the homepage's synthetic demo data. They are pictures of
+ * the product: the feature previews render them inside an `inert` frame, so nothing in them can be
+ * focused or changed, and each feature's text says in words what its preview shows.
  */
 
 function ignoreChange() {

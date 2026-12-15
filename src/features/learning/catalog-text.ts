@@ -39,3 +39,8 @@ export function groupByInitial<Item>(items: readonly Item[], label: (item: Item)
     .sort(([left], [right]) => left.localeCompare(right, "bg"))
     .map(([initial, groupItems]) => ({ initial, items: groupItems }));
 }
+
+/** A count split for a hero fact chip: value „3“, label „произведения“. */
+export function countFact(count: number, singular: string, plural: string): { value: string; label: string } {
+  return { value: count.toLocaleString("bg-BG"), label: count === 1 ? singular : plural };
+}
