@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { CircleCheck, Flag, Lock, Send, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Feedback } from "@/components/ui/feedback";
 import { choiceFromDraft, isAnswered, useAnswerDrafts } from "@/features/questions/answer-drafts";
@@ -71,7 +72,7 @@ export function PracticeSession({ attemptId, topicId, lessons }: { attemptId: st
   }
 
   if (loadError) {
-    return <div className="max-w-reading space-y-6">
+    return <div className="hero-panel max-w-reading space-y-6 p-6 md:p-10">
       <p className="text-label text-primary">Упражнение</p>
       <h1>Упражнението не е достъпно</h1>
       <Feedback tone="error">{loadError}</Feedback>
@@ -135,25 +136,38 @@ export function PracticeSession({ attemptId, topicId, lessons }: { attemptId: st
   const progress = view.questions.length > 0 ? answeredCount / view.questions.length : 0;
 
   return <div className="practice-session space-y-8" data-feedback-reveal={justGradedId === current.question.id ? "" : undefined}>
-    <header className="space-y-4">
+    <header className="hero-panel space-y-4 p-6 md:p-8">
       <div className="space-y-2">
-        <p className="text-label text-primary">Упражнение</p>
+        <p className="inline-flex items-center gap-2 text-label text-primary">
+          <span aria-hidden="true" className="size-2 rounded-pill bg-coral-decorative" />Упражнение
+        </p>
         <h1 className="[overflow-wrap:anywhere]">{view.title}</h1>
       </div>
-      <div aria-hidden="true" className="h-1.5 overflow-hidden rounded-pill bg-surface-card">
-        <div className="practice-progress-fill h-full origin-left rounded-pill bg-primary" style={{ transform: `scaleX(${progress})` }} />
+      <div className="flex items-center gap-4">
+        <div aria-hidden="true" className="h-2 flex-1 overflow-hidden rounded-pill bg-canvas">
+          <div className="practice-progress-fill h-full origin-left rounded-pill bg-primary" style={{ transform: `scaleX(${progress})` }} />
+        </div>
+        <p className="shrink-0 text-caption text-muted tabular-nums">{answeredCount} от {view.questions.length} с отговор</p>
       </div>
     </header>
     <p role="status" className="sr-only">{announcement}</p>
 
     <div className="grid gap-8 lg:grid-cols-[17rem_minmax(0,1fr)] lg:items-start lg:gap-12">
-      <div className="lg:sticky lg:top-8">
+      <div className="rounded-2xl border border-hairline bg-surface-soft p-4 md:p-6 lg:sticky lg:top-8">
         <QuestionNavigator items={view.questions.map((item) => ({ id: item.question.id, answered: item.answer !== null }))} currentIndex={position} onNavigate={navigate} />
       </div>
 
       <div className="min-w-0 space-y-8">
-        <section aria-labelledby="current-question" className="space-y-6 rounded-lg bg-surface-card p-4 md:p-8">
-          <h2 id="current-question" ref={questionHeading} tabIndex={-1} className="text-title">Въпрос {position + 1}</h2>
+        <section aria-labelledby="current-question" className="assessment-panel space-y-6 p-4 md:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-4">
+              <span aria-hidden="true" className="number-badge">{position + 1}</span>
+              <h2 id="current-question" ref={questionHeading} tabIndex={-1} className="text-display-md">Въпрос {position + 1}</h2>
+            </div>
+            {current.answer && <span className="inline-flex items-center gap-2 rounded-pill border border-hairline bg-canvas px-3 py-1 text-label text-ink">
+              <Lock aria-hidden="true" className="size-4 text-primary" />Отговорът е изпратен
+            </span>}
+          </div>
           {current.answer
             ? <div className="space-y-4"><AnsweredQuestion item={current} /></div>
             : <div className="space-y-4">
@@ -161,8 +175,9 @@ export function PracticeSession({ attemptId, topicId, lessons }: { attemptId: st
                 ? <MultipleChoiceAnswer question={current.question} selectedOptionId={choiceFromDraft(draft)} disabled={busy}
                   onSelect={(optionId) => setDraft(current.question.id, optionId)} />
                 : <WrittenAnswer question={current.question} value={draft} disabled={busy} onChange={(value) => setDraft(current.question.id, value)} />}
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-hairline pt-4">
                 <Button type="button" busy={busy} disabled={!isAnswered(current.question, draft)} onClick={() => submitAnswer(current)}>
+                  {written ? <Send aria-hidden="true" /> : <CircleCheck aria-hidden="true" />}
                   {written ? "Изпрати отговора" : "Провери отговора"}
                 </Button>
                 <p className="text-caption text-muted">След като изпратиш отговора, той не може да се промени.</p>
@@ -175,11 +190,11 @@ export function PracticeSession({ attemptId, topicId, lessons }: { attemptId: st
           <h2 id="finish-heading" className="sr-only">Приключване</h2>
           {!confirmingFinish
             ? <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              <Button type="button" variant="secondary" disabled={busy} onClick={() => unansweredCount > 0 ? setConfirmingFinish(true) : finish()}>Приключи упражнението</Button>
+              <Button type="button" variant="secondary" disabled={busy} onClick={() => unansweredCount > 0 ? setConfirmingFinish(true) : finish()}><Flag aria-hidden="true" />Приключи упражнението</Button>
               <p className="text-caption text-muted">{unansweredCount === 0 ? "Отговорил си на всички въпроси." : "Можеш да приключиш по всяко време."}</p>
             </div>
-            : <div role="group" aria-label="Потвърди приключването" className="space-y-3 rounded-lg bg-surface-soft p-4">
-              <p>{unansweredCount === 1 ? "Един въпрос е без отговор." : `${unansweredCount} въпроса са без отговор.`} Ще се отчетат като пропуснати. Да приключа ли?</p>
+            : <div role="group" aria-label="Потвърди приключването" className="space-y-3 rounded-lg border border-hairline bg-surface-soft p-4 transition-[opacity,translate] duration-(--duration-base) ease-enter starting:translate-y-(--motion-distance-sm) starting:opacity-0">
+              <p className="flex items-start gap-3"><TriangleAlert aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-warning" /><span>{unansweredCount === 1 ? "Един въпрос е без отговор." : `${unansweredCount} въпроса са без отговор.`} Ще се отчетат като пропуснати. Да приключа ли?</span></p>
               <div className="flex flex-wrap gap-3">
                 <Button type="button" busy={busy} onClick={finish}>Да, приключи</Button>
                 <Button type="button" variant="secondary" disabled={busy} onClick={() => setConfirmingFinish(false)}>Продължи упражнението</Button>
@@ -195,10 +210,10 @@ export function PracticeSession({ attemptId, topicId, lessons }: { attemptId: st
 function PracticeSessionSkeleton() {
   return <div className="space-y-8" aria-busy="true">
     <p role="status" className="sr-only">Зареждане на упражнението…</p>
-    <div aria-hidden="true" className="space-y-3">
-      <div className="h-5 w-28 rounded-md bg-surface-soft" />
+    <div aria-hidden="true" className="space-y-4 rounded-[1.25rem] border border-hairline bg-surface-soft p-6 md:p-8">
+      <div className="h-5 w-28 rounded-md bg-surface-card" />
       <div className="h-9 w-2/3 rounded-md bg-surface-card" />
-      <div className="h-1.5 rounded-pill bg-surface-card" />
+      <div className="h-2 rounded-pill bg-canvas" />
     </div>
     <div aria-hidden="true" className="grid gap-8 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-12">
       <div className="h-32 rounded-lg bg-surface-soft" />

@@ -1,8 +1,9 @@
 "use client";
 
-import { LoaderCircle } from "lucide-react";
+import { CircleCheck, CircleMinus, LoaderCircle, Send, TriangleAlert } from "lucide-react";
 import { useEffect, useRef } from "react";
 
+import { ProgressRing } from "@/components/progress-ring";
 import { Button } from "@/components/ui/button";
 import { Feedback } from "@/components/ui/feedback";
 
@@ -80,20 +81,26 @@ export function SubmissionReview({ total, unansweredIndexes, status, onConfirm, 
         Преглед преди предаване
       </h2>
 
-      <dl className="grid max-w-md grid-cols-2 gap-4">
-        <div className="rounded-lg bg-surface-card p-4">
-          <dt className="text-caption text-muted">Отговорени</dt>
-          <dd className="text-display-md text-ink">
-            {answered} <span className="text-caption text-muted">от {total}</span>
-          </dd>
-        </div>
-        <div className="rounded-lg bg-surface-card p-4">
-          <dt className="text-caption text-muted">Без отговор</dt>
-          <dd className="text-display-md text-ink">
-            {unansweredIndexes.length} <span className="text-caption text-muted">от {total}</span>
-          </dd>
-        </div>
-      </dl>
+      <div className="flex flex-wrap items-center gap-6">
+        {/* Pictures the answered count written beside it. */}
+        <ProgressRing share={total > 0 ? answered / total : 0} className="size-24">
+          <span aria-hidden="true" className="font-serif text-display-md tabular-nums text-ink">{total > 0 ? Math.round((answered / total) * 100) : 0}%</span>
+        </ProgressRing>
+        <dl className="grid min-w-0 flex-1 grid-cols-2 gap-3 sm:max-w-md">
+          <div className="outcome-tile flex-col items-start gap-1">
+            <dt className="flex items-center gap-2 text-caption text-muted"><CircleCheck aria-hidden="true" className="size-4 text-success" />Отговорени</dt>
+            <dd className="text-display-md text-ink">
+              {answered} <span className="text-caption text-muted">от {total}</span>
+            </dd>
+          </div>
+          <div className="outcome-tile flex-col items-start gap-1">
+            <dt className="flex items-center gap-2 text-caption text-muted"><CircleMinus aria-hidden="true" className="size-4 text-muted" />Без отговор</dt>
+            <dd className="text-display-md text-ink">
+              {unansweredIndexes.length} <span className="text-caption text-muted">от {total}</span>
+            </dd>
+          </div>
+        </dl>
+      </div>
 
       {unansweredIndexes.length > 0 ? (
         <div className="flex flex-col gap-3">
@@ -106,7 +113,7 @@ export function SubmissionReview({ total, unansweredIndexes, status, onConfirm, 
                   onClick={() => onGoToQuestion(index)}
                   disabled={submitting}
                   aria-label={`Върни се към въпрос ${index + 1}`}
-                  className="inline-flex size-11 items-center justify-center rounded-md border border-border-control bg-canvas text-label tabular-nums text-ink hover:bg-surface-soft disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex size-11 items-center justify-center rounded-md border border-border-control bg-canvas text-label tabular-nums text-ink transition-colors duration-(--duration-fast) ease-standard hover:border-primary hover:bg-surface-soft disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none"
                 >
                   {index + 1}
                 </button>
@@ -118,12 +125,15 @@ export function SubmissionReview({ total, unansweredIndexes, status, onConfirm, 
         <p className="max-w-reading text-body">Отговори си на всички въпроси.</p>
       )}
 
-      <div className="flex max-w-reading flex-col gap-2 rounded-lg bg-surface-soft p-4">
-        <p className="text-label text-ink">Предаването е окончателно</p>
-        <p className="text-body">
-          След като предадеш матурата, не можеш да променяш отговорите си. Отговорите с писмен текст не получават
-          автоматична оценка — ще ги прецениш сам с насоките.
-        </p>
+      <div className="flex max-w-reading gap-3 rounded-lg border border-hairline bg-canvas p-4">
+        <TriangleAlert aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-warning" />
+        <div className="flex flex-col gap-2">
+          <p className="text-label text-ink">Предаването е окончателно</p>
+          <p className="text-body">
+            След като предадеш матурата, не можеш да променяш отговорите си. Отговорите с писмен текст не получават
+            автоматична оценка — ще ги прецениш сам с насоките.
+          </p>
+        </div>
       </div>
 
       {status.phase === "failed" ? <Feedback tone="error">{status.message} Отговорите ти са запазени и можеш да опиташ отново.</Feedback> : null}
@@ -136,6 +146,7 @@ export function SubmissionReview({ total, unansweredIndexes, status, onConfirm, 
       ) : null}
 
       <Button className="w-fit" onClick={confirm} disabled={submitting} aria-busy={submitting}>
+        {submitting ? null : <Send aria-hidden="true" />}
         {submitting ? "Предаване…" : status.phase === "failed" ? "Опитай отново" : "Предай окончателно"}
       </Button>
     </section>

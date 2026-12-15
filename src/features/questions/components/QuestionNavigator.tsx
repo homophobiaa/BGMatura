@@ -61,8 +61,8 @@ export function QuestionNavigator({ items, currentIndex, onNavigate }: QuestionN
                 aria-current={isCurrent ? "step" : undefined}
                 aria-label={`Въпрос ${index + 1}, ${item.answered ? "с отговор" : "без отговор"}${isCurrent ? ", текущ" : ""}`}
                 className={cn(
-                  "relative inline-flex size-11 items-center justify-center rounded-md border text-label tabular-nums text-ink",
-                  "hover:bg-surface-soft motion-reduce:transition-none",
+                  "navigator-tile relative inline-flex size-11 items-center justify-center rounded-md border text-label tabular-nums text-ink",
+                  "hover:bg-surface-soft",
                   item.answered ? "bg-surface-card" : "bg-canvas",
                   isCurrent
                     ? "border-2 border-primary bg-surface-strong font-semibold"
@@ -74,7 +74,7 @@ export function QuestionNavigator({ items, currentIndex, onNavigate }: QuestionN
                   <Check
                     aria-hidden="true"
                     strokeWidth={3}
-                    className="absolute -right-1 -top-1 size-4 rounded-full bg-success p-0.5 text-on-primary"
+                    className="navigator-check absolute -right-1 -top-1 size-4 rounded-full bg-success p-0.5 text-on-primary"
                   />
                 ) : null}
               </button>
@@ -83,9 +83,18 @@ export function QuestionNavigator({ items, currentIndex, onNavigate }: QuestionN
         })}
       </ol>
 
-      <p className="max-w-reading text-caption text-muted">
-        Отметката ✓ показва въпрос с отговор. Удебелената рамка показва текущия въпрос.
-      </p>
+      <div className="flex max-w-reading flex-col gap-2 text-caption text-muted">
+        <p className="flex items-center gap-3">
+          <span aria-hidden="true" className="relative inline-block size-5 shrink-0 rounded-sm border border-border-control bg-surface-card">
+            <Check strokeWidth={3} className="absolute -right-1.5 -top-1.5 size-3.5 rounded-full bg-success p-0.5 text-on-primary" />
+          </span>
+          Отметката ✓ показва въпрос с отговор.
+        </p>
+        <p className="flex items-center gap-3">
+          <span aria-hidden="true" className="inline-block size-5 shrink-0 rounded-sm border-2 border-primary bg-surface-strong" />
+          Удебелената рамка показва текущия въпрос.
+        </p>
+      </div>
 
       <div className="flex items-center justify-between gap-3">
         <Button variant="secondary" disabled={isFirst} onClick={() => onNavigate(currentIndex - 1)}>

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Send } from "lucide-react";
+import { ChevronLeft, ChevronRight, ListChecks, PenLine, Send, TextCursorInput, type LucideIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Feedback } from "@/components/ui/feedback";
@@ -26,12 +26,20 @@ type Load =
   | { readonly phase: "unavailable"; readonly message: string }
   | { readonly phase: "active"; readonly view: AttemptView };
 
-const questionTypeLabels = {
-  "multiple-choice": "Избор на отговор",
-  "short-response": "Кратък отговор",
-  "extended-response": "Свободен отговор",
-  "argumentative-writing": "Писмен текст",
-} as const;
+const questionTypes = {
+  "multiple-choice": { label: "Избор на отговор", Icon: ListChecks },
+  "short-response": { label: "Кратък отговор", Icon: TextCursorInput },
+  "extended-response": { label: "Свободен отговор", Icon: PenLine },
+  "argumentative-writing": { label: "Писмен текст", Icon: PenLine },
+} as const satisfies Record<string, { label: string; Icon: LucideIcon }>;
+
+/** The kind of task, in words with an icon beside them. */
+function QuestionTypeBadge({ type }: { type: keyof typeof questionTypes }) {
+  const { label, Icon } = questionTypes[type];
+  return <span className="inline-flex items-center gap-2 rounded-pill border border-hairline bg-canvas px-3 py-1 text-label text-ink">
+    <Icon aria-hidden="true" className="size-4 text-primary" />{label}
+  </span>;
+}
 
 /**
  * The timed exam. It loads the attempt owned by this browser (the cookie travels with the request), sends
@@ -62,7 +70,7 @@ export function ExamWorkspace({ attemptId }: { attemptId: string }) {
   if (load.phase === "loading") return <WorkspaceSkeleton />;
   if (load.phase === "unavailable") {
     return (
-      <div className="max-w-reading space-y-6">
+      <div className="hero-panel max-w-reading space-y-6 p-6 md:p-10">
         <h1>Матурата не е достъпна</h1>
         <Feedback tone="error">{load.message}</Feedback>
         <div className="flex flex-wrap gap-3">
@@ -151,6 +159,12 @@ function ActiveExam({ initialView }: { initialView: AttemptView }) {
     void saveAttemptPosition(attemptId, index, expected).then((result) => { if (result.ok) serverPosition.current = result.value.position; });
   }
 
+  function openSubmission() {
+    setSubmission({ phase: "reviewing" });
+    setReviewing(true);
+    requestAnimationFrame(() => submitSection.current?.focus());
+  }
+
   async function confirmSubmission() {
     setSubmission({ phase: "submitting" });
     setClosing("submitting");
@@ -165,21 +179,29 @@ function ActiveExam({ initialView }: { initialView: AttemptView }) {
 
   const answeredFlags = questions.map((item) => draftHasAnswer(item.question, entries[item.question.id]?.draft ?? ""));
   const unansweredIndexes = answeredFlags.flatMap((answered, index) => answered ? [] : [index]);
+  const answeredCount = questions.length - unansweredIndexes.length;
   const current = questions[position];
   const entry = current ? entries[current.question.id] : undefined;
 
   return (
     <div className="space-y-6 md:space-y-8">
-      <header className="sticky top-0 z-20 -mx-4 border-b border-hairline bg-canvas/95 px-4 py-3 backdrop-blur supports-[backdrop-filter]:bg-canvas/85">
-        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+      <header className="sticky top-0 z-20 -mx-4 border-b border-hairline bg-canvas/95 px-4 pt-3 backdrop-blur supports-[backdrop-filter]:bg-canvas/85">
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 pb-3">
           <div className="min-w-0">
-            <p className="text-label text-primary">Пробна матура</p>
+            {/* Hidden on a phone, where the sticky bar must stay short; the page title says it too. */}
+            <p className="hidden items-center gap-2 text-label text-primary sm:inline-flex">
+              <span aria-hidden="true" className="size-2 rounded-pill bg-coral-decorative" />Пробна матура
+            </p>
             <h1 className="truncate text-title font-semibold">{initialView.title}</h1>
           </div>
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
             {clock.deadline && <ExamCountdown deadline={clock.deadline} serverNow={clock.serverNow} onExpire={() => { void finishAndShowResult("expired"); }} onResync={resync} />}
             <OverallSaveIndicator status={overall} />
           </div>
+        </div>
+        {/* The share of answered tasks, written out in the navigator; it moves only when that share changes. */}
+        <div aria-hidden="true" className="-mx-4 h-1 bg-surface-card">
+          <div className="progress-meter-fill h-full bg-primary" style={{ transform: `scaleX(${questions.length > 0 ? answeredCount / questions.length : 0})` }} />
         </div>
       </header>
 
@@ -193,17 +215,23 @@ function ActiveExam({ initialView }: { initialView: AttemptView }) {
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
         <div className="min-w-0 space-y-6">
           {reviewing ? (
-            <section ref={submitSection} tabIndex={-1} aria-label="Предаване на матурата" className="space-y-6 rounded-lg bg-surface-card p-4 transition-opacity duration-(--duration-base) ease-standard starting:opacity-0 md:p-8">
+            <section ref={submitSection} tabIndex={-1} aria-label="Предаване на матурата" className="assessment-panel space-y-6 p-4 transition-[opacity,translate] duration-(--duration-base) ease-enter starting:translate-y-(--motion-distance-sm) starting:opacity-0 md:p-8">
               <SubmissionReview total={questions.length} unansweredIndexes={unansweredIndexes} status={submission}
                 onConfirm={() => { void confirmSubmission(); }} onGoToQuestion={navigate} />
             </section>
           ) : current && entry ? (
-            <section aria-labelledby="question-heading" className="rounded-lg bg-surface-card p-4 md:p-8">
+            <section aria-labelledby="question-heading" className="assessment-panel p-4 md:p-8">
               {/* Keyed by question: a calm entrance of at most `base` and `sm` in the direction of travel (DESIGN.md §10.1 focus tier). */}
               <div key={current.question.id} className={`space-y-6 transition-[opacity,translate] duration-(--duration-base) ease-enter starting:opacity-0 ${direction === "next" ? "starting:translate-x-(--motion-distance-sm)" : "starting:-translate-x-(--motion-distance-sm)"}`}>
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h2 id="question-heading" ref={questionHeading} tabIndex={-1} className="text-display-md">Задача {position + 1}</h2>
-                  <span className="rounded-pill bg-canvas px-3 py-1 text-label text-ink">{questionTypeLabels[current.question.type]}</span>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-4">
+                    <span aria-hidden="true" className="number-badge">{position + 1}</span>
+                    <div>
+                      <h2 id="question-heading" ref={questionHeading} tabIndex={-1} className="text-display-md">Задача {position + 1}</h2>
+                      <p className="text-caption text-muted">от {questions.length} в матурата</p>
+                    </div>
+                  </div>
+                  <QuestionTypeBadge type={current.question.type} />
                 </div>
                 {current.question.type === "multiple-choice" ? (
                   <MultipleChoiceAnswer question={current.question} selectedOptionId={entry.draft === "" ? null : entry.draft}
@@ -212,11 +240,20 @@ function ActiveExam({ initialView }: { initialView: AttemptView }) {
                   <WrittenAnswer question={current.question} value={entry.draft}
                     onChange={(value) => setDraft(current.question.id, value)} disabled={closing !== null} />
                 )}
-                <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex min-h-15 flex-wrap items-center justify-between gap-3 border-t border-hairline pt-4">
                   <AnswerSaveState status={entry.status} savedAt={entry.savedAt} error={entry.error} onRetry={() => { void retry(current.question.id); }} />
                   {current.question.type === "multiple-choice" && entry.draft !== "" && closing === null && (
                     <button type="button" onClick={() => setDraft(current.question.id, "")} className="inline-flex min-h-11 items-center text-label text-primary underline underline-offset-4">Изчисти избора</button>
                   )}
+                </div>
+                {/* On a phone the navigator sits below the task; these keep the next step under the thumb. */}
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  {position > 0
+                    ? <Button type="button" variant="secondary" onClick={() => navigate(position - 1)}><ChevronLeft aria-hidden="true" />Предишна задача</Button>
+                    : <span />}
+                  {position < questions.length - 1
+                    ? <Button type="button" variant="secondary" onClick={() => navigate(position + 1)}>Следваща задача<ChevronRight aria-hidden="true" /></Button>
+                    : <Button type="button" disabled={closing !== null} onClick={openSubmission}><Send aria-hidden="true" />Към предаването</Button>}
                 </div>
               </div>
             </section>
@@ -225,12 +262,12 @@ function ActiveExam({ initialView }: { initialView: AttemptView }) {
           )}
         </div>
 
-        <aside aria-label="Задачи и предаване" className="space-y-6 rounded-lg bg-surface-soft p-4 md:p-6 lg:sticky lg:top-28">
+        <aside aria-label="Задачи и предаване" className="space-y-6 rounded-2xl border border-hairline bg-surface-soft p-4 md:p-6 lg:sticky lg:top-32">
           <QuestionNavigator items={questions.map((item, index) => ({ id: item.question.id, answered: answeredFlags[index] ?? false }))}
             currentIndex={position} onNavigate={navigate} />
           <div className="space-y-3 border-t border-hairline pt-6">
             <Button type="button" className="w-full" disabled={closing !== null || reviewing}
-              onClick={() => { setSubmission({ phase: "reviewing" }); setReviewing(true); requestAnimationFrame(() => submitSection.current?.focus()); }}>
+              onClick={openSubmission}>
               <Send aria-hidden="true" />
               Предай матурата
             </Button>

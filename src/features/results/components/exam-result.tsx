@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { CalendarCheck, ListChecks, Timer } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Feedback } from "@/components/ui/feedback";
@@ -11,6 +12,7 @@ import { readAttempt } from "@/features/attempts/attempt-client";
 import type { AttemptView } from "@/features/attempts/attempt-view";
 import { forgetActiveExam } from "@/features/exams/active-exam-record";
 import { examAttemptPath, examCatalogPath, examResultPath } from "@/features/exams/exam-paths";
+import { formatElapsed } from "../outcome";
 import { ResultReview } from "./result-review";
 import { ResultSummary } from "./result-summary";
 import { RetryExam } from "./retry-exam";
@@ -58,7 +60,7 @@ export function ExamResult({ attemptId }: { attemptId: string }) {
   }
   if (load.phase === "unavailable") {
     return (
-      <div className="max-w-reading space-y-6">
+      <div className="hero-panel max-w-reading space-y-6 p-6 md:p-10">
         <h1>Резултатът не е достъпен</h1>
         <Feedback tone="error">{load.message}</Feedback>
         <div className="flex flex-wrap gap-3">
@@ -71,14 +73,27 @@ export function ExamResult({ attemptId }: { attemptId: string }) {
 
   const { view } = load;
   const completed = view.completedAt ? dateFormat.format(new Date(view.completedAt)) : null;
+  const elapsed = formatElapsed(view.startedAt, view.completedAt);
   return (
     <div className="space-y-10 md:space-y-12">
-      <header className="space-y-3">
-        <p className="text-label text-primary">{view.mode === "EXAM" ? "Резултат от пробна матура" : "Резултат от упражнение"}</p>
-        <h1 className="text-display-xl">{view.title}</h1>
-        {view.state === "EXPIRED"
-          ? <Feedback tone="warning">Времето изтече{completed ? ` на ${completed}` : ""}. Отчетени са последните запазени отговори.</Feedback>
-          : completed && <p className="text-muted">Предадена на {completed}.</p>}
+      <header className="hero-panel space-y-4 p-6 md:p-10">
+        <p className="inline-flex items-center gap-2 text-label text-primary">
+          <span aria-hidden="true" className="size-2 rounded-pill bg-coral-decorative" />
+          {view.mode === "EXAM" ? "Резултат от пробна матура" : "Резултат от упражнение"}
+        </p>
+        <h1 className="text-display-xl [overflow-wrap:anywhere]">{view.title}</h1>
+        <ul aria-label="За опита" className="flex flex-wrap gap-3">
+          {completed && <li className="inline-flex items-center gap-2 rounded-pill border border-hairline bg-canvas px-4 py-2 text-caption text-muted">
+            <CalendarCheck aria-hidden="true" className="size-4 text-primary" />{view.state === "EXPIRED" ? "Приключена" : "Предадена"} на {completed}
+          </li>}
+          {elapsed && <li className="inline-flex items-center gap-2 rounded-pill border border-hairline bg-canvas px-4 py-2 text-caption text-muted">
+            <Timer aria-hidden="true" className="size-4 text-primary" />Време за решаване: {elapsed}
+          </li>}
+          <li className="inline-flex items-center gap-2 rounded-pill border border-hairline bg-canvas px-4 py-2 text-caption text-muted">
+            <ListChecks aria-hidden="true" className="size-4 text-primary" />{view.questions.length === 1 ? "1 задача" : `${view.questions.length} задачи`}
+          </li>
+        </ul>
+        {view.state === "EXPIRED" && <Feedback tone="warning">Времето изтече{completed ? ` на ${completed}` : ""}. Отчетени са последните запазени отговори.</Feedback>}
       </header>
 
       {view.result

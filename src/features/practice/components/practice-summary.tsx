@@ -1,7 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { formatPoints, type AttemptView } from "../attempt-view";
+import { BookOpen, CircleCheck, CircleMinus, CircleX, Clock, PenLine, type LucideIcon } from "lucide-react";
+
+import { ProgressRing } from "@/components/progress-ring";
+import { formatPoints, questionOutcome, type AttemptResultView, type AttemptView } from "../attempt-view";
 import { AnsweredQuestion, OutcomeLine } from "./question-feedback";
 import { StartPracticeButton } from "./start-practice-button";
 
@@ -11,34 +14,47 @@ import { StartPracticeButton } from "./start-practice-button";
  */
 export function PracticeSummary({ view, topicId, lessons }: { view: AttemptView; topicId: string; lessons: { title: string; slug: string }[] }) {
   const result = view.result;
-  return <div className="space-y-8">
-    <header className="space-y-2">
-      <p className="text-label text-primary">Упражнението е завършено</p>
+  const hasObjective = result !== null && result.objectiveMaximumPoints > 0;
+  return <div className="space-y-10">
+    <header className="hero-panel space-y-2 p-6 md:p-10">
+      <p className="inline-flex items-center gap-2 text-label text-primary">
+        <span aria-hidden="true" className="size-2 rounded-pill bg-coral-decorative" />Упражнението е завършено
+      </p>
       <h1 className="[overflow-wrap:anywhere]">{view.title}</h1>
     </header>
 
-    {result && <section aria-labelledby="summary-heading" className="space-y-4 rounded-lg bg-surface-card p-4 md:p-8">
-      <h2 id="summary-heading" className="text-title">Резултат</h2>
-      {result.objectiveMaximumPoints > 0
-        ? <p className="text-body-lg">Точки от автоматично оценените въпроси: <strong>{formatPoints(result.earnedPoints)} от {formatPoints(result.objectiveMaximumPoints)}</strong></p>
-        : <p>В това упражнение няма автоматично оценени въпроси.</p>}
-      <dl className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-        <SummaryCount label="Верни" value={result.correct} />
-        <SummaryCount label="Грешни" value={result.incorrect} />
-        <SummaryCount label="За самооценка" value={result.selfReview} />
-        <SummaryCount label="Без автоматична оценка" value={result.ungraded} />
-        <SummaryCount label="Без отговор" value={result.unanswered} />
-      </dl>
-      {(result.selfReview > 0 || result.ungraded > 0) && <p className="text-caption text-muted">Писмените отговори не получават точки от системата. Сравни ги с насоките по-долу.</p>}
-      {result.unanswered > 0 && <p className="text-caption text-muted">Въпросите без отговор се броят в максимума на точките.</p>}
+    {result && <section aria-labelledby="summary-heading" className="assessment-panel grid gap-8 p-4 md:grid-cols-[auto_minmax(0,1fr)] md:items-center md:p-8">
+      {/* Pictures the points written beside it; without automatic points there is nothing to picture. */}
+      <ProgressRing share={hasObjective ? result.earnedPoints / result.objectiveMaximumPoints : 0} className="size-32 md:size-40">
+        {hasObjective
+          ? <span aria-hidden="true" className="font-serif text-ink"><span className="text-display-lg tabular-nums">{formatPoints(result.earnedPoints)}</span><span className="text-title text-muted"> / {formatPoints(result.objectiveMaximumPoints)}</span></span>
+          : <PenLine aria-hidden="true" className="size-8 text-primary" />}
+      </ProgressRing>
+      <div className="min-w-0 space-y-4">
+        <h2 id="summary-heading" className="text-display-md">Резултат</h2>
+        {hasObjective
+          ? <p className="text-body-lg">Точки от автоматично оценените въпроси: <strong>{formatPoints(result.earnedPoints)} от {formatPoints(result.objectiveMaximumPoints)}</strong></p>
+          : <p>В това упражнение няма автоматично оценени въпроси.</p>}
+        <dl className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+          {summaryCounts.map(({ key, label, Icon, className }) => <div key={key} className="outcome-tile">
+            <span aria-hidden="true" className={`outcome-tile-icon ${className}`}><Icon className="size-5" /></span>
+            <dt className="flex-1 text-caption text-muted">{label}</dt>
+            <dd className="font-serif text-display-md tabular-nums text-ink">{result[key]}</dd>
+          </div>)}
+        </dl>
+        {(result.selfReview > 0 || result.ungraded > 0) && <p className="text-caption text-muted">Писмените отговори не получават точки от системата. Сравни ги с насоките по-долу.</p>}
+        {result.unanswered > 0 && <p className="text-caption text-muted">Въпросите без отговор се броят в максимума на точките.</p>}
+      </div>
     </section>}
 
-    <section aria-labelledby="next-heading" className="space-y-4">
+    <section aria-labelledby="next-heading" className="space-y-4 rounded-2xl border border-hairline bg-surface-soft p-4 md:p-6">
       <h2 id="next-heading" className="text-title">Какво следва</h2>
       {lessons.length > 0 && <div className="space-y-2">
         <p>Прочети уроците по темата:</p>
-        <ul className="space-y-1">{lessons.map((lesson) => <li key={lesson.slug}>
-          <Link href={`/balgarski-ezik/${encodeURIComponent(lesson.slug)}`} className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">{lesson.title}</Link>
+        <ul className="grid gap-2 sm:grid-cols-2">{lessons.map((lesson) => <li key={lesson.slug}>
+          <Link href={`/balgarski-ezik/${encodeURIComponent(lesson.slug)}`} className="flex min-h-11 items-center gap-3 rounded-lg border border-hairline bg-canvas px-3 py-2 text-primary underline underline-offset-4 transition-colors duration-(--duration-fast) ease-standard hover:border-border-control hover:bg-surface-card motion-reduce:transition-none">
+            <BookOpen aria-hidden="true" className="size-5 shrink-0" />{lesson.title}
+          </Link>
         </li>)}</ul>
       </div>}
       <div className="flex flex-wrap items-start gap-3">
@@ -49,10 +65,13 @@ export function PracticeSummary({ view, topicId, lessons }: { view: AttemptView;
     </section>
 
     <section aria-labelledby="review-heading" className="space-y-4">
-      <h2 id="review-heading" className="text-title">Преглед на въпросите</h2>
+      <h2 id="review-heading">Преглед на въпросите</h2>
       <ol className="space-y-4">
-        {view.questions.map((item, index) => <li key={item.question.id} className="space-y-3 rounded-lg border border-hairline p-4">
-          <p className="text-label">Въпрос {index + 1}</p>
+        {view.questions.map((item, index) => <li key={item.question.id} className={`outcome-edge space-y-3 rounded-lg border border-hairline bg-canvas p-4 md:p-6 ${edgeByOutcome[questionOutcome(item)]}`}>
+          <div className="flex items-center gap-3">
+            <span aria-hidden="true" className="number-badge">{index + 1}</span>
+            <p className="text-label">Въпрос {index + 1}</p>
+          </div>
           {item.answer
             ? <AnsweredQuestion item={item} />
             : <><p className="max-w-reading font-serif text-body-lg text-ink">{item.question.prompt}</p><OutcomeLine item={item} /></>}
@@ -62,6 +81,20 @@ export function PracticeSummary({ view, topicId, lessons }: { view: AttemptView;
   </div>;
 }
 
-function SummaryCount({ label, value }: { label: string; value: number }) {
-  return <div className="flex justify-between gap-4 rounded-md bg-surface-soft px-3 py-2"><dt>{label}</dt><dd className="tabular-nums text-label">{value}</dd></div>;
-}
+/** Every count is a word and an icon; the tint only repeats them. */
+const summaryCounts = [
+  { key: "correct", label: "Верни", Icon: CircleCheck, className: "text-success" },
+  { key: "incorrect", label: "Грешни", Icon: CircleX, className: "text-error" },
+  { key: "selfReview", label: "За самооценка", Icon: PenLine, className: "text-primary" },
+  { key: "ungraded", label: "Без автоматична оценка", Icon: Clock, className: "text-muted" },
+  { key: "unanswered", label: "Без отговор", Icon: CircleMinus, className: "text-muted" },
+] as const satisfies readonly { key: keyof AttemptResultView; label: string; Icon: LucideIcon; className: string }[];
+
+/** The coloured start edge of a reviewed question; the outcome line inside says it in words. */
+const edgeByOutcome: Record<ReturnType<typeof questionOutcome>, string> = {
+  correct: "border-s-success",
+  incorrect: "border-s-error",
+  "self-review": "border-s-coral-decorative",
+  ungraded: "border-s-border-control",
+  unanswered: "border-s-border-control",
+};
