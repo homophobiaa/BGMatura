@@ -1,13 +1,7 @@
 import { CircleAlert, ShieldCheck } from "lucide-react";
-import { examVerificationLabels, formatPoints, type ExamConfigurationChoice } from "../exam-draft";
+import { formatDuration, verificationLabels } from "@/features/exams/exam-presentation";
+import { formatPoints, type ExamConfigurationChoice } from "../exam-draft";
 import { questionTypeLabels } from "../question-list-filters";
-
-function durationText(minutes: number) {
-  const hours = Math.floor(minutes / 60);
-  const rest = minutes % 60;
-  if (hours === 0) return `${rest} мин.`;
-  return rest === 0 ? `${hours} ч.` : `${hours} ч. ${rest} мин.`;
-}
 
 /**
  * The selected configuration's blueprint. Sources and the check date are public with a
@@ -26,14 +20,14 @@ export function ExamConfigurationSummary({ configuration }: { configuration: Exa
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
       <span className={`inline-flex items-center gap-2 text-label ${verified ? "text-success" : "text-warning"}`}>
         {verified ? <ShieldCheck aria-hidden="true" className="size-5" /> : <CircleAlert aria-hidden="true" className="size-5" />}
-        {examVerificationLabels[configuration.verification]}
+        {verificationLabels[configuration.verification].label}
       </span>
       {!verified && <span className="text-caption text-muted">С непроверено разпределение матурата не може да се публикува.</span>}
     </div>
 
     <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
       {[
-        ["Времетраене", durationText(configuration.durationMinutes)],
+        ["Времетраене", formatDuration(configuration.durationMinutes)],
         ["Позиции", String(configuration.slots.length)],
         ["Точки общо", formatPoints(configuration.maximumPoints)],
         ["Праг", configuration.passingPoints === null ? "Няма" : formatPoints(configuration.passingPoints)],
@@ -45,7 +39,7 @@ export function ExamConfigurationSummary({ configuration }: { configuration: Exa
 
     <ol aria-label="Части на разпределението" className="space-y-2">
       {configuration.sections.map((section, index) => <li key={index} className="space-y-1">
-        <p className="text-label">Част {index + 1} · {durationText(section.durationMinutes)}</p>
+        <p className="text-label">Част {index + 1} · {formatDuration(section.durationMinutes)}</p>
         <ul className="list-disc space-y-1 pl-6 text-caption">
           {section.tasks.map((task, taskIndex) => <li key={taskIndex}>
             {task.count} × {questionTypeLabels[task.type]}, по {formatPoints(task.points)} т.

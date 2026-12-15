@@ -5,9 +5,10 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { fieldMessages, translateEditorialMessage } from "../editorial-messages";
 import {
-  applyBlueprintPoints, buildExamDraft, configurationLabel, emptyExamState, examClassificationLabels, examClassifications, examTotals,
+  applyBlueprintPoints, buildExamDraft, configurationLabel, emptyExamState, examClassifications, examTotals,
   formatPoints, suggestedPoints, type ExamConfigurationChoice, type ExamEditorState, type ExamFormRecord, type ExamQuestionSummary,
 } from "../exam-draft";
+import { classificationLabels } from "@/features/exams/exam-presentation";
 import { EditorFrame } from "./editor-frame";
 import { ExamConfigurationSummary } from "./exam-configuration-summary";
 import { ExamProblemList } from "./exam-problem-list";
@@ -81,7 +82,7 @@ export function ExamForm({ record, configurations, topics }: {
         <SelectField id="exam-classification" label="Вид" value={state.classification} errors={errors("classification")}
           hint={classificationHints[state.classification]}
           onChange={(event) => update({ classification: examClassifications.find((value) => value === event.target.value) ?? "ORIGINAL" })}>
-          {examClassifications.map((value) => <option key={value} value={value}>{examClassificationLabels[value]}</option>)}
+          {examClassifications.map((value) => <option key={value} value={value}>{classificationLabels[value].label}</option>)}
         </SelectField>
         <TextField id="exam-attribution" label="Посочване на източника" maxLength={1000} value={state.attribution} errors={errors("attribution")}
           hint={state.classification === "ORIGINAL" ? "По желание за авторска матура." : "Задължително. Показва се на учениците."}

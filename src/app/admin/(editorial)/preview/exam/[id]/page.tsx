@@ -5,7 +5,8 @@ import { Breadcrumbs } from "@/components/breadcrumbs";
 import { Feedback } from "@/components/ui/feedback";
 import { ExamPreview, type ExamPreviewItem } from "@/features/admin/components/exam-preview";
 import { ExamProblemList } from "@/features/admin/components/exam-problem-list";
-import { configurationLabel, examClassificationLabels, examVerificationLabels, formatPoints } from "@/features/admin/exam-draft";
+import { configurationLabel } from "@/features/admin/exam-draft";
+import { classificationLabels, formatDuration, formatPoints, verificationLabels } from "@/features/exams/exam-presentation";
 import { editorialEditPath, publicationStatusLabels } from "@/features/admin/learning-kind-labels";
 import { readExamForPreview } from "@/features/admin/server/exam-editing";
 import { requireAdminPage } from "@/features/admin/server/page-authorization";
@@ -45,11 +46,12 @@ export default async function ExamPreviewPage({ params }: { params: Promise<{ id
       <p className="text-label text-primary">Както я вижда ученикът</p>
       <h2 id="exam-intro">{exam.title || "Без заглавие"}</h2>
       {exam.description && <p className="max-w-reading whitespace-pre-wrap">{exam.description}</p>}
-      <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {[
-          ["Вид", examClassificationLabels[exam.classification]],
+          ["Вид", classificationLabels[exam.classification].label],
           ["Сесия", configurationLabel(configuration)],
           ["Въпроси", String(exam.questions.length)],
+          ["Времетраене", formatDuration(configuration.durationMinutes)],
           ["Автоматично оценявани точки", formatPoints(exam.objectiveMaximumPoints)],
         ].map(([term, value]) => <div key={term} className="rounded-md bg-canvas p-3">
           <dt className="text-caption text-muted">{term}</dt>
@@ -57,10 +59,11 @@ export default async function ExamPreviewPage({ params }: { params: Promise<{ id
         </div>)}
       </dl>
       <p className="text-caption text-muted">
-        {examVerificationLabels[configuration.verification]}
+        {verificationLabels[configuration.verification].label}
         {exam.writtenCount > 0 && ` · Писмени задачи: ${exam.writtenCount}, без автоматичен резултат`}
         {exam.attribution && ` · Източник: ${exam.attribution}`}
       </p>
+      <p className="max-w-reading text-caption text-muted">{classificationLabels[exam.classification].description} {verificationLabels[configuration.verification].description}</p>
     </section>
 
     <ExamPreview items={items} durationMinutes={configuration.durationMinutes} />

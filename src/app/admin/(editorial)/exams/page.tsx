@@ -7,7 +7,8 @@ import { Feedback } from "@/components/ui/feedback";
 import { Input, inputClassName } from "@/components/ui/input";
 import { ExamProblemList } from "@/features/admin/components/exam-problem-list";
 import { ExamPublicationControl } from "@/features/admin/components/exam-publication-control";
-import { configurationLabel, examClassificationLabels, examVerificationLabels } from "@/features/admin/exam-draft";
+import { configurationLabel } from "@/features/admin/exam-draft";
+import { classificationLabels, verificationLabels } from "@/features/exams/exam-presentation";
 import { examListHref, readExamListFilters } from "@/features/admin/exam-list-filters";
 import { editorialEditPath, editorialPreviewPath, publicationStatusLabels } from "@/features/admin/learning-kind-labels";
 import { listExams } from "@/features/admin/server/exam-editing";
@@ -68,11 +69,11 @@ export default async function ExamListPage({ searchParams }: { searchParams: Pro
                   <span className={`inline-flex items-center rounded-pill bg-canvas px-3 py-1 text-label ${published ? "text-success" : "text-pending"}`}>
                     {publicationStatusLabels[item.status]}
                   </span>
-                  <span className="text-caption text-muted">{examClassificationLabels[item.classification]}</span>
+                  <span className="text-caption text-muted">{classificationLabels[item.classification].label}</span>
                 </div>
                 <h2 className="text-title font-sans">{item.title || "Без заглавие"}</h2>
                 <p className="text-caption text-muted">
-                  {configurationLabel(item.configuration)} · {examVerificationLabels[item.configuration.verification]}
+                  {configurationLabel(item.configuration)} · {verificationLabels[item.configuration.verification].label}
                   {" · "}Въпроси: {item.questionCount}{item.blueprintTaskCount === null ? "" : ` от ${item.blueprintTaskCount}`}
                   {" · "}Променена: <time dateTime={item.updatedAt}>{dateFormat.format(new Date(item.updatedAt))}</time>
                 </p>

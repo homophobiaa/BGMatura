@@ -1,3 +1,4 @@
+import type { ExamClassification, ExamVerification } from "@/features/exams/exam-presentation";
 import { translateEditorialMessage } from "./editorial-messages";
 import { parsePoints } from "./question-draft";
 import type { QuestionTypeValue } from "./question-list-filters";
@@ -9,23 +10,10 @@ import type { QuestionTypeValue } from "./question-list-filters";
  * the right row, what saving or publishing would report.
  */
 
-export const examClassifications = ["ORIGINAL", "ADAPTED", "OFFICIAL"] as const;
-export type ExamClassification = (typeof examClassifications)[number];
-
-/** Public labels: students see the classification of a published exam. */
-export const examClassificationLabels: Record<ExamClassification, string> = {
-  ORIGINAL: "Авторска пробна матура",
-  ADAPTED: "Адаптирана по източник",
-  OFFICIAL: "Официален минал вариант",
-};
-
-export type ExamVerification = "UNVERIFIED" | "CONDITIONAL" | "VERIFIED";
-
-export const examVerificationLabels: Record<ExamVerification, string> = {
-  UNVERIFIED: "Непроверено разпределение",
-  CONDITIONAL: "Условно проверено разпределение",
-  VERIFIED: "Проверено разпределение",
-};
+// Labels for classification and verification are the public ones from
+// `src/features/exams/exam-presentation.ts`, so editors see what students will see.
+export type { ExamClassification, ExamVerification };
+export const examClassifications = ["ORIGINAL", "ADAPTED", "OFFICIAL"] as const satisfies readonly ExamClassification[];
 
 export type AssessmentModeValue = "OBJECTIVE" | "SELF_REVIEW" | "UNGRADED";
 export type PublicationStatusValue = "DRAFT" | "PUBLISHED";

@@ -52,7 +52,8 @@ transaction (replace links and allocations) → { record } or { error, message, 
 The exam itself has public fields only: title, description, classification and attribution. They are grouped
 under „Публична информация“. The configuration's sources and check date are public with a published exam; its
 reviewer and verification gaps are internal and are shown in a separate dashed block labelled „Вътрешни бележки
-(не се показват)“. There is no internal notes field on an exam; adding one would be a schema change.
+(не се показват)“. Classification, verification and duration wording comes from the public
+`src/features/exams/exam-presentation.ts`, so editors read the same labels as students. There is no internal notes field on an exam; adding one would be a schema change.
 
 ## Preview
 
