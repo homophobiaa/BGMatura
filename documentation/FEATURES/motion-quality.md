@@ -28,7 +28,9 @@ They live in `budgets` at the top of `motion.spec.ts`. Change the code and this 
 | Long tasks during the scripted scroll | none over 120 ms | A scroll handler or layout thrash shows up here first |
 | 95th percentile frame time while scrolling, CPU slowed 4× | ≤ 66 ms | 15 fps on a slowed CPU. Measured pages sit at 35–50 ms while other tests share the machine, so this leaves room for noise; real jank (scroll handlers, layout thrash) goes well past 100 ms |
 
-The scripted scroll moves a sixth of the viewport per frame until the page ends. Budgets run one test
+The scripted scroll moves a sixth of the viewport per frame until the page ends. The first two frames are dropped (they absorb the switch to the slowed CPU), and the frame budget is
+only judged when at least ten frames remain, because a short page gives too few for a percentile.
+Budgets run one test
 at a time, because parallel pages compete for the CPU. A failure names the elements that shifted, and
 each test records its measurement as a `measured` annotation in the report.
 
