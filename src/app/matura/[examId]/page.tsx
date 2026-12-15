@@ -12,6 +12,7 @@ import {
   classificationLabels, countPoints, countTasks, formatCheckedOn, formatDuration, verificationLabels,
 } from "@/features/exams/exam-presentation";
 import { findPublicExam } from "@/features/exams/server/catalog";
+import { getSiteOrigin } from "@/server/site-origin";
 
 type Params = { params: Promise<{ examId: string }> };
 
@@ -24,8 +25,13 @@ async function loadExam(examId: string) {
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   await connection();
   const exam = await loadExam((await params).examId);
+  const origin = getSiteOrigin();
   return exam
-    ? { title: `${exam.title} — Пробна матура — BG Matura`, description: exam.description }
+    ? {
+      title: `${exam.title} — Пробна матура — BG Matura`,
+      description: exam.description,
+      ...(origin ? { alternates: { canonical: new URL(`${examCatalogPath}/${exam.id}`, origin).toString() } } : {}),
+    }
     : { title: "Матурата не е намерена — BG Matura", robots: { index: false } };
 }
 
