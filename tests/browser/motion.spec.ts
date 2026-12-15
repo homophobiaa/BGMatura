@@ -191,8 +191,11 @@ test.describe("keyboard paths", () => {
     const before = await page.evaluate(() => scrollY);
     await page.keyboard.press("PageDown");
     await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(before);
-    await page.keyboard.press("End");
-    await expect.poll(() => page.evaluate(() => Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight - 2)).toBe(true);
+    // Content revealed near the bottom can still grow the page while End scrolls, so press again until it settles.
+    await expect.poll(async () => {
+      await page.keyboard.press("End");
+      return page.evaluate(() => Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight - 2);
+    }).toBe(true);
     await page.keyboard.press("Home");
     await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
   });
