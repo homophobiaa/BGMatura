@@ -154,3 +154,44 @@ describe("admin configuration", () => {
     }
   });
 });
+
+describe("shared sign-in rate limit (#204)", () => {
+  // Two auth instances over one database stand in for two server instances: the counter lives in AuthRateLimit,
+  // so requests spread across both must still be limited together.
+  const clientIp = `198.51.100.${Math.floor(Math.random() * 200) + 20}`;
+  afterEach(async () => { await database.rateLimit.deleteMany({ where: { key: { contains: clientIp } } }); });
+
+  function post(instance: ReturnType<typeof createAdminAuth>, path: string, ip = clientIp) {
+    return instance.handler(new Request(`${adminTestEnvironment.BETTER_AUTH_URL}/api/auth${path}`, {
+      method: "POST",
+      headers: { "x-forwarded-for": ip, origin: adminTestEnvironment.BETTER_AUTH_URL, "content-type": "application/json" },
+      body: path === "/sign-in/social" ? JSON.stringify({ provider: "google", callbackURL: "/" }) : "{}",
+    }));
+  }
+
+  it("counts sign-out requests across instances and refuses the eleventh within a minute", async () => {
+    const first = createAdminAuth(database, getAdminEnvironment());
+    const second = createAdminAuth(database, getAdminEnvironment());
+    for (let request = 0; request < 10; request++) {
+      expect((await post(request % 2 === 0 ? first : second, "/sign-out")).status).not.toBe(429);
+    }
+    const refused = await post(first, "/sign-out");
+    expect(refused.status).toBe(429);
+    expect(Number(refused.headers.get("x-retry-after"))).toBeGreaterThan(0);
+    // In-memory counting would also be shared inside this one test process, so prove the count is in the database.
+    const stored = await database.rateLimit.findUnique({ where: { key: `${clientIp}|/sign-out` } });
+    expect(stored?.count).toBe(10);
+    // Another client is unaffected.
+    expect((await post(second, "/sign-out", "198.51.100.5")).status).not.toBe(429);
+    await database.rateLimit.deleteMany({ where: { key: { contains: "198.51.100.5" } } });
+  });
+
+  it("keeps Better Auth's stricter sign-in rule when shared", async () => {
+    const first = createAdminAuth(database, getAdminEnvironment());
+    const second = createAdminAuth(database, getAdminEnvironment());
+    for (let request = 0; request < 3; request++) {
+      expect((await post(request % 2 === 0 ? first : second, "/sign-in/social")).status).not.toBe(429);
+    }
+    expect((await post(second, "/sign-in/social")).status).toBe(429);
+  });
+});
