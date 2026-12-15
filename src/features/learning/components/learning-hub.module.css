@@ -12,11 +12,6 @@
   gap: 3rem;
 }
 
-.header {
-  display: grid;
-  gap: 1rem;
-}
-
 .areas {
   display: grid;
   gap: 1rem;
@@ -29,8 +24,11 @@
   align-content: start;
   overflow: hidden;
   isolation: isolate;
-  border-radius: 0.75rem;
-  background: var(--surface-card);
+  border: 1px solid var(--hairline);
+  border-radius: 1.25rem;
+  background:
+    radial-gradient(70% 60% at 100% 100%, color-mix(in srgb, var(--coral-decorative) 12%, transparent), transparent 70%),
+    var(--surface-card);
   padding: 1.5rem;
 }
 
@@ -101,19 +99,53 @@
 .entry {
   display: flex;
   min-height: 3rem;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.25rem 1rem;
-  padding-block: 0.75rem;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 0.5rem;
   border-bottom: 1px solid var(--hairline);
   text-decoration: none;
   transition: background-color var(--duration-fast) var(--ease-standard);
 }
 
-.entry:hover > :first-child {
+.entry:hover {
+  background: color-mix(in srgb, var(--canvas) 60%, transparent);
+}
+
+.entry:hover .entryText > :first-child {
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+
+/* Running numbers in the display serif: decoration, the list itself is ordered by publication. */
+.entryNumber {
+  flex-shrink: 0;
+  color: var(--primary);
+  font-family: var(--font-literata), Georgia, serif;
+  font-size: var(--text-title);
+  font-variant-numeric: tabular-nums;
+}
+
+.entryText {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+}
+
+.entryArrow {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+  color: var(--muted);
+  transition: translate var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
+}
+
+.entry:hover .entryArrow {
+  translate: var(--motion-distance-xs) 0;
+  color: var(--primary);
 }
 
 .areaLinks {
@@ -200,12 +232,14 @@
   width: 2.5rem;
   height: 2.5rem;
   place-items: center;
-  border: 2px solid var(--coral-decorative);
-  border-radius: 9999px;
-  background: var(--canvas);
-  color: var(--ink);
-  font-family: var(--font-literata), Georgia, serif;
-  font-size: var(--text-title);
+  border-radius: 0.75rem;
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.pathNumber svg {
+  width: 1.25rem;
+  height: 1.25rem;
 }
 
 @media (min-width: 48rem) {
@@ -240,7 +274,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .area::before, .areaLink, .entry { transition: none; }
+  .area::before, .areaLink, .entry, .entryArrow { transition: none; }
 }
 
 /* ---------- Scroll-driven version ---------- */

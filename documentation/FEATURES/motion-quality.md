@@ -63,7 +63,7 @@ Before a release, on real devices:
 - Scroll the home page, `/uchi` and a long work page on a mid-range Android phone (Chrome) and an iPhone
   (Safari). Watch for stutter, and check that no text moves while it is being read.
 - Safari has no scroll-driven animations yet. Check that pages are complete and static there.
-- Use the home page and a reading page with VoiceOver (iOS) and TalkBack (Android): the storyboard steps
-  read in order, and decorative motion is not announced.
+- Use the home page and a reading page with VoiceOver (iOS) and TalkBack (Android): the homepage sections
+  read in order, and decorative motion and the hero composition are not announced.
 - Turn on the OS reduced-motion setting on each device and confirm the pages are still.
 - Use browser zoom at 200% on desktop: no horizontal scrolling, and sticky elements don't cover content.

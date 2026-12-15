@@ -28,5 +28,5 @@ export default async function LearningHubPage() {
     title: lesson.title,
     detail: null,
   }));
-  return <LearningHub works={workEntries} lessons={lessonEntries} />;
+  return <LearningHub works={workEntries} lessons={lessonEntries} totals={{ works: works.length, lessons: lessons.length }} />;
 }

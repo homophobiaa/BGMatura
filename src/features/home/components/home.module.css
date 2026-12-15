@@ -1,479 +1,930 @@
 /*
- * Homepage scene sequence. Everything outside the motion block below is the finished page that
- * every student gets: without JavaScript, with reduced motion, without scroll-driven animations,
- * and on very short screens. The motion block pins each scene with `position: sticky` and drives
- * its choreography from the scene's own scroll timeline, so scrolling stays native.
- * Rules: .claude/DESIGN.md section 10. Choreography: documentation/FEATURES/home-sequence.md.
+ * The homepage (issue #230). Everything outside the two motion blocks at the end is the finished page
+ * that every student gets: without JavaScript, with reduced motion, and without scroll-driven
+ * animations. The motion blocks add the hero's entrance, its parallax, and scroll-scrubbed reveals.
+ * Rules: .claude/DESIGN.md section 10 (the homepage is a showcase surface).
+ * Notes and choreography: documentation/FEATURES/home-page.md.
  */
 
-/* ---------- Finished, static page ---------- */
+/* ---------- Page ---------- */
 
-.sequence {
+.page {
   display: grid;
   gap: 3rem;
 }
 
-.stage {
+.sectionHeader {
   display: grid;
-  gap: 1.5rem;
+  gap: 0.75rem;
+  max-width: 48rem;
+}
+
+/* A short coral rule before the label: decoration only, the label carries the meaning. */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--primary);
+  font-size: var(--text-label);
+  font-weight: 500;
+}
+
+.eyebrow::before {
+  content: "";
+  width: 1.5rem;
+  height: 2px;
+  background: var(--coral-decorative);
+}
+
+.featureLink {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.featureLink:hover {
+  color: var(--primary-active);
+}
+
+.featureLink svg {
+  transition: translate var(--duration-fast) var(--ease-standard);
+}
+
+.featureLink:hover svg {
+  translate: var(--motion-distance-xs) 0;
+}
+
+/* ---------- Hero ---------- */
+
+.hero {
+  position: relative;
+  display: grid;
+  gap: 2.5rem;
   align-items: center;
 }
 
-.copy {
+.heroCopy {
   display: grid;
   gap: 1.5rem;
-  align-content: start;
+  align-content: center;
+  justify-items: start;
 }
 
-.art {
-  display: none;
+.heroEyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid var(--hairline);
+  border-radius: 9999px;
+  background: var(--surface-soft);
+  padding: 0.375rem 0.875rem;
+  color: var(--ink);
+  font-size: var(--text-label);
+  font-weight: 500;
+}
+
+.eyebrowDot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background: var(--coral-decorative);
+}
+
+.heroTitle {
+  font-size: var(--text-display-xl);
+  line-height: var(--text-display-xl--line-height);
 }
 
 .titleLine {
   display: block;
 }
 
-.order0 { --order: 0; }
-.order1 { --order: 1; }
-
-.scrollCue {
-  display: none;
-}
-
-.link {
-  display: inline-flex;
-  min-height: 2.75rem;
-  align-items: center;
+.titleAccent {
+  position: relative;
+  width: fit-content;
   color: var(--primary);
-  text-decoration: underline;
-  text-underline-offset: 4px;
 }
 
-.sceneLinks {
+/* A hand-drawn stroke under the second line of the title. Decoration: the title itself never moves. */
+.swash {
+  --draw-delay: 240ms;
+  position: absolute;
+  left: 0;
+  bottom: -0.5em;
+  width: 100%;
+  height: 0.35em;
+  stroke: var(--coral-decorative);
+  stroke-width: 4px;
+  stroke-linecap: round;
+  overflow: visible;
+}
+
+.swash path {
+  vector-effect: non-scaling-stroke;
+}
+
+.heroActions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 0.75rem;
+  gap: 0.75rem;
+}
+
+.promises {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+}
+
+.promises li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ink);
   font-size: var(--text-label);
 }
 
-.sceneStart .copy {
-  justify-items: center;
-  text-align: center;
+/* ---------- Hero composition (decorative, see HomeHeroArt.tsx) ---------- */
+
+.heroArt {
+  position: relative;
+  width: 100%;
+  max-width: 34rem;
+  justify-self: center;
+  aspect-ratio: 1 / 1.25;
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  isolation: isolate;
 }
 
-.underlined::after {
+/* A dotted paper grid that fades out towards the edges. */
+.heroArt::before {
   content: "";
-  margin-inline: auto;
+  position: absolute;
+  z-index: -2;
+  inset: -4%;
+  background-image: radial-gradient(color-mix(in srgb, var(--ink) 16%, transparent) 1px, transparent 1.5px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(closest-side, black 40%, transparent);
+}
+
+.heroGlow {
+  position: absolute;
+  z-index: -1;
+  inset: 8% 4% 4% 10%;
+  border-radius: 9999px;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--coral-decorative) 34%, transparent), transparent);
+}
+
+.layer {
+  position: absolute;
+}
+
+.sheet {
+  display: grid;
+  gap: 0.5rem;
+  border: 1px solid var(--hairline);
+  border-radius: 1rem;
+  background: var(--canvas);
+  padding: 1rem;
+  color: var(--body);
+  box-shadow: 0 1px 3px rgba(20, 20, 19, 0.08);
+}
+
+.sheetCaption {
+  color: var(--muted);
+}
+
+.layerLesson {
+  top: 0;
+  left: 0;
+  width: 62%;
+  rotate: -4deg;
+}
+
+.sheetLesson {
+  background: var(--surface-card);
+  padding-bottom: 1.5rem;
+}
+
+.sheetTitle {
+  color: var(--ink);
+  font-family: var(--font-literata), Georgia, serif;
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.highlightBar {
   display: block;
-  width: 4rem;
-  height: 3px;
-  margin-top: 1rem;
+  width: 82%;
+  height: 0.75rem;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--coral-decorative) 34%, transparent);
+}
+
+/* Five ruled lines drawn as one gradient. */
+.ruled {
+  display: block;
+  height: 4.25rem;
+  background: repeating-linear-gradient(to bottom, color-mix(in srgb, var(--ink) 18%, transparent) 0 2px, transparent 2px 0.875rem);
+}
+
+.layerQuestion {
+  top: 16%;
+  right: 0;
+  width: 84%;
+}
+
+.questionPrompt {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.options {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid var(--border-control);
+  border-radius: 0.5rem;
+  padding: 0.375rem 0.625rem;
+  color: var(--ink);
+}
+
+.optionChosen {
+  border: 2px solid var(--success);
+  background: color-mix(in srgb, var(--success) 8%, var(--canvas));
+}
+
+.optionDot {
+  width: 0.875rem;
+  height: 0.875rem;
+  flex-shrink: 0;
+  border: 1.5px solid var(--border-control);
+  border-radius: 9999px;
+}
+
+.optionChosen .optionDot {
+  border-color: var(--success);
+  background: radial-gradient(var(--success) 45%, transparent 50%);
+}
+
+.optionCheck {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-left: auto;
+  color: var(--success);
+}
+
+.layerTimer {
+  bottom: 14%;
+  left: 0;
+  rotate: 2deg;
+}
+
+.layerScore {
+  right: 0;
+  bottom: 0;
+  rotate: -2deg;
+}
+
+.sheetChip {
+  display: flex;
+  white-space: nowrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+}
+
+.chipText {
+  display: grid;
+  min-width: 0;
+}
+
+.chipValue {
+  color: var(--ink);
+  font-family: var(--font-literata), Georgia, serif;
+  font-size: 1.25rem;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.ring {
+  width: 2.75rem;
+  height: 2.75rem;
+  flex-shrink: 0;
+  rotate: -90deg;
+  fill: none;
+}
+
+.ringTrack {
+  stroke: var(--surface-strong);
+  stroke-width: 5;
+}
+
+.ringValue {
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.ringTimer { stroke: var(--primary); }
+.ringScore { stroke: var(--success); }
+
+.layerQuill {
+  --draw-delay: 400ms;
+  top: -6%;
+  right: 6%;
+  width: 4.5rem;
+  color: var(--coral-decorative);
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.spark {
+  position: absolute;
+  border-radius: 9999px;
   background: var(--coral-decorative);
+}
+
+.sparkOne { top: 14%; right: -1%; width: 0.75rem; height: 0.75rem; }
+.sparkTwo { bottom: 30%; left: -3%; width: 0.5rem; height: 0.5rem; }
+
+.sparkThree {
+  z-index: -1;
+  top: 52%;
+  left: 46%;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 2px solid var(--coral-decorative);
+  background: transparent;
 }
 
 @media (min-width: 48rem) {
-  .sequence { gap: 4rem; }
+  .page { gap: 4rem; }
 
-  .stage:has(.art:not(:empty)) {
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  .hero {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
     gap: 3rem;
+    min-height: min(36rem, calc(100svh - 12rem));
   }
 
-  .art {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    place-items: center;
-  }
+  .heroArt { aspect-ratio: 1 / 0.92; }
+  .layerLesson { width: 58%; }
+  .layerQuestion { top: 18%; width: 68%; }
+  .layerTimer { bottom: 4%; }
+  .layerScore { right: 4%; bottom: -2%; }
 }
 
-/* ---------- Line art (finished state) ---------- */
+/* ---------- Starting points ---------- */
 
-.book {
+.startPoints {
+  display: grid;
+  gap: 1rem;
+}
+
+.startGrid {
+  --enter-start: 160ms;
+  display: grid;
+  gap: 1rem;
+}
+
+.startCard {
+  display: flex;
+  height: 100%;
+  align-items: flex-start;
+  gap: 1rem;
+  border-radius: 0.75rem;
+  background: var(--surface-card);
+  padding: 1.25rem;
+  text-decoration: none;
+}
+
+@media (min-width: 40rem) {
+  .startGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 64rem) {
+  .startGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* ---------- Features ---------- */
+
+.features {
+  display: grid;
+  gap: 2rem;
+}
+
+.bento {
+  display: grid;
+  gap: 1rem;
+}
+
+.featureCard {
   position: relative;
-  width: min(100%, 26rem);
-  aspect-ratio: 3 / 2;
-  perspective: 1400px;
+  display: grid;
+  gap: 1.5rem;
+  align-content: space-between;
+  min-width: 0;
+  overflow: clip;
+  isolation: isolate;
+  border: 1px solid var(--hairline);
+  border-radius: 1.25rem;
+  background: var(--surface-card);
+  padding: 1.5rem 1rem 1rem;
 }
 
-.page,
-.face {
+/* A pale coral wash in the corner, away from the text. */
+.featureCard::before {
+  content: "";
   position: absolute;
-  border: 1.5px solid var(--ink);
+  z-index: -1;
+  top: -30%;
+  right: -20%;
+  width: 70%;
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--coral-decorative) 16%, transparent), transparent);
+  pointer-events: none;
+}
+
+.featureText {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+  justify-items: start;
+  padding-inline: 0.5rem;
+}
+
+.preview {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  border: 1px solid var(--hairline);
+  border-radius: 1rem;
   background: var(--canvas);
-  padding: 14% 9%;
+  padding: 1rem;
 }
 
-.page { inset-block: 0; width: 50%; }
-.face { inset: 0; backface-visibility: hidden; }
-.coverBack { left: 0; border-radius: 0.75rem 0 0 0.75rem; }
-.pageRight, .coverFront { right: 0; border-radius: 0 0.75rem 0.75rem 0; }
-.coverBack { transform: rotateY(180deg); }
-
-/* Five ruled lines drawn as one gradient. */
-.lines {
-  display: block;
-  height: 4.5rem;
-  background: repeating-linear-gradient(to bottom, color-mix(in srgb, var(--ink) 28%, transparent) 0 2px, transparent 2px 0.875rem);
+.previewBadge {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
 }
 
-.cover {
+.previewFace {
+  min-width: 0;
+}
+
+.highlight {
+  background: linear-gradient(transparent 55%, color-mix(in srgb, var(--coral-decorative) 30%, transparent) 55%);
+  box-decoration-break: clone;
+}
+
+.scoreDial {
+  position: relative;
+  width: 7.5rem;
+  height: 7.5rem;
+  flex-shrink: 0;
+}
+
+.scoreDialRing {
+  width: 100%;
+  height: 100%;
+  rotate: -90deg;
+  fill: none;
+}
+
+.scoreDialRing circle {
+  stroke-width: 10;
+}
+
+.scoreDialText {
   position: absolute;
-  inset-block: 0;
-  left: 50%;
-  width: 50%;
-  transform-origin: left center;
-  transform-style: preserve-3d;
-  transform: rotateY(-180deg);
-}
-
-.coverFront {
+  inset: 0;
   display: grid;
   place-content: center;
-  background: var(--surface-card);
+  justify-items: center;
 }
 
-.coverFront::before {
-  content: "Б";
-  display: block;
-  font-family: var(--font-literata), Georgia, serif;
-  line-height: 1;
-  color: var(--coral-decorative);
-  padding: 0.5rem 0.75rem;
-  border-block: 2px solid var(--ink);
-  font-size: 3rem;
+@media (min-width: 48rem) {
+  .featureCard { padding: 2rem 1.5rem 1.5rem; }
+  .preview { padding: 1.25rem; }
 }
 
-.ribbon {
+@media (min-width: 64rem) {
+  .bento {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+
+  .slotWide { grid-column: span 7; }
+  .slotNarrow { grid-column: span 5; }
+}
+
+/* ---------- How it works ---------- */
+
+.loop {
+  display: grid;
+  gap: 2.5rem;
+  scroll-margin-top: 2rem;
+}
+
+.loopTrack {
+  position: relative;
+}
+
+/* From tablet width one dashed line joins the four icons; on phones each step draws its own connector. */
+.loopLine {
+  display: none;
+}
+
+.loopSteps {
+  position: relative;
+  display: grid;
+  gap: 2.5rem;
+}
+
+.loopStep {
+  position: relative;
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+  justify-items: start;
+  padding-left: 5rem;
+}
+
+.loopStep:not(:last-child)::before {
+  content: "";
   position: absolute;
-  top: -4%;
-  right: 18%;
-  width: 0.75rem;
-  height: 48%;
-  background: var(--coral-decorative);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 86%, 0 100%);
+  top: 4rem;
+  bottom: -2rem;
+  left: calc(1.75rem - 1px);
+  width: 2px;
+  background: repeating-linear-gradient(to bottom, var(--coral-decorative) 0 8px, transparent 8px 14px);
+  transform-origin: top center;
 }
 
-/* ---------- Scroll-driven version ---------- */
+.loopIcon {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  width: 3.5rem;
+  height: 3.5rem;
+  place-items: center;
+  border-radius: 1rem;
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.loopIcon svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+@media (min-width: 48rem) {
+  .loopStep:not(:last-child)::before { display: none; }
+
+  .loopLine {
+    position: absolute;
+    display: block;
+    top: calc(1.75rem - 1px);
+    left: 1.75rem;
+    /* Ends at the centre of the last icon: one column width, less half an icon, from the right edge. */
+    right: calc((100% - 4.5rem) / 4 - 1.75rem);
+    height: 2px;
+    background: repeating-linear-gradient(to right, var(--coral-decorative) 0 10px, transparent 10px 16px);
+    transform-origin: left center;
+  }
+
+  .loopSteps {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+
+  .loopStep {
+    padding-top: 5rem;
+    padding-left: 0;
+  }
+}
+
+/* ---------- Closing call to action ---------- */
+
+.cta {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  border-radius: 1.5rem;
+  background:
+    radial-gradient(80% 120% at 100% 0%, var(--primary-active), transparent 65%),
+    var(--primary);
+  padding: 2.5rem 1.5rem;
+  color: var(--on-primary);
+}
+
+/* The usual primary focus ring would vanish on the primary band. */
+.cta :focus-visible {
+  outline-color: var(--on-primary);
+}
+
+.ctaCopy {
+  display: grid;
+  gap: 1.25rem;
+  justify-items: start;
+  max-width: 40rem;
+}
+
+.ctaCopy h2,
+.ctaCopy p {
+  color: var(--on-primary);
+}
+
+.ctaGlyph {
+  position: absolute;
+  z-index: -1;
+  right: 4%;
+  bottom: -32%;
+  color: color-mix(in srgb, var(--on-primary) 9%, transparent);
+  font-family: var(--font-literata), Georgia, serif;
+  font-size: 16rem;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.ctaGlyph::before {
+  content: "Б";
+}
+
+.ctaRings {
+  position: absolute;
+  z-index: -1;
+  top: -40%;
+  right: -12%;
+  width: 26rem;
+  stroke: color-mix(in srgb, var(--on-primary) 16%, transparent);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 10;
+  pointer-events: none;
+}
+
+.ctaPrimary,
+.ctaSecondary {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 0.5rem;
+  padding: 0.75rem 1.25rem;
+  font-size: var(--text-label);
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color var(--duration-fast) var(--ease-standard), scale var(--duration-fast) var(--ease-standard);
+}
+
+.ctaPrimary {
+  background: var(--canvas);
+  color: var(--primary);
+}
+
+.ctaPrimary:hover {
+  background: var(--surface-soft);
+  color: var(--primary-active);
+}
+
+.ctaSecondary {
+  border: 1px solid color-mix(in srgb, var(--on-primary) 70%, transparent);
+  color: var(--on-primary);
+}
+
+.ctaSecondary:hover {
+  background: color-mix(in srgb, var(--on-primary) 12%, transparent);
+}
+
+@media (min-width: 48rem) {
+  .cta { padding: 4rem 3.5rem; }
+  .ctaGlyph { font-size: 22rem; }
+  .ctaRings { top: -50%; right: -6%; width: 34rem; }
+}
+
+/* ---------- Motion: time-based entrance of the hero ---------- */
 
 /*
- * Only when the student has not asked for less motion, the browser supports scroll timelines,
- * and the screen is tall enough for a pinned scene. Each scene is a tall section whose stage
- * sticks to the top; `--scene` is the section's view timeline:
- *   entry   – the section's top travels from the bottom of the viewport to the top (the stage slides in),
- *   contain – the stage is pinned,
- *   exit    – the section's bottom travels up and the stage slides out.
- * All readable text has arrived by entry 66% and only starts to leave after exit 30%, so an
- * anchor jump or find in page, which land at a scene's start or end, always show readable text.
+ * The title and lede are in place at first paint (they are the Largest Contentful Paint). The
+ * actions and promises follow, then the papers land one after another with the expressive spring,
+ * and the rings fill. Everything ends within about a second and never loops.
  */
-@media (prefers-reduced-motion: no-preference) and (min-height: 34rem) {
+@media (prefers-reduced-motion: no-preference) {
+  .heroActions,
+  .promises {
+    animation: rise var(--duration-slow) var(--ease-enter) backwards;
+  }
+
+  .heroActions { animation-delay: 120ms; }
+  .promises { animation-delay: 200ms; }
+
+  .sheet {
+    animation: sheet-arrive var(--duration-spring-expressive) var(--ease-spring-expressive) backwards;
+    animation-delay: var(--arrive-delay, 0ms);
+  }
+
+  .layerLesson { --arrive-delay: 120ms; }
+  .layerQuestion { --arrive-delay: 200ms; }
+  .layerTimer { --arrive-delay: 320ms; }
+  .layerScore { --arrive-delay: 400ms; }
+
+  .heroGlow {
+    animation: glow-in var(--duration-deliberate) var(--ease-enter) backwards;
+  }
+
+  .ringValue {
+    animation: ring-fill var(--duration-deliberate) var(--ease-enter) backwards;
+    animation-delay: 520ms;
+  }
+
+  .optionCheck,
+  .spark {
+    animation: pop var(--duration-slow) var(--ease-spring-expressive) backwards;
+    animation-delay: 560ms;
+  }
+
+  .sparkTwo { animation-delay: 640ms; }
+  .sparkThree { animation-delay: 720ms; }
+
+  .ctaPrimary:active,
+  .ctaSecondary:active {
+    scale: 0.98;
+  }
+}
+
+/* ---------- Motion: scroll-driven parallax and reveals ---------- */
+
+/*
+ * Scrubs, not triggers: progress follows the scroll one to one and plays backwards when the reader
+ * scrolls back. Readable text only rises into place while it enters and never moves after that;
+ * the papers of the hero and the decoration of the closing band drift at different depths.
+ */
+@media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .sequence { gap: 0; }
-
-    .scene {
-      height: var(--scene-length);
-      view-timeline: --scene block;
+    .hero {
+      view-timeline: --home-hero block;
     }
 
-    .sceneTitle { --scene-length: 170svh; }
-    .sceneStart { --scene-length: 130svh; }
-
-    /*
-     * The stage is pinned by `sticky` while the section covers the viewport (contain). While the
-     * section slides in (entry) or out (exit), a linear translation cancels the scroll, so the stage
-     * holds still and the next scene dissolves in where the last one dissolved out. The translation
-     * must stay linear: any easing here would make the stage drift against the scroll.
-     */
-    .stage {
-      position: sticky;
-      top: 0;
-      height: 100svh;
-      overflow: clip;
-      /* A column: the text takes what it needs and the drawing gets the rest. Flex lays the text
-         out once; a grid with an auto row and a 1fr row measured it twice before first paint. */
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      padding-block: 1.5rem;
-      animation-name: hold-in, hold-out;
-      animation-duration: auto, auto;
-      animation-timing-function: linear, linear;
-      /*
-       * No fill: outside entry and exit the stage must sit at its real place, because the browser
-       * scrolls to the transformed box when it follows an anchor, moves focus, or finds text.
-       * Both holds are 0 at the ends that touch the pinned range, so nothing jumps.
-       */
-      animation-fill-mode: none, none;
-      animation-timeline: --scene, --scene;
-      animation-range: entry 0% entry 100%, exit 0% exit 100%;
-      /*
-       * During a hand-over two stages cover the same screen. The stages themselves let clicks
-       * through; only content takes them, and the keyframes below switch that off while the
-       * content is less than half visible, so an invisible link can never catch a tap.
-       */
-      pointer-events: none;
-    }
-
-    .reveal, .leave, .splitLeft, .splitRight { pointer-events: auto; }
-
-    /*
-     * Only the title scene is on screen when the page opens. The browser may skip rendering the
-     * other stages until they come near, which keeps their text and animated layers out of the
-     * first frame. Their content stays in the DOM, so find in page, anchors, and screen readers
-     * still reach it. The stage's own height is fixed, so skipping its content changes no layout.
-     */
-    .scene:not(.sceneTitle) .stage { content-visibility: auto; }
-
-    /*
-     * The scroll cue sits at the bottom of the viewport (the title stage starts below the header,
-     * so its own bottom is off screen) and fades out over the first stretch of the pinned scene.
-     * It lives outside the stage: the stage's scroll animation makes it the containing block for
-     * fixed descendants, which would pin the cue to the stage instead of the viewport.
-     * The chevron nudges three times on arrival: under five seconds, so no pause control needed.
-     * On short screens the text already runs past the fold, which says "scroll" by itself.
-     */
-    .scrollCue {
-      position: fixed;
-      bottom: 1rem;
-      left: 50%;
-      translate: -50% 0;
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      min-height: 2.75rem;
-      min-width: 2.75rem;
-      padding: 0.25rem 1rem;
-      border-radius: 9999px;
-      background: color-mix(in srgb, var(--canvas) 92%, transparent);
-      color: var(--ink);
-      font-size: var(--text-label);
-      text-decoration: none;
-      pointer-events: auto;
-      animation: cue-out linear forwards;
-      animation-timeline: --scene;
-      animation-range: contain 0% contain 15%;
-    }
-
-    .scrollCue svg {
-      width: 1.5rem;
-      height: 1.5rem;
-      color: var(--primary);
-      animation: cue-nudge 1.2s var(--ease-standard) 1s 3 both;
-    }
-
-    @media (max-height: 40rem) {
-      .scrollCue { display: none; }
-    }
-
-    /* The title scene is already on screen when the page opens, and the last scene hands over to the
-       ordinary page below it, so neither holds at that end. */
-    .sceneTitle .stage {
-      justify-content: start;
-      padding-top: 0;
-      animation-name: hold-out;
-      animation-fill-mode: none;
+    /* Each paper drifts up at its own depth while the hero scrolls away. */
+    .layer {
+      animation: drift linear both;
+      animation-timeline: --home-hero;
       animation-range: exit 0% exit 100%;
     }
 
-    .sceneStart .stage {
-      animation-name: hold-in;
-      animation-fill-mode: none;
-      animation-range: entry 0% entry 100%;
-    }
+    .layerLesson { --depth: 24px; }
+    .layerQuestion { --depth: 56px; }
+    .layerTimer { --depth: 96px; }
+    .layerScore { --depth: 128px; }
+    .layerQuill { --depth: 160px; }
 
-    /* Side by side from tablet width up, as in the static layout: one row, measured once. */
-    @media (min-width: 48rem) {
-      .stage { display: grid; align-content: center; }
-      .sceneTitle .stage { align-content: start; }
-    }
-
-    .art {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      place-items: center;
-      flex: 1 1 0;
-      align-self: stretch;
-      min-height: 0;
-      /* On short screens the text takes the room it needs and the drawing gives way. */
-      overflow: clip;
-      animation-name: art-arrive, art-leave;
-      animation-duration: auto, auto;
-      animation-fill-mode: both, forwards;
-      animation-timeline: --scene, --scene;
-      animation-range: entry 40% entry 85%, exit 0% exit 45%;
-      animation-timing-function: var(--ease-enter), var(--ease-exit);
-    }
-
-    .sceneTitle .art {
-      animation-name: art-leave;
-      animation-fill-mode: forwards;
-      animation-range: exit 0% exit 45%;
-      animation-timing-function: var(--ease-exit);
-    }
-
-    /*
-     * On phones the book sits below the opening text and would only add work to the first frame,
-     * which delayed Largest Contentful Paint (documentation/FEATURES/home-sequence.md). It is
-     * left out until the title scene pins, then fades in as the cover starts to open.
-     */
-    @media (max-width: 47.99rem) {
-      /* Not display: none, which would stop the element's own animations from ever running. */
-      .sceneTitle .art {
-        content-visibility: hidden;
-        animation-name: book-unveil, art-leave;
-        animation-duration: auto, auto;
-        animation-fill-mode: forwards, forwards;
-        animation-timeline: --scene, --scene;
-        animation-range: contain 0% contain 12%, exit 0% exit 45%;
-        animation-timing-function: var(--ease-enter), var(--ease-exit);
-      }
-    }
-
-    .art { container-type: size; }
-    .art > * { max-height: 100%; }
-
-    /* A sliver of a drawing reads as a glitch: below this height there is no drawing at all. */
-    @container (max-height: 7.5rem) {
-      .art > * { display: none; }
-    }
-    .book { width: min(100%, 26rem, 52svh); }
-
-    /*
-     * Exit before enter: the outgoing scene dissolves during the first half of the hand-over
-     * (its exit 5–50%), the incoming one rises in during the second half (its entry 45–91%),
-     * one item after another.
-     */
-    .reveal {
-      animation: rise-in linear both;
-      animation-timeline: --scene;
-      animation-range: entry calc(45% + var(--order, 0) * 8%) entry calc(75% + var(--order, 0) * 8%);
+    .featureCard {
+      animation: rise-far linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
       animation-timing-function: var(--ease-enter);
     }
 
-    .leave {
-      animation: drift-out linear forwards;
-      animation-timeline: --scene;
-      animation-range: exit 5% exit 50%;
-      animation-timing-function: var(--ease-exit);
+    .featureCard:nth-child(even) {
+      animation-range: entry 10% entry 80%;
     }
 
-    /* Scene 1: scrolling away splits the title into its two lines; scrolling back reassembles it. */
-    .splitLeft, .splitRight {
-      animation: split-left linear forwards;
-      animation-timeline: --scene;
-      animation-range: exit 5% exit 50%;
-      animation-timing-function: var(--ease-exit);
-    }
-
-    .splitRight { animation-name: split-right; }
-
-    .book .cover {
-      animation: cover-open linear both;
-      animation-timeline: --scene;
-      animation-range: contain 0% contain 60%;
-      animation-timing-function: var(--ease-standard);
-    }
-
-    .book {
-      animation: book-center linear both;
-      animation-timeline: --scene;
-      animation-range: contain 0% contain 60%;
-      animation-timing-function: var(--ease-standard);
-    }
-
-    .book .lines {
-      animation: write linear both;
-      animation-timeline: --scene;
-      animation-range: contain 40% contain 75%;
+    .preview {
+      animation: preview-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
       animation-timing-function: var(--ease-enter);
     }
 
-    .ribbon {
-      animation: ribbon-drop linear both;
-      animation-timeline: --scene;
-      animation-range: contain 55% contain 85%;
+    .featureCard::before {
+      animation: wash-drift linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+
+    .loopLine,
+    .loopStep::before {
+      animation: draw linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 50%;
+      animation-timing-function: var(--ease-standard);
+    }
+
+    .loopStep::before {
+      animation-name: draw-down;
+      animation-range: cover 25% cover 55%;
+    }
+
+    .loopStep {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 80%;
+      animation-timing-function: var(--ease-enter);
+    }
+
+    .loopStep:nth-child(2) { animation-range: entry 20% entry 90%; }
+    .loopStep:nth-child(3) { animation-range: entry 30% entry 100%; }
+    .loopStep:nth-child(4) { animation-range: entry 40% cover 55%; }
+
+    .loopIcon {
+      animation: pop linear both;
+      animation-timeline: view();
+      animation-range: entry 20% entry 100%;
       animation-timing-function: var(--ease-spring-expressive);
     }
 
-    /* Closing scene: the call to action arrives last and is underlined while it holds. */
-    .underlined::after {
-      animation: draw-line linear both;
-      animation-timeline: --scene;
-      animation-range: contain 0% contain 45%;
+    .cta {
+      animation: band-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
       animation-timing-function: var(--ease-enter);
+    }
+
+    .ctaRings {
+      animation: rings-turn linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+
+    .ctaGlyph {
+      animation: glyph-drift linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
     }
   }
 }
 
-/* Entry and exit each last exactly one viewport of scrolling (dvh follows mobile toolbars). */
-@keyframes hold-in {
-  from { translate: 0 -100dvh; }
-  to { translate: 0 0; }
+@keyframes rise {
+  from { opacity: 0; translate: 0 var(--motion-distance-lg); }
 }
 
-@keyframes hold-out {
-  from { translate: 0 0; }
-  to { translate: 0 100dvh; }
+@keyframes rise-far {
+  from { opacity: 0; translate: 0 var(--motion-distance-xl); scale: 0.96; }
 }
 
-/* content-visibility is held at visible for the whole animation, so the book is rendered only
-   once its range starts. */
-@keyframes book-unveil {
-  from { content-visibility: visible; opacity: 0; }
-  to { content-visibility: visible; opacity: 1; }
+@keyframes preview-in {
+  from { opacity: 0; translate: 0 var(--motion-distance-lg); }
+  40% { opacity: 0; }
 }
 
-@keyframes cue-out {
-  to { opacity: 0; pointer-events: none; }
+@keyframes sheet-arrive {
+  from { opacity: 0; translate: 0 var(--motion-distance-xl); scale: 0.92; }
 }
 
-@keyframes cue-nudge {
-  50% { translate: 0 var(--motion-distance-sm); }
+@keyframes glow-in {
+  from { opacity: 0; scale: 0.8; }
 }
 
-@keyframes art-arrive {
-  from { opacity: 0; scale: 0.94; }
+@keyframes ring-fill {
+  from { stroke-dasharray: 0 100; }
 }
 
-/* pointer-events is discrete: it flips halfway, when the content is half visible. */
-@keyframes rise-in {
-  from { opacity: 0; translate: 0 var(--motion-distance-xl); pointer-events: none; }
+@keyframes pop {
+  from { opacity: 0; scale: 0.5; }
 }
 
-@keyframes drift-out {
-  to { opacity: 0; translate: 0 calc(-1 * var(--motion-distance-lg)); pointer-events: none; }
+@keyframes drift {
+  to { translate: 0 calc(-1 * var(--depth, 0px)); }
 }
 
-@keyframes art-leave {
-  to { opacity: 0; scale: 1.06; }
+@keyframes wash-drift {
+  from { translate: 0 calc(-1 * var(--motion-distance-xl)); }
+  to { translate: calc(-1 * var(--motion-distance-xl)) var(--motion-distance-xl); }
 }
 
-@keyframes split-left {
-  to { opacity: 0; translate: calc(-1 * var(--motion-distance-xl)) 0; pointer-events: none; }
-}
-
-@keyframes split-right {
-  to { opacity: 0; translate: var(--motion-distance-xl) 0; pointer-events: none; }
-}
-
-@keyframes cover-open {
-  from { transform: rotateY(0deg); }
-}
-
-@keyframes book-center {
-  from { translate: -25% 0; }
-}
-
-@keyframes draw-line {
+@keyframes draw {
   from { scale: 0 1; }
 }
 
-/* Lines are written left to right. */
-@keyframes write {
-  from { clip-path: inset(0 100% 0 0); }
+@keyframes draw-down {
+  from { scale: 1 0; }
 }
 
-@keyframes ribbon-drop {
-  from { translate: 0 -60%; opacity: 0; }
-  30% { opacity: 1; }
+@keyframes band-in {
+  from { opacity: 0.4; translate: 0 var(--motion-distance-xl); scale: 0.96; }
 }
 
+@keyframes rings-turn {
+  from { rotate: -30deg; }
+  to { rotate: 30deg; }
+}
+
+@keyframes glyph-drift {
+  from { translate: 0 var(--motion-distance-xl); }
+  to { translate: 0 calc(-1 * var(--motion-distance-xl)); }
+}

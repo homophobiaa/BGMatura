@@ -55,7 +55,7 @@ function TopicHeading({ depth, title }: { depth: number; title: string }) {
 
 function LessonRow({ lesson }: { lesson: CatalogLesson }) {
   return <SharedElement kind="lesson" slug={lesson.slug} part="surface">
-    <div className="group relative flex min-h-14 items-center justify-between gap-4 rounded-md bg-surface-card px-4 py-3 transition-shadow duration-(--duration-fast) ease-standard hover:shadow-[inset_0_0_0_1px_var(--border-control)] motion-reduce:transition-none">
+    <div className="card-lift group flex min-h-14 items-center justify-between gap-4 rounded-md bg-surface-card px-4 py-3">
       <SharedElement kind="lesson" slug={lesson.slug} part="title">
         <span className="min-w-0 font-serif text-body-lg">
           <Link href={`/balgarski-ezik/${encodeURIComponent(lesson.slug)}`} prefetch={true}
@@ -64,7 +64,7 @@ function LessonRow({ lesson }: { lesson: CatalogLesson }) {
           </Link>
         </span>
       </SharedElement>
-      <ArrowRight aria-hidden="true" className="size-5 shrink-0 text-muted group-hover:text-primary" />
+      <ArrowRight aria-hidden="true" className="card-arrow size-5 shrink-0 text-muted group-hover:text-primary" />
     </div>
   </SharedElement>;
 }

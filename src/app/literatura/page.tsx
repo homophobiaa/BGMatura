@@ -1,9 +1,12 @@
 import Link from "next/link";
 import { connection } from "next/server";
 
+import { ArrowRight } from "lucide-react";
+
 import { Breadcrumbs } from "@/components/breadcrumbs";
-import { Feedback } from "@/components/ui/feedback";
-import { countPhrase, textExcerpt } from "@/features/learning/catalog-text";
+import { heroLinkClass } from "@/components/page-hero";
+import { EmptyState } from "@/components/empty-state";
+import { countFact, countPhrase, textExcerpt } from "@/features/learning/catalog-text";
 import { CatalogIntro } from "@/features/learning/components/catalog-intro";
 import { LearningCard } from "@/features/learning/components/learning-card";
 import { learningPageMetadata } from "@/features/learning/server/page-metadata";
@@ -29,11 +32,14 @@ export default async function LiteraturePage({ searchParams }: {
     <CatalogIntro
       breadcrumbs={<Breadcrumbs items={[{ label: "Учи", href: "/uchi" }, { label: "Литература" }]} />}
       title="Литература"
+      eyebrow="Учи · автори и произведения"
       lede="Намери произведение и разгледай автора, темите и насоките за прочит."
-      aside={<>
-        <p className="text-caption text-muted">{countPhrase(authors.length, "автор", "автори")} · {countPhrase(genres.length, "жанр", "жанра")}</p>
-        <Link href="/avtori" prefetch={true} className="inline-flex min-h-11 items-center text-label text-primary underline underline-offset-4">Всички автори</Link>
-      </>}
+      illustration="book"
+      facts={[
+        ...(authors.length > 0 ? [countFact(authors.length, "автор", "автори")] : []),
+        ...(genres.length > 0 ? [countFact(genres.length, "жанр", "жанра")] : []),
+      ]}
+      actions={<Link href="/avtori" prefetch={true} className={heroLinkClass}>Всички автори <ArrowRight aria-hidden="true" className="size-4" /></Link>}
     />
 
     <section aria-labelledby="literature-results" className="space-y-6">
@@ -43,7 +49,10 @@ export default async function LiteraturePage({ searchParams }: {
         {filtered ? `Намерени: ${countPhrase(works.length, "произведение", "произведения")}` : countPhrase(works.length, "произведение", "произведения")}
       </p>}
       {works.length === 0
-        ? <Feedback>{filtered ? "Няма намерени резултати. Промени търсенето или изчисти филтрите." : "Все още няма публикувани произведения. Подготвяме проверени учебни материали."}</Feedback>
+        ? <EmptyState illustration="book"
+          actions={filtered ? undefined : <Link href="/balgarski-ezik" className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">Към българския език</Link>}>
+          {filtered ? "Няма намерени резултати. Промени търсенето или изчисти филтрите." : "Все още няма публикувани произведения. Подготвяме проверени учебни материали."}
+        </EmptyState>
         : <ul aria-label="Произведения" className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {works.map((work) => <li key={work.slug} className="learning-scroll-reveal min-w-0">
             <LearningCard kind="work" slug={work.slug} href={`/literatura/${encodeURIComponent(work.slug)}`} title={work.title}

@@ -1,33 +1,30 @@
 import type { ReactNode } from "react";
 
+import type { HeroIllustrationKind } from "@/components/hero-illustration";
+import { PageHero, type HeroFact } from "@/components/page-hero";
+
 import { FocusHeadingOnNavigation } from "./focus-heading-on-navigation";
-import { LearningLineArt } from "./line-art";
 
 export const catalogHeadingId = "catalog-title";
 
 /**
- * The opening of a learning catalog: breadcrumbs, the page heading, a one-line explanation,
- * and an optional panel of facts and shortcuts. The heading is in its final place at first
- * paint; nothing here animates.
+ * The opening of a catalog: breadcrumbs and the shared page hero with the heading, a one-line
+ * explanation, counts of what is published, and shortcuts. The heading is in its final place at
+ * first paint; only the facts and the drawing arrive after it.
  */
-export function CatalogIntro({ breadcrumbs, title, lede, aside }: {
+export function CatalogIntro({ breadcrumbs, eyebrow, title, lede, illustration, facts, actions }: {
   breadcrumbs: ReactNode;
+  eyebrow?: string;
   title: string;
   lede: string;
-  aside?: ReactNode;
+  illustration: HeroIllustrationKind;
+  /** Counts of published content. Leave out a count of 0: the empty state below says it better. */
+  facts?: readonly HeroFact[];
+  actions?: ReactNode;
 }) {
-  return <header className="space-y-6">
-    {breadcrumbs}
-    <div className="grid items-end gap-6 md:grid-cols-[minmax(0,1fr)_auto]">
-      <div className="max-w-reading space-y-4">
-        <h1 id={catalogHeadingId} tabIndex={-1} className="text-display-lg">{title}</h1>
-        <p className="text-body-lg">{lede}</p>
-      </div>
-      {aside && <div className="flex items-end gap-4">
-        <LearningLineArt kind="catalog" className="hidden size-20 shrink-0 md:block" />
-        <div className="space-y-1">{aside}</div>
-      </div>}
-    </div>
+  return <>
+    <PageHero breadcrumbs={breadcrumbs} eyebrow={eyebrow} title={title} headingId={catalogHeadingId} headingFocusable
+      lede={<p>{lede}</p>} facts={facts} actions={actions} illustration={illustration} />
     <FocusHeadingOnNavigation headingId={catalogHeadingId} />
-  </header>;
+  </>;
 }

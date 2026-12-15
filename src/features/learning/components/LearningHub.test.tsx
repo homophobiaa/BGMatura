@@ -16,7 +16,7 @@ const lessons = [{ href: "/balgarski-ezik/pravopis", title: "Правопис", 
 
 describe("LearningHub", () => {
   it("offers both study areas with published starting points and a link to everything", () => {
-    render(<LearningHub works={works} lessons={lessons} />);
+    render(<LearningHub works={works} lessons={lessons} totals={{ works: 1, lessons: 1 }} />);
     expect(screen.getByRole("heading", { level: 1, name: "Учи" })).toBeDefined();
 
     const literature = screen.getByRole("region", { name: "Литература" });
@@ -31,14 +31,14 @@ describe("LearningHub", () => {
   });
 
   it("says honestly when an area has nothing published yet", () => {
-    render(<LearningHub works={[]} lessons={[]} />);
+    render(<LearningHub works={[]} lessons={[]} totals={{ works: 0, lessons: 0 }} />);
     expect(screen.getByText("Подготвяме проверени материали по литература.")).toBeDefined();
     expect(screen.getByText("Подготвяме проверени уроци по български език.")).toBeDefined();
     expect(screen.queryByRole("heading", { name: "Започни с" })).toBeNull();
   });
 
   it("leads from studying into practice and the mock exam", () => {
-    render(<LearningHub works={works} lessons={lessons} />);
+    render(<LearningHub works={works} lessons={lessons} totals={{ works: 1, lessons: 1 }} />);
     const path = screen.getByRole("region", { name: "След урока" });
     expect(within(path).getAllByRole("listitem")).toHaveLength(3);
     expect(within(path).getByRole("link", { name: "Към тестовете" }).getAttribute("href")).toBe("/testove");
