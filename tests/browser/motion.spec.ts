@@ -1,0 +1,197 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+import { createMotionContent, motionSurfaces } from "./support/motion-fixtures";
+
+/**
+ * The motion quality harness (documentation/FEATURES/motion-quality.md). Thresholds live here and are
+ * recorded in that document; change both together.
+ */
+const budgets = {
+  /** Cumulative layout shift while loading and scrolling the whole page. Google's "good" is 0.1. */
+  layoutShift: 0.02,
+  /** Main-thread tasks longer than this during the scripted scroll count as jank. */
+  longTaskMs: 120,
+  /** 95th percentile frame time during the scripted scroll with the CPU slowed four times. */
+  frameP95Ms: 66,
+  cpuThrottling: 4,
+} as const;
+
+const content = createMotionContent();
+const surfaces = motionSurfaces(content.slugs);
+
+test.beforeAll(async () => content.create());
+test.afterAll(async () => content.remove());
+
+async function open(page: Page, path: string) {
+  const response = await page.goto(path);
+  expect(response?.status(), path).toBe(200);
+  await page.waitForLoadState("networkidle");
+}
+
+/** Scrolls to the bottom in small steps, one per frame, the way a reader flicks through a page. */
+async function scrollThrough(page: Page) {
+  await page.evaluate(async () => {
+    const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    for (let step = 0; step < 80; step++) {
+      const before = scrollY;
+      scrollBy(0, Math.round(innerHeight / 6));
+      await frame();
+      if (scrollY === before) break;
+    }
+  });
+}
+
+/** Animations still running once the page has settled: scroll-driven, infinite, or stuck transitions. */
+function runningAnimations() {
+  return document.getAnimations()
+    .filter((animation) => animation.playState === "running")
+    .map((animation) => {
+      const target = animation.effect instanceof KeyframeEffect ? animation.effect.target : null;
+      return `${animation.constructor.name} ${target instanceof Element ? target.tagName.toLowerCase() + (target.className ? `.${String(target.className).split(" ")[0]}` : "") : "?"}`;
+    });
+}
+
+test.describe("with reduced motion", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  for (const surface of surfaces) {
+    test(`${surface.name}: content and controls are there and nothing keeps moving`, async ({ page }) => {
+      await open(page, surface.path);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await expect(page.getByRole("main").locator("a[href], button").filter({ visible: true }).first()).toBeVisible();
+      await scrollThrough(page);
+      // Short fades of at most `base` are allowed on entry; after that nothing may still run.
+      await page.waitForTimeout(400);
+      expect(await page.evaluate(runningAnimations)).toEqual([]);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      expect(overflow).toBeLessThanOrEqual(0);
+    });
+  }
+});
+
+test.describe("performance budgets", () => {
+  // One at a time: parallel pages compete for the CPU and would make frame times meaningless.
+  test.describe.configure({ mode: "serial" });
+  // Chromium only exposes CPU throttling and long-task timing through the DevTools protocol.
+  test.skip(({ browserName }) => browserName !== "chromium");
+
+  for (const surface of surfaces) {
+    test(`${surface.name}: no layout shift, no long tasks and smooth frames while scrolling`, async ({ page }, testInfo) => {
+      test.skip(testInfo.project.name !== "desktop-chromium", "Measured once, on the desktop project.");
+      await page.addInitScript(() => {
+        const record = { shift: 0, longTasks: [] as number[], shifted: [] as string[] };
+        Object.assign(window, { __motion: record });
+        new PerformanceObserver((list) => {
+          type Shift = PerformanceEntry & { value: number; hadRecentInput: boolean; sources: { node: Node | null }[] };
+          for (const entry of list.getEntries() as Shift[]) {
+            if (entry.hadRecentInput) continue;
+            record.shift += entry.value;
+            // Name what moved, so a failure says where to look.
+            for (const { node } of entry.sources) {
+              if (node instanceof Element) record.shifted.push(`${entry.value.toFixed(3)} ${node.tagName.toLowerCase()}${node.id ? `#${node.id}` : ""}.${String(node.className).split(" ").slice(0, 3).join(".")}`);
+            }
+          }
+        }).observe({ type: "layout-shift", buffered: true });
+        new PerformanceObserver((list) => {
+          for (const entry of list.getEntries()) record.longTasks.push(entry.duration);
+        }).observe({ type: "longtask" });
+      });
+      await open(page, surface.path);
+
+      const session = await page.context().newCDPSession(page);
+      await session.send("Emulation.setCPUThrottlingRate", { rate: budgets.cpuThrottling });
+      await page.evaluate(() => { (window as unknown as { __motion: { longTasks: number[] } }).__motion.longTasks = []; });
+      const frames = await page.evaluate(async () => {
+        const times: number[] = [];
+        let last = performance.now();
+        const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => {
+          const now = performance.now();
+          times.push(now - last);
+          last = now;
+          resolve();
+        }));
+        for (let step = 0; step < 80; step++) {
+          const before = scrollY;
+          scrollBy(0, Math.round(innerHeight / 6));
+          await frame();
+          if (scrollY === before) break;
+        }
+        return times;
+      });
+      await session.send("Emulation.setCPUThrottlingRate", { rate: 1 });
+      const record = await page.evaluate(() => (window as unknown as { __motion: { shift: number; longTasks: number[]; shifted: string[] } }).__motion);
+
+      const sorted = frames.toSorted((left, right) => left - right);
+      const p95 = sorted[Math.floor(sorted.length * 0.95)] ?? 0;
+      testInfo.annotations.push({ type: "measured", description: `CLS ${record.shift.toFixed(4)}, p95 frame ${p95.toFixed(1)} ms over ${frames.length} frames, long tasks ${JSON.stringify(record.longTasks.map(Math.round))}` });
+      expect(record.shift, `cumulative layout shift from ${record.shifted.join(", ")}`).toBeLessThanOrEqual(budgets.layoutShift);
+      expect(record.longTasks.filter((duration) => duration > budgets.longTaskMs), "long tasks while scrolling").toEqual([]);
+      expect(p95, "95th percentile frame time").toBeLessThanOrEqual(budgets.frameP95Ms);
+    });
+  }
+});
+
+test.describe("accessibility of motion states", () => {
+  for (const reducedMotion of ["no-preference", "reduce"] as const) {
+    test.describe(`prefers-reduced-motion: ${reducedMotion}`, () => {
+      test.use({ reducedMotion });
+
+      for (const surface of surfaces) {
+        test(`${surface.name}: no serious or critical axe violations after scrolling`, async ({ page }, testInfo) => {
+          test.skip(testInfo.project.name === "tablet-chromium", "Desktop and mobile cover both layouts.");
+          await open(page, surface.path);
+          await scrollThrough(page);
+          await page.evaluate(() => scrollTo(0, 0));
+          await page.waitForTimeout(400);
+          const scan = new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]);
+          // A scroll reveal fades cards in as they enter the viewport, and axe reads that passing opacity as
+          // low contrast. Colours are the same in both runs, so contrast is judged on the settled,
+          // reduced-motion page.
+          if (reducedMotion === "no-preference") scan.disableRules(["color-contrast"]);
+          const { violations } = await scan.analyze();
+          const serious = violations
+            .filter((violation) => violation.impact === "serious" || violation.impact === "critical")
+            .map((violation) => `${violation.id}: ${violation.nodes.map((node) => node.target.join(" ")).slice(0, 3).join(", ")}`);
+          expect(serious).toEqual([]);
+        });
+      }
+    });
+  }
+});
+
+test.describe("keyboard paths", () => {
+  test("the skip link and every storyboard step are reachable, visible and focused in order", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name === "mobile-chromium", "Phones have no hardware keyboard by default.");
+    await open(page, "/");
+    await page.keyboard.press("Tab");
+    const skip = page.getByRole("link", { name: "Към съдържанието" });
+    await expect(skip).toBeFocused();
+    await expect(skip).toBeInViewport();
+    await page.keyboard.press("Enter");
+    // From the main content, every focus stop is visible on screen when it receives focus.
+    for (let stop = 0; stop < 15; stop++) {
+      await page.keyboard.press("Tab");
+      const focused = page.locator(":focus");
+      await expect(focused).toBeInViewport({ ratio: 0.5 });
+      const outline = await focused.evaluate((element) => {
+        const style = getComputedStyle(element);
+        return style.outlineStyle !== "none" && style.outlineWidth !== "0px" || style.boxShadow !== "none";
+      });
+      expect(outline, `focus indicator on stop ${stop + 1}`).toBe(true);
+    }
+  });
+
+  test("a reading page keeps keyboard scrolling and its headings reachable", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name === "mobile-chromium", "Phones have no hardware keyboard by default.");
+    await open(page, `/literatura/${content.slugs.work}`);
+    await page.locator("main").click({ position: { x: 5, y: 5 } });
+    const before = await page.evaluate(() => scrollY);
+    await page.keyboard.press("PageDown");
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(before);
+    await page.keyboard.press("End");
+    await expect.poll(() => page.evaluate(() => Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight - 2)).toBe(true);
+    await page.keyboard.press("Home");
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  });
+});

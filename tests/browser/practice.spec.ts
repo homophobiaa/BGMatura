@@ -11,6 +11,8 @@ let topicId: string;
 const questionIds: string[] = [];
 
 test.beforeAll(async () => {
+  // A reused worker runs beforeAll again after afterAll deleted the last fixtures: start from an empty list.
+  questionIds.length = 0;
   const topic = await database.topic.create({ data: { title: topicTitle, slug: prefix, subject: "BULGARIAN_LANGUAGE", status: "PUBLISHED" } });
   topicId = topic.id;
   await database.lesson.create({ data: { title: `Тестов урок ${prefix}`, slug: `${prefix}-lesson`, topicId, status: "PUBLISHED",
