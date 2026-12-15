@@ -1,0 +1,34 @@
+# Security overview
+
+What protects BG Matura, where it lives, and what was verified in the #145 audit (2026-12-15). Detailed rules stay in the
+feature documents linked below; this page is the map.
+
+## Protections in place
+
+| Area | Protection | Where |
+| --- | --- | --- |
+| Admin access | Every admin page and API authorizes on the server from the `ADMIN_EMAILS` allowlist, on each request; same-origin checks on writes | `src/features/admin/server/authorization.ts`, [admin-authentication.md](FEATURES/admin-authentication.md) |
+| Local editor sign-in | Development only: `next dev`, explicit flag, loopback URL and Host, same origin; 404 otherwise | `src/features/admin/server/local-sign-in.ts` |
+| Attempts and results | Unguessable token in an HttpOnly, path-scoped cookie (Secure on HTTPS); only its SHA-256 digest is stored; origin checks on writes | `src/features/attempts/server/` |
+| Answer keys | Never in an active attempt's response; graded on the server; snapshots preserve completed attempts | `tests/integration/assessment-attempts.test.ts` asserts the private fixtures stay out |
+| Input | Zod validation on every server entry point | feature `server/` modules |
+| Rendering | Structured content blocks, no raw HTML | [learning-content.md](FEATURES/learning-content.md) |
+| Student data | Name and verified email only; deletion; retention of sessions, inactive accounts and expired anonymous attempts | [student-privacy.md](FEATURES/student-privacy.md) |
+| Response headers | `X-Frame-Options: DENY`, `nosniff`, `strict-origin-when-cross-origin` referrer, restrictive `Permissions-Policy`, HSTS (effective on HTTPS), no `X-Powered-By`; admin is also `no-store` and `noindex` | `next.config.ts`, `tests/browser/security-headers.spec.ts` |
+
+## Verified in the audit
+
+- **Client bundles** (production build): no `BETTER_AUTH_SECRET`, Google client secret, database password or Prisma
+  client. Answer-key *field names* appear only in practice/exam/admin client code; the values are sent only after an
+  answer (practice) or submission (exam), which the integration tests assert.
+- **Logs:** two `console.error` calls in `src`, neither logs input, tokens or credentials.
+- **Dependencies** (`npm audit --omit=dev`): the critical `cross-spawn` advisory was fixed by updating the lockfile.
+  Three remaining "high" findings are one chain in the Prisma CLI (`prisma` → `@prisma/config` → `effect`, a ReDoS in
+  config parsing). It runs only as a developer/deploy tool on trusted input, and npm's suggested fix is a downgrade to
+  Prisma 6, so it is accepted until Prisma ships a fixed `effect`.
+
+## Not done yet
+
+- **Content-Security-Policy.** Next.js needs per-request nonces for its inline scripts, which turns static pages
+  dynamic. Decide together with hosting (#148).
+- **Shared rate limit for sign-in** (#204): the current limit is per server process.
