@@ -54,8 +54,9 @@ save*Draft service → Prisma transaction → { record } or { error, message, fi
 
 ## Not here yet
 
-Question and exam editors (#70–#76, #100–#106) will add their own entries to
-`AdminNavigation`. There is no autosave and no rich-text editor.
+There is no autosave and no rich-text editor. The curated exam editor is described in
+[admin-exam-editor.md](admin-exam-editor.md). `EditorFrame` accepts an optional `aside`
+(tools beside the form, outside it) and `publicationDetails` (extra text in the publication panel).
 
 ## Verification
 

@@ -9,9 +9,10 @@ const destinations = [
   { href: "/admin", label: "Начало" },
   ...learningKinds.map((kind) => ({ href: learningListPath(kind), label: learningKindLabels[kind].plural })),
   { href: "/admin/questions", label: "Въпроси" },
+  { href: "/admin/exams", label: "Пробни матури" },
 ];
 
-/** Editorial navigation. The exam area is added here once its editor exists. */
+/** Editorial navigation. */
 export function AdminNavigation() {
   const pathname = usePathname();
   return <nav aria-label="Администрация" className="flex flex-wrap gap-2">
