@@ -1,0 +1,137 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { BookOpen, CircleCheck, CircleMinus, CircleX, Clock, PenLine } from "lucide-react";
+
+import type { AttemptQuestionView } from "@/features/attempts/attempt-view";
+import { WrittenSelfReview } from "@/features/questions/components/WrittenSelfReview";
+import { cn } from "@/lib/utils";
+import { formatScore, matchesFilter, outcomeLabels, questionOutcome, type QuestionOutcome, type ReviewFilter } from "../outcome";
+
+const outcomeStyle: Record<QuestionOutcome, { Icon: typeof CircleCheck; className: string }> = {
+  correct: { Icon: CircleCheck, className: "text-success" },
+  partial: { Icon: CircleX, className: "text-warning" },
+  incorrect: { Icon: CircleX, className: "text-error" },
+  unanswered: { Icon: CircleMinus, className: "text-muted" },
+  "self-review": { Icon: PenLine, className: "text-primary" },
+  ungraded: { Icon: Clock, className: "text-muted" },
+};
+
+const filters: { value: ReviewFilter; label: string }[] = [
+  { value: "all", label: "Всички" },
+  { value: "mistakes", label: "Грешки" },
+  { value: "unanswered", label: "Без отговор" },
+  { value: "written", label: "Писмени" },
+];
+
+/**
+ * Every task as it was captured when the exam started (the attempt's snapshot), with the student's answer,
+ * the correct or reference answer where there is one, points, the explanation and where to study next.
+ */
+export function ResultReview({ questions }: { questions: readonly AttemptQuestionView[] }) {
+  const [filter, setFilter] = useState<ReviewFilter>("all");
+  const items = questions.map((item, index) => ({ item, index, outcome: questionOutcome(item) }));
+  const visible = items.filter(({ outcome }) => matchesFilter(outcome, filter));
+
+  return (
+    <section aria-labelledby="review-heading" className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <h2 id="review-heading">Преглед по задачи</h2>
+        <div role="group" aria-label="Покажи задачите" className="flex flex-wrap gap-2">
+          {filters.map(({ value, label }) => {
+            const count = items.filter(({ outcome }) => matchesFilter(outcome, value)).length;
+            return (
+              <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}
+                className={cn("inline-flex min-h-11 items-center gap-2 rounded-pill border px-4 text-label transition-colors duration-(--duration-fast) motion-reduce:transition-none",
+                  filter === value ? "border-primary bg-surface-strong text-ink" : "border-border-control bg-canvas text-ink hover:bg-surface-soft")}>
+                {label}<span className="tabular-nums text-muted">{count}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {visible.length === 0 ? (
+        <p className="rounded-lg bg-surface-soft p-4 text-muted">Няма задачи в този изглед.</p>
+      ) : (
+        <ol className="space-y-4">
+          {visible.map(({ item, index, outcome }) => <ReviewItem key={item.question.id} item={item} index={index} outcome={outcome} />)}
+        </ol>
+      )}
+    </section>
+  );
+}
+
+function ReviewItem({ item, index, outcome }: { item: AttemptQuestionView; index: number; outcome: QuestionOutcome }) {
+  const { Icon, className } = outcomeStyle[outcome];
+  const { question, answer, evaluation, feedback, related } = item;
+  const headingId = `review-${question.id}`;
+
+  return (
+    <li aria-labelledby={headingId} className="space-y-4 rounded-lg border border-hairline bg-canvas p-4 md:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h3 id={headingId} className="text-title">Задача {index + 1}</h3>
+        <div className="flex flex-wrap items-center gap-3">
+          {evaluation?.status === "scored" && (
+            <span className="text-caption text-muted">{formatScore(evaluation.earnedPoints)} от {formatScore(evaluation.maximumPoints)} т.</span>
+          )}
+          <span className={`inline-flex items-center gap-2 rounded-pill bg-surface-soft px-3 py-1 text-label ${className}`}>
+            <Icon aria-hidden="true" className="size-4" />{outcomeLabels[outcome]}
+          </span>
+        </div>
+      </div>
+
+      {question.type === "multiple-choice" ? (
+        <div className="space-y-3">
+          <p className="whitespace-pre-wrap text-ink [overflow-wrap:anywhere]">{question.prompt}</p>
+          <ul className="space-y-2">
+            {question.options.map((option) => {
+              const chosen = answer?.type === "multiple-choice" && answer.selectedOptionId === option.id;
+              const correct = feedback && "correctOptionId" in feedback && feedback.correctOptionId === option.id;
+              return (
+                <li key={option.id} className={cn("flex flex-wrap items-start justify-between gap-2 rounded-md border px-4 py-3",
+                  correct ? "border-success" : chosen ? "border-error" : "border-hairline")}>
+                  <span className="[overflow-wrap:anywhere]">{option.text}</span>
+                  <span className="flex flex-wrap gap-2 text-label">
+                    {chosen && <span className={correct ? "text-success" : "text-error"}>Твоят отговор</span>}
+                    {correct && <span className="inline-flex items-center gap-1 text-success"><CircleCheck aria-hidden="true" className="size-4" />Верен отговор</span>}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ) : question.type === "short-response" ? (
+        <div className="space-y-2">
+          <p className="whitespace-pre-wrap text-ink [overflow-wrap:anywhere]">{question.prompt}</p>
+          <p><span className="text-muted">Твоят отговор: </span><span className="whitespace-pre-wrap [overflow-wrap:anywhere]">{answer && answer.type !== "multiple-choice" && answer.text ? answer.text : "—"}</span></p>
+          {feedback && "acceptedAnswers" in feedback && feedback.acceptedAnswers && feedback.acceptedAnswers.length > 0 && (
+            <p><span className="text-muted">{feedback.acceptedAnswers.length === 1 ? "Верен отговор: " : "Приемат се: "}</span>{feedback.acceptedAnswers.join(" · ")}</p>
+          )}
+        </div>
+      ) : feedback && "referenceGuidance" in feedback ? (
+        <WrittenSelfReview prompt={question.prompt} submittedText={answer && answer.type !== "multiple-choice" ? answer.text : ""}
+          status={outcome === "ungraded" ? "ungraded" : "self-review"} referenceGuidance={feedback.referenceGuidance}
+          rubric={feedback.rubric.map(({ id, description, indicativePoints }) => indicativePoints === undefined ? { id, description } : { id, description, indicativePoints })} />
+      ) : (
+        <p className="whitespace-pre-wrap text-ink [overflow-wrap:anywhere]">{question.prompt}</p>
+      )}
+
+      {feedback && "explanation" in feedback && feedback.explanation && (
+        <div className="rounded-md bg-surface-soft p-4">
+          <p className="text-label text-ink">Обяснение</p>
+          <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{feedback.explanation}</p>
+        </div>
+      )}
+
+      {related && (related.works.length > 0 || related.lessons.length > 0) && (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <span className="inline-flex items-center gap-2 text-label text-muted"><BookOpen aria-hidden="true" className="size-4" />Учи още:</span>
+          {related.works.map((work) => <Link key={work.slug} href={`/literatura/${encodeURIComponent(work.slug)}`} className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">{work.title}</Link>)}
+          {related.lessons.map((lesson) => <Link key={lesson.slug} href={`/balgarski-ezik/${encodeURIComponent(lesson.slug)}`} className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">{lesson.title}</Link>)}
+        </div>
+      )}
+    </li>
+  );
+}

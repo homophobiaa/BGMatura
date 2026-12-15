@@ -9,13 +9,14 @@ import { answerSchema, evaluateAnswer, questionFeedback, sameAnswer, validateAns
 import { hasExpired, remainingSeconds } from "./deadline";
 import { AttemptError, parseAttemptInput } from "./errors";
 import { withOwnedAttempt, type AttemptAccess, type CapturedAttempt, type CapturedQuestion } from "./persistence";
+import { findRelatedStudy, type RelatedStudy } from "./related-study";
 import { attemptResultSchema, summarizeAttempt } from "./result";
 
 const positionSchema = z.number().int().nonnegative().max(2147483647);
 const saveSchema = z.strictObject({ answer: answerSchema, expectedRevision: positionSchema });
 const navigationSchema = z.strictObject({ position: positionSchema, expectedPosition: positionSchema });
 
-function projectQuestion(question: CapturedQuestion, showFeedback: boolean, revealUnanswered: boolean) {
+function projectQuestion(question: CapturedQuestion, showFeedback: boolean, revealUnanswered: boolean, related?: RelatedStudy) {
   const { definition } = readQuestionSnapshot(question.snapshot);
   return {
     question: toPublicQuestion(definition),
@@ -28,13 +29,16 @@ function projectQuestion(question: CapturedQuestion, showFeedback: boolean, reve
       correct: question.correct,
       feedback: questionFeedback(definition),
     } : {}),
+    ...(related ? { related } : {}),
   };
 }
 
-function projectAttempt(attempt: CapturedAttempt, now: Date) {
+function projectAttempt(attempt: CapturedAttempt, now: Date, related: Readonly<Record<string, RelatedStudy>> = {}) {
   const final = attempt.state !== "ACTIVE";
   return {
     id: attempt.id,
+    examId: attempt.examId,
+    topicId: attempt.topicId,
     title: attempt.title,
     mode: attempt.mode,
     state: attempt.state,
@@ -45,7 +49,8 @@ function projectAttempt(attempt: CapturedAttempt, now: Date) {
     remainingSeconds: final && attempt.deadline !== null ? 0 : remainingSeconds(attempt.deadline, now),
     position: attempt.position,
     configuration: attempt.configuration,
-    questions: attempt.questions.map((question) => projectQuestion(question, attempt.mode === "PRACTICE" || final, final && attempt.mode === "EXAM")),
+    questions: attempt.questions.map((question) =>
+      projectQuestion(question, attempt.mode === "PRACTICE" || final, final && attempt.mode === "EXAM", final ? related[question.questionId] : undefined)),
     result: attempt.result === null ? null : attemptResultSchema.parse(attempt.result),
   };
 }
@@ -129,16 +134,23 @@ async function finalizeLocked(transaction: Prisma.TransactionClient, attempt: Ca
   return { ...updated, questions, configuration: attempt.configuration };
 }
 
+/** Links for further study are added only once an attempt is finished, when its review is shown. */
+async function relatedFor(transaction: Prisma.TransactionClient, attempt: CapturedAttempt) {
+  return attempt.state === "ACTIVE" ? {} : findRelatedStudy(transaction, attempt.questions.map(({ questionId }) => questionId));
+}
+
 export function readAttempt(access: AttemptAccess, database?: PrismaClient) {
   return withOwnedAttempt(access, async (transaction, attempt, now) => {
     const current = hasExpired(attempt.deadline, now) ? await finalizeLocked(transaction, attempt, now) : attempt;
-    return projectAttempt(current, now);
+    return projectAttempt(current, now, await relatedFor(transaction, current));
   }, database);
 }
 
 export function finishAttempt(access: AttemptAccess, database?: PrismaClient) {
-  return withOwnedAttempt(access, async (transaction, attempt, now) =>
-    projectAttempt(await finalizeLocked(transaction, attempt, now), now), database);
+  return withOwnedAttempt(access, async (transaction, attempt, now) => {
+    const finished = await finalizeLocked(transaction, attempt, now);
+    return projectAttempt(finished, now, await relatedFor(transaction, finished));
+  }, database);
 }
 
 /**
