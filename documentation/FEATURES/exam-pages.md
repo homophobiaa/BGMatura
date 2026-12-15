@@ -8,6 +8,7 @@ The public pages of the timed exam simulation. The backend they use is described
 | `/matura` | `src/app/matura/page.tsx` | Catalog of published, available curated exams (`listPublicExams`), with cursor paging through `?sled=`. Explains how written answers are assessed. Empty and error states. |
 | `/matura/[examId]` | `src/app/matura/[examId]/page.tsx` | Instructions before starting: time, navigation, saving, submission, written self-review, access in this browser; provenance (classification, format verification, sources, check date). Unknown or unavailable exams are a 404. |
 | Start | `src/features/exams/components/start-exam-panel.tsx` | Two-step start (the clock starts when the attempt is created). `POST /api/attempts` through `src/features/attempts/attempt-client.ts`, then the attempt page. |
+| `/matura/opit/[attemptId]` | `src/app/matura/opit/[attemptId]/page.tsx`, `src/features/exams/components/exam-workspace.tsx` | The timed workspace. A client page, because the attempt cookie is scoped to `/api/attempts/{id}` and the server page cannot read it. Loads the attempt (`GET`), shows the sticky timer and save state, the question with its answer control, the navigator, and the submission review. A finished attempt goes to the result page. |
 
 Shared pieces:
 
@@ -23,3 +24,33 @@ new attempt every time, so starting again never replaces an earlier result.
 `npm run db:seed:demo -- --publish` also creates a `[ДЕМО]` exam with a conditional, invented
 blueprint (six tasks, 30 minutes) so the flow can be tried locally. It is labelled as demo content in
 its title, configuration session, and verification gaps.
+
+## The active exam
+
+- **What reaches the browser.** Only the attempt API's active projection: prompts, options, the
+  student's saved answers, revisions, position and clock. No keys or explanations until the attempt
+  is finished. The schema the browser checks is `src/features/attempts/attempt-view.ts`.
+- **Timer.** `ExamCountdown` counts down from the server's `deadline` and `serverNow`, resyncs when the
+  tab becomes visible again, and asks the server to finish at zero. The server decides; at or after the
+  deadline it refuses saves and finalizes the last saved answers on the next read or finish.
+- **Autosave** (`src/features/exams/exam-autosaver.ts`, wrapped by `use-exam-autosave.ts`). A choice is
+  saved at once, text after a 1.2 s pause. One request per question is in flight; a reply confirms only
+  the text it carried, so newer typing stays "unsaved" and is sent next. A revision conflict (another
+  tab saved first) takes the server's revision and saves this tab's text. A failure keeps the text,
+  says so under the answer, and offers „Опитай пак“; failed saves retry when the browser comes back
+  online. The header shows one line for the whole exam: saved, unsaved changes, saving, or a failure.
+- **Restore after refresh.** Unsaved text is mirrored to this tab's `sessionStorage` (never sent
+  anywhere else) and removed once saved. After a refresh it comes back as unsaved, the student is told,
+  and it is saved straight away. The attempt resumes at the stored position.
+- **Leaving.** While anything is unsaved, the browser's own `beforeunload` prompt guards closing and
+  reloading (its wording is the browser's, and some mobile browsers skip it), and links inside the
+  site ask for confirmation. Nothing blocks leaving, and there is no promise that a closing tab saves:
+  the clock and the saved answers live on the server. `/matura` shows „Продължи матурата“ for an
+  unfinished exam started in this browser (`active-exam-record.ts`: attempt id, title and deadline in
+  `localStorage`, a hint only; access still needs the cookie).
+- **Submitting.** „Предай матурата“ opens `SubmissionReview` (counts, unanswered questions with links,
+  explicit confirmation). Confirming first saves everything pending; if any save fails, nothing is
+  submitted and the student can retry. Then the finish operation runs (safe to repeat) and the student
+  goes to the result page.
+- **Motion.** Focus tier (DESIGN.md §10.1): a question enters with at most `base` and `sm`, in the
+  direction of travel; dialogs fade in. Nothing moves while a question is being read or answered.

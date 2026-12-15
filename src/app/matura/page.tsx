@@ -6,6 +6,7 @@ import { ClipboardCheck, Hourglass, NotebookPen } from "lucide-react";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { Feedback } from "@/components/ui/feedback";
 import { ExamCard } from "@/features/exams/components/exam-card";
+import { ResumeExamBanner } from "@/features/exams/components/resume-exam-banner";
 import { revealOnEnter } from "@/features/exams/components/reveal";
 import { examCatalogPath } from "@/features/exams/exam-paths";
 import { listPublicExams } from "@/features/exams/server/catalog";
@@ -46,6 +47,8 @@ export default async function ExamCatalogPage({ searchParams }: { searchParams: 
             Реши цял вариант при условия, близки до изпита. Без регистрация: опитът се пази в този браузър, а ако влезеш в профила си, остава и в историята ти.
           </p>
         </header>
+
+        <ResumeExamBanner />
 
         <ol aria-label="Как протича" className="grid gap-4 md:grid-cols-3">
           {steps.map(({ Icon, title, text }, index) => (
