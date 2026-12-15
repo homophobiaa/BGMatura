@@ -331,6 +331,10 @@ Migration `20261103120000_admin_auth` added the sign-in tables, and `20261110110
 adapter contract; table mapping gives the neutral names. IDs are opaque
 text; email/session token and provider/account pairs are unique. User removal
 cascades only to that user's sessions/accounts. Better Auth encrypts OAuth tokens.
+Migration `20261215140000_auth_rate_limit` adds `AuthRateLimit` (Prisma model `RateLimit`): Better Auth's
+rate-limit counters, one row per `ip|path` key with a count and the last request time in epoch milliseconds
+(`BIGINT`). Keeping them in the database makes the limit shared across server instances; Better Auth updates
+rows with conditional increments and deletes expired ones itself, so no retention job is needed.
 A student is an ordinary row in `AuthUser`; whether someone is an administrator is decided from the allowlist on each request, not stored. See
 [authentication](FEATURES/admin-authentication.md) for provisioning/session behavior.
 

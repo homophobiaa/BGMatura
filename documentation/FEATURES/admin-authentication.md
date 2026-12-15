@@ -121,8 +121,15 @@ local-only values to `.env.local` (placeholder Google values, a random secret, `
   require the configured origin even after the page has authorized an editor.
 - Cookies are signed, HttpOnly, SameSite=Lax and Secure for HTTPS. The URL validator
   permits plain HTTP only on loopback. OAuth account tokens are encrypted at rest;
-  profile images are discarded. Better Auth's in-memory rate limiter is enabled
-  (60 requests/minute per process); it is not a distributed abuse quota (a shared limit is #204).
+  profile images are discarded.
+- Better Auth's rate limiter is enabled and stores its counters in the database
+  (`AuthRateLimit`), so every server instance shares one limit per client IP and
+  auth path (#204). Sign-in: 3 requests per 10 seconds (Better Auth's built-in
+  rule). OAuth callback and sign-out: 10 per minute. Other auth endpoints: 60 per
+  minute. A refused request gets 429 with `X-Retry-After`. The client IP comes
+  from `x-forwarded-for`, so the host's proxy must set it (see #148); without an
+  IP, Better Auth falls back to one shared bucket per path. Tested with two auth
+  instances over one database in `tests/integration/admin-auth.test.ts`.
 - Admin responses and previews use private/no-store and noindex headers. Preview
   pages also include noindex metadata. Errors never return credentials or raw
   database/provider exceptions. Missing configuration fails closed.

@@ -61,6 +61,18 @@ model Account {
   @@map("AuthAccount")
 }
 
+/// Better Auth's sign-in rate-limit counters, one row per client IP and auth path. Stored in the database so the
+/// limit is shared by every server instance; Better Auth updates rows atomically and prunes expired ones itself.
+model RateLimit {
+  id          String @id
+  key         String @unique
+  count       Int
+  /// Milliseconds since the epoch, as Better Auth writes it.
+  lastRequest BigInt
+
+  @@map("AuthRateLimit")
+}
+
 model Verification {
   id         String   @id
   identifier String

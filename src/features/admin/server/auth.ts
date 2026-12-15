@@ -37,8 +37,19 @@ export function createAdminAuth(database: PrismaClient, environment: AdminEnviro
     account: { accountLinking: { enabled: false }, encryptOAuthTokens: true, storeAccountCookie: false },
     user: { changeEmail: { enabled: false }, deleteUser: { enabled: false } },
     advanced: { useSecureCookies: new URL(environment.BETTER_AUTH_URL).protocol === "https:" },
-    // Counted in memory per server process, so it is a brake rather than a shared quota; see the authentication document.
-    rateLimit: { enabled: true, window: 60, max: 60 },
+    // Counted in the database (AuthRateLimit), so every server instance shares one limit per client IP and path.
+    // Better Auth's own rule keeps sign-in at 3 requests per 10 seconds; the callback and sign-out get explicit
+    // limits, and everything else 60 per minute. See the authentication document.
+    rateLimit: {
+      enabled: true,
+      storage: "database",
+      window: 60,
+      max: 60,
+      customRules: {
+        "/callback/*": { window: 60, max: 10 },
+        "/sign-out": { window: 60, max: 10 },
+      },
+    },
     logger: { disabled: true },
     databaseHooks: {
       user: {
