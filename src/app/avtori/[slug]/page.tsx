@@ -1,12 +1,17 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
+import { ArrowLeft } from "lucide-react";
 
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import { StudyText } from "@/components/learning-content";
-import { listPublishedAuthorWorks } from "@/features/literature/server/catalog";
+import { Feedback } from "@/components/ui/feedback";
+import { countPhrase } from "@/features/learning/catalog-text";
+import { DetailHeader } from "@/features/learning/components/detail-header";
+import { LearningCard } from "@/features/learning/components/learning-card";
 import { readPublicAuthor } from "@/features/learning/server/page-reading";
 import { learningPageMetadata, missingLearningMetadata, studyDescription } from "@/features/learning/server/page-metadata";
-import { Breadcrumbs } from "@/components/breadcrumbs";
+import { listPublishedAuthorWorks } from "@/features/literature/server/catalog";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   await connection();
@@ -21,16 +26,30 @@ export default async function AuthorPage({ params }: { params: Promise<{ slug: s
   const author = await readPublicAuthor(slug);
   if (!author) notFound();
   const works = await listPublishedAuthorWorks(slug);
-  return <article className="max-w-reading space-y-8">
-    <Breadcrumbs items={[{ label: "Литература", href: "/literatura" }, { label: author.name }]} />
-    <Link href="/literatura" className="inline-flex min-h-11 items-center text-primary underline">Към литературата</Link>
-    <h1>{author.name}</h1>
-    {author.context?.trim() && <StudyText text={author.context} />}
-    <section className="space-y-4"><h2>Произведения</h2>
-      {works.length ? <ul className="space-y-2">{works.map((work) => <li key={work.slug}>
-        <Link className="inline-flex min-h-11 items-center text-primary underline" href={`/literatura/${encodeURIComponent(work.slug)}`}>{work.title}</Link>
-        {work.genre && <span className="ml-3 text-caption text-muted">{work.genre}</span>}
-      </li>)}</ul> : <p>Все още няма публикувани произведения от този автор.</p>}
-    </section>
+  return <article className="space-y-8 md:space-y-12">
+    <div className="flex flex-wrap items-center justify-between gap-x-6">
+      <Breadcrumbs items={[{ label: "Литература", href: "/literatura" }, { label: "Автори", href: "/avtori" }, { label: author.name }]} />
+      <Link href="/avtori" prefetch={true} className="inline-flex min-h-11 items-center gap-2 text-label text-primary underline underline-offset-4">
+        <ArrowLeft aria-hidden="true" className="size-4" />Всички автори
+      </Link>
+    </div>
+    <DetailHeader kind="author" slug={author.slug} eyebrow="Автор" title={author.name}>
+      <p className="text-caption text-muted">{works.length > 0 ? countPhrase(works.length, "публикувано произведение", "публикувани произведения") : "Все още без публикувани произведения"}</p>
+    </DetailHeader>
+    <div className="learning-reveal space-y-12">
+      {author.context?.trim() && <section aria-labelledby="author-context" className="space-y-4">
+        <h2 id="author-context">Контекст</h2>
+        <StudyText text={author.context} />
+      </section>}
+      <section aria-labelledby="author-works" className="space-y-4">
+        <h2 id="author-works">Произведения</h2>
+        {works.length > 0
+          ? <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">{works.map((work) => <li key={work.slug} className="min-w-0">
+            <LearningCard kind="work" slug={work.slug} href={`/literatura/${encodeURIComponent(work.slug)}`} title={work.title} titleLevel="h3"
+              eyebrow={work.genre ?? undefined} actionLabel="Към произведението" />
+          </li>)}</ul>
+          : <Feedback>Все още няма публикувани произведения от този автор.</Feedback>}
+      </section>
+    </div>
   </article>;
 }

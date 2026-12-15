@@ -1,0 +1,88 @@
+/*
+ * Motion for the public learning pages: /literatura, /avtori, /balgarski-ezik and their detail
+ * pages. These are content-tier surfaces (.claude/DESIGN.md section 10.1): short reveals of at
+ * most `moderate` and `md`, page transitions, and nothing that moves text while it is read.
+ * Everything here animates *from* an offset to the finished markup, so without JavaScript,
+ * without support, or with reduced motion the reader gets the finished page.
+ * Feature notes: documentation/FEATURES/public-learning.md.
+ */
+
+/* ---------- Shared-element page transitions (#184) ---------- */
+
+/* A catalog card's surface and title morph into the detail page header, and back. */
+::view-transition-group(.learning-morph) {
+  animation-duration: var(--duration-moderate);
+  animation-timing-function: var(--ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+/* Card and header text differ in size; crossfade the two snapshots quickly so the reader never
+   sees two pieces of text at full opacity on top of each other (DESIGN 10.3, rule 2). */
+::view-transition-old(.learning-morph) {
+  animation-duration: calc(var(--duration-moderate) * 2 / 3);
+  animation-timing-function: var(--ease-exit, cubic-bezier(0.7, 0, 0.84, 0));
+}
+
+::view-transition-new(.learning-morph) {
+  animation-duration: var(--duration-moderate);
+  animation-timing-function: var(--ease-enter, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+/* Clicks during a transition reach the live page instead of the overlay. */
+::view-transition {
+  pointer-events: none;
+}
+
+/* Reduced motion: no travel. The morph becomes a short crossfade in place (DESIGN 10.4). */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(.learning-morph) {
+    animation: none;
+  }
+
+  ::view-transition-old(.learning-morph),
+  ::view-transition-new(.learning-morph),
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: var(--duration-base);
+  }
+}
+
+/* ---------- Detail pages: the rest of the content follows the header ---------- */
+
+/* Direct children of .learning-reveal rise into place one after another, after the header.
+   The heading is outside the sequence and is visible at first paint. */
+@keyframes learning-reveal {
+  from {
+    opacity: 0;
+    translate: 0 var(--motion-distance-md);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .learning-reveal > * {
+    animation: learning-reveal var(--duration-moderate) var(--ease-enter, cubic-bezier(0.16, 1, 0.3, 1)) backwards;
+    animation-delay: calc(var(--stagger-base) * 4);
+  }
+
+  .learning-reveal > :nth-child(1) { animation-delay: var(--stagger-base); }
+  .learning-reveal > :nth-child(2) { animation-delay: calc(var(--stagger-base) * 2); }
+  .learning-reveal > :nth-child(3) { animation-delay: calc(var(--stagger-base) * 3); }
+}
+
+/* ---------- Catalog cards: a short scrubbed reveal as each card enters the viewport ---------- */
+
+@keyframes learning-card-enter {
+  from {
+    opacity: 0;
+    translate: 0 var(--motion-distance-md);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .learning-scroll-reveal {
+      animation: learning-card-enter linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
+}
