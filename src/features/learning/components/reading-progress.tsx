@@ -69,7 +69,7 @@ export function ReadingProgress({ articleId, chapters }: { articleId: string; ch
       <div className="reading-progress-fill" />
       {tickPositions.map((position, index) => <span key={chapters[index]?.id ?? index} className="reading-progress-tick" style={{ left: `${position * 100}%` }} />)}
     </div>
-    {chapters.length > 1 && <nav aria-label="Съдържание" className="rounded-lg bg-surface-soft p-4 lg:sticky lg:top-8 lg:bg-transparent lg:p-0">
+    {chapters.length > 1 && <nav aria-label="Съдържание" className="rounded-lg bg-surface-soft p-4 lg:sticky lg:top-[calc(var(--site-header-height)+2rem)] lg:bg-transparent lg:p-0">
       <p className="mb-2 text-label text-muted">Съдържание</p>
       <ol className="flex flex-wrap gap-x-5 lg:block lg:space-y-1 lg:border-l-2 lg:border-hairline">
         {chapters.map((chapter) => {

@@ -200,3 +200,89 @@ test.describe("keyboard paths", () => {
     await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
   });
 });
+
+/** View Transition pseudo-element animations seen while `action` runs, as "pseudo-element animation-name duration". */
+async function viewTransitionAnimations(page: Page, action: () => Promise<void>) {
+  await page.evaluate(() => {
+    const seen = new Set<string>();
+    Object.assign(window, { __transitions: seen });
+    const record = () => {
+      for (const animation of document.getAnimations()) {
+        const effect = animation.effect;
+        if (!(effect instanceof KeyframeEffect) || !effect.pseudoElement?.includes("view-transition")) continue;
+        const name = animation instanceof CSSAnimation ? animation.animationName : "";
+        seen.add(`${effect.pseudoElement} ${name} ${String(effect.getTiming().duration)}`);
+      }
+      requestAnimationFrame(record);
+    };
+    requestAnimationFrame(record);
+  });
+  await action();
+  await page.waitForTimeout(1200);
+  return page.evaluate(() => [...(window as unknown as { __transitions: Set<string> }).__transitions]);
+}
+
+test.describe("site chrome (#254)", () => {
+  test("the header stays at the top while reading and condenses with a shadow once the page scrolls", async ({ page }) => {
+    await open(page, "/literatura");
+    const header = page.locator("header.site-header");
+    await expect(header).toHaveAttribute("data-sticky", "");
+    // The vertical scale of the visible bar: 1 at the top of the page, smaller once condensed.
+    const surfaceTransform = () => page.locator(".site-header-surface").evaluate((element) => new DOMMatrix(getComputedStyle(element).transform).d);
+    expect(await surfaceTransform()).toBe(1);
+    await page.evaluate(() => scrollTo(0, 600));
+    await expect.poll(async () => (await header.boundingBox())?.y).toBe(0);
+    await expect(header).toBeInViewport();
+    // A scrub on the root scroller: the bar is shorter (scaled from the top), the layout box is not.
+    await expect.poll(surfaceTransform).toBeLessThan(0.9);
+    expect(await header.evaluate((element) => element.getBoundingClientRect().height)).toBe(72);
+    await page.evaluate(() => scrollTo(0, 0));
+    await expect.poll(surfaceTransform).toBe(1);
+  });
+
+  test("keyboard focus is never hidden under the sticky header", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name === "mobile-chromium", "Phones have no hardware keyboard by default.");
+    await open(page, "/literatura");
+    await page.locator("main").focus();
+    for (let stop = 0; stop < 30; stop++) {
+      await page.keyboard.press("Tab");
+      const covered = await page.evaluate(() => {
+        const focused = document.activeElement;
+        // Past the last control focus returns to the document; the header itself is never under the header.
+        if (!(focused instanceof HTMLElement) || focused === document.body || focused.closest("header.site-header")) return null;
+        const barBottom = document.querySelector(".site-header-surface")?.getBoundingClientRect().bottom ?? 0;
+        const box = focused.getBoundingClientRect();
+        return box.top < barBottom - 1 ? `${focused.tagName} ${focused.textContent?.trim().slice(0, 40)} at ${box.top}` : null;
+      });
+      expect(covered, `focus stop ${stop + 1}`).toBeNull();
+    }
+  });
+
+  test("a link navigation plays the page transition while the header stays put", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "desktop-chromium", "The desktop navigation is the trigger here.");
+    await open(page, "/literatura");
+    const animations = await viewTransitionAnimations(page, () => page.getByRole("navigation", { name: "Основна навигация" }).getByRole("link", { name: "Учи", exact: true }).click());
+    await expect(page).toHaveURL(/\/uchi$/);
+    expect(animations.some((entry) => entry.includes("page-exit"))).toBe(true);
+    expect(animations.some((entry) => entry.includes("page-enter"))).toBe(true);
+    // The indicator slides from Литература to Учи; the header itself has no animation.
+    expect(animations.some((entry) => entry.startsWith("::view-transition-group(site-nav-indicator)"))).toBe(true);
+    expect(animations.filter((entry) => entry.includes("(site-header)"))).toEqual([]);
+  });
+
+  test.describe("with reduced motion", () => {
+    test.use({ reducedMotion: "reduce" });
+
+    test("the page transition is a crossfade of at most `base`, and the indicator does not slide", async ({ page }, testInfo) => {
+      test.skip(testInfo.project.name !== "desktop-chromium", "The desktop navigation is the trigger here.");
+      await open(page, "/literatura");
+      const animations = await viewTransitionAnimations(page, () => page.getByRole("navigation", { name: "Основна навигация" }).getByRole("link", { name: "Учи", exact: true }).click());
+      await expect(page).toHaveURL(/\/uchi$/);
+      const pageAnimations = animations.filter((entry) => /page-|_t_/.test(entry));
+      expect(pageAnimations.some((entry) => entry.includes("page-fade-in"))).toBe(true);
+      expect(pageAnimations.filter((entry) => entry.includes("page-enter ") || entry.includes("page-exit "))).toEqual([]);
+      for (const entry of pageAnimations) expect(Number(entry.split(" ").at(-1)), entry).toBeLessThanOrEqual(200);
+      expect(animations.filter((entry) => entry.includes("site-nav-indicator") && !entry.endsWith(" 0"))).toEqual([]);
+    });
+  });
+});

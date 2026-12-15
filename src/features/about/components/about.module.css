@@ -226,7 +226,8 @@
 
   .principlesAside {
     position: sticky;
-    top: 2rem;
+    /* Below the sticky site header. */
+    top: calc(var(--site-header-height) + 2rem);
     align-self: start;
   }
 
