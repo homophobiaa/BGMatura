@@ -82,7 +82,7 @@ describe("Study-loop storyboard", () => {
 
   it("moves between neighbouring steps with back and next controls", () => {
     for (const [index, step] of steps.entries()) {
-      const controls = Array.from(step.querySelectorAll('a[href^="#stapka-"]'), (link) => [link.textContent, link.getAttribute("href")]);
+      const controls = Array.from(step.querySelectorAll('a[href^="#stapka-"]'), (link) => [link.getAttribute("aria-label"), link.getAttribute("href")]);
       const expected: string[][] = [];
       if (index > 0) expected.push([`Назад: ${stepLabels[index - 1]}`, `#${stepIds[index - 1]}`]);
       if (index < stepIds.length - 1) expected.push([`Напред: ${stepLabels[index + 1]}`, `#${stepIds[index + 1]}`]);

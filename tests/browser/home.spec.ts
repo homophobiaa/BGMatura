@@ -38,7 +38,7 @@ test.describe("homepage without JavaScript", () => {
   test("shows every scene, every storyboard step, and the call to action", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1, name: /Учи с разбиране/ })).toBeVisible();
-    for (const { id } of steps) await expect(page.locator(`#${id} h3`)).toBeVisible();
+    for (const { id } of steps) await expect(page.locator(`#${id}-title`)).toBeVisible();
     await expect(page.getByRole("heading", { name: "Започни безплатно, без регистрация." })).toBeVisible();
   });
 });
@@ -54,7 +54,7 @@ test.describe("homepage with reduced motion", () => {
     expect(new Set(stages)).toEqual(new Set(["static"]));
     expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
     for (const { id } of steps) {
-      expect(await page.evaluate(seenOpacity, `#${id} h3`)).toBe(1);
+      expect(await page.evaluate(seenOpacity, `#${id}-title`)).toBe(1);
     }
     // The demo clock does not run with reduced motion.
     const clock = page.locator("#stapka-probna-matura time");
@@ -69,17 +69,18 @@ test("every step link lands on a readable step", async ({ page }) => {
   for (const { id, label } of steps) {
     await page.evaluate(() => scrollTo(0, 0));
     await page.getByRole("navigation", { name: "Твоята подготовка, стъпка по стъпка" }).getByRole("link", { name: label }).click();
-    await expect(page.locator(`#${id} h3`)).toBeInViewport();
-    await expect.poll(() => page.evaluate(seenOpacity, `#${id} h3`)).toBeGreaterThan(0.95);
+    await expect(page.locator(`#${id}-title`)).toBeInViewport();
+    await expect.poll(() => page.evaluate(seenOpacity, `#${id}-title`)).toBeGreaterThan(0.95);
   }
 });
 
 test("the next and back controls move through the storyboard", async ({ page }) => {
   await page.goto("/#stapka-uchi");
-  for (const { id, label } of steps.slice(1)) {
-    await page.locator("#kak-raboti li:target").getByRole("link", { name: `Напред: ${label}` }).click();
+  for (const [index, { id, label }] of steps.entries()) {
+    if (index === 0) continue;
+    await page.locator(`#${steps[index - 1]?.id ?? ""}`).getByRole("link", { name: `Напред: ${label}` }).click();
     await expect(page).toHaveURL(new RegExp(`#${id}$`));
-    await expect.poll(() => page.evaluate(seenOpacity, `#${id} h3`)).toBeGreaterThan(0.95);
+    await expect.poll(() => page.evaluate(seenOpacity, `#${id}-title`)).toBeGreaterThan(0.95);
   }
   await page.locator("#stapka-pregled").getByRole("link", { name: "Назад: Пробна матура" }).click();
   await expect(page).toHaveURL(/#stapka-probna-matura$/);

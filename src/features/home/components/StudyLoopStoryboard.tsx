@@ -119,8 +119,8 @@ function StepControls({ index }: { index: number }) {
   const previous = steps[index - 1];
   const next = steps[index + 1];
   return <div className="flex flex-wrap gap-2">
-    {previous ? <a href={`#${previous.id}`} className={styles.stepButton}><ArrowLeft aria-hidden="true" />Назад<span className="sr-only">: {previous.label}</span></a> : null}
-    {next ? <a href={`#${next.id}`} className={cn(styles.stepButton, styles.stepButtonNext)}>Напред<span className="sr-only">: {next.label}</span><ArrowRight aria-hidden="true" /></a> : null}
+    {previous ? <a href={`#${previous.id}`} aria-label={`Назад: ${previous.label}`} className={styles.stepButton}><ArrowLeft aria-hidden="true" />Назад</a> : null}
+    {next ? <a href={`#${next.id}`} aria-label={`Напред: ${next.label}`} className={styles.stepButton}>Напред<ArrowRight aria-hidden="true" /></a> : null}
   </div>;
 }
 
