@@ -1,22 +1,60 @@
+import { ArrowUp } from "lucide-react";
 import Link from "next/link";
+
+const groups = [
+  {
+    id: "footer-learn",
+    title: "Учи",
+    links: [
+      { href: "/uchi", label: "Всички материали" },
+      { href: "/literatura", label: "Литература" },
+      { href: "/balgarski-ezik", label: "Български език" },
+    ],
+  },
+  {
+    id: "footer-practice",
+    title: "Упражнявай",
+    links: [
+      { href: "/testove", label: "Тестове" },
+      { href: "/matura", label: "Пробна матура" },
+    ],
+  },
+  {
+    id: "footer-project",
+    title: "Проектът",
+    links: [
+      { href: "/za-proekta", label: "За проекта" },
+      { href: "/poveritelnost", label: "Поверителност" },
+      { href: "/admin/sign-in", label: "Вход за редактори" },
+    ],
+  },
+];
+
+/**
+ * A link whose underline is always there (DESIGN.md section 7) and thickens to coral on hover:
+ * a colour change only, so nothing moves.
+ */
+const footerLink =
+  "inline-flex min-h-11 items-center text-primary underline decoration-1 underline-offset-4 " +
+  "transition-[text-decoration-color,color] duration-(--duration-fast) ease-standard hover:text-primary-active hover:decoration-coral-decorative hover:decoration-2 motion-reduce:transition-none";
 
 export function SiteFooter() {
   return <footer className="mt-16 border-t border-hairline bg-surface-soft">
-    <div className="mx-auto grid max-w-[1200px] gap-8 px-4 py-12 md:grid-cols-2">
-      <div className="space-y-3"><p className="font-serif text-title text-ink">BG Matura</p>
-        <p className="max-w-reading">Безплатна подготовка по БЕЛ, без задължителна регистрация.</p>
-        <p className="text-caption text-muted">Независим учебен проект. Не е официална платформа на МОН.</p>
+    <div className="mx-auto grid max-w-[1200px] grid-cols-2 gap-x-6 gap-y-8 px-4 pb-8 pt-12 md:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))] md:gap-8">
+      <div className="col-span-2 space-y-3 md:col-span-1">
+        <p className="font-serif text-display-md text-ink">BG Matura</p>
+        <p className="max-w-[34ch]">Безплатна подготовка за ДЗИ по български език и литература, без задължителна регистрация.</p>
       </div>
-      <nav aria-label="Полезни връзки" className="flex flex-wrap content-start items-start gap-2">
-        {[
-          { href: "/literatura", label: "Литература" },
-          { href: "/balgarski-ezik", label: "Български език" },
-          { href: "/za-proekta", label: "За проекта" },
-          { href: "/poveritelnost", label: "Поверителност" },
-          { href: "/admin/sign-in", label: "Вход за редактори" },
-        ].map(({ href, label }) =>
-          <Link key={href} href={href} className="inline-flex min-h-11 items-center rounded-md px-3 py-3 text-primary underline underline-offset-4">{label}</Link>)}
-      </nav>
+      {groups.map((group) => <nav key={group.id} aria-labelledby={group.id} className="space-y-2">
+        <h2 id={group.id} className="font-sans text-label text-ink">{group.title}</h2>
+        <ul>
+          {group.links.map(({ href, label }) => <li key={href}><Link href={href} className={footerLink}>{label}</Link></li>)}
+        </ul>
+      </nav>)}
+    </div>
+    <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-hairline px-4 py-4">
+      <p className="text-caption text-muted">Независим учебен проект. Не е официална платформа на МОН.</p>
+      <a href="#main-content" className={`${footerLink} gap-1`}>Нагоре <ArrowUp aria-hidden="true" className="size-4" /></a>
     </div>
   </footer>;
 }

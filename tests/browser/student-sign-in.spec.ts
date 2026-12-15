@@ -20,6 +20,19 @@ async function openMenuIfCollapsed(page: Page) {
   }).toPass({ timeout: 15_000 });
 }
 
+/**
+ * A signed-in student's links sit in the phone menu or, on wider screens, in the profile menu next to the
+ * navigation. Either is opened, waiting for the header to learn about the account first.
+ */
+async function openAccountControls(page: Page) {
+  if (await page.getByRole("button", { name: "Меню" }).isVisible()) return openMenuIfCollapsed(page);
+  const profile = page.locator('button[aria-controls="account-menu"]');
+  await expect(async () => {
+    if ((await profile.getAttribute("aria-expanded")) !== "true") await profile.click();
+    await expect(profile).toHaveAttribute("aria-expanded", "true", { timeout: 1000 });
+  }).toPass({ timeout: 15_000 });
+}
+
 test.afterAll(async () => { await database.$disconnect(); });
 
 test("the sign-in page explains the account honestly and offers Google, and registration leads to it", async ({ page }) => {
@@ -49,7 +62,7 @@ test("a signed-in student sees their name and can sign out from the header", asy
     await expect(page.getByRole("link", { name: "Продължи" })).toHaveAttribute("href", "/");
 
     await page.goto("/");
-    await openMenuIfCollapsed(page);
+    await openAccountControls(page);
     const signOut = page.getByRole("button", { name: "Изход" }).first();
     await expect(signOut).toBeVisible();
     await expect(page.getByRole("link", { name: "Администрация" })).toHaveCount(0);
