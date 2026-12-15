@@ -142,6 +142,7 @@ list variable names rather than values. See [foundation boundaries](documentatio
 | `npm run check` | Run lint, type checking, unit tests, and the production build in sequence. |
 | `npm run test:integration` | Apply committed migrations to the guarded local test database and run persistence/constraint/rollback tests. |
 | `npm run test:e2e` | Build production assets and run Chromium desktop/mobile/tablet tests against a dedicated production server using only the guarded test database. |
+| `npm run test:visual` | Visual regression screenshots of the showcase pages at 320–1280px against per-platform baselines; on request, not in CI. See `documentation/FEATURES/motion-quality.md`. |
 
 GitHub Actions runs these checks for every pull request and every push to `main`;
 see [CONTINUOUS_INTEGRATION.md](documentation/CONTINUOUS_INTEGRATION.md) for the

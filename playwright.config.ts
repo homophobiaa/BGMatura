@@ -13,6 +13,8 @@ export default defineConfig({
   retries: 0,
   reporter: "list",
   use: { baseURL, trace: "retain-on-failure" },
+  // Screenshots differ by font rendering, so baselines are kept per operating system.
+  snapshotPathTemplate: "{testDir}/__screenshots__/{platform}/{arg}{ext}",
   projects: [
     { name: "desktop-chromium", use: { ...devices["Desktop Chrome"] } },
     { name: "mobile-chromium", use: { ...devices["Pixel 7"] } },

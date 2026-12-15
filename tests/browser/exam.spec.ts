@@ -14,6 +14,8 @@ const provenance = { create: { origin: "ORIGINAL", editorName: "Fixture", review
 let examId: string;
 
 test.beforeAll(async () => {
+  // A reused worker runs beforeAll again after afterAll deleted the last fixtures: start from an empty list.
+  questionIds.length = 0;
   const topic = await database.topic.create({ data: { title: `Тема ${prefix}`, slug: prefix, subject: "BULGARIAN_LANGUAGE", status: "PUBLISHED" } });
   topicId = topic.id;
   const choice = await database.question.create({ data: {

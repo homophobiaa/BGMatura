@@ -1,0 +1,69 @@
+# Motion quality harness
+
+Automated checks that keep the site's motion (DESIGN.md §10) from quietly breaking accessibility or
+speed. Issue #189.
+
+## What runs where
+
+| Check | File | Runs in CI |
+|---|---|---|
+| Reduced motion: content and controls present, nothing still running, no horizontal overflow | `tests/browser/motion.spec.ts` | yes, desktop, mobile and tablet |
+| Layout shift, long tasks and frame time while scrolling, CPU slowed 4× | `tests/browser/motion.spec.ts` | yes, desktop only |
+| axe scan (WCAG 2.1 A/AA, serious and critical) with motion on and off | `tests/browser/motion.spec.ts` | yes, desktop and mobile |
+| Keyboard paths: skip link, visible focus stops, keyboard scrolling on a reading page | `tests/browser/motion.spec.ts` | yes, desktop and tablet |
+| Visual regression at 320, 390, 768 and 1280px, four scroll positions | `tests/browser/visual.spec.ts` | no, on request |
+
+The motion surfaces are listed once in `tests/browser/support/motion-fixtures.ts`: the home page,
+`/uchi`, `/za-proekta`, the author index and an author, the literature catalog and a work, the
+language catalog and a lesson, `/testove` and `/matura`. Each run creates its own published author,
+work, topic and lesson so the reading pages are long enough to scroll. Add a new animated page there.
+
+## Budgets
+
+They live in `budgets` at the top of `motion.spec.ts`. Change the code and this table together.
+
+| Budget | Value | Why |
+|---|---|---|
+| Cumulative layout shift, load plus full scroll | ≤ 0.02 | Well inside Google's 0.1 "good"; reveals must animate transform and opacity, never layout |
+| Long tasks during the scripted scroll | none over 120 ms | A scroll handler or layout thrash shows up here first |
+| 95th percentile frame time while scrolling, CPU slowed 4× | ≤ 66 ms | 15 fps on a slowed CPU. Measured pages sit at 35–50 ms while other tests share the machine, so this leaves room for noise; real jank (scroll handlers, layout thrash) goes well past 100 ms |
+
+The scripted scroll moves a sixth of the viewport per frame until the page ends. The first two frames are dropped (they absorb the switch to the slowed CPU), and the frame budget is
+only judged when at least ten frames remain, because a short page gives too few for a percentile.
+Budgets run one test
+at a time, because parallel pages compete for the CPU. A failure names the elements that shifted, and
+each test records its measurement as a `measured` annotation in the report.
+
+During the axe scan with motion on, the contrast rule is off: a scroll reveal fades cards in while they
+enter the viewport, and axe reads that passing opacity as low contrast. The colours are the same in
+both modes, so contrast is checked on the settled page with reduced motion.
+
+## Running it
+
+```powershell
+npm run db:test:start
+npm run test:e2e -- tests/browser/motion.spec.ts
+```
+
+Anything after `--` goes to Playwright (one spec, `--grep`, `--project desktop-chromium`).
+
+Visual regression compares against the baselines in `tests/browser/__screenshots__/<platform>/`. Fonts
+render differently on each operating system, so every platform has its own baselines and CI does not
+run them. After an intended visual change, update them and review the new images in the diff:
+
+```powershell
+npm run test:visual
+npm run test:visual -- --update-snapshots
+```
+
+## Still manual
+
+Before a release, on real devices:
+
+- Scroll the home page, `/uchi` and a long work page on a mid-range Android phone (Chrome) and an iPhone
+  (Safari). Watch for stutter, and check that no text moves while it is being read.
+- Safari has no scroll-driven animations yet. Check that pages are complete and static there.
+- Use the home page and a reading page with VoiceOver (iOS) and TalkBack (Android): the storyboard steps
+  read in order, and decorative motion is not announced.
+- Turn on the OS reduced-motion setting on each device and confirm the pages are still.
+- Use browser zoom at 200% on desktop: no horizontal scrolling, and sticky elements don't cover content.
