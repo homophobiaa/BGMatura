@@ -1,0 +1,316 @@
+/*
+ * The learning hub (/uchi). Everything outside the motion block is the finished page. The motion block
+ * adds scroll-scrubbed motion (showcase tier, .claude/DESIGN.md section 10): the large glyphs drift
+ * against the scroll, the study areas and the path rise into place, and the path's line is drawn.
+ * Nothing moves once it can be read, and scrolling back plays everything backwards.
+ */
+
+/* ---------- Finished, static page ---------- */
+
+.hub {
+  display: grid;
+  gap: 3rem;
+}
+
+.header {
+  display: grid;
+  gap: 1rem;
+}
+
+.areas {
+  display: grid;
+  gap: 1rem;
+}
+
+.area {
+  position: relative;
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 0.75rem;
+  background: var(--surface-card);
+  padding: 1.5rem;
+}
+
+/* A coral rule along the top edge grows on hover or focus: decoration only, the layout never moves. */
+.area::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 4px;
+  background: var(--coral-decorative);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--duration-slow) var(--ease-enter);
+}
+
+.area:hover::before,
+.area:focus-within::before {
+  transform: scaleX(1);
+}
+
+/*
+ * A large decorative letter in the corner of each area: coral is for large decoration only. It is
+ * pale enough that text crossing it keeps its contrast (muted text 4.8:1), and it sits behind the
+ * heading and description only, never behind links.
+ */
+.glyph {
+  position: absolute;
+  z-index: -1;
+  top: -0.5rem;
+  right: 1rem;
+  font-family: var(--font-literata), Georgia, serif;
+  font-size: 8rem;
+  line-height: 1;
+  color: color-mix(in srgb, var(--coral-decorative) 15%, transparent);
+  pointer-events: none;
+}
+
+.glyphLiterature::before { content: "„"; }
+.glyphLanguage::before { content: "Ъ"; }
+
+.areaLink {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--coral-decorative);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.areaLink:hover {
+  color: var(--primary-active);
+}
+
+.entries {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.entries ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--hairline);
+}
+
+.entry {
+  display: flex;
+  min-height: 3rem;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding-block: 0.75rem;
+  border-bottom: 1px solid var(--hairline);
+  text-decoration: none;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.entry:hover > :first-child {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.areaLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+}
+
+.allLink,
+.stepLink {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.allLink svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.allLink:hover,
+.stepLink:hover {
+  color: var(--primary-active);
+}
+
+.path {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.pathHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+}
+
+.pathTrack {
+  position: relative;
+}
+
+/* From tablet width one line joins the three numbers; on phones each step draws its own connector. */
+.pathLine {
+  display: none;
+}
+
+.pathSteps {
+  position: relative;
+  display: grid;
+  gap: 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pathStep {
+  position: relative;
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+  padding-left: 3.5rem;
+}
+
+.pathStep:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 2.5rem;
+  bottom: -2rem;
+  left: calc(1.25rem - 1px);
+  width: 2px;
+  background: var(--coral-decorative);
+  transform-origin: top center;
+}
+
+.pathNumber {
+  position: absolute;
+  left: 0;
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border: 2px solid var(--coral-decorative);
+  border-radius: 9999px;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-literata), Georgia, serif;
+  font-size: var(--text-title);
+}
+
+@media (min-width: 48rem) {
+  .hub { gap: 4rem; }
+  .areas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+  .area { padding: 2.5rem; }
+  .glyph { font-size: 11rem; right: 2rem; }
+
+  .pathStep:not(:last-child)::before { display: none; }
+
+  .pathLine {
+    position: absolute;
+    display: block;
+    top: 1.25rem;
+    left: 1.25rem;
+    /* Ends at the centre of the last number: one column width from the right edge. */
+    right: calc((100% - 4rem) / 3 - 1.25rem);
+    width: auto;
+    height: 2px;
+    background: var(--coral-decorative);
+    transform-origin: left center;
+  }
+
+  .pathSteps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
+
+  .pathStep {
+    padding-left: 0;
+    padding-top: 3.5rem;
+  }
+
+  .pathNumber { top: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .area::before, .areaLink, .entry { transition: none; }
+}
+
+/* ---------- Scroll-driven version ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* Each area rises in as it enters; the second follows the first. */
+    .area {
+      animation: rise-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+      animation-timing-function: var(--ease-enter);
+    }
+
+    .area + .area { animation-range: entry 10% entry 80%; }
+
+    /* The glyph drifts slower than the page, a little depth behind the text. */
+    .glyph {
+      animation: glyph-drift linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+
+    .pathLine,
+    .pathStep::before {
+      animation: draw linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 60%;
+      animation-timing-function: var(--ease-standard);
+    }
+
+    .pathStep::before { animation-name: draw-down; animation-range: cover 30% cover 60%; }
+
+    .pathStep {
+      animation: rise-in linear both;
+      animation-timeline: view();
+      animation-range: entry 20% entry 90%;
+      animation-timing-function: var(--ease-enter);
+    }
+
+    .pathStep:nth-child(2) { animation-range: entry 30% entry 100%; }
+    .pathStep:nth-child(3) { animation-range: entry 40% cover 55%; }
+
+    .pathNumber {
+      animation: pop linear both;
+      animation-timeline: view();
+      animation-range: entry 30% entry 100%;
+      animation-timing-function: var(--ease-spring-expressive);
+    }
+  }
+}
+
+@keyframes rise-in {
+  from { opacity: 0; translate: 0 var(--motion-distance-lg); }
+}
+
+@keyframes glyph-drift {
+  from { translate: 0 var(--motion-distance-xl); }
+  to { translate: 0 calc(-1 * var(--motion-distance-xl)); }
+}
+
+/* Left to right from tablet width; the phone connectors use draw-down. */
+@keyframes draw {
+  from { scale: 0 1; }
+}
+
+@keyframes draw-down {
+  from { scale: 1 0; }
+}
+
+@keyframes pop {
+  from { opacity: 0; scale: 0.6; }
+}

@@ -1,11 +1,32 @@
-import Link from "next/link";
+import { connection } from "next/server";
 
-export default function LearningHub() {
-  return <div className="max-w-reading space-y-6"><h1>Учи</h1>
-    <p className="text-body-lg">Избери област за преговор. Материалите са достъпни без регистрация.</p>
-    <ul className="grid gap-4 md:grid-cols-2">
-      <li><Link className="block rounded-lg bg-surface-card p-6 text-title text-primary underline" href="/literatura">Литература</Link></li>
-      <li><Link className="block rounded-lg bg-surface-card p-6 text-title text-primary underline" href="/balgarski-ezik">Български език</Link></li>
-    </ul>
-  </div>;
+import { getLanguageCatalog } from "@/features/language/server/published-lessons";
+import { LearningHub, type HubEntry } from "@/features/learning/components/LearningHub";
+import { learningPageMetadata } from "@/features/learning/server/page-metadata";
+import { getLiteratureCatalog } from "@/features/literature/server/catalog";
+
+/** How many published entries each area offers as a place to start. */
+const STARTING_POINTS = 4;
+
+export function generateMetadata() {
+  return learningPageMetadata("Учи", "Литература и български език за подготовка за ДЗИ по БЕЛ: автори, произведения и уроци.", "/uchi");
+}
+
+export default async function LearningHubPage() {
+  await connection();
+  const [{ works }, { lessons }] = await Promise.all([
+    getLiteratureCatalog({ query: "", author: "", genre: "" }),
+    getLanguageCatalog(),
+  ]);
+  const workEntries: HubEntry[] = works.slice(0, STARTING_POINTS).map((work) => ({
+    href: `/literatura/${encodeURIComponent(work.slug)}`,
+    title: work.title,
+    detail: work.author?.name ?? null,
+  }));
+  const lessonEntries: HubEntry[] = lessons.slice(0, STARTING_POINTS).map((lesson) => ({
+    href: `/balgarski-ezik/${encodeURIComponent(lesson.slug)}`,
+    title: lesson.title,
+    detail: null,
+  }));
+  return <LearningHub works={workEntries} lessons={lessonEntries} />;
 }
