@@ -286,3 +286,56 @@ test.describe("site chrome (#254)", () => {
     });
   });
 });
+
+/** Names of the CSS animations that follow the scroll (view or scroll timelines) on the page. */
+function scrollLinkedAnimationNames() {
+  return [...new Set(document.getAnimations()
+    .filter((animation) => animation.timeline !== null && animation.timeline !== document.timeline)
+    .map((animation) => animation instanceof CSSAnimation ? animation.animationName : "?"))].sort();
+}
+
+test.describe("scroll reveals and hero motion (#255)", () => {
+  test("reading pages reveal their sections, draw heading rules and move the hero's layers with the scroll", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "desktop-chromium", "The same CSS runs at every width.");
+    await open(page, `/literatura/${content.slugs.work}`);
+    await scrollThrough(page);
+    const names = await page.evaluate(scrollLinkedAnimationNames);
+    for (const expected of ["reveal-draw-x", "reveal-rise", "site-header-condense-surface"]) expect(names, expected).toContain(expected);
+
+    await open(page, "/literatura");
+    const heroNames = await page.evaluate(scrollLinkedAnimationNames);
+    for (const expected of ["hero-art-drift", "hero-grid-drift", "hero-parallax-up", "hero-parallax-down"]) expect(heroNames, expected).toContain(expected);
+    // The heading and the lede never move with the scroll.
+    const movingText = await page.evaluate(() => document.getAnimations()
+      .filter((animation) => animation.effect instanceof KeyframeEffect && animation.effect.target instanceof Element && animation.effect.target.closest("h1, .hero-panel .text-body-lg"))
+      .length);
+    expect(movingText).toBe(0);
+  });
+
+  test("count-up numbers keep the real number as text for readers, crawlers and copy", async ({ page }) => {
+    await open(page, "/literatura");
+    const numbers = page.locator(".hero-panel .count-up");
+    expect(await numbers.count()).toBeGreaterThan(0);
+    const first = numbers.first();
+    await expect(first).toHaveText(/^\d+$/);
+    const generated = await first.evaluate((element) => getComputedStyle(element, "::after").content);
+    // The counter drawn on top carries empty alternative text, so it is never read twice.
+    expect(generated).toContain('/ ""');
+  });
+
+  test.describe("with reduced motion", () => {
+    test.use({ reducedMotion: "reduce" });
+
+    test("no reveal, parallax or counter is attached, and numbers are plain text", async ({ page }) => {
+      for (const path of ["/literatura", `/literatura/${content.slugs.work}`, "/avtori?izgled=hronologiya"]) {
+        await open(page, path);
+        await scrollThrough(page);
+        expect(await page.evaluate(scrollLinkedAnimationNames), path).toEqual([]);
+      }
+      await open(page, "/literatura");
+      const first = page.locator(".count-up").first();
+      expect(await first.evaluate((element) => getComputedStyle(element, "::after").content)).toBe("none");
+      expect(await first.evaluate((element) => getComputedStyle(element).webkitTextFillColor)).not.toBe("rgba(0, 0, 0, 0)");
+    });
+  });
+});

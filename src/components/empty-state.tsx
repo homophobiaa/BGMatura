@@ -13,7 +13,7 @@ export function EmptyState({ illustration, children, actions }: {
   /** Links that lead somewhere useful instead. */
   actions?: ReactNode;
 }) {
-  return <div className="empty-state">
+  return <div className="empty-state reveal-zoom">
     <HeroIllustration kind={illustration} quick className="size-20 md:size-24" />
     <div className="max-w-reading space-y-3">
       <div role="status" className="text-body-lg text-ink">{children}</div>

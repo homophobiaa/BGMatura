@@ -40,11 +40,11 @@ export default async function AuthorPage({ params }: { params: Promise<{ slug: s
     </DetailHeader>
     <div className="learning-reveal space-y-12">
       {author.context?.trim() && <section aria-labelledby="author-context" className="space-y-4">
-        <h2 id="author-context">Контекст</h2>
+        <h2 id="author-context" className="section-heading">Контекст</h2>
         <StudyText text={author.context} />
       </section>}
       <section aria-labelledby="author-works" className="space-y-4">
-        <h2 id="author-works">Произведения</h2>
+        <h2 id="author-works" className="section-heading">Произведения</h2>
         {works.length > 0
           ? <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">{works.map((work) => <li key={work.slug} className="min-w-0">
             <LearningCard kind="work" slug={work.slug} href={`/literatura/${encodeURIComponent(work.slug)}`} title={work.title} titleLevel="h3"

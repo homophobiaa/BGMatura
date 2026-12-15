@@ -68,7 +68,7 @@ export default async function ExamCatalogPage({ searchParams }: { searchParams: 
 
       <section aria-labelledby="available-exams" className="space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 id="available-exams">Налични варианти</h2>
+          <h2 id="available-exams" className="section-heading">Налични варианти</h2>
           {catalog && catalog.exams.length > 0 && <p className="text-caption text-muted">{catalog.exams.length === 1 ? "1 вариант" : `${catalog.exams.length} варианта`}{cursor ? " на тази страница" : ""}</p>}
         </div>
 
@@ -94,7 +94,7 @@ export default async function ExamCatalogPage({ searchParams }: { searchParams: 
         )}
       </section>
 
-      <aside aria-labelledby="scoring-note" className="hero-panel grid gap-4 p-4 md:grid-cols-[auto_1fr] md:p-8">
+      <aside aria-labelledby="scoring-note" className="reveal-zoom hero-panel grid gap-4 p-4 md:grid-cols-[auto_1fr] md:p-8">
         <h2 id="scoring-note" className="flex items-center gap-3 text-title md:w-56"><span aria-hidden="true" className="icon-badge"><Target /></span>Как се оценява</h2>
         <div className="max-w-reading space-y-3">
           <p>Задачите с избор на отговор и кратък отговор се проверяват автоматично и ти дават точки.</p>

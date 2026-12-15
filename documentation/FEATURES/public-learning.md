@@ -143,6 +143,10 @@ below the fold): pending elements clear as they enter, the bar fills 0→1 acros
 current chapter follows the scroll, CLS 0, and frame times median 16.6ms / max 18.6ms without
 CPU throttling (headless). All learning client components share one 4.0 KB gzip chunk.
 
+### Reading blocks (#255)
+
+On public pages the blocks of `LearningContent` are revealed by scroll scrubs that finish in the lower part of the viewport. Paragraphs rise, list items slide in, example boxes zoom, quotes come into focus with a growing coral rule, and `h2` gets a drawn coral rule. On work pages the section headings draw their rule, the list panels slide in from alternating sides, and the practice panel zooms in. The editors' preview uses the same component and stays still (`data-motion-tier="focus"`).
+
 ## Author–work map (#185)
 
 `/avtori?izgled=karta` (`AuthorWorkMap` in `src/features/literature/components/`, data from
@@ -171,8 +175,10 @@ the work and, when the author is published, a link to the author with their life
   author is not named or linked.
 - **Motion.** The spine grows from the top as the timeline scrolls into view (a scale scrub on a named
   view timeline, from `entry 0%` to `exit 0%`, so its tip follows the bottom of the screen and the line
-  is complete once the last entry is in view), and entries reuse the card reveal. Content tier: CSS
-  only, no JavaScript. With reduced motion or without support the line is simply drawn.
+  is complete once the last entry is in view), and entries reuse the card reveal. Decade labels slide
+  in, each entry's dot springs onto the spine, and its year counts up from the start of the decade
+  (#255, `src/app/scroll-motion.css`). CSS only, no JavaScript. With reduced motion or without support
+  the line is simply drawn and every year is plain text.
 - **Reading order.** The markup is an ordered list in time order with decade headings, readable
   without CSS or JavaScript.
 

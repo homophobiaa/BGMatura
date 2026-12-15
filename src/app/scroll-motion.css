@@ -1,0 +1,485 @@
+/*
+ * Scroll-driven reveals and hero motion of the public pages (#255). Rules: .claude/DESIGN.md
+ * section 10 and the amendments proposed in documentation/MOTION.md.
+ *
+ * Every reveal here is a CSS scroll-driven animation (`animation-timeline: view()` or `scroll()`): it
+ * costs no JavaScript, runs off the main thread for transform and opacity, follows the scroll one to
+ * one, and plays backwards when the reader scrolls back. All of it sits inside
+ * `@supports (animation-timeline: view())` and `prefers-reduced-motion: no-preference`, so without
+ * support, without JavaScript, for crawlers, and with reduced motion the markup is the finished,
+ * readable page. Only transform, opacity, filter, and clip-path change; nothing changes layout.
+ *
+ * Reveals finish while the block is still in the lower part of the viewport (`entry` ranges), so text
+ * is in place and still before anyone reads it.
+ */
+
+/* ---------- Keyframes ---------- */
+
+@keyframes reveal-rise {
+  from {
+    opacity: 0;
+    translate: 0 var(--motion-distance-lg);
+  }
+}
+
+@keyframes reveal-from-left {
+  from {
+    opacity: 0;
+    translate: calc(-1 * var(--motion-distance-lg)) 0;
+  }
+}
+
+@keyframes reveal-from-right {
+  from {
+    opacity: 0;
+    translate: var(--motion-distance-lg) 0;
+  }
+}
+
+@keyframes reveal-zoom {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+
+/* A soft focus-pull for quotes and examples. */
+@keyframes reveal-focus {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    translate: 0 var(--motion-distance-md);
+  }
+}
+
+/* Decoration that springs into place: dots, pills, small marks. The overshoot is in the keyframes
+   because a scrubbed timeline is linear. */
+@keyframes reveal-pop {
+  from {
+    opacity: 0;
+    scale: 0;
+  }
+
+  70% {
+    opacity: 1;
+    scale: 1.25;
+  }
+
+  to {
+    scale: 1;
+  }
+}
+
+@keyframes reveal-draw-x {
+  from { transform: scaleX(0); }
+}
+
+@keyframes reveal-wipe-down {
+  from { clip-path: inset(0 0 100% 0); }
+}
+
+/* ---------- Reveal utilities ---------- */
+
+/*
+ * .reveal-rise, .reveal-left, .reveal-right, .reveal-zoom, .reveal-focus, .reveal-pop, .reveal-line:
+ * put one on a block and it arrives as it enters the viewport. `--reveal-end` shortens or lengthens
+ * the range for one use. Only on public pages (`data-motion-tier`, PageTransition): a shared
+ * component that also appears on a focus screen stays still there.
+ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-motion-tier="public"] :is(.reveal-rise, .reveal-left, .reveal-right, .reveal-zoom, .reveal-focus, .reveal-pop, .reveal-line) {
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: entry 0% entry var(--reveal-end, 80%);
+    }
+
+    .reveal-rise { animation-name: reveal-rise; }
+    .reveal-left { animation-name: reveal-from-left; }
+    .reveal-right { animation-name: reveal-from-right; }
+    .reveal-zoom { animation-name: reveal-zoom; }
+    .reveal-focus { animation-name: reveal-focus; }
+    .reveal-pop { animation-name: reveal-pop; }
+    /* A rule or divider drawn from the left. */
+    .reveal-line { animation-name: reveal-draw-x; transform-origin: left center; }
+  }
+}
+
+/* ---------- Section headings: a coral rule that draws itself ---------- */
+
+/*
+ * The rule is part of the finished design (a short coral line under the heading). It is absolutely
+ * placed below the text, so it takes no space, and with motion it draws from the left as the heading
+ * enters the viewport.
+ */
+.section-heading {
+  position: relative;
+}
+
+.section-heading::after {
+  content: "";
+  position: absolute;
+  bottom: -0.45em;
+  left: 0;
+  width: 3rem;
+  height: 3px;
+  border-radius: 9999px;
+  background: var(--coral-decorative);
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-motion-tier="public"] .section-heading {
+      view-timeline-name: --section-heading;
+      animation: reveal-from-left linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+
+    [data-motion-tier="public"] .section-heading::after {
+      animation: reveal-draw-x linear both;
+      animation-timeline: --section-heading;
+      animation-range: entry 40% cover 35%;
+    }
+  }
+}
+
+/* In a reading body the heading itself keeps its line-by-line wipe (RevealOnApproach); only the rule draws. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-motion-tier="public"] .reading-body .section-heading {
+      animation: none;
+    }
+  }
+}
+
+/* ---------- Reading pages: blocks of lessons and works (LearningContent) ---------- */
+
+/*
+ * Paragraphs rise, list items slide in one by one, examples zoom in, quotes come into focus with their rule drawn down the
+ * side. Scoped to public pages, so the editors' preview of the same content stays still. Headings
+ * keep their own wipe (RevealOnApproach) and gain the drawn rule.
+ */
+.learning-content > h2 {
+  position: relative;
+}
+
+.learning-content > h2::after {
+  content: "";
+  position: absolute;
+  bottom: -0.35em;
+  left: 0;
+  width: 2.5rem;
+  height: 3px;
+  border-radius: 9999px;
+  background: var(--coral-decorative);
+  transform-origin: left center;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-motion-tier="public"] .learning-content > p {
+      animation: reveal-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+
+    [data-motion-tier="public"] .learning-content > :is(ul, ol) > li {
+      animation: reveal-from-left linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+
+    [data-motion-tier="public"] .learning-content > aside {
+      animation: reveal-zoom linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
+    }
+
+    [data-motion-tier="public"] .learning-content > figure {
+      view-timeline-name: --reading-quote;
+      animation: reveal-focus linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+
+    /* The quote's side rule is redrawn as a coral line that grows down beside the text. */
+    [data-motion-tier="public"] .learning-content > figure {
+      position: relative;
+    }
+
+    [data-motion-tier="public"] .learning-content > figure::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: -2px;
+      width: 2px;
+      background: var(--coral-decorative);
+      transform-origin: top center;
+      animation: reading-rule-grow linear both;
+      animation-timeline: --reading-quote;
+      animation-range: entry 30% cover 50%;
+    }
+
+    [data-motion-tier="public"] .learning-content > h2 {
+      view-timeline-name: --reading-heading;
+    }
+
+    [data-motion-tier="public"] .learning-content > h2::after {
+      animation: reveal-draw-x linear both;
+      animation-timeline: --reading-heading;
+      animation-range: entry 40% cover 35%;
+    }
+
+    /* A plain study text (author context) rises as a whole. */
+    [data-motion-tier="public"] .study-text {
+      animation: reveal-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 50%;
+    }
+  }
+}
+
+@keyframes reading-rule-grow {
+  from { transform: scaleY(0); }
+}
+
+/* ---------- Count-up numbers (CountUp, src/components/count-up.tsx) ---------- */
+
+/*
+ * The real number is always the element's text: screen readers, crawlers, copy, and pages without
+ * support read it. With motion, that text is painted transparent and a generated counter on top of
+ * it counts from `--count-from` to `--count-to`, either once when the page opens or scrubbed by the
+ * scroll. Digits are tabular, so the counter never changes the element's width; it is right-aligned,
+ * so the last digit stays in place. The generated text has empty alternative text (`/ ""`), so it is
+ * never read twice. Forced-colours mode keeps the plain number.
+ */
+@property --count {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@keyframes count-up {
+  from { --count: var(--count-from, 0); }
+  to { --count: var(--count-to, 0); }
+}
+
+.count-up {
+  font-variant-numeric: tabular-nums;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .count-up {
+      position: relative;
+      display: inline-block;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .count-up::after {
+      content: counter(count-up) / "";
+      counter-reset: count-up var(--count);
+      position: absolute;
+      inset: 0;
+      text-align: end;
+      white-space: nowrap;
+      -webkit-text-fill-color: currentColor;
+      animation: count-up var(--duration-deliberate) var(--ease-enter) both;
+      animation-delay: var(--count-delay, 200ms);
+    }
+
+    .count-up[data-trigger="scroll"] {
+      view-timeline-name: --count-up;
+    }
+
+    .count-up[data-trigger="scroll"]::after {
+      animation-duration: auto;
+      animation-timing-function: var(--ease-enter);
+      animation-delay: 0s;
+      animation-timeline: --count-up;
+      animation-range: entry 20% cover 45%;
+    }
+  }
+}
+
+/* ---------- Page heroes (PageHero, src/components/page-hero.tsx) ---------- */
+
+/*
+ * Two pale coral orbs sit behind the hero, in the corners away from the text. They are part of the
+ * finished design; with motion they bloom in when the page opens and, like the dotted grid and the
+ * line drawing, drift at their own speed as the page scrolls away (parallax). The heading, lede,
+ * and links never move with the scroll.
+ */
+.hero-orb {
+  position: absolute;
+  z-index: -1;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--coral-decorative) 22%, transparent), transparent 70%);
+  pointer-events: none;
+}
+
+.hero-orb-a {
+  top: -30%;
+  right: -8%;
+  width: 22rem;
+  height: 22rem;
+}
+
+.hero-orb-b {
+  bottom: -45%;
+  left: 28%;
+  width: 16rem;
+  height: 16rem;
+  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--surface-strong) 90%, transparent), transparent 70%);
+}
+
+@keyframes hero-orb-bloom {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+
+@keyframes hero-parallax-up {
+  to { translate: 0 -5rem; }
+}
+
+@keyframes hero-parallax-down {
+  to { translate: 0 4rem; }
+}
+
+@keyframes hero-art-drift {
+  to {
+    translate: 0 3rem;
+    rotate: -8deg;
+    scale: 0.92;
+  }
+}
+
+/* The dotted grid drifts slower than the page. */
+@keyframes hero-grid-drift {
+  to { transform: translateY(2.5rem); }
+}
+
+/* A soft sheen sweeps across the panel once when the page opens. */
+@keyframes hero-sheen {
+  from { transform: translateX(-120%) skewX(-18deg); }
+  to { transform: translateX(260%) skewX(-18deg); }
+}
+
+@keyframes hero-eyebrow-in {
+  from {
+    opacity: 0;
+    translate: calc(-1 * var(--motion-distance-md)) 0;
+  }
+}
+
+.hero-sheen {
+  position: absolute;
+  z-index: -1;
+  inset-block: 0;
+  left: 0;
+  width: 35%;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--canvas) 55%, transparent), transparent);
+  transform: translateX(-120%) skewX(-18deg);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-orb {
+    animation: hero-orb-bloom var(--duration-deliberate) var(--ease-enter) backwards;
+  }
+
+  .hero-orb-b {
+    animation-delay: var(--stagger-base);
+  }
+
+  .hero-sheen {
+    animation: hero-sheen 1100ms var(--ease-standard) 250ms both;
+  }
+
+  .hero-eyebrow {
+    animation: hero-eyebrow-in var(--duration-slow) var(--ease-enter) backwards;
+  }
+
+  .hero-eyebrow-dot {
+    animation: surface-pop var(--duration-slow) var(--ease-spring-expressive) var(--stagger-base) backwards;
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Scroll parallax on the root scroller over the first 32rem: page heroes (the panels with orbs) always
+       open the page. Other hero panels, such as those on focus screens, stay still. */
+    .hero-orb-a {
+      animation: hero-orb-bloom var(--duration-deliberate) var(--ease-enter) backwards, hero-parallax-up linear both;
+      animation-timeline: auto, scroll(root block);
+      animation-range: normal, 0px 512px;
+    }
+
+    .hero-orb-b {
+      animation: hero-orb-bloom var(--duration-deliberate) var(--ease-enter) var(--stagger-base) backwards, hero-parallax-down linear both;
+      animation-timeline: auto, scroll(root block);
+      animation-range: normal, 0px 512px;
+    }
+
+    [data-motion-tier="public"] .hero-panel:has(> .hero-orb) > .hero-illustration {
+      animation: hero-art-drift linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 512px;
+    }
+
+    [data-motion-tier="public"] .hero-panel:has(> .hero-orb)::before {
+      animation: hero-grid-drift linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 512px;
+    }
+  }
+}
+
+/* ---------- Literature timeline (LiteratureTimeline) ---------- */
+
+/* Decades slide in from the spine's side, and each entry's dot springs onto the spine. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .timeline-decade-label {
+      animation: reveal-from-left linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+
+    .timeline-entry {
+      view-timeline-name: --timeline-entry;
+    }
+
+    .timeline-entry::before {
+      animation: reveal-pop linear both;
+      animation-timeline: --timeline-entry;
+      animation-range: entry 30% cover 35%;
+    }
+  }
+}
+
+/* ---------- Practice topics: the question meter fills segment by segment ---------- */
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .question-meter {
+      view-timeline-name: --question-meter;
+    }
+
+    .question-meter > * {
+      transform-origin: left center;
+      animation: reveal-draw-x linear both;
+      animation-timeline: --question-meter;
+      /* Each segment starts a little later along the same stretch of scrolling. */
+      animation-range: entry calc(10% + var(--segment-index, 0) * 6%) cover calc(30% + var(--segment-index, 0) * 3%);
+    }
+  }
+}

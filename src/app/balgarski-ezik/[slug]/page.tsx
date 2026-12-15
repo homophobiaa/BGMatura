@@ -44,8 +44,8 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
     </DetailHeader>
     <ReadingLayout articleId={readingArticleId} chapters={chapters}>
       <LearningContent content={lesson.content} headingIdPrefix={headingIdPrefix} />
-      {practice && <section aria-labelledby="practice-heading" className="max-w-reading space-y-4 rounded-lg border border-hairline bg-surface-soft p-4 md:p-6">
-        <h2 id="practice-heading">Упражни темата</h2>
+      {practice && <section aria-labelledby="practice-heading" className="reveal-zoom max-w-reading space-y-4 rounded-lg border border-hairline bg-surface-soft p-4 md:p-6">
+        <h2 id="practice-heading" className="section-heading">Упражни темата</h2>
         <p>Провери знанията си с въпроси по „{practice.title}“. След всеки отговор ще видиш дали е верен и защо.</p>
         <StartPracticeButton topicId={practice.id} />
       </section>}

@@ -54,18 +54,18 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
       {work.author && <p><Link href={`/avtori/${encodeURIComponent(work.author.slug)}`} prefetch={true} className="inline-flex min-h-11 items-center text-body-lg text-primary underline underline-offset-4">{work.author.name}</Link></p>}
     </DetailHeader>
     <ReadingLayout articleId={readingArticleId} chapters={chapters}>
-      {work.summary?.trim() && <section aria-labelledby="nakratko" className="space-y-4"><h2 id="nakratko">Накратко</h2><StudyText text={work.summary} /></section>}
+      {work.summary?.trim() && <section aria-labelledby="nakratko" className="space-y-4"><h2 id="nakratko" className="section-heading">Накратко</h2><StudyText text={work.summary} /></section>}
       {lists.length > 0 && <div className={lists.length > 1 ? "grid gap-8 lg:grid-cols-2" : ""}>
-        {lists.map(({ id, title, items }) => <section key={id} aria-labelledby={id} className="min-w-0 space-y-4 rounded-lg bg-surface-soft p-4 md:p-6">
-          <h2 id={id}>{title}</h2>
+        {lists.map(({ id, title, items }, index) => <section key={id} aria-labelledby={id} className={`${index % 2 === 0 ? "reveal-left" : "reveal-right"} min-w-0 space-y-4 rounded-lg bg-surface-soft p-4 md:p-6`}>
+          <h2 id={id} className="section-heading">{title}</h2>
           <LearningContent content={{ version: 1, blocks: [{ type: "list", ordered: false, items: items.map((text) => [{ type: "text", text }]) }] }} />
         </section>)}
       </div>}
-      {work.interpretation?.trim() && <section aria-labelledby="nasoki" className="space-y-4"><h2 id="nasoki">Насоки за прочит</h2><StudyText text={work.interpretation} /></section>}
-      {practiceTopics.length > 0 && <section aria-labelledby="practice-heading" className="space-y-4 rounded-lg border border-hairline bg-canvas p-4 md:p-6">
-        <h2 id="practice-heading">Упражнения</h2>
+      {work.interpretation?.trim() && <section aria-labelledby="nasoki" className="space-y-4"><h2 id="nasoki" className="section-heading">Насоки за прочит</h2><StudyText text={work.interpretation} /></section>}
+      {practiceTopics.length > 0 && <section aria-labelledby="practice-heading" className="reveal-zoom space-y-4 rounded-lg border border-hairline bg-canvas p-4 md:p-6">
+        <h2 id="practice-heading" className="section-heading">Упражнения</h2>
         <p className="max-w-reading">Провери колко добре познаваш произведението с въпроси по темите му. След всеки отговор ще видиш обяснение.</p>
-        <ul className="grid gap-4 md:grid-cols-2">{practiceTopics.map((topic) => <li key={topic.id} className="space-y-3 rounded-md bg-surface-soft p-4">
+        <ul className="grid gap-4 md:grid-cols-2">{practiceTopics.map((topic) => <li key={topic.id} className="reveal-rise space-y-3 rounded-md bg-surface-soft p-4">
           <p className="text-label text-ink">{topic.title}</p>
           <StartPracticeButton topicId={topic.id} label={`Упражни „${topic.title}“`} variant="secondary" />
         </li>)}</ul>
