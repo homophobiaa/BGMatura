@@ -1,12 +1,18 @@
 import Link from "next/link";
 import { connection } from "next/server";
 
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import { Feedback } from "@/components/ui/feedback";
+import { countPhrase, textExcerpt } from "@/features/learning/catalog-text";
+import { CatalogIntro } from "@/features/learning/components/catalog-intro";
+import { LearningCard } from "@/features/learning/components/learning-card";
+import { learningPageMetadata } from "@/features/learning/server/page-metadata";
 import { readCatalogFilters } from "@/features/literature/catalog-filters";
 import { LiteratureFilters } from "@/features/literature/components/catalog-filters";
 import { getLiteratureCatalog } from "@/features/literature/server/catalog";
-import { Breadcrumbs } from "@/components/breadcrumbs";
-import { learningPageMetadata } from "@/features/learning/server/page-metadata";
+
+/** Card previews stay short; the full summary is on the work page. */
+const summaryPreviewLength = 240;
 
 export function generateMetadata() {
   return learningPageMetadata("Литература", "Автори, произведения, теми и насоки за подготовка за ДЗИ по БЕЛ.", "/literatura");
@@ -19,18 +25,35 @@ export default async function LiteraturePage({ searchParams }: {
   const filters = readCatalogFilters(await searchParams);
   const { works, authors, genres } = await getLiteratureCatalog(filters);
   const filtered = Boolean(filters.query || filters.author || filters.genre);
-  return <div className="space-y-8">
-    <Breadcrumbs items={[{ label: "Учи", href: "/uchi" }, { label: "Литература" }]} />
-    <div className="max-w-reading space-y-4"><h1>Литература</h1><p className="text-body-lg">Намери произведение и разгледай автора, темите и насоките за прочит.</p></div>
-    <LiteratureFilters filters={filters} authors={authors} genres={genres} />
-    {works.length === 0 ? <Feedback>{filtered ? "Няма намерени резултати. Промени търсенето или изчисти филтрите." : "Все още няма публикувани произведения. Подготвяме проверени учебни материали."}</Feedback> :
-      <ul aria-label="Произведения" className="grid gap-4 md:grid-cols-2">
-        {works.map((work) => <li key={work.slug} className="min-w-0 rounded-lg bg-surface-card p-4 md:p-6">
-          {work.genre && <p className="mb-2 text-caption text-muted">{work.genre}</p>}
-          <h2 className="text-title"><Link href={`/literatura/${encodeURIComponent(work.slug)}`} className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">{work.title}</Link></h2>
-          {work.author && <p><Link href={`/avtori/${encodeURIComponent(work.author.slug)}`} className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">{work.author.name}</Link></p>}
-          {work.summary && <p className="mt-3 line-clamp-3 whitespace-pre-wrap [overflow-wrap:anywhere]">{work.summary}</p>}
-        </li>)}
-      </ul>}
+  return <div className="space-y-12 md:space-y-16">
+    <CatalogIntro
+      breadcrumbs={<Breadcrumbs items={[{ label: "Учи", href: "/uchi" }, { label: "Литература" }]} />}
+      title="Литература"
+      lede="Намери произведение и разгледай автора, темите и насоките за прочит."
+      aside={<>
+        <p className="text-caption text-muted">{countPhrase(authors.length, "автор", "автори")} · {countPhrase(genres.length, "жанр", "жанра")}</p>
+        <Link href="/avtori" prefetch={true} className="inline-flex min-h-11 items-center text-label text-primary underline underline-offset-4">Всички автори</Link>
+      </>}
+    />
+
+    <section aria-labelledby="literature-results" className="space-y-6">
+      <h2 id="literature-results" className="sr-only">Произведения</h2>
+      <LiteratureFilters filters={filters} authors={authors} genres={genres} />
+      {works.length > 0 && <p className="text-caption text-muted">
+        {filtered ? `Намерени: ${countPhrase(works.length, "произведение", "произведения")}` : countPhrase(works.length, "произведение", "произведения")}
+      </p>}
+      {works.length === 0
+        ? <Feedback>{filtered ? "Няма намерени резултати. Промени търсенето или изчисти филтрите." : "Все още няма публикувани произведения. Подготвяме проверени учебни материали."}</Feedback>
+        : <ul aria-label="Произведения" className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {works.map((work) => <li key={work.slug} className="learning-scroll-reveal min-w-0">
+            <LearningCard kind="work" slug={work.slug} href={`/literatura/${encodeURIComponent(work.slug)}`} title={work.title}
+              eyebrow={work.genre ? <span className="inline-flex rounded-pill bg-canvas px-3 py-1 text-label text-ink">{work.genre}</span> : undefined}
+              actionLabel="Към произведението">
+              {work.author && <p><Link href={`/avtori/${encodeURIComponent(work.author.slug)}`} prefetch={true} className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">{work.author.name}</Link></p>}
+              {work.summary && <p className="line-clamp-3 [overflow-wrap:anywhere]">{textExcerpt(work.summary, summaryPreviewLength)}</p>}
+            </LearningCard>
+          </li>)}
+        </ul>}
+    </section>
   </div>;
 }

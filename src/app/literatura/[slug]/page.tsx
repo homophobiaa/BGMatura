@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
+import { ArrowLeft } from "lucide-react";
 
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import { LearningContent, StudyText } from "@/components/learning-content";
+import { DetailHeader } from "@/features/learning/components/detail-header";
 import { readPublicWork } from "@/features/learning/server/page-reading";
 import { learningPageMetadata, missingLearningMetadata, studyDescription } from "@/features/learning/server/page-metadata";
-import { Breadcrumbs } from "@/components/breadcrumbs";
 import { StartPracticeButton } from "@/features/practice/components/start-practice-button";
 import { listPracticeTopicsForWork } from "@/features/practice/server/practice-topics";
 
@@ -23,32 +25,42 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
   if (!work) notFound();
   const practiceTopics = await listPracticeTopicsForWork(work.id);
   const lists = [
-    { title: "Теми", items: work.themes },
-    { title: "Герои", items: work.characters },
-    { title: "Важни идеи", items: work.importantIdeas },
-  ];
-  return <article className="max-w-reading space-y-8">
-    <Breadcrumbs items={[
-      { label: "Литература", href: "/literatura" },
-      ...(work.author ? [{ label: work.author.name, href: `/avtori/${encodeURIComponent(work.author.slug)}` }] : []),
-      { label: work.title },
-    ]} />
-    <Link href="/literatura" className="inline-flex min-h-11 items-center text-primary underline">Към всички произведения</Link>
-    <header className="space-y-3"><h1>{work.title}</h1>
-      {work.author && <p><Link href={`/avtori/${encodeURIComponent(work.author.slug)}`} className="inline-flex min-h-11 items-center text-primary underline">{work.author.name}</Link></p>}
-      {work.genre && <p className="text-caption text-muted">Жанр: {work.genre}</p>}
-    </header>
-    {work.summary?.trim() && <section className="space-y-4"><h2>Накратко</h2><StudyText text={work.summary} /></section>}
-    {lists.filter(({ items }) => items.length > 0).map(({ title, items }) => <section key={title} className="space-y-4"><h2>{title}</h2>
-      <LearningContent content={{ version: 1, blocks: [{ type: "list", ordered: false, items: items.map((text) => [{ type: "text", text }]) }] }} />
-    </section>)}
-    {work.interpretation?.trim() && <section className="space-y-4"><h2>Насоки за прочит</h2><StudyText text={work.interpretation} /></section>}
-    {practiceTopics.length > 0 && <section aria-labelledby="practice-heading" className="space-y-4 rounded-lg bg-surface-soft p-4 md:p-6">
-      <h2 id="practice-heading">Упражнения</h2>
-      <ul className="space-y-4">{practiceTopics.map((topic) => <li key={topic.id} className="space-y-2">
-        <p className="text-label">{topic.title}</p>
-        <StartPracticeButton topicId={topic.id} label={`Упражни „${topic.title}“`} variant="secondary" />
-      </li>)}</ul>
-    </section>}
+    { id: "temi", title: "Теми", items: work.themes },
+    { id: "geroi", title: "Герои", items: work.characters },
+    { id: "idei", title: "Важни идеи", items: work.importantIdeas },
+  ].filter(({ items }) => items.length > 0);
+  return <article className="space-y-8 md:space-y-12">
+    <div className="flex flex-wrap items-center justify-between gap-x-6">
+      <Breadcrumbs items={[
+        { label: "Литература", href: "/literatura" },
+        ...(work.author ? [{ label: work.author.name, href: `/avtori/${encodeURIComponent(work.author.slug)}` }] : []),
+        { label: work.title },
+      ]} />
+      <Link href="/literatura" prefetch={true} className="inline-flex min-h-11 items-center gap-2 text-label text-primary underline underline-offset-4">
+        <ArrowLeft aria-hidden="true" className="size-4" />Към всички произведения
+      </Link>
+    </div>
+    <DetailHeader kind="work" slug={work.slug} title={work.title}
+      eyebrow={work.genre ? <>Произведение · <span className="text-ink">{work.genre}</span></> : "Произведение"}>
+      {work.author && <p><Link href={`/avtori/${encodeURIComponent(work.author.slug)}`} prefetch={true} className="inline-flex min-h-11 items-center text-body-lg text-primary underline underline-offset-4">{work.author.name}</Link></p>}
+    </DetailHeader>
+    <div className="learning-reveal space-y-12">
+      {work.summary?.trim() && <section aria-labelledby="nakratko" className="space-y-4"><h2 id="nakratko">Накратко</h2><StudyText text={work.summary} /></section>}
+      {lists.length > 0 && <div className={lists.length > 1 ? "grid gap-8 lg:grid-cols-2" : ""}>
+        {lists.map(({ id, title, items }) => <section key={id} aria-labelledby={id} className="min-w-0 space-y-4 rounded-lg bg-surface-soft p-4 md:p-6">
+          <h2 id={id}>{title}</h2>
+          <LearningContent content={{ version: 1, blocks: [{ type: "list", ordered: false, items: items.map((text) => [{ type: "text", text }]) }] }} />
+        </section>)}
+      </div>}
+      {work.interpretation?.trim() && <section aria-labelledby="nasoki" className="space-y-4"><h2 id="nasoki">Насоки за прочит</h2><StudyText text={work.interpretation} /></section>}
+      {practiceTopics.length > 0 && <section aria-labelledby="practice-heading" className="space-y-4 rounded-lg border border-hairline bg-canvas p-4 md:p-6">
+        <h2 id="practice-heading">Упражнения</h2>
+        <p className="max-w-reading">Провери колко добре познаваш произведението с въпроси по темите му. След всеки отговор ще видиш обяснение.</p>
+        <ul className="grid gap-4 md:grid-cols-2">{practiceTopics.map((topic) => <li key={topic.id} className="space-y-3 rounded-md bg-surface-soft p-4">
+          <p className="text-label text-ink">{topic.title}</p>
+          <StartPracticeButton topicId={topic.id} label={`Упражни „${topic.title}“`} variant="secondary" />
+        </li>)}</ul>
+      </section>}
+    </div>
   </article>;
 }

@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* Motion for the public learning pages, kept in its own file: see that file for the rules. */
+@import "./learning-motion.css";
 
 :root {
   --canvas: #faf9f5;

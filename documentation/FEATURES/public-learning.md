@@ -41,6 +41,7 @@ Reading width is at most 70ch, with long-word wrapping and Bulgarian typography.
 | `/`, `/uchi` | Bulgarian preparation choices and learning hub |
 | `/literatura` | Published works, URL-backed title/author search and author/genre facets |
 | `/literatura/[slug]` | Author, genre, summary, themes, applicable characters, ideas, interpretation |
+| `/avtori` | Published authors grouped by first letter, with a context preview and published-work count |
 | `/avtori/[slug]` | Published author context and available published works |
 | `/balgarski-ezik` | Published language-topic hierarchy and lesson links |
 | `/balgarski-ezik/[slug]` | Validated lesson blocks with topic/return links |
@@ -66,6 +67,40 @@ Lucide feedback icons supplement text. `src/lib/utils.ts` contains only the
 conventional class-merging helper `cn`. Native disabled/busy buttons cannot fire;
 use `asChild` only for enabled navigation links. Future admin routes need their
 own route-group shell rather than reusing public navigation.
+
+## Page design and transitions
+
+Catalogs (`/literatura`, `/avtori`, `/balgarski-ezik`) open with `CatalogIntro` and list
+records as `LearningCard`s (or lesson rows in `TopicTree`); detail pages open with
+`DetailHeader`. These live in `src/features/learning/components/`. Text helpers for previews,
+Bulgarian count phrases, and the alphabetical author groups are in
+`src/features/learning/catalog-text.ts`. `listPublishedAuthors` (`literature/server/authors.ts`)
+returns only a short context preview and counts only published works.
+
+**Shared-element transitions (#184).** A card's surface and title morph into the detail
+header through React's `<ViewTransition>` (`SharedElement`), which Next.js runs for `<Link>`
+navigations. Names come from `learningTransitionName(kind, slug, part)`, so each is unique on a
+page: `/literatura` names only works (an author can appear on several cards), `/avtori` names
+authors, author pages name their works, and the language catalog names lessons. The morph only
+pairs when the next page renders in the same commit as the click, so these links use
+`prefetch={true}` (a full prefetch of the detail page, including its JavaScript, when the card
+enters the viewport; acceptable for the MVP catalog size, revisit with pagination). Without a
+completed prefetch, without View Transitions support, and on browser back/forward (React skips
+view transitions for history traversal to keep scroll restoration), the navigation is simply
+instant. The in-page back links („Към всички произведения“, „Всички автори“, „Всички теми“)
+reverse the morph. With reduced motion the morph becomes a crossfade of `base` in place.
+
+After a client navigation, `FocusHeadingOnNavigation` moves focus to the new page's `<h1>`
+(Next.js already announces the new title); on the first page the browser loads, focus is left
+alone so the skip link stays first. On detail pages, the blocks after the header rise into
+place in a short sequence (`.learning-reveal`); catalog cards use a scroll-scrubbed entry
+(`.learning-scroll-reveal`). Both live in `src/app/learning-motion.css`, animate only
+`opacity` and `translate`, and leave the finished markup without JavaScript, without support,
+or with reduced motion. Each route segment has a static skeleton `loading.tsx`.
+
+Verified with Playwright Chromium against a production build: the surface and title groups
+pair on catalog → detail and on the back links, focus lands on the heading, reduced motion
+removes the group animation, 0 layout shift, and about 0.7 KB of added route JavaScript.
 
 ## Metadata and recovery
 

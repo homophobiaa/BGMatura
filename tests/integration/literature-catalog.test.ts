@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { expect, it } from "vitest";
 
 import { getLiteratureCatalog, listPublishedAuthorWorks } from "@/features/literature/server/catalog";
-import { findPublishedAuthorBySlug } from "@/features/literature/server/authors";
+import { findPublishedAuthorBySlug, listPublishedAuthors } from "@/features/literature/server/authors";
 import { withDatabaseFixture } from "./fixtures";
 
 it("searches Bulgarian titles and authors, combines facets, and hides draft relations", async () => {
@@ -28,5 +28,24 @@ it("searches Bulgarian titles and authors, combines facets, and hides draft rela
     expect((await getLiteratureCatalog({ query: suffix, author: author.slug, genre: "Няма" }, database)).works).toEqual([]);
     expect(catalog.works[0]).not.toHaveProperty("status");
     expect(catalog.works[0]).not.toHaveProperty("questions");
+  });
+});
+
+it("lists published authors for the index with only published works counted", async () => {
+  await withDatabaseFixture(async (database) => {
+    const suffix = randomUUID();
+    const author = await database.author.create({ data: { name: `Вазов ${suffix}`, slug: `fixture-${suffix}`, context: `Само тестови данни. ${"Дълъг контекст. ".repeat(40)}`, status: "PUBLISHED" } });
+    const lonely = await database.author.create({ data: { name: `Ботев ${suffix}`, slug: `fixture-${randomUUID()}`, context: "Кратък\n тестов   контекст", status: "PUBLISHED" } });
+    const hidden = await database.author.create({ data: { name: `Скрит автор ${suffix}`, slug: `fixture-${randomUUID()}` } });
+    await database.work.create({ data: { title: `Публично ${suffix}`, slug: `fixture-${randomUUID()}`, authorId: author.id, genre: "Разказ", summary: "Само тестови данни", status: "PUBLISHED" } });
+    await database.work.create({ data: { title: `Чернова ${suffix}`, slug: `fixture-${randomUUID()}`, authorId: author.id } });
+    const listed = (await listPublishedAuthors(database)).filter((entry) => entry.name.endsWith(suffix));
+    expect(listed.map((entry) => entry.slug)).toEqual([lonely.slug, author.slug]);
+    expect(listed.map((entry) => entry.slug)).not.toContain(hidden.slug);
+    expect(listed[1]?.publishedWorkCount).toBe(1);
+    expect(listed[0]?.publishedWorkCount).toBe(0);
+    expect(listed[0]?.contextPreview).toBe("Кратък тестов контекст");
+    expect(listed[1]?.contextPreview?.length).toBeLessThanOrEqual(221);
+    expect(listed[1]).not.toHaveProperty("context");
   });
 });
