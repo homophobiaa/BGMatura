@@ -45,6 +45,7 @@ Reading width is at most 70ch, with long-word wrapping and Bulgarian typography.
 | `/avtori/[slug]` | Published author context and available published works |
 | `/balgarski-ezik` | Published language-topic hierarchy and lesson links |
 | `/balgarski-ezik/[slug]` | Validated lesson blocks with topic/return links |
+| `/tarsene?q=` | Site-wide search over published authors, works and lessons, grouped by kind with highlighted matches (#237) |
 | `/za-proekta` | Free anonymous access and honest written-response assessment |
 | `/testove`, `/matura` | Explicit development-status entry pages; session engines are unfinished |
 
@@ -54,6 +55,13 @@ titles and visible author names with Bulgarian Unicode lowercase in Node because
 PostgreSQL C-collation ILIKE does not fold Cyrillic. This scans the small MVP
 catalog; introduce indexed locale-aware search/pagination when size warrants it,
 retaining the Cyrillic behavior tests.
+
+Site-wide search (`/tarsene`, #237) follows the same approach: `searchPublishedContent`
+(`src/features/search/server/search.ts`) reads published authors, works (author named only when published)
+and lessons whose topic is published, and `searchDocuments` (`src/features/search/matching.ts`) folds case
+with Bulgarian rules, requires every query word, and ranks title-prefix over title over other fields
+(context, summary, themes, characters). Queries are 2–100 characters. The header has a search button and the
+phone menu a search field; the page is a GET form that works without JavaScript and is `noindex`.
 
 Breadcrumbs never invent draft/missing relations. Work pages link their available
 author and literature catalog; there is no work/topic relation in this schema.
