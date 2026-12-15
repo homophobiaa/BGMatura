@@ -9,7 +9,8 @@ They add no new write path: every change still goes through
 
 | Part | File | Owns |
 | --- | --- | --- |
-| Shell | `src/app/admin/(editorial)/layout.tsx` | Identity, sign-out, „Редакторски режим“ label, navigation |
+| Shell | `src/features/admin/components/editorial-shell.tsx`, used by `src/app/admin/(editorial)/layout.tsx` and `src/app/admin/page.tsx` | Identity, sign-out, „Редакторски режим“ label, navigation |
+| Start page | `src/app/admin/page.tsx` | Content kinds for editors; a signed-in student sees why administration is closed (`readAdminPageAccess()`) instead of a redirect |
 | Page guard | `src/features/admin/server/page-authorization.ts` | `requireAdminPage()`: authorize or redirect to sign-in. Every page calls it, not only the layout |
 | Lists | `src/app/admin/(editorial)/learning/[kind]/page.tsx`, `src/features/admin/server/learning-lists.ts` | Search, status filter, 20 per page, delete control |
 | Filters | `src/features/admin/learning-list-filters.ts` | Reads `q`, `status`, `page` from the URL; builds links that keep them |
@@ -20,7 +21,9 @@ They add no new write path: every change still goes through
 | Messages | `src/features/admin/editorial-messages.ts` | Bulgarian text for the services' English messages |
 
 The route group `(editorial)` keeps `/admin/sign-in` outside the protected layout
-without changing any URL. `/admin/preview/...` moved into the group unchanged.
+without changing any URL. `/admin/preview/...` moved into the group unchanged. The start page
+`/admin` sits outside the group: a layout that rendered the student's "no access" message would
+stop the group's other pages from redirecting, so only the start page explains and every other page redirects.
 
 ## Flow
 

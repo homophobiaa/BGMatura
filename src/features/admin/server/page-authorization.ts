@@ -1,7 +1,7 @@
 import "server-only";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { AdminAuthorizationError, requireAdmin } from "./authorization";
+import { AdminAuthorizationError, getSignedInUser, requireAdmin } from "./authorization";
 import { AdminConfigurationError } from "./environment";
 
 /**
@@ -17,5 +17,24 @@ export async function requireAdminPage() {
   } catch (error) {
     if (error instanceof AdminAuthorizationError || error instanceof AdminConfigurationError) redirect("/admin/sign-in");
     throw error;
+  }
+}
+
+/**
+ * Like `requireAdminPage`, but a visitor who is signed in without editor rights (a student) is not sent
+ * round to the sign-in page: the caller shows them why administration is closed. Used only by the
+ * admin start page (`src/app/admin/page.tsx`); every other admin page still redirects.
+ */
+export async function readAdminPageAccess() {
+  const requestHeaders = new Headers(await headers());
+  try {
+    const admin = await requireAdmin(requestHeaders);
+    return { access: "granted" as const, admin, requestHeaders };
+  } catch (error) {
+    if (error instanceof AdminConfigurationError) redirect("/admin/sign-in");
+    if (!(error instanceof AdminAuthorizationError)) throw error;
+    const user = await getSignedInUser(requestHeaders);
+    if (user === null) redirect("/admin/sign-in");
+    return { access: "denied" as const, user };
   }
 }
