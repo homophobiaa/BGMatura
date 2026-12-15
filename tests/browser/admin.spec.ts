@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { expect, test, type APIRequestContext, type APIResponse } from "@playwright/test";
+import { expect, test, type APIRequestContext, type APIResponse, type Browser, type Page } from "@playwright/test";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { z } from "zod";
 import { assertTestDatabaseUrl } from "../../scripts/database-target";
@@ -27,6 +27,18 @@ async function unavailable(response: APIResponse, privateText: string) {
   expect(body).toContain("noindex");
   expect(body).not.toContain(privateText);
 }
+/** A reader with no session, at the viewport of the current project (desktop, tablet or mobile). */
+async function readAnonymously(browser: Browser, page: Page, read: (reader: Page) => Promise<void>) {
+  const baseURL = test.info().project.use.baseURL;
+  if (!baseURL) throw new Error("Browser test server origin is missing");
+  const reader = await browser.newContext({ baseURL, viewport: page.viewportSize() });
+  try {
+    expect(await reader.cookies()).toEqual([]);
+    await read(await reader.newPage());
+  } finally {
+    await reader.close();
+  }
+}
 test.beforeAll(async ({}, info) => { admin = await createTestAdmin(database, `${info.project.name}@example.test`); });
 test.afterAll(async () => {
   await database.lesson.deleteMany({ where: { slug: { startsWith: prefix } } });
@@ -37,7 +49,7 @@ test.afterAll(async () => {
   await database.$disconnect();
 });
 
-test("admin endpoints isolate drafts, preview safely, publish fresh pages and revoke access on sign-out", async ({ page, context }) => {
+test("admin endpoints isolate drafts, preview safely, publish fresh pages and revoke access on sign-out", async ({ page, context, browser }) => {
   const request = context.request;
   for (const kind of ["author", "work", "topic", "lesson"]) {
     for (const operation of ["save", "publish", "unpublish", "delete"]) {
@@ -80,6 +92,13 @@ test("admin endpoints isolate drafts, preview safely, publish fresh pages and re
   await expect(page.getByRole("heading", { name: "Тестово произведение", exact: true })).toBeVisible();
   await saved(await mutate(request, "work", { operation: "publish", id: work.id }));
   expect((await request.get(`/literatura/${work.slug}`)).status()).toBe(200);
+  await readAnonymously(browser, page, async (reader) => {
+    await reader.goto(`/literatura/${work.slug}`);
+    await expect(reader.getByRole("heading", { name: "Тестово произведение", level: 1 })).toBeVisible();
+    for (const text of ["Тестов жанр", "Тестово резюме", "Тестова идея", "Тестов прочит"]) await expect(reader.getByText(text, { exact: true }).first()).toBeVisible();
+    await expect(reader.locator("main").getByRole("link", { name: authorInput.name }).first()).toHaveAttribute("href", `/avtori/${author.slug}`);
+    await expect(reader.locator("article img")).toHaveCount(0);
+  });
   expect(await (await request.get(`/literatura?q=${prefix}`)).text()).toContain(work.slug);
   await saved(await mutate(request, "work", { operation: "unpublish", id: work.id }));
   await unavailable(await request.get(`/literatura/${work.slug}`), "Тестово резюме");
@@ -98,8 +117,25 @@ test("admin endpoints isolate drafts, preview safely, publish fresh pages and re
   await saved(await mutate(request, "topic", { operation: "publish", id: topic.id }));
   await saved(await mutate(request, "lesson", { operation: "publish", id: lesson.id }));
   expect((await request.get(`/balgarski-ezik/${lesson.slug}`)).status()).toBe(200);
+  await readAnonymously(browser, page, async (reader) => {
+    await reader.goto(`/balgarski-ezik/${lesson.slug}`);
+    await expect(reader.getByRole("heading", { name: "Тестов урок", level: 1 })).toBeVisible();
+    await expect(reader.getByText("Само тестови данни.", { exact: true })).toBeVisible();
+    // The injected markup is shown as text, never as an element.
+    await expect(reader.getByText(attack, { exact: false })).toBeVisible();
+    await expect(reader.locator("article img")).toHaveCount(0);
+    expect(await reader.evaluate(() => "__unsafe" in window)).toBe(false);
+  });
   await saved(await mutate(request, "topic", { operation: "unpublish", id: topic.id }));
   await unavailable(await request.get(`/balgarski-ezik/${lesson.slug}`), "Тестово правило.");
+  await readAnonymously(browser, page, async (reader) => {
+    for (const path of [`/balgarski-ezik/${lesson.slug}`, `/literatura/${work.slug}`]) {
+      await reader.goto(path);
+      await expect(reader.getByText("Страницата не е намерена").first()).toBeVisible();
+    }
+    await reader.goto(`/balgarski-ezik`);
+    expect(await reader.content()).not.toContain(lesson.slug);
+  });
   const linked = await mutate(request, "topic", { operation: "delete", id: topic.id, confirmation: topic.slug });
   expect(linked.status()).toBe(409);
   await page.goto("/admin");
