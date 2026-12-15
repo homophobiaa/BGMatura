@@ -78,7 +78,8 @@ domain. Test runs explicitly use their loopback server origin. Filtered catalogs
 canonicalize to the unfiltered catalog. Missing content has no canonical and is
 marked noindex, with no draft title/description leakage.
 
-`loading.tsx` announces loading; `error.tsx` offers retry/navigation without
+There is no root `loading.tsx` (it hid the homepage without JavaScript, see
+[home-sequence.md](home-sequence.md)); `error.tsx` offers retry/navigation without
 rendering or logging raw error values. This Next.js release supplies `retry`, not
 the older `reset` prop. `global-error.tsx` handles root-layout failures. Unknown
 routes return HTTP 404; streaming dynamic pages may send HTTP 200 before a later
