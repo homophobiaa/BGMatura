@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+import type { SubmittedAnswer } from "@/features/questions/types";
+import { attemptQuestionViewSchema, attemptViewSchema } from "./attempt-view";
+
 /**
  * Browser calls to the attempt API, shared by the exam pages. The attempt's HttpOnly cookie is scoped to
  * `/api/attempts/{id}`, so it travels with these requests automatically and is never visible to scripts.
@@ -38,4 +41,26 @@ export async function callAttemptApi<T>(path: string, init: RequestInit, schema:
 
 export function startExamAttempt(examId: string) {
   return callAttemptApi("/api/attempts", { method: "POST", body: JSON.stringify({ mode: "exam", examId }) }, z.object({ id: z.uuid() }));
+}
+
+export function readAttempt(attemptId: string) {
+  return callAttemptApi(`/api/attempts/${encodeURIComponent(attemptId)}`, { method: "GET" }, attemptViewSchema);
+}
+
+export function saveAttemptAnswer(attemptId: string, answer: SubmittedAnswer, expectedRevision: number) {
+  return callAttemptApi(`/api/attempts/${encodeURIComponent(attemptId)}`, {
+    method: "POST", body: JSON.stringify({ operation: "save", answer, expectedRevision }),
+  }, attemptQuestionViewSchema);
+}
+
+export function saveAttemptPosition(attemptId: string, position: number, expectedPosition: number) {
+  return callAttemptApi(`/api/attempts/${encodeURIComponent(attemptId)}`, {
+    method: "POST", body: JSON.stringify({ operation: "position", position, expectedPosition }),
+  }, z.object({ position: z.number().int().nonnegative() }));
+}
+
+export function finishAttempt(attemptId: string) {
+  return callAttemptApi(`/api/attempts/${encodeURIComponent(attemptId)}`, {
+    method: "POST", body: JSON.stringify({ operation: "finish" }),
+  }, attemptViewSchema);
 }
