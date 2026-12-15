@@ -86,4 +86,26 @@ describe("PracticeSession answer feedback (#187)", () => {
     await user.click(screen.getByRole("button", { name: "Напред" }));
     await vi.waitFor(() => expect(expectedPositions).toEqual([0, 1, 0]));
   });
+
+  it("sends an answer only after the position saves before it are stored", async () => {
+    api.readPracticeAttempt.mockResolvedValue({ ok: true, value: view });
+    const order: string[] = [];
+    let releaseSave: () => void = () => undefined;
+    api.savePracticePosition.mockImplementation((_attempt: string, position: number) => new Promise((resolve) => {
+      releaseSave = () => { order.push(`position ${position}`); resolve({ ok: true, value: { position } }); };
+    }));
+    api.submitPracticeAnswer.mockImplementation(() => {
+      order.push("answer");
+      return new Promise(() => undefined);
+    });
+    const user = userEvent.setup();
+    render(<PracticeSession attemptId={ids.attempt} topicId={ids.topic} lessons={[]} />);
+    await screen.findByLabelText("бягам");
+    await user.click(screen.getByRole("button", { name: "Напред" }));
+    await user.type(screen.getByLabelText("Напиши „тест“."), "тест");
+    await user.click(screen.getByRole("button", { name: "Провери отговора" }));
+    expect(order).toEqual([]);
+    releaseSave();
+    await vi.waitFor(() => expect(order).toEqual(["position 1", "answer"]));
+  });
 });

@@ -64,7 +64,9 @@ export function PracticeSession({ attemptId, topicId, lessons }: { attemptId: st
     inFlight.current = true;
     setBusy(true);
     setActionError(null);
-    try { await operation(); }
+    // Answers and finishing wait for earlier position saves, so once feedback (or the summary)
+    // is shown, the remembered position is already stored and a refresh restores it.
+    try { await positionSaves.current; await operation(); }
     finally { inFlight.current = false; setBusy(false); }
   }
 
