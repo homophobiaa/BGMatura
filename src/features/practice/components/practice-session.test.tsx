@@ -60,7 +60,7 @@ describe("PracticeSession answer feedback (#187)", () => {
 
     expect(await screen.findByText("Обяснение.")).toBeTruthy();
     expect(session()?.hasAttribute("data-feedback-reveal")).toBe(true);
-    expect(screen.getByText("Грешен отговор. 0 от 1 т.").getAttribute("role")).toBe("status");
+    expect(screen.getByText("Отговорът е грешен. 0 от 1 т.").getAttribute("role")).toBe("status");
     expect(document.activeElement?.id).toBe("current-question");
     expect(container.querySelector("[data-feedback-explanation]")).not.toBeNull();
 

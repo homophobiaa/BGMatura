@@ -38,10 +38,10 @@ describe("practice attempt view", () => {
 
   it("announces the visible outcome once, without inventing a score for written answers", () => {
     const answer = { questionId, type: "short-response" as const, text: "Вазов" };
-    expect(feedbackAnnouncement({ ...base, answer, evaluation: { status: "scored", earnedPoints: 2, maximumPoints: 2 }, correct: true })).toBe("Верен отговор. 2 от 2 т.");
-    expect(feedbackAnnouncement({ ...base, answer, evaluation: { status: "scored", earnedPoints: 0, maximumPoints: 1.5 }, correct: false })).toBe("Грешен отговор. 0 от 1,5 т.");
+    expect(feedbackAnnouncement({ ...base, answer, evaluation: { status: "scored", earnedPoints: 2, maximumPoints: 2 }, correct: true })).toBe("Отговорът е верен. 2 от 2 т.");
+    expect(feedbackAnnouncement({ ...base, answer, evaluation: { status: "scored", earnedPoints: 0, maximumPoints: 1.5 }, correct: false })).toBe("Отговорът е грешен. 0 от 1,5 т.");
     expect(feedbackAnnouncement({ ...base, answer, evaluation: { status: "self-review" } })).not.toMatch(/\d/);
-    expect(feedbackAnnouncement({ ...base, answer, evaluation: { status: "ungraded", reason: "not-auto-gradable" } })).toBe("Отговорът е изпратен. Без автоматична оценка.");
+    expect(feedbackAnnouncement({ ...base, answer, evaluation: { status: "ungraded", reason: "not-auto-gradable" } })).toBe("Отговорът е изпратен и не се оценява автоматично.");
     expect(feedbackAnnouncement(base)).toBe("");
   });
 });

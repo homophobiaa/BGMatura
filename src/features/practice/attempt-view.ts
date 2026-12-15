@@ -92,9 +92,10 @@ export function feedbackAnnouncement(question: AttemptQuestionView): string {
   const evaluation = question.evaluation;
   if (outcome === "correct" || outcome === "incorrect") {
     const points = evaluation?.status === "scored" ? ` ${formatPoints(evaluation.earnedPoints)} от ${formatPoints(evaluation.maximumPoints)} т.` : "";
-    return `${outcomeLabels[outcome]}.${points}`;
+    // Worded differently from the visible outcome line, so the page never shows the same phrase twice.
+    return `Отговорът е ${outcome === "correct" ? "верен" : "грешен"}.${points}`;
   }
-  if (outcome === "self-review") return "Отговорът е изпратен. За самооценка: сравни го с насоките под него.";
-  if (outcome === "ungraded") return "Отговорът е изпратен. Без автоматична оценка.";
+  if (outcome === "self-review") return "Отговорът е изпратен. Сравни го с насоките под него.";
+  if (outcome === "ungraded") return "Отговорът е изпратен и не се оценява автоматично.";
   return "";
 }
