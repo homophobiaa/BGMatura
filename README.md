@@ -105,7 +105,7 @@ describe routes, data flow, publication boundaries, and required deployment meta
 ```sh
 npm run db:start               # local PostgreSQL; creates .env.local
 npm run db:deploy              # apply migrations
-npm run db:seed:demo -- --publish
+npm run db:seed:starter          # authors, works, lessons, questions and two mock exams
 npm run setup:local            # adds SITE_URL and local editor sign-in to .env.local (never overwrites)
 npm run dev
 ```
