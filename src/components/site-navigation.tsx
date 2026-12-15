@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, LayoutDashboard, Menu, X } from "lucide-react";
+import { ChevronDown, LayoutDashboard, Menu, Search, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type RefObject } from "react";
@@ -146,6 +146,10 @@ export function SiteNavigation() {
           {destinations.map(({ href, label }) => <Link key={href} href={href} aria-current={isCurrent(href, pathname) ? "page" : undefined} className={desktopLinkClass(href)}>{label}</Link>)}
         </nav>
         {/* Holds its place while the account is loading, so the navigation does not shift when it arrives. */}
+        <Link href="/tarsene" aria-label="Търсене" aria-current={isCurrent("/tarsene", pathname) ? "page" : undefined}
+          className={cn("inline-flex size-11 items-center justify-center rounded-md text-ink hover:bg-surface-soft aria-[current=page]:bg-surface-strong", motion)}>
+          <Search aria-hidden="true" className="size-5" />
+        </Link>
         <div className="flex min-w-24 items-center justify-end gap-2 border-l border-hairline pl-3">
           {account?.role === "admin" ? <Link href="/admin" aria-current={isCurrent("/admin", pathname) ? "page" : undefined}
             className={cn("inline-flex min-h-11 items-center gap-2 rounded-md border border-border-control px-3 text-label text-ink hover:bg-surface-soft aria-[current=page]:bg-surface-strong", motion)}>
@@ -169,6 +173,12 @@ export function SiteNavigation() {
         "transition-[opacity,translate] duration-(--duration-base) ease-enter starting:-translate-y-(--motion-distance-sm) starting:opacity-0 motion-reduce:transition-none",
       )}>
       <div className="mx-auto grid max-w-[1200px] gap-4 px-4 pb-6 pt-2">
+        <form role="search" action="/tarsene" onSubmit={closeMenu} className="relative">
+          <label htmlFor="mobile-search" className="sr-only">Търсене</label>
+          <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-muted" />
+          <input id="mobile-search" name="q" type="search" placeholder="Търси автор, творба или урок" maxLength={100}
+            className="min-h-12 w-full rounded-md border border-border-control bg-canvas pl-10 pr-3 text-body text-ink placeholder:text-muted" />
+        </form>
         <nav aria-label="Мобилна навигация" className="grid gap-1">
           {destinations.map(({ href, label }) => {
             const current = isCurrent(href, pathname);
