@@ -25,10 +25,6 @@ function show(overrides: Partial<SubmissionReviewProps> = {}) {
   return { props, ...render(<SubmissionReview {...props} />) };
 }
 
-async function openConfirmation(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(screen.getByRole("button", { name: "Предай матурата" }));
-}
-
 describe("SubmissionReview", () => {
   describe("the counts", () => {
     it("shows how many questions are answered and how many are not", () => {
@@ -80,65 +76,37 @@ describe("SubmissionReview", () => {
       expect(screen.getByText(/писмен текст не получават автоматична оценка/)).toBeTruthy();
     });
 
-    it("explains it before any confirmation step is opened", () => {
+    it("explains it next to the submit button, which is the only remaining step", () => {
       show();
 
-      expect(screen.queryByText("Сигурен ли си, че искаш да предадеш матурата?")).toBeNull();
+      expect(screen.queryByRole("group")).toBeNull();
       expect(screen.getByText("Предаването е окончателно")).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Предай окончателно" })).toBeTruthy();
     });
   });
 
-  describe("an explicit second step", () => {
-    it("does not submit on the first click, and asks for confirmation", async () => {
-      const user = userEvent.setup();
+  // The student opens this screen with its own "Предай матурата" button, so this screen is the confirmation.
+  describe("this screen is the confirmation step", () => {
+    it("does nothing until the final button is pressed", () => {
       const { props } = show();
-
-      await openConfirmation(user);
 
       expect(props.onConfirm).not.toHaveBeenCalled();
-      expect(screen.getByRole("group", { name: "Сигурен ли си, че искаш да предадеш матурата?" })).toBeTruthy();
-      expect(screen.getByRole("button", { name: "Да, предай матурата" })).toBeTruthy();
-      expect(screen.queryByRole("button", { name: "Предай матурата" })).toBeNull();
     });
 
-    it("moves focus to the question so a keyboard or screen reader user lands on it", async () => {
-      const user = userEvent.setup();
-      show();
-
-      await openConfirmation(user);
-
-      expect(document.activeElement?.textContent).toBe("Сигурен ли си, че искаш да предадеш матурата?");
-    });
-
-    it("goes back to the questions without submitting", async () => {
+    it("submits once when the final button is pressed", async () => {
       const user = userEvent.setup();
       const { props } = show();
 
-      await openConfirmation(user);
-      await user.click(screen.getByRole("button", { name: "Назад към въпросите" }));
-
-      expect(props.onConfirm).not.toHaveBeenCalled();
-      expect(screen.getByRole("button", { name: "Предай матурата" })).toBeTruthy();
-      expect(screen.queryByRole("group")).toBeNull();
-    });
-
-    it("submits once when confirmed", async () => {
-      const user = userEvent.setup();
-      const { props } = show();
-
-      await openConfirmation(user);
-      await user.click(screen.getByRole("button", { name: "Да, предай матурата" }));
+      await user.click(screen.getByRole("button", { name: "Предай окончателно" }));
 
       expect(props.onConfirm).toHaveBeenCalledOnce();
     });
   });
 
   describe("no duplicate requests", () => {
-    it("sends one request however fast the confirm button is clicked, before the page updates", async () => {
-      const user = userEvent.setup();
+    it("sends one request however fast the confirm button is clicked, before the page updates", () => {
       const { props } = show();
-      await openConfirmation(user);
-      const confirm = screen.getByRole("button", { name: "Да, предай матурата" });
+      const confirm = screen.getByRole("button", { name: "Предай окончателно" });
 
       fireEvent.click(confirm);
       fireEvent.click(confirm);
@@ -164,7 +132,6 @@ describe("SubmissionReview", () => {
       const submit = screen.getByRole<HTMLButtonElement>("button", { name: "Предаване…" });
       await user.click(submit);
       await user.click(screen.getByRole("button", { name: "Върни се към въпрос 3" }));
-      await user.click(screen.getByRole("button", { name: "Назад към въпросите" }));
 
       expect(submit.disabled).toBe(true);
       expect(submit.getAttribute("aria-busy")).toBe("true");
@@ -286,8 +253,7 @@ describe("SubmissionReview", () => {
       const send = vi.fn(() => request.promise);
       render(<Page send={send} />);
 
-      await openConfirmation(user);
-      await user.click(screen.getByRole("button", { name: "Да, предай матурата" }));
+      await user.click(screen.getByRole("button", { name: "Предай окончателно" }));
       expect(screen.getByRole<HTMLButtonElement>("button", { name: "Предаване…" }).disabled).toBe(true);
 
       await settle(() => request.resolve());
@@ -303,8 +269,7 @@ describe("SubmissionReview", () => {
       const send = vi.fn().mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
       render(<Page send={send} />);
 
-      await openConfirmation(user);
-      await user.click(screen.getByRole("button", { name: "Да, предай матурата" }));
+      await user.click(screen.getByRole("button", { name: "Предай окончателно" }));
       await settle(() => first.reject(new Error("network")));
       expect(screen.getByRole("alert").textContent).toContain("Не успяхме да предадем.");
 
