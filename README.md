@@ -197,6 +197,7 @@ npm run db:status
 | `npm run db:stop` | Stop only the project-local development cluster; retain its data. |
 | `npm run db:reset` | Destructively reset only the generated project-local development database; never a shell/hosted URL. |
 | `npm run db:seed:demo` | Add demo records (author, work, topics, lesson, four questions) to the local development database as drafts. Add `-- --publish` to publish them for public pages and practice. Every record is labelled `[ДЕМО]`, slugs start with `demo-`, and rerunning never duplicates or overwrites anything. Never use it for real content. Code: `prisma/demo-content.ts`. |
+| `npm run db:seed:starter` | Add the starter study content (17 authors, 28 works, 23 topics, 11 lessons, 98 questions, two 41-task mock exams) to the local development database, published. Add `-- --draft` to create drafts with unreviewed questions instead. Only the local development database is reachable; rerunning never duplicates or overwrites anything. **The content is AI-drafted and must be rechecked by an editor before launch.** See [starter content](documentation/FEATURES/starter-content.md). |
 | `npm run db:test:start` / `npm run db:test:stop` | Start/stop the separate local test cluster. |
 
 To verify persistence and the browser foundation:
@@ -212,7 +213,7 @@ Read [DATABASE.md](documentation/DATABASE.md) for complete setup, ports,
 credential handling, safe reset boundaries, author/topic constraints, fixture
 cleanup, and command ownership. Database state, generated clients, and browser
 reports are ignored by Git. Seeds, admin provisioning, CI, and hosted deployment
-remain separate work; there are no admin or educational seed commands yet.
+remain separate work. The only educational seed is the AI-drafted starter content above.
 
 ## Working on the project
 
