@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Literata } from "next/font/google";
 import type { ReactNode } from "react";
 
+import { PageTransition } from "@/components/page-transition";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteNavigation } from "@/components/site-navigation";
 
@@ -30,7 +31,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
     <html lang="bg" className={`${inter.variable} ${literata.variable}`}>
       <body className="flex min-h-screen flex-col">
         <SiteNavigation />
-        <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-12 md:py-16">{children}</main>
+        <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-12 md:py-16"><PageTransition>{children}</PageTransition></main>
         <SiteFooter />
       </body>
     </html>

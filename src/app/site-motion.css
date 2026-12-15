@@ -1,0 +1,283 @@
+/*
+ * Motion of the site chrome (#254): page transitions between routes and the sticky header.
+ * Rules: .claude/DESIGN.md section 10 and the amendments proposed in documentation/MOTION.md.
+ *
+ * As everywhere in BG Matura the markup is the finished state: every animation starts *from* an
+ * offset, moves only transform, opacity, filter, or clip-path, and the header's layout box never
+ * changes size. Scroll-linked motion runs only where scroll-driven animations are supported and
+ * motion is welcome; with reduced motion page transitions become a short crossfade.
+ */
+
+/* ---------- Page transitions (PageTransition, src/components/page-transition.tsx) ---------- */
+
+/* Same-document only. Full page loads (the search form, signing out) crossfade too where supported. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+@keyframes page-exit {
+  to {
+    opacity: 0;
+    translate: 0 calc(-1 * var(--motion-distance-sm));
+    filter: blur(2px);
+  }
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    translate: 0 var(--motion-distance-lg);
+    filter: blur(4px);
+  }
+}
+
+/* Exit before enter (DESIGN 10.3 rule 2): the old page leaves fast, the new one rises in after it. */
+::view-transition-old(.page-exit) {
+  animation: page-exit var(--duration-base) var(--ease-exit, cubic-bezier(0.7, 0, 0.84, 0)) both;
+}
+
+::view-transition-new(.page-enter) {
+  animation: page-enter var(--duration-slow) var(--ease-enter, cubic-bezier(0.16, 1, 0.3, 1)) both;
+  animation-delay: calc(var(--duration-base) * 2 / 3);
+}
+
+/* The header is the spatial anchor: it never moves, and the old copy never shows under the new one. */
+::view-transition-group(site-header) {
+  z-index: 100;
+  animation: none;
+}
+
+::view-transition-old(site-header) {
+  display: none;
+}
+
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+/* The active-link indicator slides from the old link to the new one with a soft overshoot. */
+::view-transition-group(site-nav-indicator) {
+  z-index: 101;
+  animation-duration: var(--duration-spring-expressive);
+  animation-timing-function: var(--ease-spring-expressive);
+}
+
+::view-transition-old(site-nav-indicator),
+::view-transition-new(site-nav-indicator) {
+  animation-duration: var(--duration-base);
+}
+
+/* Reduced motion: no travel, no blur. The page swap becomes a crossfade of `base`, the indicator jumps. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(.page-exit) {
+    animation: page-fade-out var(--duration-base) linear both;
+  }
+
+  ::view-transition-new(.page-enter) {
+    animation: page-fade-in var(--duration-base) linear both;
+  }
+
+  ::view-transition-group(site-nav-indicator),
+  ::view-transition-old(site-nav-indicator),
+  ::view-transition-new(site-nav-indicator) {
+    animation: none;
+  }
+}
+
+@keyframes page-fade-out {
+  to { opacity: 0; }
+}
+
+@keyframes page-fade-in {
+  from { opacity: 0; }
+}
+
+/* ---------- Site header (SiteNavigation, src/components/site-navigation.tsx) ---------- */
+
+.site-header {
+  position: relative;
+  z-index: 30;
+  isolation: isolate;
+  view-transition-name: site-header;
+  /* The header box is taller than the condensed bar: let presses below the bar reach the page. */
+  pointer-events: none;
+}
+
+.site-header > *,
+.site-header-row > * {
+  pointer-events: auto;
+}
+
+.site-header-row {
+  pointer-events: none;
+}
+
+/* Sticky on every page but the focus screens, which pin their own bar (src/lib/route-motion.ts). */
+.site-header[data-sticky] {
+  position: sticky;
+  top: 0;
+}
+
+/* Anchors and focused controls land below a sticky header, never under it (WCAG 2.4.11). */
+html:has(.site-header[data-sticky]) {
+  scroll-padding-top: calc(var(--site-header-height) + 0.5rem);
+}
+
+.site-header-surface {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-bottom: 1px solid var(--hairline);
+  background: var(--canvas);
+  transform-origin: top center;
+}
+
+/* The shadow is drawn once and only its opacity changes: box-shadow itself is never animated. */
+.site-header-surface::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: 0 10px 24px -12px rgba(20, 20, 19, 0.28);
+  opacity: 0;
+}
+
+/* The bar under the current navigation link. */
+.site-nav-indicator {
+  position: absolute;
+  inset-inline: 0.75rem;
+  bottom: 0.5rem;
+  height: 2px;
+  border-radius: 9999px;
+  view-transition-name: site-nav-indicator;
+  pointer-events: none;
+}
+
+/*
+ * Condensing: over the first 6rem of scrolling the bar shrinks from 4.5rem to 3.75rem (scaled from
+ * the top, so the layout box below never moves), the row and logo tighten with it, and the shadow
+ * fades in. A scrub: scrolling back to the top restores the full header exactly.
+ */
+@keyframes site-header-condense-surface {
+  to { transform: scaleY(0.8333); }
+}
+
+@keyframes site-header-condense-shadow {
+  to { opacity: 1; }
+}
+
+@keyframes site-header-condense-row {
+  to { transform: translateY(-0.375rem); }
+}
+
+@keyframes site-header-condense-logo {
+  to { scale: 0.92; }
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .site-header[data-sticky] :is(.site-header-surface, .site-header-row, .site-header-logo, .site-menu),
+    .site-header[data-sticky] .site-header-surface::after {
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 96px;
+    }
+
+    .site-header[data-sticky] .site-header-surface { animation-name: site-header-condense-surface; }
+    .site-header[data-sticky] .site-header-surface::after { animation-name: site-header-condense-shadow; }
+    .site-header[data-sticky] .site-header-row { animation-name: site-header-condense-row; }
+    .site-header[data-sticky] .site-header-logo { animation-name: site-header-condense-logo; transform-origin: left center; }
+    /* The open menu hangs from the bottom of the condensed bar, not from the taller header box. */
+    .site-header[data-sticky] .site-menu { animation-name: site-header-condense-menu; }
+  }
+}
+
+@keyframes site-header-condense-menu {
+  to { transform: translateY(-0.75rem); }
+}
+
+/* Without scroll-driven animations the shadow still separates a sticky header from the page. */
+@supports not (animation-timeline: scroll()) {
+  .site-header[data-sticky] .site-header-surface::after {
+    opacity: 0.6;
+  }
+}
+
+/* ---------- Mobile menu ---------- */
+
+/* The panel wipes open from the top while it fades in; its items follow one after another. */
+.site-menu {
+  clip-path: inset(0 0 -2rem 0);
+  transition:
+    clip-path var(--duration-moderate) var(--ease-enter),
+    opacity var(--duration-base) var(--ease-standard);
+}
+
+@starting-style {
+  .site-menu {
+    clip-path: inset(0 0 100% 0);
+    opacity: 0;
+  }
+}
+
+.site-menu-item {
+  transition:
+    opacity var(--duration-moderate) var(--ease-enter),
+    translate var(--duration-moderate) var(--ease-enter);
+  transition-delay: min(calc(var(--menu-index, 0) * var(--stagger-tight) + var(--stagger-tight)), var(--stagger-max-total));
+}
+
+@starting-style {
+  .site-menu-item {
+    opacity: 0;
+    translate: calc(-1 * var(--motion-distance-md)) 0;
+  }
+}
+
+.site-menu-backdrop {
+  position: fixed;
+  z-index: -2;
+  inset: 0;
+  background: color-mix(in srgb, var(--ink) 22%, transparent);
+  pointer-events: none;
+  transition: opacity var(--duration-moderate) var(--ease-standard);
+}
+
+@starting-style {
+  .site-menu-backdrop {
+    opacity: 0;
+  }
+}
+
+/* The menu and close icons turn into place when they swap. */
+@keyframes site-menu-icon-in {
+  from {
+    opacity: 0;
+    rotate: -90deg;
+    scale: 0.6;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .site-menu-icon {
+    animation: site-menu-icon-in var(--duration-moderate) var(--ease-spring-expressive);
+  }
+}
+
+/* Reduced motion: the panel and its items fade in place; nothing wipes, slides, or turns. */
+@media (prefers-reduced-motion: reduce) {
+  .site-menu,
+  .site-menu-item {
+    transition-property: opacity;
+    transition-duration: var(--duration-base);
+    transition-delay: 0ms;
+  }
+
+  @starting-style {
+    .site-menu {
+      clip-path: inset(0 0 -2rem 0);
+    }
+  }
+}

@@ -88,4 +88,28 @@ describe("SiteNavigation", () => {
     expect(menu.getAttribute("aria-expanded")).toBe("false");
     expect(document.activeElement).toBe(menu);
   });
+
+  it("is sticky on public pages but not on the exam, practice, and admin screens, which pin their own bar", () => {
+    respondWith(null);
+    const { container, rerender } = render(<SiteNavigation />);
+    const header = () => container.querySelector("header.site-header");
+    expect(header()?.hasAttribute("data-sticky")).toBe(true);
+
+    for (const focusPath of ["/matura/opit/attempt-1", "/testove/topic-1/attempt-1", "/admin/avtori"]) {
+      pathname = focusPath;
+      rerender(<SiteNavigation />);
+      expect(header()?.hasAttribute("data-sticky"), focusPath).toBe(false);
+    }
+  });
+
+  it("draws exactly one active-link indicator, inside the current link", () => {
+    respondWith(null);
+    pathname = "/literatura/pod-igoto";
+    render(<SiteNavigation />);
+    const main = screen.getByRole("navigation", { name: "Основна навигация" });
+    const indicators = main.querySelectorAll(".site-nav-indicator");
+    expect(indicators).toHaveLength(1);
+    expect(indicators[0]?.closest("a")?.getAttribute("aria-current")).toBe("page");
+    expect(indicators[0]?.getAttribute("aria-hidden")).toBe("true");
+  });
 });

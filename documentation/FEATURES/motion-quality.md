@@ -11,6 +11,7 @@ speed. Issue #189.
 | Layout shift, long tasks and frame time while scrolling, CPU slowed 4× | `tests/browser/motion.spec.ts` | yes, desktop only |
 | axe scan (WCAG 2.1 A/AA, serious and critical) with motion on and off | `tests/browser/motion.spec.ts` | yes, desktop and mobile |
 | Keyboard paths: skip link, visible focus stops, keyboard scrolling on a reading page | `tests/browser/motion.spec.ts` | yes, desktop and tablet |
+| Site chrome (#254): sticky, condensing header; keyboard focus never under the header; page transition and sliding indicator on navigation; `base` crossfade with reduced motion | `tests/browser/motion.spec.ts` | yes (navigation: desktop) |
 | Visual regression at 320, 390, 768 and 1280px, four scroll positions | `tests/browser/visual.spec.ts` | no, on request |
 
 The motion surfaces are listed once in `tests/browser/support/motion-fixtures.ts`: the home page,

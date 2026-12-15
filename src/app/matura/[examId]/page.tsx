@@ -69,7 +69,7 @@ export default async function ExamStartPage({ params }: Params) {
             <p className="max-w-reading text-body-lg [overflow-wrap:anywhere]">{exam.description}</p>
           </header>
 
-          <aside aria-labelledby="start-heading" className="space-y-6 rounded-[1.25rem] border border-hairline bg-surface-card p-4 md:p-6 lg:sticky lg:top-6 lg:col-start-2 lg:row-span-3 lg:row-start-1">
+          <aside aria-labelledby="start-heading" className="space-y-6 rounded-[1.25rem] border border-hairline bg-surface-card p-4 md:p-6 lg:sticky lg:top-[calc(var(--site-header-height)+1.5rem)] lg:col-start-2 lg:row-span-3 lg:row-start-1">
             <div className="flex items-center gap-4">
               <DurationDial minutes={exam.durationMinutes} className="size-24">
                 <Clock aria-hidden="true" className="size-6 text-primary" />

@@ -7,6 +7,8 @@
 @import "./public-surfaces.css";
 /* Panels, rings, the timer chip, and navigator feedback of the exam, practice, and result flows (#245). */
 @import "./assessment-surfaces.css";
+/* Page transitions and the sticky, condensing site header (#254). */
+@import "./site-motion.css";
 
 :root {
   --canvas: #faf9f5;
@@ -26,6 +28,9 @@
   --error: #a83434;
   --warning: #7a5600;
   --pending: var(--muted);
+
+  /* The height of the site header's layout box (min-h-18). Sticky panels and anchors keep clear of it. */
+  --site-header-height: 4.5rem;
 
   /* Motion tokens. Rules: .claude/DESIGN.md section 10. Typed copy: src/lib/motion.ts. */
   --duration-fast: 120ms;

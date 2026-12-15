@@ -3,8 +3,9 @@
 import { ChevronDown, LayoutDashboard, Menu, Search, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 
+import { isFocusRoute } from "@/lib/route-motion";
 import { cn } from "@/lib/utils";
 
 type Account = { name: string; role: "admin" | "student" } | null;
@@ -59,15 +60,25 @@ function isCurrent(href: string, pathname: string): boolean {
 const motion = "transition duration-(--duration-fast) ease-standard motion-reduce:transition-none";
 
 /**
- * A navigation link. The current page and hover are marked by a bar under the label that grows from
- * the left: a decorative underline (DESIGN.md 10.3), so nothing moves, and the current page also
- * keeps `aria-current`. „Пробна матура“ is the primary action (DESIGN.md section 2).
+ * A navigation link. Hover draws a bar under the label that grows from the left: a decorative
+ * underline (DESIGN.md 10.3), so nothing moves. The current page keeps `aria-current` and carries
+ * the one active indicator (`NavIndicator`), which slides to the new link on navigation.
+ * „Пробна матура“ is the primary action (DESIGN.md section 2).
  */
 const barLink =
   "relative inline-flex min-h-11 items-center rounded-md px-3 text-label " +
   "after:pointer-events-none after:absolute after:inset-x-3 after:bottom-2 after:h-0.5 after:origin-left after:scale-x-0 after:rounded-pill " +
   "after:transition-transform after:duration-(--duration-base) after:ease-enter motion-reduce:after:transition-none " +
-  "hover:after:scale-x-100 aria-[current=page]:after:scale-x-100";
+  "hover:after:scale-x-100 aria-[current=page]:after:hidden";
+
+/**
+ * The bar under the current navigation link. There is only ever one, and it has a view transition
+ * name (`site-nav-indicator`, src/app/site-motion.css), so on a navigation the browser morphs it
+ * from the old link to the new one: it slides along the navigation instead of jumping.
+ */
+function NavIndicator({ onPrimary = false }: { onPrimary?: boolean }) {
+  return <span aria-hidden="true" className={cn("site-nav-indicator", onPrimary ? "bg-on-primary" : "bg-primary")} />;
+}
 
 function desktopLinkClass(href: string) {
   return href === "/matura"
@@ -131,19 +142,30 @@ export function SiteNavigation() {
     </>;
   }
 
-  return <header ref={header} className="relative z-20 border-b border-hairline bg-canvas" onKeyDown={(event) => {
+  // Sticky everywhere except the focus screens, which pin their own bar (src/lib/route-motion.ts).
+  const sticky = !isFocusRoute(pathname);
+
+  // Styles and the scroll-linked condensing: `.site-header` in src/app/site-motion.css.
+  return <header ref={header} data-sticky={sticky ? "" : undefined} className="site-header" onKeyDown={(event) => {
     if (event.key === "Escape" && open) { closeMenu(); menuButton.current?.focus(); }
   }}>
+    {/* The visible bar: it condenses and gains a shadow as the page scrolls, while the header's own box keeps its height. */}
+    <div aria-hidden="true" className="site-header-surface" />
     <a href="#main-content" className="sr-only z-50 rounded-md bg-canvas p-4 text-primary underline focus:not-sr-only focus:absolute focus:left-4 focus:top-4">Към съдържанието</a>
-    <div className="mx-auto flex min-h-18 max-w-[1200px] items-center justify-between gap-4 px-4">
+    <div className="site-header-row mx-auto flex min-h-18 max-w-[1200px] items-center justify-between gap-4 px-4">
       <Link href="/" aria-label="BG Matura — начало"
-        className={cn("inline-flex min-h-11 items-center font-serif text-title text-ink underline decoration-transparent decoration-2 underline-offset-8 hover:decoration-coral-decorative", motion)}>
+        className={cn("site-header-logo inline-flex min-h-11 items-center font-serif text-title text-ink underline decoration-transparent decoration-2 underline-offset-8 hover:decoration-coral-decorative", motion)}>
         BG Matura
       </Link>
 
       <div className="hidden items-center gap-3 lg:flex">
         <nav aria-label="Основна навигация" className="flex items-center gap-1">
-          {destinations.map(({ href, label }) => <Link key={href} href={href} aria-current={isCurrent(href, pathname) ? "page" : undefined} className={desktopLinkClass(href)}>{label}</Link>)}
+          {destinations.map(({ href, label }) => {
+            const current = isCurrent(href, pathname);
+            return <Link key={href} href={href} aria-current={current ? "page" : undefined} className={desktopLinkClass(href)}>
+              {label}{current ? <NavIndicator onPrimary={href === "/matura"} /> : null}
+            </Link>;
+          })}
         </nav>
         {/* Holds its place while the account is loading, so the navigation does not shift when it arrives. */}
         <Link href="/tarsene" aria-label="Търсене" aria-current={isCurrent("/tarsene", pathname) ? "page" : undefined}
@@ -163,28 +185,27 @@ export function SiteNavigation() {
 
       <button ref={menuButton} type="button" aria-expanded={open} aria-controls="mobile-navigation" onClick={() => setOpenPath(open ? null : pathname)}
         className={cn("inline-flex min-h-11 items-center gap-2 rounded-md border border-border-control bg-canvas px-4 text-label text-ink hover:bg-surface-soft aria-expanded:bg-surface-strong lg:hidden", motion)}>
-        {open ? <X aria-hidden="true" className="size-5" /> : <Menu aria-hidden="true" className="size-5" />} Меню
+        {open ? <X key="close" aria-hidden="true" className="site-menu-icon size-5" /> : <Menu key="open" aria-hidden="true" className="site-menu-icon size-5" />} Меню
       </button>
     </div>
 
-    {open && <div id="mobile-navigation"
-      className={cn(
-        "absolute inset-x-0 top-full border-b border-hairline bg-canvas shadow-[0_1px_3px_rgba(20,20,19,0.08)] lg:hidden",
-        "transition-[opacity,translate] duration-(--duration-base) ease-enter starting:-translate-y-(--motion-distance-sm) starting:opacity-0 motion-reduce:transition-none",
-      )}>
+    {/* A dimmed backdrop under the open menu: a press on it closes the menu (useCloseOnOutsidePress). */}
+    {open && <div aria-hidden="true" className="site-menu-backdrop lg:hidden" />}
+    {open && <div id="mobile-navigation" className="site-menu absolute inset-x-0 top-full border-b border-hairline bg-canvas shadow-[0_12px_24px_-12px_rgba(20,20,19,0.25)] lg:hidden">
       <div className="mx-auto grid max-w-[1200px] gap-4 px-4 pb-6 pt-2">
-        <form role="search" action="/tarsene" onSubmit={closeMenu} className="relative">
+        <form role="search" action="/tarsene" onSubmit={closeMenu} className="site-menu-item relative">
           <label htmlFor="mobile-search" className="sr-only">Търсене</label>
           <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-muted" />
           <input id="mobile-search" name="q" type="search" placeholder="Търси автор, творба или урок" maxLength={100}
             className="min-h-12 w-full rounded-md border border-border-control bg-canvas pl-10 pr-3 text-body text-ink placeholder:text-muted" />
         </form>
         <nav aria-label="Мобилна навигация" className="grid gap-1">
-          {destinations.map(({ href, label }) => {
+          {destinations.map(({ href, label }, index) => {
             const current = isCurrent(href, pathname);
             return <Link key={href} href={href} aria-current={current ? "page" : undefined} onClick={closeMenu}
+              style={{ "--menu-index": index + 1 } as CSSProperties}
               className={cn(
-                "flex min-h-12 items-center justify-between rounded-md px-3 text-body",
+                "site-menu-item flex min-h-12 items-center justify-between rounded-md px-3 text-body",
                 motion,
                 href === "/matura" ? "mt-2 bg-primary font-medium text-on-primary hover:bg-primary-active" : "text-ink hover:bg-surface-soft",
                 current && href !== "/matura" && "bg-surface-card font-medium",

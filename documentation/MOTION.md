@@ -13,10 +13,61 @@ The rules for motion (tiers, tokens, choreography, reduced motion, budget) are i
 | `src/lib/motion.test.ts` | Fails when the CSS tokens and the typed module drift apart, and checks the scales and springs. |
 | `src/lib/reduced-motion.ts` | `usePrefersReducedMotion()`, `prefersReducedMotion()`, `subscribeToReducedMotion()`: the single reduced-motion check for scripts. |
 | `src/test-support/match-media.ts` | A controllable `window.matchMedia` for jsdom component tests. |
+| `src/lib/route-motion.ts` | `isFocusRoute()` (exam attempts, practice sessions, admin) and `pageTransitionKey()`: which routes get the sticky header and when a navigation animates. |
+| `src/app/site-motion.css` | The site chrome: page transitions, the sticky condensing header, the sliding active-link indicator, and the mobile menu (#254). |
+| `src/components/page-transition.tsx` | The keyed `<ViewTransition>` around every page in the root layout. |
 
 Use the tokens in Tailwind classes with arbitrary values, for example
 `transition-opacity duration-(--duration-base) ease-standard motion-reduce:transition-none`,
 and in CSS with `var(--duration-moderate)` or `translate: 0 var(--motion-distance-md)`.
+
+## Site chrome (#254)
+
+### Page transitions
+
+`PageTransition` wraps the page in the root layout in a React `<ViewTransition>` keyed by
+`pageTransitionKey(pathname)`. Next.js 16.5 runs every `<Link>` and `router.push()` navigation as a
+React transition and needs no configuration for this (`node_modules/next/dist/docs/app/guides/view-transitions.md`).
+When the key changes the old page exits and the new page enters:
+
+| Part | Animation | Reduced motion |
+| --- | --- | --- |
+| Old page (`.page-exit`) | `base` 200ms, `ease-exit`: fades out, rises by `sm`, blurs 2px | `base` crossfade |
+| New page (`.page-enter`) | `slow` 480ms, `ease-enter`, after two thirds of `base`: fades in from `lg` below with a 4px blur | `base` crossfade |
+| Header (`site-header`) | None: it is the anchor, and its old snapshot is hidden | None |
+| Active-link indicator (`site-nav-indicator`) | Morphs from the old link to the new one on the expressive spring | Jumps |
+| Catalog card → detail header (`.learning-morph`) | Unchanged (#184) | Unchanged |
+
+`default="none"` means nothing else animates. Server actions, `router.refresh()`, and
+query-string changes keep the same key, so the exam and practice screens never get a page
+transition while a student answers. All admin pages share one key. Back and forward never animate,
+because React skips view transitions on `popstate`. Full page loads, such as the search form or
+signing out, use CSS cross-document view transitions (`@view-transition { navigation: auto }`)
+only when motion is welcome.
+
+### Header
+
+- **Sticky** on every page except `isFocusRoute()` pages. Exam and practice screens pin their own
+  timer bar, and admin editors pin their own panels.
+- **Keeping clear of the header.** `--site-header-height` (4.5rem) is the height of the header's
+  layout box. Sticky panels (the reading table of contents, the exam start panel, the about index)
+  sit below it, and `scroll-padding-top` keeps anchors and focused controls clear of it
+  (WCAG 2.4.11).
+- **Condensing** is a scrub on the root scroll timeline over the first 96px of scrolling:
+  - the visible bar (`.site-header-surface`) scales from 72px to 60px from the top;
+  - the row moves up 6px and the logo shrinks to 0.92;
+  - a pre-drawn shadow fades in (opacity only).
+
+  The header's layout box never changes height, so nothing below it moves. Presses on the
+  uncovered 12px strip pass through to the page (`pointer-events`). Without scroll-driven
+  animations the shadow is shown at a fixed opacity. With reduced motion the header simply stays
+  full height.
+- **Mobile menu.**
+  - The panel wipes open from the top (`clip-path`) while it fades in.
+  - Its search field and links slide in `tight` apart.
+  - A dimmed backdrop fades in.
+  - The menu and close icons turn into place on the expressive spring.
+  - With reduced motion all of this is a `base` fade.
 
 ## Tooling decision (2026-11-03)
 
@@ -142,3 +193,20 @@ for (const [name, contents] of Object.entries(cases)) {
   console.log(name, (code.length / 1024).toFixed(1), "KB min", (gzipSync(code).length / 1024).toFixed(1), "KB gzip");
 }
 ```
+
+## Proposed DESIGN.md changes
+
+The owner asked for much more, clearly visible motion. The changes below go past
+`.claude/DESIGN.md` section 10 as it is written. They are implemented and wait for the owner to
+amend DESIGN.md, which agents do not edit.
+
+### From #254 (page transitions and header)
+
+1. **§10.1 Content tier:** add "the sticky site header's scroll-linked condensing (a scrub over the
+   first 96px; the layout box never changes)" to *Allowed*.
+2. **§10.1 Content tier:** allow page transitions to enter with `slow` (480ms) and the `lg`
+   distance, with up to 4px of blur. Exits stay at `base`.
+3. **§10.1 Focus tier:** add "Page transitions play only when a student arrives on or leaves a
+   focus screen, never while answering. The site header is not sticky on focus screens."
+4. **§10.4 Reduced motion:** add "The sticky header does not condense. Page transitions are a
+   `base` crossfade, and the active-link indicator jumps."
