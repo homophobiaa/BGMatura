@@ -41,6 +41,33 @@ answer → POST save (one question, expectedRevision) → server-graded question
 - „Ново упражнение по темата“ starts a new attempt. The earlier attempt keeps its own cookie
   and URL, so its summary stays readable on the same device.
 
+## Layout and feedback motion (#187)
+
+The topic list explains the three steps of a session and shows each topic as a card with its
+question count, lessons to review first, and the start button. A session shows the title and a
+progress bar of answered questions, the question navigator in a sticky left column from 1024px
+(before the question in the DOM, so visual and reading order match), the question card, and the
+finish controls. While the attempt loads, a static skeleton with a status message holds its place.
+
+Answer feedback follows one fixed sequence that ends by 560ms (practice is the focus tier of
+DESIGN.md section 10, so each step is at most `base` long and `sm` far, without overshoot):
+the chosen option or sent text settles (scale 0.98 → 1), the right/wrong markers and outcome
+line rise in, the explanation, accepted answers, or self-review guidance unfurl (a `clip-path`
+wipe, so the layout is final from the first frame), and the progress bar and the navigator's
+check mark advance. The steps are distinct parts of one change, not a staggered list.
+
+- `PracticeSession` sets `data-feedback-reveal` only on the question it has just graded; moving
+  to another question clears it, so returning to an answered question shows the final state.
+- The outcome is announced once through a single `role="status"` message
+  (`feedbackAnnouncement` in `attempt-view.ts`), and focus moves to the question heading because
+  the send button is gone. Navigating clears the message.
+- Shared components only gain data attributes (`data-feedback-marker`, `data-feedback-explanation`,
+  `data-feedback-answer`); their props are unchanged. Styles: `src/app/practice-feedback-motion.css`.
+- With reduced motion the final state appears at once. No added JavaScript beyond state.
+
+Position saves are queued so each one names the position the previous save stored; quick
+back-and-forth navigation no longer produces conflicting saves that left a stale position.
+
 ## Which topics appear
 
 A topic is listed when it is visible (its whole ancestry is published) and has at least one
@@ -50,7 +77,8 @@ Work pages list the practice topics of published questions linked to that work.
 
 ## Verification
 
-- Unit: `src/features/practice/attempt-view.test.ts` (outcomes never score written answers).
+- Unit: `src/features/practice/attempt-view.test.ts` (outcomes never score written answers, announcements).
+- Component: `src/features/practice/components/practice-session.test.tsx` (feedback plays and is announced once, never on return; queued position saves).
 - Integration: `tests/integration/practice-topics.test.ts` (visibility, counts, lessons, work links).
 - Browser: `tests/browser/practice.spec.ts` covers start, wrong and right answers, drafts across
   navigation, refresh recovery, the unanswered warning, self-review guidance, the summary,

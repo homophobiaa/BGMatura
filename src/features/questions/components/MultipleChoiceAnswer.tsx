@@ -97,7 +97,7 @@ export function MultipleChoiceAnswer({
                 <span className="text-body text-ink">{option.text}</span>
                 {/* Under the text rather than beside it, so a long option keeps the full width on a phone. */}
                 {status === "correct" || status === "incorrect" || (feedback && isSelected) ? (
-                  <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <span data-feedback-marker="" className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     {status === "correct" ? (
                       <span className="flex items-center gap-1 text-label text-success">
                         <CircleCheckIcon />

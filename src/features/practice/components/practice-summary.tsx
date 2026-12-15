@@ -17,12 +17,12 @@ export function PracticeSummary({ view, topicId, lessons }: { view: AttemptView;
       <h1 className="[overflow-wrap:anywhere]">{view.title}</h1>
     </header>
 
-    {result && <section aria-labelledby="summary-heading" className="space-y-4 rounded-lg bg-surface-card p-4 md:p-6">
+    {result && <section aria-labelledby="summary-heading" className="space-y-4 rounded-lg bg-surface-card p-4 md:p-8">
       <h2 id="summary-heading" className="text-title">Резултат</h2>
       {result.objectiveMaximumPoints > 0
         ? <p className="text-body-lg">Точки от автоматично оценените въпроси: <strong>{formatPoints(result.earnedPoints)} от {formatPoints(result.objectiveMaximumPoints)}</strong></p>
         : <p>В това упражнение няма автоматично оценени въпроси.</p>}
-      <dl className="grid gap-2 sm:grid-cols-2">
+      <dl className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         <SummaryCount label="Верни" value={result.correct} />
         <SummaryCount label="Грешни" value={result.incorrect} />
         <SummaryCount label="За самооценка" value={result.selfReview} />

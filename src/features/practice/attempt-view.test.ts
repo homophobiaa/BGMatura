@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { attemptViewSchema, formatPoints, questionOutcome, type AttemptQuestionView } from "./attempt-view";
+import { attemptViewSchema, feedbackAnnouncement, formatPoints, questionOutcome, type AttemptQuestionView } from "./attempt-view";
 
 const questionId = "4c6b5a3e-2f1d-4c8b-9a7e-6d5c4b3a2f10";
 const base: AttemptQuestionView = {
@@ -34,5 +34,14 @@ describe("practice attempt view", () => {
 
   it("formats points the Bulgarian way", () => {
     expect(formatPoints(1.5)).toBe("1,5");
+  });
+
+  it("announces the visible outcome once, without inventing a score for written answers", () => {
+    const answer = { questionId, type: "short-response" as const, text: "Вазов" };
+    expect(feedbackAnnouncement({ ...base, answer, evaluation: { status: "scored", earnedPoints: 2, maximumPoints: 2 }, correct: true })).toBe("Верен отговор. 2 от 2 т.");
+    expect(feedbackAnnouncement({ ...base, answer, evaluation: { status: "scored", earnedPoints: 0, maximumPoints: 1.5 }, correct: false })).toBe("Грешен отговор. 0 от 1,5 т.");
+    expect(feedbackAnnouncement({ ...base, answer, evaluation: { status: "self-review" } })).not.toMatch(/\d/);
+    expect(feedbackAnnouncement({ ...base, answer, evaluation: { status: "ungraded", reason: "not-auto-gradable" } })).toBe("Отговорът е изпратен. Без автоматична оценка.");
+    expect(feedbackAnnouncement(base)).toBe("");
   });
 });

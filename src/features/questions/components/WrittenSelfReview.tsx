@@ -62,7 +62,7 @@ export function WrittenSelfReview({ prompt, submittedText, status, referenceGuid
     <article aria-label="Преглед на писмен отговор" className="flex flex-col gap-6">
       <p className="max-w-reading font-serif text-body-lg text-ink">{prompt}</p>
 
-      <div className="flex flex-col gap-2 rounded-lg bg-surface-soft p-4">
+      <div data-feedback-marker="" className="flex flex-col gap-2 rounded-lg bg-surface-soft p-4">
         <p className="flex items-center gap-2 text-label text-pending">
           <Clock aria-hidden="true" className="size-5 shrink-0" />
           {label}
@@ -70,7 +70,7 @@ export function WrittenSelfReview({ prompt, submittedText, status, referenceGuid
         <p className="max-w-reading text-body">{explanation}</p>
       </div>
 
-      <section aria-labelledby="self-review-answer" className="flex flex-col gap-2">
+      <section data-feedback-answer="" aria-labelledby="self-review-answer" className="flex flex-col gap-2">
         <h3 id="self-review-answer" className={sectionHeading}>
           Твоят отговор
         </h3>
@@ -83,7 +83,7 @@ export function WrittenSelfReview({ prompt, submittedText, status, referenceGuid
         )}
       </section>
 
-      <section aria-labelledby="self-review-guidance" className="flex flex-col gap-2 rounded-lg bg-surface-card p-4 md:p-6">
+      <section data-feedback-explanation="" aria-labelledby="self-review-guidance" className="flex flex-col gap-2 rounded-lg bg-surface-card p-4 md:p-6">
         <h3 id="self-review-guidance" className={sectionHeading}>
           Насоки за самооценка
         </h3>
@@ -93,7 +93,7 @@ export function WrittenSelfReview({ prompt, submittedText, status, referenceGuid
       </section>
 
       {rubric.length > 0 ? (
-        <section aria-labelledby="self-review-rubric" className="flex flex-col gap-3">
+        <section data-feedback-explanation="" aria-labelledby="self-review-rubric" className="flex flex-col gap-3">
           <h3 id="self-review-rubric" className={sectionHeading}>
             Критерии
           </h3>
