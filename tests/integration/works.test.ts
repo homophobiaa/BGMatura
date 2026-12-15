@@ -193,6 +193,7 @@ describe("public work reading boundary", () => {
         characters: ["Герой"],
         importantIdeas: ["Идея"],
         interpretation: fixtureNotice,
+        year: null,
         author: { name: "Тестов автор", slug: author.slug },
       });
       expect(reading).not.toHaveProperty("status");

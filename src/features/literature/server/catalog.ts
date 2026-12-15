@@ -44,7 +44,7 @@ export async function getLiteratureCatalog(filters: CatalogFilters, database: Ca
 export function listPublishedAuthorWorks(authorSlug: string, database: CatalogDatabase = getDatabase()) {
   return database.work.findMany({
     where: { status: "PUBLISHED", author: { slug: authorSlug, status: "PUBLISHED" } },
-    select: { title: true, slug: true, genre: true },
+    select: { title: true, slug: true, genre: true, year: true },
     orderBy: [{ title: "asc" }, { id: "asc" }],
   });
 }

@@ -3,6 +3,7 @@ import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import { getDatabase } from "@/server/database";
 import { textExcerpt } from "@/features/learning/catalog-text";
+import type { TimelineWork } from "@/features/literature/timeline";
 
 type AuthorDatabase = Pick<Prisma.TransactionClient, "author">;
 
@@ -16,7 +17,7 @@ const authorContextPreviewLength = 220;
 export function findPublishedAuthorBySlug(slug: string, database: AuthorDatabase = getDatabase()) {
   return database.author.findFirst({
     where: { slug, status: "PUBLISHED" },
-    select: { id: true, name: true, slug: true, context: true },
+    select: { id: true, name: true, slug: true, context: true, birthYear: true, deathYear: true },
   });
 }
 
@@ -69,4 +70,26 @@ export async function listAuthorWorkConnections(database: AuthorDatabase = getDa
   });
   for (const author of authors) author.works.sort((left, right) => bulgarianOrder.compare(left.title, right.title));
   return authors.sort((left, right) => bulgarianOrder.compare(left.name, right.name));
+}
+
+/**
+ * Published works with a reviewed year, for the timeline on /avtori (#185), plus how many published
+ * works still have none. Matches the public work boundary: a published work is public even while its
+ * author is a draft, but then the author is not named or linked.
+ */
+export async function listTimelineWorks(database: Pick<Prisma.TransactionClient, "work"> = getDatabase()) {
+  const works = await database.work.findMany({
+    where: { status: "PUBLISHED" },
+    select: {
+      title: true, slug: true, year: true, genre: true,
+      author: { select: { name: true, slug: true, status: true, birthYear: true, deathYear: true } },
+    },
+  });
+  const placed: TimelineWork[] = [];
+  for (const { author, year, ...work } of works) {
+    if (year === null) continue;
+    placed.push({ ...work, year, author: author.status === "PUBLISHED"
+      ? { name: author.name, slug: author.slug, birthYear: author.birthYear, deathYear: author.deathYear } : null });
+  }
+  return { works: placed, withoutYear: works.length - placed.length };
 }

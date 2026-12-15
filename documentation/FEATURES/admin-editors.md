@@ -37,6 +37,9 @@ save*Draft service → Prisma transaction → { record } or { error, message, fi
   `fieldMessages` shows them under the matching field or lesson block. Entered values stay.
 - **Publish** is disabled while there are unsaved changes, so what is published is
   always the saved, previewed version. Missing publication fields are shown per field.
+- **Timeline years.** The author form has birth and death years and the work form a year, all
+  optional. The hints tell editors to enter only reviewed years and leave the field empty otherwise; an
+  empty field keeps the record off the timeline (`/avtori?izgled=hronologiya`) without blocking publishing.
 - **Published records are read-only.** Unpublish needs a second, explicit confirmation.
 - **Delete** is offered only for drafts in the list, and needs the slug typed in.
   Linked or published records show the server's reason and a link to the record.

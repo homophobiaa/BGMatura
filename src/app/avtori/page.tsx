@@ -8,7 +8,8 @@ import { CatalogIntro } from "@/features/learning/components/catalog-intro";
 import { LearningCard } from "@/features/learning/components/learning-card";
 import { learningPageMetadata } from "@/features/learning/server/page-metadata";
 import { AuthorWorkMap } from "@/features/literature/components/author-work-map";
-import { listAuthorWorkConnections, listPublishedAuthors } from "@/features/literature/server/authors";
+import { LiteratureTimeline } from "@/features/literature/components/literature-timeline";
+import { listAuthorWorkConnections, listPublishedAuthors, listTimelineWorks } from "@/features/literature/server/authors";
 
 export function generateMetadata() {
   return learningPageMetadata("Автори", "Българските автори от учебната програма: контекст и произведения за подготовка за ДЗИ по БЕЛ.", "/avtori");
@@ -19,17 +20,20 @@ function letterAnchor(initial: string) {
   return `bukva-${encodeURIComponent(initial).replaceAll("%", "")}`;
 }
 
-/** The index has two views of the same published authors: cards (default) and the author–work map. */
-type AuthorsView = "cards" | "map";
+/** Three views of the same published content: cards (default), the author–work map and the timeline. */
+type AuthorsView = "cards" | "map" | "timeline";
 
 function readView(value: string | string[] | undefined): AuthorsView {
-  return value === "karta" ? "map" : "cards";
+  if (value === "karta") return "map";
+  if (value === "hronologiya") return "timeline";
+  return "cards";
 }
 
 function ViewSwitch({ view }: { view: AuthorsView }) {
   const options = [
     { view: "cards", href: "/avtori", label: "По азбучен ред" },
     { view: "map", href: "/avtori?izgled=karta", label: "Карта на произведенията" },
+    { view: "timeline", href: "/avtori?izgled=hronologiya", label: "Хронология" },
   ] as const;
   return <nav aria-label="Изглед" className="inline-flex flex-wrap gap-1 rounded-lg bg-surface-soft p-1">
     {options.map((option) => <Link key={option.view} href={option.href} aria-current={option.view === view ? "page" : undefined}
@@ -61,6 +65,14 @@ export default async function AuthorsPage({ searchParams }: { searchParams: Prom
         <Feedback>Все още няма публикувани автори. Подготвяме проверени учебни материали.</Feedback>
         <Link href="/uchi" className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">Към учебните материали</Link>
       </div>
+      : view === "timeline" ? <section aria-labelledby="timeline-heading" className="space-y-8">
+        <ViewSwitch view={view} />
+        <div className="max-w-reading space-y-2">
+          <h2 id="timeline-heading">Хронология на произведенията</h2>
+          <p>Произведенията по година на създаване или първо издание, по десетилетия. На хронологията са само години, проверени от редакторите.</p>
+        </div>
+        <LiteratureTimeline {...await listTimelineWorks()} />
+      </section>
       : view === "map" ? <section aria-labelledby="author-map-heading" className="space-y-8">
         <ViewSwitch view={view} />
         <div className="max-w-reading space-y-2">

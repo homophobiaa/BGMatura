@@ -17,10 +17,10 @@ export function createMotionContent() {
   return {
     slugs,
     async create() {
-      const author = await database.author.create({ data: { name: `Автор ${suffix}`, slug: slugs.author, context: long, status: "PUBLISHED" } });
+      const author = await database.author.create({ data: { name: `Автор ${suffix}`, slug: slugs.author, context: long, status: "PUBLISHED", birthYear: 1850, deathYear: 1921 } });
       await database.work.create({ data: {
         title: `Произведение ${suffix}`, slug: slugs.work, authorId: author.id, genre: "разказ", summary: long,
-        themes: ["Тема"], importantIdeas: ["Идея"], interpretation: long, status: "PUBLISHED",
+        themes: ["Тема"], importantIdeas: ["Идея"], interpretation: long, status: "PUBLISHED", year: 1894,
       } });
       const topic = await database.topic.create({ data: { title: `Тема ${suffix}`, slug: slugs.topic, subject: "BULGARIAN_LANGUAGE", status: "PUBLISHED" } });
       await database.lesson.create({ data: { title: `Урок ${suffix}`, slug: slugs.lesson, topicId: topic.id, status: "PUBLISHED", content: {
@@ -48,6 +48,7 @@ export function motionSurfaces(slugs: { author: string; work: string; lesson: st
     { name: "за проекта", path: "/za-proekta" },
     { name: "автори", path: "/avtori" },
     { name: "автор", path: `/avtori/${slugs.author}` },
+    { name: "хронология", path: "/avtori?izgled=hronologiya" },
     { name: "литература", path: "/literatura" },
     { name: "произведение", path: `/literatura/${slugs.work}` },
     { name: "български език", path: "/balgarski-ezik" },
