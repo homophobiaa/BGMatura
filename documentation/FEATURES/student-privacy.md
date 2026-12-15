@@ -14,6 +14,7 @@ Profiles are optional (see `.claude/PROJECT_DIRECTION.md` §4.8). This page reco
 |---|---|
 | Deleting a profile | **Deletes** the account, its sessions and the attempts linked to it (answers included), in one transaction. Attempts that were never linked are not touched; they belong to their browser token. |
 | Retention | Expired sessions are removed. An account with no session activity for **24 months** is deleted with its attempts. Stated in the notice (`inactiveAccountMonths`). |
+| Anonymous attempts (#146) | An attempt never linked to an account is reachable only through its browser token for **30 days** (`accessLifetimeSeconds`); after that it cannot be opened and the retention job deletes it with its answers (`removeExpiredAnonymousAttempts`, `src/features/attempts/retention.ts`). A student who opens an expired result is told it is no longer available and can start a new attempt. The notice states the 30 days. |
 | Minors | The profile is for students **14 or older**, the Bulgarian age of digital consent. The notice and the sign-in page say so, and say that everything for learning works without a profile. No age is collected, so there is nothing to verify; this relies on the statement and on Google's own age rules. A legal review decides whether more (for example parental consent for under-14s) is required. |
 | Who can see results | Only the student. Editors cannot read attempts. |
 
@@ -21,7 +22,7 @@ Profiles are optional (see `.claude/PROJECT_DIRECTION.md` §4.8). This page reco
 
 - `/profil` (signed-in only) offers sign-out and **Изтрий профила и данните ми** with a two-step confirmation.
 - `POST /api/account/delete` needs this site's origin, a signed-in student and `{ "confirm": true }`. It deletes the data and clears the session cookies.
-- `removeStaleAccountData` (`src/features/account/data-removal.ts`) is the retention job. Run it on a schedule with `npm run maintenance:retention` (daily is enough). Scheduling depends on the hosting decision (#5).
+- `removeStaleAccountData` (`src/features/account/data-removal.ts`) and `removeExpiredAnonymousAttempts` are the retention job. Run it on a schedule with `npm run maintenance:retention` (daily is enough). Scheduling depends on the hosting decision (#5).
 - The privacy notice is linked from the footer, the sign-in page and the profile page.
 
 ## Tests

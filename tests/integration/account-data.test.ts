@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { POST as deleteRoute } from "@/app/api/account/delete/route";
 import { GET as meRoute } from "@/app/api/account/me/route";
 import { deleteAccountAndData, removeStaleAccountData } from "@/features/account/data-removal";
+import { removeExpiredAnonymousAttempts } from "@/features/attempts/retention";
 import { claimAttempt } from "@/features/attempts/server/session";
 import { startPractice } from "@/features/attempts/server/start";
 import { getDatabase } from "@/server/database";
@@ -108,5 +109,28 @@ describe("retention", () => {
     expect(await database.user.count({ where: { id: { in: [active.user.id, newcomer.user.id] } } })).toBe(2);
     expect(await database.session.count({ where: { userId: newcomer.user.id } })).toBe(0);
     expect(await database.session.count({ where: { userId: active.user.id } })).toBeGreaterThan(0);
+  });
+});
+
+describe("anonymous attempt retention (#146)", () => {
+  it("deletes only anonymous attempts whose 30-day access has passed", async () => {
+    const expired = (await startPractice({ topicId }, database)).id;
+    const lastMoment = (await startPractice({ topicId }, database)).id;
+    const current = (await startPractice({ topicId }, database)).id;
+    const owner = await student();
+    const linkedExpired = await attemptFor(owner.user.id);
+    // Attempts must expire after they start, so the clock moves forward past the 30 days instead.
+    const { accessUntil } = await database.attempt.findUniqueOrThrow({ where: { id: expired }, select: { accessUntil: true } });
+    const now = new Date(accessUntil.getTime() + 60_000);
+    await database.attempt.update({ where: { id: lastMoment }, data: { accessUntil: now } });
+    await database.attempt.update({ where: { id: current }, data: { accessUntil: new Date(now.getTime() + 24 * 60 * 60 * 1000) } });
+
+    const result = await removeExpiredAnonymousAttempts(database, now);
+
+    expect(result.expiredAnonymousAttempts).toBeGreaterThanOrEqual(1);
+    expect(await database.attempt.count({ where: { id: expired } })).toBe(0);
+    expect(await database.attemptQuestion.count({ where: { attemptId: expired } })).toBe(0);
+    // Still within its access (the boundary itself counts), still valid, or kept by the account's own retention.
+    expect(await database.attempt.count({ where: { id: { in: [lastMoment, current, linkedExpired] } } })).toBe(3);
   });
 });
