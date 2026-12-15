@@ -9,6 +9,8 @@
 @import "./assessment-surfaces.css";
 /* Page transitions and the sticky, condensing site header (#254). */
 @import "./site-motion.css";
+/* Scroll-driven reveals, count-up numbers, and hero parallax on the public pages (#255). */
+@import "./scroll-motion.css";
 
 :root {
   --canvas: #faf9f5;

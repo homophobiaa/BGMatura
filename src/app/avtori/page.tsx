@@ -71,7 +71,7 @@ export default async function AuthorsPage({ searchParams }: { searchParams: Prom
       : view === "timeline" ? <section aria-labelledby="timeline-heading" className="space-y-8">
         <ViewSwitch view={view} />
         <div className="max-w-reading space-y-2">
-          <h2 id="timeline-heading">Хронология на произведенията</h2>
+          <h2 id="timeline-heading" className="section-heading">Хронология на произведенията</h2>
           <p>Произведенията по година на създаване или първо издание, по десетилетия. На хронологията са само години, проверени от редакторите.</p>
         </div>
         <LiteratureTimeline {...await listTimelineWorks()} />
@@ -79,7 +79,7 @@ export default async function AuthorsPage({ searchParams }: { searchParams: Prom
       : view === "map" ? <section aria-labelledby="author-map-heading" className="space-y-8">
         <ViewSwitch view={view} />
         <div className="max-w-reading space-y-2">
-          <h2 id="author-map-heading">Автори и произведения</h2>
+          <h2 id="author-map-heading" className="section-heading">Автори и произведения</h2>
           <p>Всяка линия свързва автор с негово публикувано произведение. Авторите са подредени по азбучен ред.</p>
         </div>
         <AuthorWorkMap authors={await listAuthorWorkConnections()} />
@@ -94,7 +94,7 @@ export default async function AuthorsPage({ searchParams }: { searchParams: Prom
         <div className="space-y-12">
           {groups.map(({ initial, items }) => <section key={initial} id={letterAnchor(initial)} aria-labelledby={`${letterAnchor(initial)}-heading`} className="scroll-mt-8 space-y-4">
             <h2 id={`${letterAnchor(initial)}-heading`} className="flex items-center gap-4 text-display-md">
-              <span>{initial}</span><span aria-hidden="true" className="h-px flex-1 bg-hairline" />
+              <span className="reveal-left">{initial}</span><span aria-hidden="true" className="reveal-line h-px flex-1 bg-hairline" />
             </h2>
             <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {items.map((author) => <li key={author.slug} className="learning-scroll-reveal min-w-0">

@@ -15,7 +15,9 @@ The rules for motion (tiers, tokens, choreography, reduced motion, budget) are i
 | `src/test-support/match-media.ts` | A controllable `window.matchMedia` for jsdom component tests. |
 | `src/lib/route-motion.ts` | `isFocusRoute()` (exam attempts, practice sessions, admin) and `pageTransitionKey()`: which routes get the sticky header and when a navigation animates. |
 | `src/app/site-motion.css` | The site chrome: page transitions, the sticky condensing header, the sliding active-link indicator, and the mobile menu (#254). |
-| `src/components/page-transition.tsx` | The keyed `<ViewTransition>` around every page in the root layout. |
+| `src/components/page-transition.tsx` | The keyed `<ViewTransition>` around every page in the root layout. Its `data-motion-tier` (`public` or `focus`) scopes scroll reveals to public pages. |
+| `src/app/scroll-motion.css` | Scroll-driven reveal utilities, drawn heading rules, reading-block reveals, count-up numbers, hero parallax, the timeline's dots and decades, and the practice question meters (#255). |
+| `src/components/count-up.tsx` | `CountUp`: a whole number that counts up; its text is always the real number. |
 
 Use the tokens in Tailwind classes with arbitrary values, for example
 `transition-opacity duration-(--duration-base) ease-standard motion-reduce:transition-none`,
@@ -68,6 +70,25 @@ only when motion is welcome.
   - A dimmed backdrop fades in.
   - The menu and close icons turn into place on the expressive spring.
   - With reduced motion all of this is a `base` fade.
+
+## Scroll reveals and hero motion (#255)
+
+Everything here is a CSS scroll-driven animation inside `@supports (animation-timeline: view())`
+and `prefers-reduced-motion: no-preference`. Reveals use `entry` ranges, so a block is in place
+while it is still in the lower part of the viewport, before anyone reads it. Scrolling back plays
+them backwards. Reveals are scoped to `[data-motion-tier="public"]`: the same component on a focus
+screen, such as the editors' lesson preview, stays still.
+
+| Class or element | What it does |
+| --- | --- |
+| `.reveal-rise`, `.reveal-left`, `.reveal-right`, `.reveal-zoom`, `.reveal-focus`, `.reveal-pop`, `.reveal-line` | Utilities: rise by `lg`, slide in from either side by `lg`, zoom from 0.94, come into focus (6px blur), spring in (decoration only), or draw a divider from the left. `--reveal-end` adjusts the range. |
+| `.section-heading` | A short coral rule under a section heading (finished design). With motion the heading slides in and the rule draws. In a reading body only the rule draws, because the heading keeps its line wipe (#186). |
+| `.learning-content` blocks | Paragraphs rise, list items slide in one by one, example boxes zoom, and quotes come into focus while a coral rule grows down their side. `h2` gets the drawn rule. |
+| `.count-up` (`CountUp`) | The real number is the text. With motion the text is painted transparent and a generated `counter()` (alternative text `""`) counts from `--count-from` to `--count-to` over a registered `@property --count`. Tabular digits keep the width. It counts once on load (hero facts) or scrubs with the scroll (`data-trigger="scroll"`, timeline years from the start of their decade). Forced colours and reduced motion show the plain number. |
+| `PageHero` | Two pale orbs bloom in and drift in opposite directions, the dotted grid and the line drawing drift at their own speeds (root scroll timeline over the first 512px), a sheen sweeps once, the eyebrow slides in, and whole-number facts count up. The heading and lede never move. `/tarsene` now uses `PageHero` with a new `search` drawing. |
+| Literature timeline | Decade labels slide in, and each entry's dot springs onto the spine. The existing spine draw and entry reveal are unchanged. |
+| `/testove` | Subject headings draw their rule, the topic-count pill springs in, and each question meter fills segment by segment. |
+| Author index | Letter headings slide in and their divider draws. |
 
 ## Tooling decision (2026-11-03)
 
@@ -210,3 +231,17 @@ amend DESIGN.md, which agents do not edit.
    focus screen, never while answering. The site header is not sticky on focus screens."
 4. **§10.4 Reduced motion:** add "The sticky header does not condense. Page transitions are a
    `base` crossfade, and the active-link indicator jumps."
+
+### From #255 (scroll reveals and hero motion)
+
+5. **§10.1 Content tier:** allow scroll-scrubbed reveals (`entry` ranges only) of reading blocks,
+   including paragraphs, list items, examples and quotes, with the `lg` distance and up to 6px of
+   blur. Replace "No scroll-scrubbed animation of reading text" with "Reading text may be revealed
+   by a scrub that completes while the block is in the lower part of the viewport. Text never moves
+   once it has arrived."
+6. **§10.1 Content tier:** allow hero parallax of decorative layers (orbs, dotted grid, line
+   drawing) on the root scroll timeline, and count-up numbers whose text is always the real value.
+7. **§10.3 rule 5:** allow `reveal-pop` (scale from 0 with a 1.25 overshoot) for small decorative
+   marks only: timeline dots and count pills.
+8. **§10.3:** add a rule: "Section headings carry a short coral rule that draws itself when the
+   heading enters."

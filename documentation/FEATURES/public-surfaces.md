@@ -36,9 +36,14 @@ Counts in heroes come from the same published-only queries the page already runs
 - **`.empty-state`**: dashed `border-control` frame with a coral wash.
 - **`.duration-dial-arc`**: the dial's arc fills once within `moderate`.
 
+## Hero motion and scroll reveals (#255)
+
+`PageHero` adds three decorative layers (`.hero-orb-a`, `.hero-orb-b`, `.hero-sheen`) and an animated eyebrow, and whole-number facts use `CountUp`. All of these and the scroll reveals used on these pages (`.reveal-*`, `.section-heading`, `.question-meter`) live in `src/app/scroll-motion.css`; see [MOTION.md](../MOTION.md#scroll-reveals-and-hero-motion-255). `.empty-state` reveals with `.reveal-zoom`. `/tarsene` opens with a `PageHero` and the `search` drawing.
+
 ## Accessibility
 
 - Drawings, dials, meters, icon badges, and decorative numbers are `aria-hidden`; every one of them pictures a fact that is also written out.
-- Headings never animate and are in place at first paint.
+- Page headings (`h1`) never animate and are in place at first paint. Section headings may slide in as they scroll into view; their text is always in the DOM.
+- Count-up numbers keep the real number as their text; the counting is generated content with empty alternative text.
 - Card links keep the global focus ring; the closing band of the homepage switches the ring to white on the primary colour.
 - Checked with axe (WCAG 2.1 AA) on every page above, at 1280 and 375px, with reduced motion on and off.

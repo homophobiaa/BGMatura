@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
  * text, and is hidden from assistive technology. Every stroke uses pathLength="1" so the shared
  * `.stroke-draw` class can draw it once when the page opens (public-surfaces.css).
  */
-export type HeroIllustrationKind = "pages" | "book" | "quill" | "pencil" | "checklist" | "clock" | "letter";
+export type HeroIllustrationKind = "pages" | "book" | "quill" | "pencil" | "checklist" | "clock" | "letter" | "search";
 
 /** The subject of each drawing, inside a 200×200 box centred on (100, 100). */
 const subjects: Record<HeroIllustrationKind, ReactNode> = {
@@ -49,6 +49,12 @@ const subjects: Record<HeroIllustrationKind, ReactNode> = {
     <circle pathLength={1} cx="100" cy="108" r="44" />
     <path pathLength={1} d="M100 108V82M100 108l18 12" />
     <path pathLength={1} d="M90 56h20M100 56v8M138 70l8-8" />
+  </>,
+  // A magnifying glass over lines of text: search.
+  search: <>
+    <path pathLength={1} d="M52 64h56M52 84h40M52 104h30M52 124h44" />
+    <circle pathLength={1} cx="116" cy="104" r="28" />
+    <path pathLength={1} d="m136 124 22 22" />
   </>,
   // A large serif letter on a page: the project.
   letter: <>

@@ -66,6 +66,12 @@ test("a visitor practices a topic, gets feedback, resumes after refresh, and see
   await expect(page).toHaveURL(new RegExp(`/testove/${topicId}/[0-9a-f-]{36}$`));
   const sessionUrl = page.url();
   await expect(page.getByText("Въпрос 1 от 3")).toBeVisible();
+  // The practice screen is in the focus tier: no sticky site header, no scroll reveals, no scroll-linked motion.
+  await expect(page.locator("header.site-header")).not.toHaveAttribute("data-sticky");
+  await expect(page.locator("[data-motion-tier]")).toHaveAttribute("data-motion-tier", "focus");
+  expect(await page.evaluate(() => document.getAnimations()
+    .filter((animation) => animation.timeline !== document.timeline)
+    .map((animation) => `${animation instanceof CSSAnimation ? animation.animationName : "?"} on ${animation.effect instanceof KeyframeEffect && animation.effect.target ? animation.effect.target.className.toString() : "?"}`))).toEqual([]);
 
   // Before an answer is sent, no explanation, guidance or key is in the page.
   const beforeAnswer = await page.content();

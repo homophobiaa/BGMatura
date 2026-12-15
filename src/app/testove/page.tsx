@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
+import type { CSSProperties } from "react";
 import { BookOpen, Lightbulb, ListChecks, MousePointerClick, SpellCheck } from "lucide-react";
 
 import { Breadcrumbs } from "@/components/breadcrumbs";
@@ -61,10 +62,10 @@ export default async function PracticeTopicsPage() {
         if (group.length === 0) return null;
         return <section key={subject} aria-labelledby={`subject-${subject}`} className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-hairline pb-4">
-            <h2 id={`subject-${subject}`} className="flex items-center gap-3">
+            <h2 id={`subject-${subject}`} className="section-heading flex items-center gap-3">
               <span aria-hidden="true" className="icon-badge bg-surface-card"><Icon /></span>{title}
             </h2>
-            <p className="rounded-pill bg-surface-card px-3 py-1 text-label text-ink">{countPhrase(group.length, "тема", "теми")}</p>
+            <p className="reveal-pop rounded-pill bg-surface-card px-3 py-1 text-label text-ink">{countPhrase(group.length, "тема", "теми")}</p>
           </div>
           <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">{group.map((topic) => <TopicCard key={topic.id} topic={topic} />)}</ul>
         </section>;
@@ -97,8 +98,9 @@ function TopicCard({ topic }: { topic: PracticeTopic }) {
 
 /** One segment per question in a session, out of the largest session: a picture of the count beside it. */
 function QuestionMeter({ count }: { count: number }) {
-  return <span aria-hidden="true" className="flex gap-1">
-    {Array.from({ length: practiceSessionSize }, (_, index) => <span key={index}
+  // `.question-meter` fills the segments one after another as the card scrolls in (scroll-motion.css).
+  return <span aria-hidden="true" className="question-meter flex gap-1">
+    {Array.from({ length: practiceSessionSize }, (_, index) => <span key={index} style={{ "--segment-index": index } as CSSProperties}
       className={`h-1.5 flex-1 rounded-pill ${index < count ? "bg-coral-decorative" : "bg-surface-strong"}`} />)}
   </span>;
 }
