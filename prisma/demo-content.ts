@@ -21,6 +21,10 @@ export const demoIds = {
   shortResponseQuestion: "00000000-0000-4000-8000-00000000d102",
   writtenQuestion: "00000000-0000-4000-8000-00000000d103",
   literatureQuestion: "00000000-0000-4000-8000-00000000d104",
+  secondLanguageQuestion: "00000000-0000-4000-8000-00000000d105",
+  secondLiteratureQuestion: "00000000-0000-4000-8000-00000000d106",
+  examConfiguration: "00000000-0000-4000-8000-00000000d201",
+  exam: "00000000-0000-4000-8000-00000000d202",
 } as const;
 
 export interface DemoSeedOptions {
@@ -144,6 +148,67 @@ export async function seedDemoContent(database: PrismaClient, options: DemoSeedO
         options: ["разказ", "поема"], correctPosition: 0,
         topicIds: [demoIds.literatureTopic], workId: demoIds.work,
       }, options),
+    },
+    {
+      exists: () => questionExists(database, demoIds.secondLanguageQuestion),
+      create: () => createMultipleChoice(database, {
+        id: demoIds.secondLanguageQuestion, subject: "BULGARIAN_LANGUAGE",
+        prompt: `${demoLabel} В кое изречение има правописна грешка?`,
+        explanation: "„Сладкиш“ се пише с „д“, защото в сродната дума „сладък“ звукът се чува ясно.",
+        options: ["Купих си сладкиш.", "Купих си слаткиш.", "Сладкишът беше вкусен."], correctPosition: 1,
+        topicIds: [demoIds.languageSubtopic],
+      }, options),
+    },
+    {
+      exists: () => questionExists(database, demoIds.secondLiteratureQuestion),
+      create: () => createMultipleChoice(database, {
+        id: demoIds.secondLiteratureQuestion, subject: "LITERATURE",
+        prompt: `${demoLabel} Кой е главният герой в примерната творба?`,
+        explanation: "В демо данните единственият герой на творбата е „примерен герой“.",
+        options: ["примерен герой", "разказвачът", "авторът"], correctPosition: 0,
+        topicIds: [demoIds.literatureTopic], workId: demoIds.work,
+      }, options),
+    },
+    {
+      exists: async () => (await database.examConfiguration.count({ where: { id: demoIds.examConfiguration } })) > 0,
+      create: () => database.examConfiguration.create({ data: {
+        id: demoIds.examConfiguration, targetYear: 2027, session: `${demoLabel} примерна сесия`, version: 1,
+        // Conditional, never verified: the blueprint is invented and says so in its gaps.
+        verification: "CONDITIONAL",
+        blueprint: {
+          formatVersion: 1,
+          sections: [{
+            durationMinutes: 30,
+            tasks: [
+              { type: "MULTIPLE_CHOICE", count: 4, points: 1 },
+              { type: "SHORT_RESPONSE", count: 1, points: 2 },
+              { type: "EXTENDED_RESPONSE", count: 1, points: 0 },
+            ],
+          }],
+          sources: ["https://example.com/demo-blueprint"],
+          checkedOn: "2026-12-15",
+          reviewer: demoEditor,
+          gaps: ["Измислен формат за разработка. Не отговаря на официалната матура."],
+          passingPoints: null,
+        },
+      } }),
+    },
+    {
+      exists: async () => (await database.exam.count({ where: { id: demoIds.exam } })) > 0,
+      create: () => database.exam.create({ data: {
+        id: demoIds.exam, configurationId: demoIds.examConfiguration, classification: "ORIGINAL", status,
+        title: `${demoLabel} Примерна пробна матура`,
+        description: "Кратка измислена матура за разработка: езикови и литературни въпроси, кратък отговор и писмена задача за самооценка.",
+        // Positions and points follow the blueprint: four multiple-choice, one short answer, one written task.
+        questions: { create: [
+          { questionId: demoIds.multipleChoiceQuestion, position: 0, points: 1 },
+          { questionId: demoIds.secondLanguageQuestion, position: 1, points: 1 },
+          { questionId: demoIds.literatureQuestion, position: 2, points: 1 },
+          { questionId: demoIds.secondLiteratureQuestion, position: 3, points: 1 },
+          { questionId: demoIds.shortResponseQuestion, position: 4, points: 2 },
+          { questionId: demoIds.writtenQuestion, position: 5, points: 0 },
+        ] },
+      } }),
     },
   ];
 
