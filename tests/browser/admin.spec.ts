@@ -138,7 +138,12 @@ test("admin endpoints isolate drafts, preview safely, publish fresh pages and re
   });
   const linked = await mutate(request, "topic", { operation: "delete", id: topic.id, confirmation: topic.slug });
   expect(linked.status()).toBe(409);
+  // The start page lists recent edits; a long title must truncate instead of widening the page on a phone.
+  await saved(await mutate(request, "author", { operation: "save", draft: { name: `Автор${"сизключителнодългоиме".repeat(8)}`, slug: `${prefix}-long-title` } }));
+  await page.setViewportSize({ width: 375, height: 800 });
   await page.goto("/admin");
+  await expect(page.getByRole("heading", { name: "Последни промени" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
   await page.locator("main").getByRole("button", { name: "Изход" }).click();
   await expect(page).toHaveURL(/\/admin\/sign-in/);
   expect(await database.session.findUnique({ where: { id: admin.session.id } })).toBeNull();
@@ -147,3 +152,4 @@ test("admin endpoints isolate drafts, preview safely, publish fresh pages and re
   expect(deniedPreview.status()).toBe(401);
   expect(await deniedPreview.text()).not.toContain(authorInput.context);
 });
+

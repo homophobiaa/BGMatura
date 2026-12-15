@@ -26,6 +26,19 @@ export async function editorialResponse(operation: () => Promise<unknown>): Prom
       const status = error.code === "not-found" ? 404 : error.code === "invalid" ? 400 : 409;
       return Response.json({ error: error.code, message: error.message, fields: error.fields }, { status, headers: privateHeaders });
     }
+    // Unexpected failures are logged by type and code only: messages can carry submitted record content.
+    console.error("Editorial operation failed unexpectedly", errorSummary(error));
     return Response.json({ error: "unavailable", message: "Операцията не бе изпълнена. Опитай отново." }, { status: 500, headers: privateHeaders });
   }
+}
+
+function errorSummary(error: unknown): { name: string; code?: string } {
+  if (error instanceof Prisma.PrismaClientKnownRequestError) return { name: error.name, code: error.code };
+  if (error instanceof Error) {
+    // Driver adapter errors carry the database's own error code in `cause` (for example a SQLSTATE).
+    const cause: unknown = error.cause;
+    const code = typeof cause === "object" && cause !== null && "originalCode" in cause ? String(cause.originalCode) : undefined;
+    return code ? { name: error.name, code } : { name: error.name };
+  }
+  return { name: typeof error };
 }
