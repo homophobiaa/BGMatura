@@ -101,6 +101,7 @@ function ActiveExam({ initialView }: { initialView: AttemptView }) {
   const serverPosition = useRef(initialView.position);
   const finishing = useRef(false);
   const questionHeading = useRef<HTMLHeadingElement>(null);
+  const submitSection = useRef<HTMLElement>(null);
 
   const finishAndShowResult = useCallback(async (reason: "expired" | "submitted") => {
     if (finishing.current) return;
@@ -144,7 +145,7 @@ function ActiveExam({ initialView }: { initialView: AttemptView }) {
     setDirection(index >= position ? "next" : "previous");
     setPosition(index);
     setReviewing(false);
-    questionHeading.current?.focus();
+    requestAnimationFrame(() => questionHeading.current?.focus());
     // Remembering the position is a convenience after a refresh; a failure must not interrupt the exam.
     const expected = serverPosition.current;
     void saveAttemptPosition(attemptId, index, expected).then((result) => { if (result.ok) serverPosition.current = result.value.position; });
@@ -192,13 +193,9 @@ function ActiveExam({ initialView }: { initialView: AttemptView }) {
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
         <div className="min-w-0 space-y-6">
           {reviewing ? (
-            <section aria-labelledby="submit-heading" className="space-y-6 rounded-lg bg-surface-card p-4 transition-opacity duration-(--duration-base) ease-standard starting:opacity-0 md:p-8">
-              <h2 id="submit-heading" ref={questionHeading} tabIndex={-1} className="text-display-md">Предаване на матурата</h2>
+            <section ref={submitSection} tabIndex={-1} aria-label="Предаване на матурата" className="space-y-6 rounded-lg bg-surface-card p-4 transition-opacity duration-(--duration-base) ease-standard starting:opacity-0 md:p-8">
               <SubmissionReview total={questions.length} unansweredIndexes={unansweredIndexes} status={submission}
                 onConfirm={() => { void confirmSubmission(); }} onGoToQuestion={navigate} />
-              {submission.phase !== "submitting" && (
-                <Button type="button" variant="secondary" onClick={() => { setReviewing(false); setSubmission({ phase: "reviewing" }); }}>Обратно към задачите</Button>
-              )}
             </section>
           ) : current && entry ? (
             <section aria-labelledby="question-heading" className="rounded-lg bg-surface-card p-4 md:p-8">
@@ -230,10 +227,10 @@ function ActiveExam({ initialView }: { initialView: AttemptView }) {
 
         <aside aria-label="Задачи и предаване" className="space-y-6 rounded-lg bg-surface-soft p-4 md:p-6 lg:sticky lg:top-28">
           <QuestionNavigator items={questions.map((item, index) => ({ id: item.question.id, answered: answeredFlags[index] ?? false }))}
-            currentIndex={reviewing ? -1 : position} onNavigate={navigate} />
+            currentIndex={position} onNavigate={navigate} />
           <div className="space-y-3 border-t border-hairline pt-6">
             <Button type="button" className="w-full" disabled={closing !== null || reviewing}
-              onClick={() => { setSubmission({ phase: "reviewing" }); setReviewing(true); requestAnimationFrame(() => questionHeading.current?.focus()); }}>
+              onClick={() => { setSubmission({ phase: "reviewing" }); setReviewing(true); requestAnimationFrame(() => submitSection.current?.focus()); }}>
               <Send aria-hidden="true" />
               Предай матурата
             </Button>

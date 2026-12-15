@@ -54,3 +54,23 @@ its title, configuration session, and verification gaps.
   goes to the result page.
 - **Motion.** Focus tier (DESIGN.md §10.1): a question enters with at most `base` and `sm`, in the
   direction of travel; dialogs fade in. Nothing moves while a question is being read or answered.
+
+## The result
+
+`/rezultati/[attemptId]` (`src/app/rezultati/[attemptId]/page.tsx`, `src/features/results/components/`) is a
+client page for the same cookie reason. It reads the finished attempt; an attempt still in progress goes back to
+the exam, and one this browser cannot reach explains where results are kept (this browser, or „Моята история“).
+
+- **Summary** (`result-summary.tsx`): points only from automatically checked tasks, out of their maximum, and the
+  count of every outcome: correct, wrong or partly correct, unanswered, self-review, without automatic grading.
+  Written work never gets a number. A plain note says the result is not an official grade. The bars grow once
+  on first view (`@starting-style`, `moderate`/`base`); with reduced motion they are simply there.
+- **Review** (`result-review.tsx`): every task from the attempt's snapshot (later edits to a question do not change
+  it), with the student's answer, the correct answer or accepted answers, points, the explanation, and for written
+  work the self-review panel with the reference guidance and rubric. Filters: all, mistakes, unanswered, written.
+  Outcomes come from `src/features/results/outcome.ts`; unanswered is never counted as wrong.
+- **Study next**: once an attempt is finished the attempt API adds `related` to each question: published works and
+  up to three published lessons per visible topic (`src/features/attempts/server/related-study.ts`). It reads the
+  current public content, so nothing unpublished is linked.
+- **Again** (`retry-exam.tsx`): the same variant as a new attempt if it is still published; this result stays.
+  The save-progress prompt offers a visitor to keep the result in an account.

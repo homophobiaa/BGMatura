@@ -37,6 +37,11 @@ export const attemptQuestionViewSchema = z.object({
   evaluation: evaluationSchema.nullable().optional(),
   correct: z.boolean().nullable().optional(),
   feedback: feedbackSchema.optional(),
+  /** Present once the attempt is finished: published pages to study next. */
+  related: z.object({
+    works: z.array(z.object({ slug: z.string(), title: z.string() })),
+    lessons: z.array(z.object({ slug: z.string(), title: z.string() })),
+  }).optional(),
 });
 
 export const attemptResultViewSchema = z.object({
@@ -46,6 +51,8 @@ export const attemptResultViewSchema = z.object({
 
 export const attemptViewSchema = z.object({
   id: z.uuid(),
+  examId: z.uuid().nullable().optional(),
+  topicId: z.uuid().nullable().optional(),
   title: z.string(),
   mode: z.enum(["PRACTICE", "EXAM"]),
   state: z.enum(["ACTIVE", "SUBMITTED", "EXPIRED"]),
