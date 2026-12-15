@@ -1,0 +1,335 @@
+/*
+ * The about page. Everything outside the motion block is the finished page. The motion block adds
+ * scroll-scrubbed reveals (showcase tier, .claude/DESIGN.md section 10): each part rises into place
+ * as it enters the viewport, scrolling back plays it backwards, and nothing moves once it is read.
+ */
+
+/* ---------- Finished, static page ---------- */
+
+.page {
+  display: grid;
+  gap: 4rem;
+}
+
+.hero {
+  display: grid;
+  gap: 1.25rem;
+  padding-block: 1rem 0;
+}
+
+.lead {
+  max-width: 34ch;
+}
+
+/* Decorative: two sheets of ruled paper and a large opening quotation mark, shown from tablet width. */
+.heroArt {
+  display: none;
+}
+
+.heroSheet {
+  position: absolute;
+  inset: 8% 14% 4% 6%;
+  border: 1.5px solid var(--ink);
+  border-radius: 0.75rem;
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 1.25rem, color-mix(in srgb, var(--ink) 18%, transparent) 1.25rem calc(1.25rem + 2px)) 12% 28% / 76% 60% no-repeat,
+    var(--canvas);
+}
+
+.heroSheet + .heroSheet {
+  inset: 0 4% 12% 18%;
+  rotate: 4deg;
+}
+
+.heroGlyph::before {
+  content: "„";
+  position: absolute;
+  left: -0.05em;
+  bottom: 0.05em;
+  font-family: var(--font-literata), Georgia, serif;
+  font-size: 9rem;
+  line-height: 1;
+  color: var(--coral-decorative);
+}
+
+.principles {
+  display: grid;
+  gap: 2rem;
+}
+
+.principlesAside {
+  display: grid;
+  gap: 1.5rem;
+  align-content: start;
+}
+
+.index {
+  display: none;
+}
+
+.index ol {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.indexLink {
+  position: relative;
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  padding-inline: 1rem;
+  border-left: 2px solid var(--hairline);
+  color: var(--ink);
+  font-size: var(--text-label);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.indexLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* The bar that marks the principle being read; drawn by the motion block. */
+.indexLink::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: -2px;
+  width: 2px;
+  background: var(--primary);
+  transform: scaleY(0);
+}
+
+.principleList {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.principle {
+  display: grid;
+  gap: 0.75rem;
+  padding-block: 2rem;
+  border-top: 1px solid var(--hairline);
+  scroll-margin-top: 2rem;
+}
+
+/* Large decorative numerals: coral is allowed for large decoration only, never for text that carries meaning. */
+.numeral {
+  font-family: var(--font-literata), Georgia, serif;
+  font-size: 4.5rem;
+  line-height: 1;
+  color: var(--coral-decorative);
+}
+
+.block {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.sectionGrid {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sectionCard {
+  position: relative;
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background: var(--surface-card);
+  padding: 1rem;
+}
+
+/* A coral rule along the top edge grows on hover: decoration only, the layout never moves. */
+.sectionCard::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 3px;
+  background: var(--coral-decorative);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--duration-moderate) var(--ease-enter);
+}
+
+.sectionCard:hover::before,
+.sectionCard:focus-within::before {
+  transform: scaleX(1);
+}
+
+.link {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.link:hover {
+  color: var(--primary-active);
+}
+
+.privacy {
+  border-radius: 0.75rem;
+  background: var(--surface-soft);
+  padding: 1.5rem;
+}
+
+.closing {
+  justify-items: start;
+  border-top: 1px solid var(--hairline);
+  padding-top: 2rem;
+}
+
+@media (min-width: 48rem) {
+  .page { gap: 6rem; }
+
+  .hero {
+    position: relative;
+    padding-top: 3rem;
+    padding-right: min(40%, 22rem);
+  }
+
+  .heroArt {
+    position: absolute;
+    top: 3rem;
+    right: 0;
+    display: block;
+    width: min(36%, 18rem);
+    aspect-ratio: 4 / 5;
+  }
+
+  .sectionGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sectionCard { padding: 1.5rem; }
+  .privacy { padding: 2.5rem; }
+  .numeral { font-size: 6rem; }
+}
+
+/* From desktop width the principles sit beside a sticky index. */
+@media (min-width: 64rem) {
+  .principles {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 4rem;
+  }
+
+  .principlesAside {
+    position: sticky;
+    top: 2rem;
+    align-self: start;
+  }
+
+  .index { display: block; }
+
+  .principle {
+    grid-template-columns: 7rem minmax(0, 1fr);
+    column-gap: 2rem;
+  }
+
+  .principle > :not(.numeral) { grid-column: 2; }
+  .numeral { grid-row: 1 / span 2; }
+
+  .sectionGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sectionCard::before { transition: none; }
+}
+
+/* ---------- Scroll-driven version ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .principles {
+      timeline-scope: --principle-1, --principle-2, --principle-3, --principle-4;
+    }
+
+    .principle1 { view-timeline: --principle-1 block; }
+    .principle2 { view-timeline: --principle-2 block; }
+    .principle3 { view-timeline: --principle-3 block; }
+    .principle4 { view-timeline: --principle-4 block; }
+
+    /* The index marks the principle that crosses the middle of the screen. */
+    .indexLink::before {
+      animation: mark linear both;
+      animation-range: cover 30% cover 70%;
+    }
+
+    .index1::before { animation-timeline: --principle-1; }
+    .index2::before { animation-timeline: --principle-2; }
+    .index3::before { animation-timeline: --principle-3; }
+    .index4::before { animation-timeline: --principle-4; }
+
+    /* The drawing drifts up and away as the reader scrolls past the introduction. */
+    .heroArt {
+      animation: drift-away linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+
+    .heroSheet + .heroSheet {
+      animation: sheet-settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 50%;
+      animation-timing-function: var(--ease-standard);
+    }
+
+    /* The numeral leads, the text follows (DESIGN.md 10.3: decoration may lead only as a large shape). */
+    .numeral {
+      animation: numeral-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+      animation-timing-function: var(--ease-spring-expressive);
+    }
+
+    .principle > h3,
+    .principle > p,
+    .sectionCard,
+    .privacy,
+    .closing {
+      animation: rise-in linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 80%;
+      animation-timing-function: var(--ease-enter);
+    }
+
+    .principle > p { animation-range: entry 20% entry 90%; }
+    .sectionCard:nth-child(2) { animation-range: entry 15% entry 85%; }
+    .sectionCard:nth-child(3) { animation-range: entry 20% entry 90%; }
+    .sectionCard:nth-child(4) { animation-range: entry 25% entry 95%; }
+  }
+}
+
+@keyframes rise-in {
+  from { opacity: 0; translate: 0 var(--motion-distance-lg); }
+}
+
+@keyframes numeral-in {
+  from { opacity: 0; translate: 0 var(--motion-distance-xl); scale: 0.9; }
+}
+
+@keyframes drift-away {
+  to { opacity: 0; translate: 0 calc(-1 * var(--motion-distance-xl)); }
+}
+
+@keyframes sheet-settle {
+  from { rotate: 0deg; }
+}
+
+@keyframes mark {
+  from { transform: scaleY(0); }
+  20% { transform: scaleY(1); }
+  80% { transform: scaleY(1); }
+  to { transform: scaleY(0); }
+}
