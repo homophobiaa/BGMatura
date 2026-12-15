@@ -35,16 +35,16 @@ it("lists published authors for the index with only published works counted", as
   await withDatabaseFixture(async (database) => {
     const suffix = randomUUID();
     const author = await database.author.create({ data: { name: `Вазов ${suffix}`, slug: `fixture-${suffix}`, context: `Само тестови данни. ${"Дълъг контекст. ".repeat(40)}`, status: "PUBLISHED" } });
-    const lonely = await database.author.create({ data: { name: `Ботев ${suffix}`, slug: `fixture-${randomUUID()}`, status: "PUBLISHED" } });
+    const lonely = await database.author.create({ data: { name: `Ботев ${suffix}`, slug: `fixture-${randomUUID()}`, context: "Кратък\n тестов   контекст", status: "PUBLISHED" } });
     const hidden = await database.author.create({ data: { name: `Скрит автор ${suffix}`, slug: `fixture-${randomUUID()}` } });
-    await database.work.create({ data: { title: `Публично ${suffix}`, slug: `fixture-${randomUUID()}`, authorId: author.id, status: "PUBLISHED" } });
+    await database.work.create({ data: { title: `Публично ${suffix}`, slug: `fixture-${randomUUID()}`, authorId: author.id, genre: "Разказ", summary: "Само тестови данни", status: "PUBLISHED" } });
     await database.work.create({ data: { title: `Чернова ${suffix}`, slug: `fixture-${randomUUID()}`, authorId: author.id } });
     const listed = (await listPublishedAuthors(database)).filter((entry) => entry.name.endsWith(suffix));
     expect(listed.map((entry) => entry.slug)).toEqual([lonely.slug, author.slug]);
     expect(listed.map((entry) => entry.slug)).not.toContain(hidden.slug);
     expect(listed[1]?.publishedWorkCount).toBe(1);
     expect(listed[0]?.publishedWorkCount).toBe(0);
-    expect(listed[0]?.contextPreview).toBeNull();
+    expect(listed[0]?.contextPreview).toBe("Кратък тестов контекст");
     expect(listed[1]?.contextPreview?.length).toBeLessThanOrEqual(221);
     expect(listed[1]).not.toHaveProperty("context");
   });
