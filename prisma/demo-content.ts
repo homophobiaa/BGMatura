@@ -54,6 +54,8 @@ export async function seedDemoContent(database: PrismaClient, options: DemoSeedO
         id: demoIds.author, slug: "demo-avtor", status,
         name: `${demoLabel} Примерен автор`,
         context: "Измислен автор за разработка. Текстът показва как изглежда контекстът за автор.",
+        // Invented years, like the rest of the demo, so the timeline has an entry during development.
+        birthYear: 1850, deathYear: 1910,
       } }),
     },
     {
@@ -62,6 +64,7 @@ export async function seedDemoContent(database: PrismaClient, options: DemoSeedO
         id: demoIds.work, slug: "demo-tvorba", status, authorId: demoIds.author,
         title: `${demoLabel} Примерна творба`,
         genre: "разказ",
+        year: 1890,
         summary: "Кратко примерно резюме, което показва полето за съдържание на творбата.",
         themes: ["примерна тема", "втора примерна тема"],
         characters: ["примерен герой"],

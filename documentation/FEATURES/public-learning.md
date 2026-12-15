@@ -41,7 +41,7 @@ Reading width is at most 70ch, with long-word wrapping and Bulgarian typography.
 | `/`, `/uchi` | Bulgarian preparation choices and learning hub |
 | `/literatura` | Published works, URL-backed title/author search and author/genre facets |
 | `/literatura/[slug]` | Author, genre, summary, themes, applicable characters, ideas, interpretation |
-| `/avtori` | Published authors grouped by first letter, with a context preview and published-work count; `?izgled=karta` shows the author–work map |
+| `/avtori` | Published authors grouped by first letter, with a context preview and published-work count; `?izgled=karta` shows the author–work map and `?izgled=hronologiya` the timeline |
 | `/avtori/[slug]` | Published author context and available published works |
 | `/balgarski-ezik` | Published language-topic hierarchy and lesson links |
 | `/balgarski-ezik/[slug]` | Validated lesson blocks with topic/return links |
@@ -135,7 +135,7 @@ below the fold): pending elements clear as they enter, the bar fills 0→1 acros
 current chapter follows the scroll, CLS 0, and frame times median 16.6ms / max 18.6ms without
 CPU throttling (headless). All learning client components share one 4.0 KB gzip chunk.
 
-## Author–work map (#185, partial)
+## Author–work map (#185)
 
 `/avtori?izgled=karta` (`AuthorWorkMap` in `src/features/literature/components/`, data from
 `listAuthorWorkConnections`) shows each published author as a node with curves to their
@@ -147,10 +147,28 @@ on the row's view timeline) and the work nodes follow; phones get an indented li
 branch line. With reduced motion or without support the finished drawing is shown. It is pure
 CSS: no added JavaScript, and each row animates independently, so many authors stay cheap.
 
-**Open editorial decision.** The schema has no literary period or date fields for authors or
-works, so the period timeline from #185 is not built and the map is ordered alphabetically,
-which the page says. Adding periods (for example a reviewed `period` on authors, or birth and
-death years) is a content-model decision for editors before any timeline can be drawn.
+The map stays alphabetical. Time order is the timeline's job, below.
+
+## Literature timeline (#185)
+
+`/avtori?izgled=hronologiya` (`LiteratureTimeline` in `src/features/literature/components/`, data from
+`listTimelineWorks`, grouping in `src/features/literature/timeline.ts`) places published works on a
+vertical line by year, grouped into decades ("1880-те"). Each entry shows the year, genre, a link to
+the work and, when the author is published, a link to the author with their lifespan ("1850–1921").
+
+- **Only reviewed years.** Works without a `year` are not placed. A note under the timeline counts them
+  and links to all works. Editors fill the years in the author and work editors; the fields are optional
+  and explained there. See DATABASE.md for the constraints.
+- **Same public boundary as the work page.** A published work by a draft author is listed, but its
+  author is not named or linked.
+- **Motion.** The spine grows from the top as the timeline scrolls into view (a scale scrub on a named
+  view timeline, from `entry 0%` to `exit 0%`, so its tip follows the bottom of the screen and the line
+  is complete once the last entry is in view), and entries reuse the card reveal. Content tier: CSS
+  only, no JavaScript. With reduced motion or without support the line is simply drawn.
+- **Reading order.** The markup is an ordered list in time order with decade headings, readable
+  without CSS or JavaScript.
+
+The author page shows the lifespan next to "Автор", and work pages and author work cards show the year.
 
 ## Metadata and recovery
 

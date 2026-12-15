@@ -50,7 +50,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
       </Link>
     </div>
     <DetailHeader kind="work" slug={work.slug} title={work.title}
-      eyebrow={work.genre ? <>Произведение · <span className="text-ink">{work.genre}</span></> : "Произведение"}>
+      eyebrow={<>Произведение{work.genre && <> · <span className="text-ink">{work.genre}</span></>}{work.year !== null && <> · <time dateTime={String(work.year)} className="tabular-nums text-ink">{work.year}</time></>}</>}>
       {work.author && <p><Link href={`/avtori/${encodeURIComponent(work.author.slug)}`} prefetch={true} className="inline-flex min-h-11 items-center text-body-lg text-primary underline underline-offset-4">{work.author.name}</Link></p>}
     </DetailHeader>
     <ReadingLayout articleId={readingArticleId} chapters={chapters}>

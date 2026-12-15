@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import type { PrismaClient } from "@/generated/prisma/client";
+import { literatureYear } from "@/features/literature/years";
 import { checkDraftVersion, draftIdentity, EditorialError, editorialId, editorialMutation, editorialSlug, editorialTitle, parseEditorialInput } from "@/server/editorial";
 
 const studyText = z.string().max(20000).nullable().default(null);
@@ -9,6 +10,7 @@ const workDraftSchema = z.strictObject({
   ...draftIdentity, title: editorialTitle, slug: editorialSlug, authorId: editorialId,
   genre: z.string().max(200).nullable().default(null), summary: studyText,
   themes: studyList, characters: studyList, importantIdeas: studyList, interpretation: studyText,
+  year: literatureYear,
 });
 
 export function saveWorkDraft(input: unknown, requestHeaders: Headers, database?: PrismaClient) {

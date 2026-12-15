@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { yearFromInput } from "@/features/literature/years";
 import { fieldMessages } from "../editorial-messages";
 import { listItemsFromText } from "../lesson-blocks";
 import { EditorFrame } from "./editor-frame";
@@ -10,7 +11,7 @@ import { useEditorialEditor } from "./use-editorial-editor";
 
 export type WorkFormRecord = {
   id: string; title: string; slug: string; authorId: string; genre: string | null; summary: string | null;
-  themes: string[]; characters: string[]; importantIdeas: string[]; interpretation: string | null;
+  themes: string[]; characters: string[]; importantIdeas: string[]; interpretation: string | null; year: number | null;
   status: "DRAFT" | "PUBLISHED"; updatedAt: string;
 };
 
@@ -22,6 +23,7 @@ export function WorkForm({ record, authors }: { record?: WorkFormRecord | undefi
   const [slug, setSlug] = useState(record?.slug ?? "");
   const [authorId, setAuthorId] = useState(record?.authorId ?? "");
   const [genre, setGenre] = useState(record?.genre ?? "");
+  const [year, setYear] = useState(record?.year?.toString() ?? "");
   const [summary, setSummary] = useState(record?.summary ?? "");
   const [themes, setThemes] = useState(record?.themes.join("\n") ?? "");
   const [characters, setCharacters] = useState(record?.characters.join("\n") ?? "");
@@ -32,7 +34,7 @@ export function WorkForm({ record, authors }: { record?: WorkFormRecord | undefi
 
   return <EditorFrame editor={editor} label="Данни за произведението" onSubmit={() => {
     void editor.save({
-      title, slug, authorId, genre: nullable(genre), summary: nullable(summary), interpretation: nullable(interpretation),
+      title, slug, authorId, genre: nullable(genre), year: yearFromInput(year), summary: nullable(summary), interpretation: nullable(interpretation),
       themes: listItemsFromText(themes), characters: listItemsFromText(characters), importantIdeas: listItemsFromText(importantIdeas),
     });
   }}>
@@ -44,7 +46,12 @@ export function WorkForm({ record, authors }: { record?: WorkFormRecord | undefi
       <option value="">Избери автор</option>
       {authors.map((author) => <option key={author.id} value={author.id}>{author.name}{author.status === "DRAFT" ? " (чернова)" : ""}</option>)}
     </SelectField>
-    <TextField id="work-genre" label="Жанр" value={genre} maxLength={200} errors={errors("genre")} onChange={(event) => setGenre(event.target.value)} />
+    <div className="grid gap-4 sm:grid-cols-2">
+      <TextField id="work-genre" label="Жанр" value={genre} maxLength={200} errors={errors("genre")} onChange={(event) => setGenre(event.target.value)} />
+      <TextField id="work-year" label="Година" inputMode="numeric" pattern="[0-9]*" maxLength={4} errors={errors("year")}
+        hint="Година на създаване или първо издание, само проверена. Без година произведението не е на хронологията."
+        value={year} onChange={(event) => setYear(event.target.value)} />
+    </div>
     <TextAreaField id="work-summary" label="Резюме" rows={8} maxLength={20000} errors={errors("summary")} value={summary} onChange={(event) => setSummary(event.target.value)} />
     <TextAreaField id="work-themes" label="Теми" rows={4} hint={listHint} errors={errors("themes")} value={themes} onChange={(event) => setThemes(event.target.value)} />
     <TextAreaField id="work-characters" label="Герои" rows={4} hint={`${listHint} Може да остане празно, например за лирика.`} errors={errors("characters")} value={characters} onChange={(event) => setCharacters(event.target.value)} />

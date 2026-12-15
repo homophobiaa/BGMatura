@@ -23,6 +23,7 @@ export async function findPublishedWorkBySlug(slug: string, database: WorkDataba
       characters: true,
       importantIdeas: true,
       interpretation: true,
+      year: true,
       author: { select: { name: true, slug: true, status: true } },
     },
   });

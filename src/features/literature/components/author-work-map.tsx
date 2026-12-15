@@ -30,7 +30,7 @@ export function connectionPath(workIndex: number, workCount: number): string {
  * Authors and their works as a map of linked nodes (#185). The markup is an ordered list of
  * authors, each with a list of links to their works, so keyboard and screen reader users get
  * the same information; the connecting curves are decorative SVG drawn with the scroll on wide
- * screens (src/app/learning-motion.css). Order is alphabetical: the data has no periods or dates.
+ * screens (src/app/learning-motion.css). Order is alphabetical; the timeline view orders works by year.
  */
 export function AuthorWorkMap({ authors }: { authors: AuthorWorkConnections[] }) {
   return <ol aria-label="Автори и техните произведения" className="space-y-8 sm:space-y-6">

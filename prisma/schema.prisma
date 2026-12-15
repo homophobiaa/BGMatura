@@ -88,6 +88,10 @@ model Author {
   name      String
   slug      String            @unique
   context   String?
+  /// Reviewed years for the literature timeline; null means not recorded. A null death year with a
+  /// birth year means the author is living or the year is not recorded.
+  birthYear Int?
+  deathYear Int?
   status    PublicationStatus @default(DRAFT)
   works     Work[]
   createdAt DateTime          @default(now()) @db.Timestamptz(3)
@@ -209,6 +213,8 @@ model Work {
   characters     String[]          @default([])
   importantIdeas String[]          @default([])
   interpretation String?
+  /// Reviewed year the work was written or first published, for the literature timeline. Null means not recorded.
+  year           Int?
   status         PublicationStatus @default(DRAFT)
   questions      QuestionWork[]
   createdAt      DateTime          @default(now()) @db.Timestamptz(3)

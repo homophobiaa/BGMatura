@@ -8,6 +8,7 @@ import { StudyText } from "@/components/learning-content";
 import { Feedback } from "@/components/ui/feedback";
 import { countPhrase } from "@/features/learning/catalog-text";
 import { DetailHeader } from "@/features/learning/components/detail-header";
+import { formatLifespan } from "@/features/literature/years";
 import { LearningCard } from "@/features/learning/components/learning-card";
 import { readPublicAuthor } from "@/features/learning/server/page-reading";
 import { learningPageMetadata, missingLearningMetadata, studyDescription } from "@/features/learning/server/page-metadata";
@@ -26,6 +27,7 @@ export default async function AuthorPage({ params }: { params: Promise<{ slug: s
   const author = await readPublicAuthor(slug);
   if (!author) notFound();
   const works = await listPublishedAuthorWorks(slug);
+  const lifespan = formatLifespan(author.birthYear, author.deathYear);
   return <article className="space-y-8 md:space-y-12">
     <div className="flex flex-wrap items-center justify-between gap-x-6">
       <Breadcrumbs items={[{ label: "Литература", href: "/literatura" }, { label: "Автори", href: "/avtori" }, { label: author.name }]} />
@@ -33,7 +35,7 @@ export default async function AuthorPage({ params }: { params: Promise<{ slug: s
         <ArrowLeft aria-hidden="true" className="size-4" />Всички автори
       </Link>
     </div>
-    <DetailHeader kind="author" slug={author.slug} eyebrow="Автор" title={author.name}>
+    <DetailHeader kind="author" slug={author.slug} eyebrow={lifespan ? <>Автор · <span className="tabular-nums text-ink">{lifespan}</span></> : "Автор"} title={author.name}>
       <p className="text-caption text-muted">{works.length > 0 ? countPhrase(works.length, "публикувано произведение", "публикувани произведения") : "Все още без публикувани произведения"}</p>
     </DetailHeader>
     <div className="learning-reveal space-y-12">
@@ -46,7 +48,7 @@ export default async function AuthorPage({ params }: { params: Promise<{ slug: s
         {works.length > 0
           ? <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">{works.map((work) => <li key={work.slug} className="min-w-0">
             <LearningCard kind="work" slug={work.slug} href={`/literatura/${encodeURIComponent(work.slug)}`} title={work.title} titleLevel="h3"
-              eyebrow={work.genre ?? undefined} actionLabel="Към произведението" />
+              eyebrow={[work.year, work.genre].filter(Boolean).join(" · ") || undefined} actionLabel="Към произведението" />
           </li>)}</ul>
           : <Feedback>Все още няма публикувани произведения от този автор.</Feedback>}
       </section>

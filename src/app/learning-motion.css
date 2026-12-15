@@ -87,6 +87,30 @@
   }
 }
 
+/* ---------- Literature timeline on /avtori?izgled=hronologiya (#185) ---------- */
+
+/* The spine is drawn by default. Where scroll-driven animation runs and motion is welcome, it grows
+   from the top as the timeline scrolls through the viewport; entries reuse the card reveal above. */
+@keyframes literature-timeline-draw {
+  from { scale: 1 0; }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .literature-timeline {
+      view-timeline-name: --literature-timeline;
+    }
+
+    .literature-timeline-spine {
+      animation: literature-timeline-draw linear both;
+      animation-timeline: --literature-timeline;
+      /* From the top entering the viewport to the bottom reaching its lower edge: the tip follows the
+         bottom of the screen, and the spine is complete once the last entry is in view. */
+      animation-range: entry 0% exit 0%;
+    }
+  }
+}
+
 /* ---------- Reading pages: progress and kinetic typography (#186) ---------- */
 
 /* The article is the subject of the reading progress timeline. */

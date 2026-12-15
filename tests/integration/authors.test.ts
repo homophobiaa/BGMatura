@@ -29,7 +29,7 @@ describe("author persistence and draft visibility", () => {
         context: "Проверка на съхранението; не е проверен учебен материал.", status: "PUBLISHED",
       } });
       expect(await findPublishedAuthorBySlug(author.slug, database)).toEqual({
-        id: author.id, name: author.name, slug: author.slug, context: author.context,
+        id: author.id, name: author.name, slug: author.slug, context: author.context, birthYear: null, deathYear: null,
       });
     });
   });

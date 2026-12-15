@@ -15,6 +15,8 @@ const translations: Record<string, string> = {
   "Use letters, numbers, and single hyphens.": "Използвай букви, цифри и единични тирета.",
   "Unpublish this record before editing it.": "Свали записа от публикация, преди да го редактираш.",
   "Choose an existing author.": "Избери съществуващ автор.",
+  "Enter a whole year between 800 and 2100.": "Въведи цяла година между 800 и 2100.",
+  "The death year cannot be before the birth year.": "Годината на смъртта не може да е преди годината на раждане.",
   "The author does not exist.": "Авторът не съществува.",
   "Unlink dependent records before changing this topic's subject.": "Премахни свързаните подтеми, уроци и въпроси, преди да смениш предмета.",
   "A topic cannot become its own ancestor.": "Темата не може да бъде собствена родителска тема.",

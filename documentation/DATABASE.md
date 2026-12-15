@@ -104,6 +104,13 @@ Draft is the default and may omit context. PostgreSQL rejects a published author
 with blank/missing context; full editorial completeness remains a publishing
 feature (#40). Prisma maintains `updatedAt` on Prisma writes.
 
+**Timeline years (#185).** `birthYear` and `deathYear` are optional integers. `NULL` means "not
+recorded": editors enter only reviewed years and never a guess. A birth year with no death year
+means the author is living or the year is not recorded. The database rejects years outside
+800–2100 and a death year before the birth year (`Author_birthYear_range`, `Author_deathYear_range`,
+`Author_lifespan_order`); the editor schema in `src/features/literature/years.ts` checks the same.
+They are not required for publishing.
+
 [`findPublishedAuthorBySlug`](../src/features/literature/server/authors.ts)
 enforces publication in the query and selects only public reading fields.
 An unpublished slug resolves to `null`. Editorial writes, previews, and pages
@@ -126,6 +133,9 @@ timestamps.
 - **Drafts may be incomplete.** PostgreSQL rejects publishing a work with a blank or
   missing genre or summary. Fuller editorial completeness remains a publishing
   feature (#40).
+- **Timeline year (#185).** `year` is the optional, reviewed year the work was written or first
+  published, `NULL` when not recorded, limited to 800–2100 (`Work_year_range`). Only works with a
+  year appear on the timeline; it is not required for publishing.
 - **Author link.** The foreign key restricts deleting an author who still has works
   and changing referenced keys. Remove or reassign the works first.
 - Uniqueness, nonblank title/slug, required lists, and the publication rule are

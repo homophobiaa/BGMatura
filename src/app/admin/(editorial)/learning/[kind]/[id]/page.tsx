@@ -34,12 +34,12 @@ export default async function EditLearningRecordPage({ params, searchParams }: {
 function toEditorRecord(preview: Awaited<ReturnType<typeof readLearningPreview>>): EditorRecord | undefined {
   switch (preview.kind) {
     case "author": {
-      const { id, name, slug, context, status, updatedAt } = preview.record;
-      return { kind: "author", record: { id, name, slug, context, status, updatedAt: updatedAt.toISOString() } };
+      const { id, name, slug, context, birthYear, deathYear, status, updatedAt } = preview.record;
+      return { kind: "author", record: { id, name, slug, context, birthYear, deathYear, status, updatedAt: updatedAt.toISOString() } };
     }
     case "work": {
-      const { id, title, slug, authorId, genre, summary, themes, characters, importantIdeas, interpretation, status, updatedAt } = preview.record;
-      return { kind: "work", record: { id, title, slug, authorId, genre, summary, themes, characters, importantIdeas, interpretation, status, updatedAt: updatedAt.toISOString() } };
+      const { id, title, slug, authorId, genre, summary, themes, characters, importantIdeas, interpretation, year, status, updatedAt } = preview.record;
+      return { kind: "work", record: { id, title, slug, authorId, genre, summary, themes, characters, importantIdeas, interpretation, year, status, updatedAt: updatedAt.toISOString() } };
     }
     case "topic": {
       const { id, title, slug, subject, parentId, position, status, updatedAt } = preview.record;
