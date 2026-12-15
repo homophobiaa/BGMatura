@@ -66,6 +66,10 @@ test("a visitor practices a topic, gets feedback, resumes after refresh, and see
   const sessionUrl = page.url();
   await expect(page.getByText("Въпрос 1 от 3")).toBeVisible();
 
+  // Before an answer is sent, no explanation, guidance or key is in the page.
+  const beforeAnswer = await page.content();
+  for (const secret of ["Тестово обяснение", "Тестови насоки", "correctOptionId", "acceptedAnswers"]) expect(beforeAnswer).not.toContain(secret);
+
   // A wrong choice is marked only after the server accepts it.
   await expect(page.getByRole("button", { name: "Провери отговора" })).toBeDisabled();
   await page.getByLabel("бягам").check();

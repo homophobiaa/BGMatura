@@ -22,6 +22,8 @@ test.beforeAll(async ({}, info) => {
 test.afterAll(async () => {
   const questions = await database.question.findMany({ where: { prompt: { startsWith: prefix } }, select: { id: true } });
   const ids = questions.map(({ id }) => id);
+  await database.attempt.deleteMany({ where: { topicId } });
+  await database.questionSnapshot.deleteMany({ where: { questionId: { in: ids } } });
   await database.question.updateMany({ where: { id: { in: ids } }, data: { status: "DRAFT", correctOptionId: null } });
   await database.question.deleteMany({ where: { id: { in: ids } } });
   await database.topic.delete({ where: { id: topicId } });
@@ -81,6 +83,36 @@ test("an editor builds a multiple-choice question, fixes publication problems, a
   await openForm(page, `/admin/questions?type=MULTIPLE_CHOICE&topic=${topicId}&status=PUBLISHED`);
   await expect(page.getByText(`${prefix} Коя дума е съществително?`)).toBeVisible();
   await expect(page.getByLabel("Вид")).toHaveValue("MULTIPLE_CHOICE");
+});
+
+test("the same published bank record powers anonymous practice with its points and explanation", async ({ browser }) => {
+  const question = await database.question.findFirstOrThrow({ where: { prompt: `${prefix} Коя дума е съществително?`, status: "PUBLISHED" } });
+  // A fresh browser with no session: practice never needs an account.
+  const visitor = await browser.newContext();
+  const page = await visitor.newPage();
+  try {
+    await page.goto("/testove");
+    await page.waitForLoadState("networkidle");
+    const card = page.locator(`#tema-${topicId}`);
+    await expect(card.getByRole("heading", { name: topicTitle })).toBeVisible();
+    await card.getByRole("button", { name: "Започни упражнение" }).click();
+    await expect(page).toHaveURL(new RegExp(`/testove/${topicId}/[0-9a-f-]{36}$`));
+    await expect(page.getByText(`${prefix} Коя дума е съществително?`)).toBeVisible();
+    // Nothing of the key is on the page before answering.
+    expect(await page.content()).not.toContain("Тестово обяснение.");
+    await page.getByLabel("маса").check();
+    await page.getByRole("button", { name: "Провери отговора" }).click();
+    await expect(page.getByText("Верен отговор · 1 от 1 т.")).toBeVisible();
+    await expect(page.getByText("Тестово обяснение.")).toBeVisible();
+
+    const attemptId = page.url().split("/").pop() ?? "";
+    const attempt = await database.attempt.findUniqueOrThrow({ where: { id: attemptId }, include: { questions: { include: { snapshot: true } } } });
+    expect(attempt.userId).toBeNull();
+    expect(attempt.questions.map(({ questionId }) => questionId)).toEqual([question.id]);
+    expect(attempt.questions[0]?.snapshot.questionId).toBe(question.id);
+  } finally {
+    await visitor.close();
+  }
 });
 
 test("an editor creates short-answer and self-review questions with the right controls", async ({ page, context }) => {
