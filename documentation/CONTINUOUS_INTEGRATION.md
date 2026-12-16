@@ -10,7 +10,12 @@ cancels that workflow's run that is still in progress.
   `documentation/` or `LICENSE`**, since those cannot affect it. Any other file runs it.
 
 The browser tests run as three parallel jobs, one per Playwright project (desktop, mobile,
-tablet), each with its own database and production server. That takes about half the
+tablet), each with its own database and production server. The frame-time budgets
+(`motion.spec.ts`, "performance budgets") are a separate Playwright project, `performance`, that
+starts only after the desktop tests finish, so nothing else uses the CPU while frames are measured. On
+CI that project alone retries a failed budget up to twice, since shared runners are noisy; a real
+regression fails every attempt.
+Locally, `npm run test:e2e -- --project performance` gives the most reliable measurement. That takes about half the
 wall-clock time of one job running all three. The repository is public, so GitHub-hosted
 runner minutes are free.
 
@@ -25,7 +30,7 @@ documentation-only pull request and would block it.
 | --- | --- | --- |
 | `Lint, types, unit tests, build` | `ci.yml` | `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` |
 | `Database integration tests` | `database-tests.yml` | `npm run test:integration` |
-| `Browser tests (desktop-chromium)`, `(mobile-chromium)`, `(tablet-chromium)` | `database-tests.yml` | `npm run test:e2e -- --project <name>` |
+| `Browser tests (desktop-chromium)`, `(mobile-chromium)`, `(tablet-chromium)` | `database-tests.yml` | `npm run test:e2e -- --project <name>`; the desktop job passes `--project performance`, which runs the desktop tests first and then the frame-time budgets alone |
 
 All jobs run on Node.js 24 and install with `npm ci`, which uses exactly the versions
 in `package-lock.json` and fails when the lockfile and `package.json` disagree. Run the
