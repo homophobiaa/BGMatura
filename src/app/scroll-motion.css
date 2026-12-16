@@ -429,7 +429,7 @@
       animation-range: normal, 0px 512px;
     }
 
-    [data-motion-tier="public"] .hero-panel:has(> .hero-orb) > .hero-illustration {
+    [data-motion-tier="public"] .hero-panel:has(> .hero-orb) > .hero-art > .hero-illustration {
       animation: hero-art-drift linear both;
       animation-timeline: scroll(root block);
       animation-range: 0px 512px;

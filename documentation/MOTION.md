@@ -110,6 +110,38 @@ screen, such as the editors' lesson preview, stays still.
 The exam workspace and the practice question screen get none of the decorative hover motion. The
 tilt, ripple, nudges, and link bars are scoped to `[data-motion-tier="public"]` or the header.
 
+## Living hero drawings (#268)
+
+The line drawings in `PageHero` (`HeroIllustration` with `ambient`) draw themselves once and then keep
+moving gently. Styles: [`src/app/hero-ambient.css`](../src/app/hero-ambient.css).
+
+| Part | Loop |
+| --- | --- |
+| Dashed ring and coral marks | Orbit together once every 24 s; each mark twinkles in turn |
+| Pale disc | Breathes to 1.08 and back (2.6 s) |
+| Subject | Floats up 7px and back (2.2 s) |
+| Pencil (`/balgarski-ezik`) | The two short lines are wiped and rewritten while the pencil tip travels along them (5 s, linear, in step) |
+| Book, checklist, letter | Their text lines, ticks or letter are wiped and rewritten (5 s) |
+| Clock | The hands tick round in twelve steps (12 s) |
+| Magnifying glass | Scans over the lines of text and back (5 s) |
+| Quill | Sways from its nib (3 s) |
+| Pages (`/uchi`) | The top sheet lifts and settles (4 s) |
+
+- **Pause control.** These loops last longer than five seconds, so DESIGN.md 10.5 requires a visible
+  stop. `AmbientMotionToggle` (a 44px round button on the drawing's corner, „Спри / Пусни анимацията на
+  рисунката“) sets `data-ambient-motion="paused"` on `<html>`, which removes every ambient loop. The
+  choice is saved in `localStorage` (`bgmatura:ambient-motion`) and applies on every page and tab.
+- **Never:** with reduced motion (no loops, and the button is hidden), on focus screens (the rules are
+  scoped to `[data-motion-tier="public"]`), or in empty states (they do not pass `ambient`).
+- **Structure.** Loops run on wrapper groups (`.hero-ambient-*`, `.hero-loop-draw`, `.hero-loop-move`),
+  never on the strokes, so they never override the one-time drawing. The rewrite animates
+  `stroke-dashoffset` on the wrapper, which the strokes inherit; everything else is `transform`.
+- **Cost.** Measured by the frame budgets (`npm run test:e2e -- --project performance`): every surface
+  passed with the loops running.
+- **Fixed with it:** `cn()` (tailwind-merge) read `stroke-draw` and `stroke-draw-quick` as two Tailwind
+  `stroke-*` colours and dropped `stroke-draw`, so on every page except `/uchi` the drawing never drew
+  itself in. `motionClasses` now joins these classes outside `cn`, with a unit test.
+
 ## Tooling decision (2026-11-03)
 
 Measured with esbuild 0.28.2, minified, ESM, browser platform, React external, gzip level 6
@@ -289,3 +321,9 @@ amend DESIGN.md, which agents do not edit.
    `base`. The ring itself is never faded in."
 13. **§10.1:** add the back-to-top button and the table-of-contents marker to the Content tier as
    state transitions.
+
+### From #268 (living hero drawings)
+
+14. **§10.1 Showcase and Content tiers:** allow ambient loops on the decorative hero drawing only (orbit,
+   breathing, float, and a subject loop such as the pencil rewriting its lines), with the pause control
+   10.5 already requires, and never with reduced motion. Text and the heading never take part.

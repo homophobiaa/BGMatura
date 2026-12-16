@@ -13,6 +13,8 @@
 @import "./scroll-motion.css";
 /* Hover, press and focus feedback, reading aids, the result celebration, and admin entrances (#256). */
 @import "./micro-interactions.css";
+/* Ambient motion of the hero line drawings, with a pause control (#268). */
+@import "./hero-ambient.css";
 
 :root {
   --canvas: #faf9f5;
