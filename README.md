@@ -8,20 +8,25 @@ BG Matura brings study material, interactive practice, timed exam simulations, a
 
 ## Project status
 
-The public Bulgarian shell and learning pages now run: literature search/filtering,
-author/work details, language topics, and structured lessons, all limited to
-published records. PostgreSQL/Prisma stores learning content and the shared
-question bank; server grading supports objective and explicitly ungraded written
-responses. Unit, database integration, and production browser tests cover these
-foundations. Google admin authentication, protected previews, and authorized draft,
-publication, and safe deletion endpoints are implemented. The assessment backend supports
-owned practice and timed exams, with [API and recovery documentation](documentation/FEATURES/assessment-attempts.md).
-Editorial forms and student assessment pages are tracked separately. No reviewed educational
-content is automatically seeded.
+The complete student and editor experience runs locally:
+
+- **Learning:** literature catalog with search, filters and a timeline; author and work pages; Bulgarian language
+  topics and lessons; site-wide search (`/tarsene`).
+- **Practice** (`/testove`): topic-based questions graded on the server, with explanations and links back to lessons.
+- **Mock exams** (`/matura`): timed, autosaved, recoverable, one-click submission, and a result page with review.
+- **Optional student accounts** (Google): saved results history, profile, account deletion and data retention.
+- **Administration** (`/admin`): editors for authors, works, topics, lessons, questions and exams, with previews,
+  publication rules and a dashboard. Administrators sign in with a password or, once configured, Google.
+- **Quality:** unit, database-integration and browser tests (including accessibility, motion and security headers)
+  run in CI.
+
+Starter content (17 authors, 28 works, 11 lessons, 98 questions, 2 mock exams) is available with
+`npm run db:seed:starter`. It is drafted for development and must be reviewed before launch (#131–#140).
+Not done yet: real Google credentials (#203), production deployment (#148) and the launch checks (#142, #150).
 
 The planning target is a usable release ahead of the May 2027 exam period.
 
-## Planned features
+## Features
 
 - **Literature catalog:** authors, works, summaries, themes, characters, and interpretation notes.
 - **Bulgarian language lessons:** exam-relevant rules, explanations, and examples linked to practice.
@@ -214,6 +219,22 @@ credential handling, safe reset boundaries, author/topic constraints, fixture
 cleanup, and command ownership. Database state, generated clients, and browser
 reports are ignored by Git. Seeds, admin provisioning, CI, and hosted deployment
 remain separate work. The only educational seed is the AI-drafted starter content above.
+
+## Documentation map
+
+| Topic | Where |
+| --- | --- |
+| Product scope and design rules | [`.claude/PROJECT_DIRECTION.md`](.claude/PROJECT_DIRECTION.md), [`.claude/DESIGN.md`](.claude/DESIGN.md) |
+| Foundations, UI system, motion | [FOUNDATION](documentation/FOUNDATION.md), [UI-FOUNDATION](documentation/UI-FOUNDATION.md), [MOTION](documentation/MOTION.md) |
+| Data model and migrations | [DATABASE](documentation/DATABASE.md) |
+| Exams: blueprint, attempts, grading, results | [EXAM_BLUEPRINT](documentation/EXAM_BLUEPRINT.md), [assessment attempts](documentation/FEATURES/assessment-attempts.md), [grading service](documentation/FEATURES/grading-service.md), [practice](documentation/FEATURES/practice.md) |
+| Content and publishing | [learning content](documentation/FEATURES/learning-content.md), [learning publishing](documentation/FEATURES/learning-publishing.md), [editorial operations](documentation/FEATURES/editorial-operations.md), [starter content](documentation/FEATURES/starter-content.md) |
+| Admin access and student accounts | [admin authentication](documentation/FEATURES/admin-authentication.md), [student privacy](documentation/FEATURES/student-privacy.md) |
+| Security, accessibility, performance | [SECURITY](documentation/SECURITY.md), [ACCESSIBILITY](documentation/ACCESSIBILITY.md), [PERFORMANCE](documentation/PERFORMANCE.md) |
+| CI and hosting | [CONTINUOUS_INTEGRATION](documentation/CONTINUOUS_INTEGRATION.md), [HOSTING](documentation/HOSTING.md) |
+| Licences and attribution | [ATTRIBUTION](documentation/ATTRIBUTION.md), [`LICENSE`](LICENSE) |
+
+Every feature document in [`documentation/FEATURES/`](documentation/FEATURES/) names the files it describes.
 
 ## Working on the project
 
