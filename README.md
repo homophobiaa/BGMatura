@@ -233,7 +233,7 @@ remain separate work. The only educational seed is the AI-drafted starter conten
 | Content and publishing | [learning content](documentation/FEATURES/learning-content.md), [learning publishing](documentation/FEATURES/learning-publishing.md), [editorial operations](documentation/FEATURES/editorial-operations.md), [starter content](documentation/FEATURES/starter-content.md) |
 | Admin access and student accounts | [admin authentication](documentation/FEATURES/admin-authentication.md), [student privacy](documentation/FEATURES/student-privacy.md) |
 | Security, accessibility, performance | [SECURITY](documentation/SECURITY.md), [ACCESSIBILITY](documentation/ACCESSIBILITY.md), [PERFORMANCE](documentation/PERFORMANCE.md) |
-| CI and hosting | [CONTINUOUS_INTEGRATION](documentation/CONTINUOUS_INTEGRATION.md), [HOSTING](documentation/HOSTING.md) |
+| CI, hosting, backups | [CONTINUOUS_INTEGRATION](documentation/CONTINUOUS_INTEGRATION.md), [HOSTING](documentation/HOSTING.md), [BACKUP_RECOVERY](documentation/BACKUP_RECOVERY.md) |
 | Licences and attribution | [ATTRIBUTION](documentation/ATTRIBUTION.md), [`LICENSE`](LICENSE) |
 
 Every feature document in [`documentation/FEATURES/`](documentation/FEATURES/) names the files it describes.
