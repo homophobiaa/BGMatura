@@ -194,6 +194,8 @@ npm run db:status
 | `npm run db:migrate -- --name change_name` | Create/apply a development migration for an intentional schema change. |
 | `npm run db:deploy` | Apply existing committed migrations to the explicitly configured database. |
 | `npm run db:status` | Inspect migration status. |
+| `npm run db:backup` | Write a compressed `pg_dump` of the database at `DATABASE_URL` to `.local/backups/` (or `-- --out <file>`). Contains student data: keep it encrypted. See [backup and recovery](documentation/BACKUP_RECOVERY.md). |
+| `npm run db:restore:drill` | Back up the local development database, restore it into a throwaway database and check every table matches; `-- --dump <file>` checks an existing backup instead. |
 | `npm run db:stop` | Stop only the project-local development cluster; retain its data. |
 | `npm run db:reset` | Destructively reset only the generated project-local development database; never a shell/hosted URL. |
 | `npm run db:seed:demo` | Add demo records (author, work, topics, lesson, four questions) to the local development database as drafts. Add `-- --publish` to publish them for public pages and practice. Every record is labelled `[ДЕМО]`, slugs start with `demo-`, and rerunning never duplicates or overwrites anything. Never use it for real content. Code: `prisma/demo-content.ts`. |

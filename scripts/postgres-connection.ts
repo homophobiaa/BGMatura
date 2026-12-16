@@ -1,0 +1,18 @@
+/**
+ * The libpq environment (PGHOST, PGUSER, PGPASSWORD, …) for a postgresql:// URL, so pg_dump and pg_restore get the
+ * password through their environment rather than the command line, where process listings could show it.
+ */
+export function libpqEnvironment(connectionUrl: string): Record<string, string> {
+  const url = new URL(connectionUrl);
+  if (url.protocol !== "postgresql:" && url.protocol !== "postgres:") throw new Error("Expected a postgresql:// URL.");
+  const environment: Record<string, string> = {
+    PGHOST: url.hostname,
+    PGPORT: url.port || "5432",
+    PGUSER: decodeURIComponent(url.username),
+    PGPASSWORD: decodeURIComponent(url.password),
+    PGDATABASE: decodeURIComponent(url.pathname.replace(/^\//, "")),
+  };
+  const sslMode = url.searchParams.get("sslmode");
+  if (sslMode) environment.PGSSLMODE = sslMode;
+  return environment;
+}
