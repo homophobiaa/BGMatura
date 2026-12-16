@@ -79,7 +79,8 @@ test.describe("with reduced motion", () => {
 });
 
 test.describe("performance budgets", () => {
-  // One at a time: parallel pages compete for the CPU and would make frame times meaningless.
+  // One at a time, in the "performance" project, which starts only after the desktop tests (playwright.config.ts):
+  // parallel pages compete for the CPU and would make frame times meaningless.
   test.describe.configure({ mode: "serial" });
   // Chromium only exposes CPU throttling and long-task timing through the DevTools protocol.
   test.skip(({ browserName }) => browserName !== "chromium");
@@ -122,7 +123,7 @@ test.describe("performance budgets", () => {
 
   for (const surface of surfaces) {
     test(`${surface.name}: no layout shift, no long tasks and smooth frames while scrolling`, async ({ page }, testInfo) => {
-      test.skip(testInfo.project.name !== "desktop-chromium", "Measured once, on the desktop project.");
+      test.skip(testInfo.project.name !== "performance", "Measured once, in the performance project.");
       await page.addInitScript(() => {
         const record = { shift: 0, longTasks: [] as number[], shifted: [] as string[] };
         Object.assign(window, { __motion: record });
