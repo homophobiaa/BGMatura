@@ -2,26 +2,24 @@
 
 The assessment APIs support anonymous practice, curated exam sets, and timed
 exam submission. The question bank and existing graders are shared by both
-modes. The student pages and editorial forms can consume these APIs as their
-interface issues land.
+modes. The practice pages ([practice](practice.md)), exam pages ([exam pages](exam-pages.md)) and admin exam
+editor ([admin exam editor](admin-exam-editor.md)) are built on them.
 
 ## Ownership and recovery
 
-The backend uses a provisional same-browser policy while the ownership
-decision in #4 remains open. Each successful start creates a fresh attempt
-and a separate 256-bit random capability. PostgreSQL stores only its SHA-256
-digest. The server sends the token as an HttpOnly, SameSite=Lax cookie scoped
-to the attempt's API path, using a Secure cookie on HTTPS. It is never part
-of a URL, a JSON response, or a browser script's storage.
+**Decision (#4): an anonymous attempt is owned by a per-attempt browser capability; an account is an optional
+extra.** This is the settled policy for practice, exams and results, not a placeholder.
 
-Every attempt read and write requires both the ID and the matching cookie.
-Missing, wrong, and expired credentials share a 404 response with a restart
-message. Sharing a URL does not transfer access. Refreshes in the same
-browser restore server-saved work. Clearing cookies or switching browsers
-requires a new attempt. Access expires 30 days from start without renewal,
-and the feature collects no student profile or contact information. The
-access boundary does not delete records. Retention and cleanup are tracked
-separately in #146.
+| Question | Decision |
+| --- | --- |
+| What proves ownership | Each start creates a fresh attempt and a separate 256-bit random token. PostgreSQL stores only its SHA-256 digest (`Attempt.ownerDigest`). The token travels only as an HttpOnly, SameSite=Lax cookie scoped to that attempt's API path (Secure on HTTPS); never in a URL, a JSON body or script-readable storage. |
+| What is checked | Every read and write needs the attempt ID **and** the matching cookie, or a signed-in student the attempt is linked to (`Attempt.userId`, see below). Missing, wrong, forged and expired credentials all get the same 404, so responses do not reveal which attempts exist. Sequential or guessable IDs are never access control. |
+| Refresh and recovery | Answers are saved on the server as the student works, so a refresh, a closed tab or a crash in the same browser resumes exactly where they were. An active exam keeps its server deadline across refreshes. |
+| Sharing | Sharing a link does not share access: the recipient has no cookie and gets the 404. A student who wants their results on another device signs in (below). |
+| Expiry | Anonymous access ends 30 days after start (`accessLifetimeSeconds`), without renewal. The retention job then deletes attempts never linked to an account (#146, [student privacy](student-privacy.md)). |
+| Lost cookies or another browser | The attempt cannot be recovered and the student starts a new one; the page says so plainly. There is deliberately no recovery by email or code, since that would need contact details or a second secret to protect. |
+| Data kept | The attempt, its question snapshots and answers, timestamps and the token digest. No name, email, IP address, device fingerprint or profile. |
+| Optional account | A signed-in student can claim an attempt (`operation: "claim"`, which needs that attempt's own cookie). The cookie keeps working; claiming only adds `userId`, so the result is also readable from „Моята история“ on any device until the student deletes their account ([student sign-in](student-sign-in.md)). Nothing in practice or exams requires signing in. |
 
 Set `SITE_URL` to the application's HTTPS origin on hosted deployments.
 POST handlers require the exact configured Origin. Loopback HTTP is allowed
