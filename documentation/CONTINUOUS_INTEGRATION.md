@@ -1,28 +1,40 @@
 # Continuous integration
 
-[`.github/workflows/ci.yml`](../.github/workflows/ci.yml) gives every pull request
-automated build and correctness feedback. It runs for each pull request and for each
-push to `main`, and a newer push to the same pull request cancels the run that is
-still in progress.
+Two workflows give every pull request automated build and correctness feedback. Both run
+for each pull request and each push to `main`, and a newer push to the same pull request
+cancels that workflow's run that is still in progress.
+
+- [`.github/workflows/ci.yml`](../.github/workflows/ci.yml): the fast checks, always.
+- [`.github/workflows/database-tests.yml`](../.github/workflows/database-tests.yml): the
+  database and browser tests. It is **skipped when a change touches only Markdown,
+  `documentation/` or `LICENSE`**, since those cannot affect it. Any other file runs it.
+
+The browser tests run as three parallel jobs, one per Playwright project (desktop, mobile,
+tablet), each with its own database and production server. That takes about half the
+wall-clock time of one job running all three. The repository is public, so GitHub-hosted
+runner minutes are free.
 
 ## Jobs and required checks
 
-These are the two checks to require before merging in the repository's branch
-protection settings. Their names are exactly the job names below.
+No check is currently required by the repository's rules; merges wait for green CI by
+practice. If checks are made required later, require only `Lint, types, unit tests, build`
+as a status check: a required check from `database-tests.yml` would never report on a
+documentation-only pull request and would block it.
 
-| Check name | What it runs |
-| --- | --- |
-| `Lint, types, unit tests, build` | `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` |
-| `Database integration and browser tests` | `npm run test:integration`, then Chromium smoke tests with `npm run test:e2e` |
+| Check name | Workflow | What it runs |
+| --- | --- | --- |
+| `Lint, types, unit tests, build` | `ci.yml` | `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` |
+| `Database integration tests` | `database-tests.yml` | `npm run test:integration` |
+| `Browser tests (desktop-chromium)`, `(mobile-chromium)`, `(tablet-chromium)` | `database-tests.yml` | `npm run test:e2e -- --project <name>` |
 
-Both jobs run on Node.js 24 and install with `npm ci`, which uses exactly the versions
+All jobs run on Node.js 24 and install with `npm ci`, which uses exactly the versions
 in `package-lock.json` and fails when the lockfile and `package.json` disagree. Run the
 same commands locally with `npm run check`, `npm run test:integration`, and
 `npm run test:e2e`.
 
 ## Database tests and secrets
 
-The second job starts a throwaway PostgreSQL 18 service container that exists only
+Each database job starts a throwaway PostgreSQL 18 service container that exists only
 for that job. It listens on the one target the test runner accepts: user and database
 `bgmatura_test` on loopback port `55433`. The container uses trust authentication on
 the runner, so **no password, token, or repository secret is used or stored**.
@@ -39,7 +51,7 @@ Other protections in the workflow:
 - Actions are pinned to commit SHAs, with the release version in a comment. Update a pin
   deliberately and review the release when you do.
 - If a browser test fails, its traces are kept for seven days as the `playwright-traces`
-  artifact. Review a trace before sharing it outside the team, since it can contain page
+  artifact, named per project (`playwright-traces-desktop-chromium` and so on). Review a trace before sharing it outside the team, since it can contain page
   content.
 
 ## When a check fails
@@ -51,7 +63,7 @@ updated with `package.json`.
 
 ## Changing the workflow
 
-Keep the commands here aligned with the `package.json` scripts, keep the job names
-unchanged unless the required-check settings are updated at the same time, and avoid
+Keep the commands here aligned with the `package.json` scripts, keep the matrix in
+`database-tests.yml` in step with the projects in `playwright.config.ts`, and avoid
 adding secrets. Anything that needs a secret, such as a deployment, belongs in a
 separate workflow with its own review.

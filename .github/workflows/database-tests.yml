@@ -1,0 +1,105 @@
+name: Database tests
+
+# The slow half of CI, split from ci.yml so it can skip changes that cannot affect it.
+# A change made only of Markdown, documentation or the licence runs ci.yml (lint, types,
+# unit tests, build) and skips this. Anything else, including tests, scripts, prisma and
+# configuration, runs it.
+on:
+  pull_request:
+    paths-ignore: ["**/*.md", "documentation/**", "LICENSE"]
+  push:
+    branches: [main]
+    paths-ignore: ["**/*.md", "documentation/**", "LICENSE"]
+
+# The default token can only read the repository. Pull requests from forks get no secrets,
+# and none are needed: each job's test database uses no credentials.
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+  TEST_DATABASE_URL: postgresql://bgmatura_test@127.0.0.1:55433/bgmatura_test
+
+jobs:
+  integration:
+    name: Database integration tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      # A throwaway PostgreSQL for this job only, on the exact target the test runner accepts
+      # (user and database bgmatura_test, port 55433), with trust authentication, so no
+      # password or secret is stored anywhere.
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: bgmatura_test
+          POSTGRES_DB: bgmatura_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 55433:5432
+        options: >-
+          --health-cmd "pg_isready -U bgmatura_test -d bgmatura_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # Applies the committed migrations to the service database, then runs the tests.
+      - run: npm run test:integration
+
+  browser:
+    # One job per Playwright project, in parallel; each has its own database and server.
+    name: Browser tests (${{ matrix.project }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [desktop-chromium, mobile-chromium, tablet-chromium]
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: bgmatura_test
+          POSTGRES_DB: bgmatura_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 55433:5432
+        options: >-
+          --health-cmd "pg_isready -U bgmatura_test -d bgmatura_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      # Migrates, builds the production app and runs this project's specs against it.
+      - run: npm run test:e2e -- --project ${{ matrix.project }}
+      - name: Keep browser traces of a failed run
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-traces-${{ matrix.project }}
+          path: |
+            test-results/
+            playwright-report/
+          if-no-files-found: ignore
+          retention-days: 7
