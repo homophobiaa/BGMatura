@@ -87,7 +87,7 @@ screen, such as the editors' lesson preview, stays still.
 | `.reveal-rise`, `.reveal-left`, `.reveal-right`, `.reveal-zoom`, `.reveal-focus`, `.reveal-pop`, `.reveal-line` | Utilities: rise by `lg`, slide in from either side by `lg`, zoom from 0.94, come into focus (6px blur), spring in (decoration only), or draw a divider from the left. `--reveal-end` adjusts the range. |
 | `.section-heading` | A short coral rule under a section heading (finished design). With motion the heading slides in and the rule draws. In a reading body only the rule draws, because the heading keeps its line wipe (#186). |
 | `.learning-content` blocks | Paragraphs rise, list items slide in one by one, example boxes zoom, and quotes come into focus while a coral rule grows down their side. `h2` gets the drawn rule. |
-| `.count-up` (`CountUp`) | The real number is the text. With motion the text is painted transparent and a generated `counter()` (alternative text `""`) counts from `--count-from` to `--count-to` over a registered `@property --count`. Tabular digits keep the width. It counts once on load (hero facts) or scrubs with the scroll (`data-trigger="scroll"`, timeline years from the start of their decade). Forced colours and reduced motion show the plain number. |
+| `.count-up` (`CountUp`) | The real number is the text. With motion the text is painted transparent and a generated `counter()` (alternative text `""`) counts from `--count-from` to `--count-to` over a registered `@property --count`. Tabular digits keep the width. It counts once on load (hero facts and result counts) or scrubs with the scroll (`data-trigger="scroll"`). The counter animates a custom property on the main thread, so use it for a handful of numbers, never for every item of a long list. Timeline years stopped counting in #256 for this reason. Forced colours and reduced motion show the plain number. |
 | `PageHero` | Two pale orbs bloom in and drift in opposite directions, the dotted grid and the line drawing drift at their own speeds (root scroll timeline over the first 512px), a sheen sweeps once, the eyebrow slides in, and whole-number facts count up. The heading and lede never move. `/tarsene` now uses `PageHero` with a new `search` drawing. |
 | Literature timeline | Decade labels slide in, and each entry's dot springs onto the spine. The existing spine draw and entry reveal are unchanged. |
 | `/testove` | Subject headings draw their rule, the topic-count pill springs in, and each question meter fills segment by segment. |
@@ -173,6 +173,10 @@ await (async () => {
   return { frames: gaps.length, median: pick(0.5), p95: pick(0.95), max: pick(1), over16_7: gaps.filter((g) => g > 16.7).length };
 })();
 ```
+
+In CI the frame-time check is relative when needed. A page over the 66 ms p95 budget is compared
+with the same scroll with all motion switched off, measured right after on the same runner, and
+fails only above 1.5 times that baseline. See `documentation/FEATURES/motion-quality.md`.
 
 ### Layout shift and Largest Contentful Paint
 

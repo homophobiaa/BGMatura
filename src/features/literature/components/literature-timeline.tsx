@@ -1,15 +1,14 @@
 import Link from "next/link";
 
-import { CountUp } from "@/components/count-up";
 import { countPhrase } from "@/features/learning/catalog-text";
 import { authorLifespanLabel, groupTimelineByDecade, type TimelineWork } from "@/features/literature/timeline";
 
 /**
  * Published works on a vertical timeline, grouped by decade (#185). The markup is an ordered list in
  * time order, so it reads the same without CSS, JavaScript or motion. The spine draws itself as the
- * reader scrolls and each entry rises in (src/app/learning-motion.css); decade labels slide in, each
- * entry's dot springs onto the spine, and its year counts up from the start of the decade
- * (src/app/scroll-motion.css). With reduced motion or without scroll-driven animation support the
+ * reader scrolls and each entry rises in (src/app/learning-motion.css); decade labels slide in and each
+ * entry's dot springs onto the spine (src/app/scroll-motion.css). Years do not count up here: a
+ * counter is a main-thread animation, and dozens of them made long timelines miss the frame budget. With reduced motion or without scroll-driven animation support the
  * spine is simply drawn and everything is in place.
  */
 export function LiteratureTimeline({ works, withoutYear }: { works: TimelineWork[]; withoutYear: number }) {
@@ -26,7 +25,7 @@ export function LiteratureTimeline({ works, withoutYear }: { works: TimelineWork
             {decadeWorks.map((work) => {
               const lifespan = authorLifespanLabel(work.author);
               return <li key={work.slug} className="timeline-entry learning-scroll-reveal relative rounded-lg border border-hairline bg-canvas p-4 before:absolute before:top-6 before:-left-[1.6rem] before:size-3 before:rounded-full before:bg-coral-decorative before:ring-4 before:ring-canvas md:before:-left-[1.15rem]">
-                <p className="text-label tabular-nums text-muted"><time dateTime={String(work.year)}><CountUp value={work.year} from={decade} trigger="scroll" /></time>{work.genre && <> · {work.genre}</>}</p>
+                <p className="text-label tabular-nums text-muted"><time dateTime={String(work.year)}>{work.year}</time>{work.genre && <> · {work.genre}</>}</p>
                 <Link href={`/literatura/${encodeURIComponent(work.slug)}`} className="inline-flex min-h-11 items-center font-serif text-title text-primary underline underline-offset-4 [overflow-wrap:anywhere]">{work.title}</Link>
                 {work.author && <p className="text-caption text-muted">
                   <Link href={`/avtori/${encodeURIComponent(work.author.slug)}`} className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">{work.author.name}</Link>

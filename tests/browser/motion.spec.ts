@@ -12,8 +12,16 @@ const budgets = {
   layoutShift: 0.02,
   /** Main-thread tasks longer than this during the scripted scroll count as jank. */
   longTaskMs: 120,
-  /** 95th percentile frame time during the scripted scroll with the CPU slowed four times. */
+  /**
+   * 95th percentile frame time during the scripted scroll with the CPU slowed four times. Within this
+   * the page always passes. Above it, the page passes only if the same scroll with every animation
+   * and transition switched off, measured right after on the same machine, is nearly as slow
+   * (`frameOverBaseline`): then the machine is slow, not our motion. Shared CI runners vary too much
+   * for an absolute number alone (documentation/FEATURES/motion-quality.md).
+   */
   frameP95Ms: 66,
+  /** How much slower than the motion-free baseline the p95 frame may be when it is over `frameP95Ms`. */
+  frameOverBaseline: 1.5,
   cpuThrottling: 4,
 } as const;
 
@@ -76,6 +84,42 @@ test.describe("performance budgets", () => {
   // Chromium only exposes CPU throttling and long-task timing through the DevTools protocol.
   test.skip(({ browserName }) => browserName !== "chromium");
 
+  /** Scrolls through the page with the CPU slowed and returns the steady-state 95th percentile frame time. */
+  async function scrollFrameP95(page: Page) {
+    const session = await page.context().newCDPSession(page);
+    await session.send("Emulation.setCPUThrottlingRate", { rate: budgets.cpuThrottling });
+    await page.evaluate(() => { (window as unknown as { __motion?: { longTasks: number[] } }).__motion?.longTasks.splice(0); });
+    const frames = await page.evaluate(async () => {
+      const times: number[] = [];
+      let last = performance.now();
+      const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => {
+        const now = performance.now();
+        times.push(now - last);
+        last = now;
+        resolve();
+      }));
+      // Down to the end and back up, again and again, until there are enough frames for a percentile: on a
+      // short page a single pass gives a handful of frames, and its "95th percentile" is just the slowest one.
+      let direction = 1;
+      for (let step = 0; step < 240 && times.length < 62; step++) {
+        const before = scrollY;
+        scrollBy(0, direction * Math.round(innerHeight / 6));
+        await frame();
+        if (scrollY === before) {
+          if (document.documentElement.scrollHeight <= innerHeight + 1) break;
+          direction = -direction;
+        }
+      }
+      return times;
+    });
+    await session.send("Emulation.setCPUThrottlingRate", { rate: 1 });
+    await session.detach();
+    // The first frames absorb the switch to the slowed CPU; a short page gives too few frames for a percentile.
+    const steady = frames.slice(2);
+    const sorted = steady.toSorted((left, right) => left - right);
+    return { p95: sorted[Math.floor(sorted.length * 0.95)] ?? 0, count: steady.length };
+  }
+
   for (const surface of surfaces) {
     test(`${surface.name}: no layout shift, no long tasks and smooth frames while scrolling`, async ({ page }, testInfo) => {
       test.skip(testInfo.project.name !== "desktop-chromium", "Measured once, on the desktop project.");
@@ -99,37 +143,23 @@ test.describe("performance budgets", () => {
       });
       await open(page, surface.path);
 
-      const session = await page.context().newCDPSession(page);
-      await session.send("Emulation.setCPUThrottlingRate", { rate: budgets.cpuThrottling });
-      await page.evaluate(() => { (window as unknown as { __motion: { longTasks: number[] } }).__motion.longTasks = []; });
-      const frames = await page.evaluate(async () => {
-        const times: number[] = [];
-        let last = performance.now();
-        const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => {
-          const now = performance.now();
-          times.push(now - last);
-          last = now;
-          resolve();
-        }));
-        for (let step = 0; step < 80; step++) {
-          const before = scrollY;
-          scrollBy(0, Math.round(innerHeight / 6));
-          await frame();
-          if (scrollY === before) break;
-        }
-        return times;
-      });
-      await session.send("Emulation.setCPUThrottlingRate", { rate: 1 });
+      const motion = await scrollFrameP95(page);
       const record = await page.evaluate(() => (window as unknown as { __motion: { shift: number; longTasks: number[]; shifted: string[] } }).__motion);
-
-      // The first frames absorb the switch to the slowed CPU; a short page gives too few frames for a percentile.
-      const steady = frames.slice(2);
-      const sorted = steady.toSorted((left, right) => left - right);
-      const p95 = sorted[Math.floor(sorted.length * 0.95)] ?? 0;
-      testInfo.annotations.push({ type: "measured", description: `CLS ${record.shift.toFixed(4)}, p95 frame ${p95.toFixed(1)} ms over ${frames.length} frames, long tasks ${JSON.stringify(record.longTasks.map(Math.round))}` });
       expect(record.shift, `cumulative layout shift from ${record.shifted.join(", ")}`).toBeLessThanOrEqual(budgets.layoutShift);
       expect(record.longTasks.filter((duration) => duration > budgets.longTaskMs), "long tasks while scrolling").toEqual([]);
-      if (steady.length >= 10) expect(p95, "95th percentile frame time").toBeLessThanOrEqual(budgets.frameP95Ms);
+
+      let measured = `CLS ${record.shift.toFixed(4)}, p95 frame ${motion.p95.toFixed(1)} ms over ${motion.count} frames, long tasks ${JSON.stringify(record.longTasks.map(Math.round))}`;
+      if (motion.count >= 10 && motion.p95 > budgets.frameP95Ms) {
+        // Over the absolute budget: compare with the same scroll without any motion on this machine, now.
+        await open(page, surface.path);
+        await page.addStyleTag({ content: "*, *::before, *::after { animation: none !important; transition: none !important; }" });
+        const baseline = await scrollFrameP95(page);
+        measured += `; motion-free baseline p95 ${baseline.p95.toFixed(1)} ms`;
+        testInfo.annotations.push({ type: "measured", description: measured });
+        expect(motion.p95, `95th percentile frame time (motion-free baseline ${baseline.p95.toFixed(1)} ms)`).toBeLessThanOrEqual(baseline.p95 * budgets.frameOverBaseline);
+        return;
+      }
+      testInfo.annotations.push({ type: "measured", description: measured });
     });
   }
 });

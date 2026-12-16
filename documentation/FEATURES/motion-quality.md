@@ -27,9 +27,9 @@ They live in `budgets` at the top of `motion.spec.ts`. Change the code and this 
 |---|---|---|
 | Cumulative layout shift, load plus full scroll | ≤ 0.02 | Well inside Google's 0.1 "good"; reveals must animate transform and opacity, never layout |
 | Long tasks during the scripted scroll | none over 120 ms | A scroll handler or layout thrash shows up here first |
-| 95th percentile frame time while scrolling, CPU slowed 4× | ≤ 66 ms | 15 fps on a slowed CPU. Measured pages sit at 35–50 ms while other tests share the machine, so this leaves room for noise; real jank (scroll handlers, layout thrash) goes well past 100 ms |
+| 95th percentile frame time while scrolling, CPU slowed 4× | ≤ 66 ms, or ≤ 1.5 × the motion-free baseline | 15 fps on a slowed CPU. Measured pages sit at 30–50 ms locally. Shared GitHub runners are noisier: `/uchi` measured 94 ms on CI with no change to its motion (#261). When a page is over 66 ms, the test reopens it with every animation and transition switched off and scrolls again on the same machine. The page fails only if the motion run is more than 1.5 times slower than that baseline. Real jank (scroll handlers, layout thrash) is several times slower and still fails. Layout shift and long tasks stay absolute. |
 
-The scripted scroll moves a sixth of the viewport per frame until the page ends. The first two frames are dropped (they absorb the switch to the slowed CPU), and the frame budget is
+The scripted scroll moves a sixth of the viewport per frame, down to the end and back up, until it has at least 60 steady frames. On a short page a single pass gave fewer than ten frames, and its "95th percentile" was just the slowest frame. The first two frames are dropped (they absorb the switch to the slowed CPU), and the frame budget is
 only judged when at least ten frames remain, because a short page gives too few for a percentile.
 Budgets run one test
 at a time, because parallel pages compete for the CPU. A failure names the elements that shifted, and
