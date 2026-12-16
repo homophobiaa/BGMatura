@@ -46,7 +46,7 @@ export async function getLocalDatabaseSettings(mode: DatabaseMode) {
   return { ...paths, password: credentials.data.password, connectionString };
 }
 
-function postgresExecutable(command: string): string {
+export function postgresExecutable(command: string): string {
   const name = process.platform === "win32" ? `${command}.exe` : command;
   const portable = join(repositoryRoot, ".local", "postgresql-runtime", "pgsql", "bin");
   const binaryDirectory = process.env.PG_BIN_DIR ?? (existsSync(join(portable, name)) ? portable : undefined);
