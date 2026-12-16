@@ -11,6 +11,8 @@
 @import "./site-motion.css";
 /* Scroll-driven reveals, count-up numbers, and hero parallax on the public pages (#255). */
 @import "./scroll-motion.css";
+/* Hover, press and focus feedback, reading aids, the result celebration, and admin entrances (#256). */
+@import "./micro-interactions.css";
 
 :root {
   --canvas: #faf9f5;

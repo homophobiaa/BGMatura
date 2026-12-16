@@ -24,6 +24,7 @@ export function EditorialShell({ admin, children }: EditorialShellProps) {
       </div>
       <AdminNavigation />
     </header>
-    {children}
+    {/* Each page fades and rises in once, within `base` (src/app/micro-interactions.css). */}
+    <div className="admin-page-enter">{children}</div>
   </div>;
 }

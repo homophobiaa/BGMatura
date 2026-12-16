@@ -339,3 +339,79 @@ test.describe("scroll reveals and hero motion (#255)", () => {
     });
   });
 });
+
+test.describe("micro-interactions and reading aids (#256)", () => {
+  const lessonPath = () => `/balgarski-ezik/${content.slugs.lesson}`;
+
+  test("the contents marker slides to the chapter being read", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "desktop-chromium", "The marker is drawn beside the text on wide screens.");
+    await open(page, lessonPath());
+    const marker = page.locator(".reading-contents-marker");
+    const offset = () => marker.evaluate((element) => new DOMMatrix(getComputedStyle(element).transform).m42);
+    // Brings a chapter heading just above the line where it counts as the one being read.
+    const readChapter = (name: string) => page.evaluate((text) => {
+      const heading = [...document.querySelectorAll("h2")].find((element) => element.textContent === text);
+      if (heading) scrollTo(0, scrollY + heading.getBoundingClientRect().top - innerHeight * 0.2);
+    }, name);
+    const contents = page.getByRole("navigation", { name: "Съдържание" });
+
+    await readChapter("Втора част");
+    await expect(contents.getByRole("link", { name: "Втора част" })).toHaveAttribute("aria-current", "location");
+    await expect(marker).toHaveAttribute("data-visible", "");
+    await page.waitForTimeout(500);
+    const second = await offset();
+    expect(second).toBeGreaterThan(0);
+
+    await readChapter("Трета част");
+    await expect(contents.getByRole("link", { name: "Трета част" })).toHaveAttribute("aria-current", "location");
+    await expect.poll(offset).toBeGreaterThan(second);
+  });
+
+  test("back to top appears after a screen, is unreachable while hidden, and returns focus to the heading", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name === "tablet-chromium", "Desktop and mobile cover both layouts.");
+    await open(page, lessonPath());
+    const button = page.getByRole("button", { name: "Към началото на страницата" });
+    await expect(button).toBeHidden();
+    await page.evaluate(() => scrollTo(0, innerHeight * 2));
+    await expect(button).toBeVisible();
+    await button.click();
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+    await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+    await expect(button).toBeHidden();
+  });
+
+  test("cards turn towards a mouse pointer", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "desktop-chromium", "Tilt needs a fine pointer that can hover.");
+    await open(page, "/literatura");
+    const card = page.locator(".card-lift").first();
+    await card.scrollIntoViewIfNeeded();
+    const box = await card.boundingBox();
+    if (!box) throw new Error("No catalog card to point at.");
+    await page.mouse.move(box.x + box.width * 0.9, box.y + box.height * 0.1);
+    await page.mouse.move(box.x + box.width * 0.9 + 2, box.y + box.height * 0.1 + 2);
+    await expect.poll(() => card.evaluate((element) => element.style.getPropertyValue("--tilt-y"))).not.toBe("");
+    await page.mouse.move(0, 0);
+    await expect.poll(() => card.evaluate((element) => element.style.getPropertyValue("--tilt-y"))).toBe("");
+  });
+
+  test.describe("with reduced motion", () => {
+    test.use({ reducedMotion: "reduce" });
+
+    test("cards do not tilt and back to top only fades", async ({ page }, testInfo) => {
+      test.skip(testInfo.project.name !== "desktop-chromium", "Tilt needs a fine pointer that can hover.");
+      await open(page, "/literatura");
+      const card = page.locator(".card-lift").first();
+      await card.scrollIntoViewIfNeeded();
+      const box = await card.boundingBox();
+      if (!box) throw new Error("No catalog card to point at.");
+      await page.mouse.move(box.x + box.width * 0.9, box.y + box.height * 0.1);
+      await page.mouse.move(box.x + box.width * 0.9 + 2, box.y + box.height * 0.1 + 2);
+      await page.waitForTimeout(200);
+      expect(await card.evaluate((element) => getComputedStyle(element).transform)).toBe("none");
+
+      await open(page, lessonPath());
+      const transition = await page.locator(".back-to-top").evaluate((element) => getComputedStyle(element).transitionProperty);
+      expect(transition).not.toMatch(/translate|scale/);
+    });
+  });
+});

@@ -3,11 +3,12 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { ArrowLeft } from "lucide-react";
 
+import { BackToTop } from "@/components/back-to-top";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { StudyText } from "@/components/learning-content";
 import { Feedback } from "@/components/ui/feedback";
 import { countPhrase } from "@/features/learning/catalog-text";
-import { DetailHeader } from "@/features/learning/components/detail-header";
+import { DetailHeader, detailHeadingId } from "@/features/learning/components/detail-header";
 import { formatLifespan } from "@/features/literature/years";
 import { LearningCard } from "@/features/learning/components/learning-card";
 import { readPublicAuthor } from "@/features/learning/server/page-reading";
@@ -53,5 +54,6 @@ export default async function AuthorPage({ params }: { params: Promise<{ slug: s
           : <Feedback>Все още няма публикувани произведения от този автор.</Feedback>}
       </section>
     </div>
+    <BackToTop headingId={detailHeadingId} />
   </article>;
 }

@@ -25,8 +25,12 @@ export function createMotionContent() {
       const topic = await database.topic.create({ data: { title: `Тема ${suffix}`, slug: slugs.topic, subject: "BULGARIAN_LANGUAGE", status: "PUBLISHED" } });
       await database.lesson.create({ data: { title: `Урок ${suffix}`, slug: slugs.lesson, topicId: topic.id, status: "PUBLISHED", content: {
         version: 1, blocks: [
+          { type: "heading", level: 2, text: "Първа част" },
           { type: "paragraph", content: [{ type: "text", text: long }] },
+          { type: "heading", level: 2, text: "Втора част" },
           { type: "example", title: "Пример", content: [{ type: "text", text: long }] },
+          { type: "heading", level: 2, text: "Трета част" },
+          { type: "paragraph", content: [{ type: "text", text: long }] },
         ],
       } } });
     },

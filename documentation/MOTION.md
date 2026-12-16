@@ -18,6 +18,9 @@ The rules for motion (tiers, tokens, choreography, reduced motion, budget) are i
 | `src/components/page-transition.tsx` | The keyed `<ViewTransition>` around every page in the root layout. Its `data-motion-tier` (`public` or `focus`) scopes scroll reveals to public pages. |
 | `src/app/scroll-motion.css` | Scroll-driven reveal utilities, drawn heading rules, reading-block reveals, count-up numbers, hero parallax, the timeline's dots and decades, and the practice question meters (#255). |
 | `src/components/count-up.tsx` | `CountUp`: a whole number that counts up; its text is always the real number. |
+| `src/app/micro-interactions.css` | Focus rings, button press/ripple/sheen, arrow and icon nudges, link underlines, card tilt and glow, the contents marker, back to top, the result celebration, and admin page entrances (#256). |
+| `src/components/pointer-effects.tsx` | `PointerEffects`, mounted once in the root layout. It sets the card tilt variables and plays the button ripple (about 1 KB). |
+| `src/components/back-to-top.tsx`, `src/components/celebration-sparks.tsx` | The back-to-top button, and the sparks of a good result. |
 
 Use the tokens in Tailwind classes with arbitrary values, for example
 `transition-opacity duration-(--duration-base) ease-standard motion-reduce:transition-none`,
@@ -89,6 +92,23 @@ screen, such as the editors' lesson preview, stays still.
 | Literature timeline | Decade labels slide in, and each entry's dot springs onto the spine. The existing spine draw and entry reveal are unchanged. |
 | `/testove` | Subject headings draw their rule, the topic-count pill springs in, and each question meter fills segment by segment. |
 | Author index | Letter headings slide in and their divider draws. |
+
+## Micro-interactions and reading aids (#256)
+
+| Where | Interaction | Reduced motion |
+| --- | --- | --- |
+| Every control | The focus ring appears at once and settles from a 6px to a 2px offset (`base`, calm spring). Only `outline-offset` transitions, which repaints the ring alone. | Ring appears in place |
+| `Button` | Settles to 0.97 while pressed. A ripple grows from the pressed point (`PointerEffects` plays the `::after` with the Web Animations API). The primary variant gets a sheen sweep on hover. Ripple and sheen are skipped on focus screens. | Colour only |
+| Links and buttons with arrows on public pages and in the header | A trailing arrow or chevron nudges forward by `xs`, and a leading back arrow nudges back. The search icon turns. | None |
+| Text links on public pages and in the footer | The underline turns coral. Single-line (`inline-flex`) links also draw a coral bar from the left. | Colour only |
+| `.card-lift` on public pages | Turns towards a mouse pointer by at most 3° (`perspective(900px)`, calm spring) and gains a coral glow. The icon badge grows to 1.08. | Existing lift and colours only, no tilt |
+| Reading contents | One marker slides to the current chapter by `translateY` / `scaleY`. | Jumps |
+| `BackToTop` | Fades, rises by `md` and scales in from 0.8 on the expressive spring; leaves the same way. It is `inert` while hidden. | Fade only |
+| Results and the practice summary | Slow ring fill, counted points and outcome counts, tiles rising in, a growing bar, and sparks at 80% or more. | Final state |
+| Admin pages | Each page fades and rises by `sm` once, within `base`. | Fade of `base` |
+
+The exam workspace and the practice question screen get none of the decorative hover motion. The
+tilt, ripple, nudges, and link bars are scoped to `[data-motion-tier="public"]` or the header.
 
 ## Tooling decision (2026-11-03)
 
@@ -245,3 +265,23 @@ amend DESIGN.md, which agents do not edit.
    marks only: timeline dots and count pills.
 8. **§10.3:** add a rule: "Section headings carry a short coral rule that draws itself when the
    heading enters."
+
+### From #256 (micro-interactions, reading aids, results)
+
+9. **§10.3 rule 6:** replace "Hover never moves layout; it may only change colour or a decorative
+   underline" with the following. "Hover never moves layout. It may change colour, draw a
+   decorative underline, nudge an icon by `xs`, and, on fine pointers on public pages, tilt a card
+   towards the pointer by at most 3° with a soft glow."
+10. **§10.3 rule 4:** allow a 3° 3D tilt of a whole card, text included. The text is not rotated
+   on its own.
+11. **§10.1 Focus tier:** move "result review" out of the focus tier into a new **Celebration** row:
+   - the score ring may fill over 1.2s;
+   - scores and counts may count up;
+   - outcome tiles and the result bar may stagger;
+   - a good score (80% or more) may send out a one-off spark burst that ends within 2s.
+
+   The exam and practice answering screens stay in the focus tier.
+12. **§10.8:** add "Focus rings appear immediately and may settle from a looser offset within
+   `base`. The ring itself is never faded in."
+13. **§10.1:** add the back-to-top button and the table-of-contents marker to the Content tier as
+   state transitions.

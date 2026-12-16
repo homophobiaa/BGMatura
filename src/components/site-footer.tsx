@@ -41,7 +41,7 @@ const footerLink =
   "transition-[text-decoration-color,color] duration-(--duration-fast) ease-standard hover:text-primary-active hover:decoration-coral-decorative hover:decoration-2 motion-reduce:transition-none";
 
 export function SiteFooter() {
-  return <footer className="relative mt-16 overflow-clip border-t border-hairline bg-surface-soft">
+  return <footer className="site-footer relative mt-16 overflow-clip border-t border-hairline bg-surface-soft">
     {/* A coral rule fades in along the top edge: decoration only. */}
     <span aria-hidden="true" className="absolute inset-x-0 top-0 h-0.5 bg-linear-to-r from-transparent via-coral-decorative to-transparent" />
     <div className="mx-auto grid max-w-[1200px] grid-cols-2 gap-x-6 gap-y-8 px-4 pb-8 pt-12 md:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))] md:gap-8">

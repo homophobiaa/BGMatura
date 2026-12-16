@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import type { HeroIllustrationKind } from "@/components/hero-illustration";
+import { BackToTop } from "@/components/back-to-top";
 import { PageHero, type HeroFact } from "@/components/page-hero";
 
 import { FocusHeadingOnNavigation } from "./focus-heading-on-navigation";
@@ -26,5 +27,7 @@ export function CatalogIntro({ breadcrumbs, eyebrow, title, lede, illustration, 
     <PageHero breadcrumbs={breadcrumbs} eyebrow={eyebrow} title={title} headingId={catalogHeadingId} headingFocusable
       lede={<p>{lede}</p>} facts={facts} actions={actions} illustration={illustration} />
     <FocusHeadingOnNavigation headingId={catalogHeadingId} />
+    {/* Catalogs run long: a way back to the filters and the top once the reader is a screen down. */}
+    <BackToTop headingId={catalogHeadingId} />
   </>;
 }
