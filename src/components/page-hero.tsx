@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { AmbientMotionToggle } from "./ambient-motion-toggle";
 import { CountUp, isCountableNumber } from "./count-up";
 import { HeroIllustration, type HeroIllustrationKind } from "./hero-illustration";
 
@@ -18,7 +19,8 @@ export const heroLinkClass =
  * a lede, optional facts and actions, and a line drawing. The heading is in its final place at
  * first paint and never animates (DESIGN.md 10.6); the eyebrow, facts, actions, and drawing arrive
  * after it, whole-number facts count up, and the decorative layers (orbs, dotted grid, drawing) drift
- * at their own speeds as the page scrolls away (#255). The lede and heading never move.
+ * at their own speeds as the page scrolls away (#255). The drawing then keeps gently moving, with a pause
+ * control beside it (#268, src/app/hero-ambient.css). The lede and heading never move.
  * Styles: `.hero-panel`, `.enter-stagger`, `.stroke-draw` in src/app/public-surfaces.css;
  * `.hero-orb`, `.hero-sheen`, `.hero-eyebrow`, `.count-up` in src/app/scroll-motion.css.
  */
@@ -59,8 +61,10 @@ export function PageHero({ breadcrumbs, eyebrow, title, headingId, headingFocusa
         </div>}
         {children}
       </div>
-      <HeroIllustration kind={illustration} quick={quickIllustration}
-        className="hidden size-44 shrink-0 md:block lg:size-52" />
+      <div className="hero-art relative hidden shrink-0 md:block">
+        <HeroIllustration kind={illustration} quick={quickIllustration} ambient className="size-44 lg:size-52" />
+        <AmbientMotionToggle />
+      </div>
     </div>
   </header>;
 }

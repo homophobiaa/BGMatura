@@ -446,3 +446,52 @@ test.describe("micro-interactions and reading aids (#256)", () => {
     });
   });
 });
+
+test.describe("hero drawings (#268)", () => {
+  /** Names of the ambient loops running on the hero drawing. */
+  function ambientLoops() {
+    return document.getAnimations()
+      .filter((animation) => animation.playState === "running")
+      .map((animation) => (animation as CSSAnimation).animationName)
+      .filter((name) => /^hero-(ambient|loop)-/.test(name));
+  }
+
+  test("keep moving after they are drawn, and the pause control stops them on every page until resumed", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "desktop-chromium", "The drawing is shown from the md breakpoint.");
+    await open(page, "/balgarski-ezik");
+    const drawing = page.locator(".hero-ambient");
+    // The drawing keeps its one-time draw-in class (tailwind-merge used to drop it beside stroke-draw-quick).
+    await expect(drawing).toHaveClass(/(^|\s)stroke-draw(\s|$)/);
+    await expect.poll(() => page.evaluate(ambientLoops)).toEqual(expect.arrayContaining([
+      "hero-ambient-orbit", "hero-ambient-breathe", "hero-ambient-float", "hero-loop-rewrite", "hero-loop-pencil",
+    ]));
+
+    const pause = page.getByRole("button", { name: "Спри анимацията на рисунката" });
+    await pause.click();
+    await expect(page.getByRole("button", { name: "Пусни анимацията на рисунката" })).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("data-ambient-motion", "paused");
+    expect(await page.evaluate(ambientLoops)).toEqual([]);
+
+    // Remembered on other pages and after reloading.
+    await open(page, "/testove");
+    await expect(page.getByRole("button", { name: "Пусни анимацията на рисунката" })).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("data-ambient-motion", "paused");
+    expect(await page.evaluate(ambientLoops)).toEqual([]);
+
+    await page.getByRole("button", { name: "Пусни анимацията на рисунката" }).click();
+    await expect(page.locator("html")).not.toHaveAttribute("data-ambient-motion", /.*/);
+    await expect.poll(() => page.evaluate(ambientLoops)).toEqual(expect.arrayContaining(["hero-ambient-orbit", "hero-loop-rewrite"]));
+  });
+
+  test.describe("with reduced motion", () => {
+    test.use({ reducedMotion: "reduce" });
+
+    test("nothing loops and the pause control is not shown", async ({ page }, testInfo) => {
+      test.skip(testInfo.project.name !== "desktop-chromium", "The drawing is shown from the md breakpoint.");
+      await open(page, "/balgarski-ezik");
+      await page.waitForTimeout(2500);
+      expect(await page.evaluate(ambientLoops)).toEqual([]);
+      await expect(page.getByRole("button", { name: /анимацията на рисунката/ })).toBeHidden();
+    });
+  });
+});
