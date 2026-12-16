@@ -122,7 +122,12 @@ Lesson and work pages put their body in `ReadingLayout`
   `learningContentChapters`; the fixed sections of a work page), plus the practice section. It
   comes before the text in the DOM, sits in a sticky side column from 1024px, and marks the
   chapter being read with `aria-current="location"` (a passive, frame-throttled scroll listener).
-  Shown for two or more chapters; it works without JavaScript.
+  Shown for two or more chapters; it works without JavaScript. From 1024px it sticks below the site
+  header (`self-start`, so the sticky column has room to move). One coral marker on its left rule
+  slides to the current chapter by transform, on the calm spring (#256).
+- **Back to top** (`BackToTop`, `src/components/back-to-top.tsx`): a round button in the bottom
+  corner on reading pages, author pages, and catalogs. It appears once the reader is more than a
+  screen down, is `inert` while hidden, scrolls to the top, and moves focus to the page heading.
 - **Progress bar**: a 4px bar fixed to the top of the viewport, filled by a CSS scroll-driven
   animation on the article's view timeline (`contain` range), with a tick where each chapter
   begins (measured by the script, re-measured on resize). It is decorative (`aria-hidden`) and
@@ -176,9 +181,11 @@ the work and, when the author is published, a link to the author with their life
 - **Motion.** The spine grows from the top as the timeline scrolls into view (a scale scrub on a named
   view timeline, from `entry 0%` to `exit 0%`, so its tip follows the bottom of the screen and the line
   is complete once the last entry is in view), and entries reuse the card reveal. Decade labels slide
-  in, each entry's dot springs onto the spine, and its year counts up from the start of the decade
-  (#255, `src/app/scroll-motion.css`). CSS only, no JavaScript. With reduced motion or without support
-  the line is simply drawn and every year is plain text.
+  in and each entry's dot springs onto the spine (#255, `src/app/scroll-motion.css`). Years briefly
+  counted up from the start of their decade. That was removed in #256: a counter animates a custom
+  property on the main thread, and dozens of them pushed a long timeline to 75 ms p95 against a
+  31 ms motion-free baseline. CSS only, no JavaScript. With reduced motion or without support the
+  line is simply drawn.
 - **Reading order.** The markup is an ordered list in time order with decade headings, readable
   without CSS or JavaScript.
 

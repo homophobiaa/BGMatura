@@ -16,12 +16,27 @@ const currentChapterLine = 0.3;
  * src/app/learning-motion.css), so it follows native scrolling and costs no script per frame;
  * without support or with reduced motion it is not shown. The table of contents comes first in
  * the reading order and works without JavaScript; the script only adds the current-chapter mark
- * and positions the ticks.
+ * and positions the ticks. On wide screens one coral marker on the contents' rule slides to the
+ * current chapter (`.reading-contents-marker`, src/app/micro-interactions.css).
  */
 export function ReadingProgress({ articleId, chapters }: { articleId: string; chapters: ContentChapter[] }) {
   const [currentId, setCurrentId] = useState<string | null>(null);
   const [tickPositions, setTickPositions] = useState<number[]>([]);
   const frame = useRef(0);
+  const contentsList = useRef<HTMLOListElement>(null);
+  const marker = useRef<HTMLSpanElement>(null);
+
+  // The marker moves by transform only: down to the current link, stretched to its height.
+  useEffect(() => {
+    const list = contentsList.current;
+    const bar = marker.current;
+    if (!list || !bar) return;
+    const current = [...list.querySelectorAll("a")].find((link) => link.getAttribute("href") === `#${currentId ?? ""}`);
+    if (!current) { bar.removeAttribute("data-visible"); return; }
+    bar.style.transform = `translateY(${current.offsetTop}px) scaleY(${current.offsetHeight})`;
+    bar.setAttribute("data-visible", "");
+    // Remeasured when the ticks are, which follows any change of the article's size.
+  }, [currentId, tickPositions]);
 
   useEffect(() => {
     const article = document.getElementById(articleId);
@@ -69,14 +84,15 @@ export function ReadingProgress({ articleId, chapters }: { articleId: string; ch
       <div className="reading-progress-fill" />
       {tickPositions.map((position, index) => <span key={chapters[index]?.id ?? index} className="reading-progress-tick" style={{ left: `${position * 100}%` }} />)}
     </div>
-    {chapters.length > 1 && <nav aria-label="Съдържание" className="rounded-lg bg-surface-soft p-4 lg:sticky lg:top-[calc(var(--site-header-height)+2rem)] lg:bg-transparent lg:p-0">
+    {chapters.length > 1 && <nav aria-label="Съдържание" className="rounded-lg bg-surface-soft p-4 lg:sticky lg:top-[calc(var(--site-header-height)+2rem)] lg:self-start lg:bg-transparent lg:p-0">
       <p className="mb-2 text-label text-muted">Съдържание</p>
-      <ol className="flex flex-wrap gap-x-5 lg:block lg:space-y-1 lg:border-l-2 lg:border-hairline">
+      <ol ref={contentsList} className="flex flex-wrap gap-x-5 lg:relative lg:block lg:space-y-1 lg:border-l-2 lg:border-hairline">
+        <span ref={marker} aria-hidden="true" className="reading-contents-marker" />
         {chapters.map((chapter) => {
           const current = chapter.id === currentId;
           return <li key={chapter.id}>
             <a href={`#${chapter.id}`} aria-current={current ? "location" : undefined}
-              className={`flex min-h-11 items-center py-1 text-label transition-colors duration-(--duration-base) ease-standard motion-reduce:transition-none [overflow-wrap:anywhere] lg:-ml-0.5 lg:border-l-2 lg:pl-4 ${current ? "font-semibold text-ink lg:border-primary" : "text-primary underline underline-offset-4 lg:border-transparent"}`}>
+              className={`flex min-h-11 items-center py-1 text-label transition-colors duration-(--duration-base) ease-standard motion-reduce:transition-none [overflow-wrap:anywhere] lg:-ml-0.5 lg:border-l-2 lg:pl-4 lg:border-transparent ${current ? "font-semibold text-ink" : "text-primary underline underline-offset-4"}`}>
               {chapter.title}
             </a>
           </li>;

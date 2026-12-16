@@ -1,0 +1,421 @@
+/*
+ * Micro-interactions (#256): feedback on hover, press, and focus across the site, the reading-page
+ * aids (table-of-contents marker, back-to-top button), the result celebration, and calm admin
+ * entrances. Rules: .claude/DESIGN.md section 10 and the amendments proposed in
+ * documentation/MOTION.md.
+ *
+ * Only transform, opacity, filter, and clip-path move, plus the focus ring's offset (paint only, see
+ * below). Everything that travels or tilts is inside `prefers-reduced-motion: no-preference`; with
+ * reduced motion hover and press feedback is colour only. Exam and practice answering screens
+ * (`data-motion-tier="focus"`) get none of the decorative hover motion.
+ */
+
+/* ---------- Focus rings animate in ---------- */
+
+/*
+ * The ring is drawn the moment an element receives keyboard focus (the outline itself is never
+ * animated, so it is always visible) and settles from a looser offset to its place. Only the offset
+ * transitions, which repaints the ring alone. `:where()` keeps this below every utility class.
+ */
+@layer base {
+  :where(a, button, input, select, textarea, summary, [tabindex]) {
+    outline-offset: 6px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+      transition: outline-offset var(--duration-base) var(--ease-spring-calm);
+    }
+  }
+}
+
+/* Everything below is in the components layer, so a utility class on the same element still wins. */
+@layer components {
+  /* ---------- Buttons: press, ripple, and a sheen on the primary action ---------- */
+
+  /*
+   * `Button` (src/components/ui/button.tsx) settles to 0.97 while pressed. A ripple grows from the
+   * point that was pressed (PointerEffects sets --ripple-x/--ripple-y and plays the ::after keyframes);
+   * the primary variant also has a light sheen that sweeps across on hover. Both are decoration
+   * inside the button's own box (`overflow: clip`), so the layout never moves; the focus outline is
+   * outside the box and is not clipped.
+   */
+  [data-slot="button"] {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+  }
+
+  [data-slot="button"]::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: var(--ripple-y, 50%);
+    left: var(--ripple-x, 50%);
+    width: 240%;
+    aspect-ratio: 1;
+    border-radius: 9999px;
+    background: radial-gradient(circle, color-mix(in srgb, currentColor 22%, transparent) 0 40%, transparent 70%);
+    opacity: 0;
+    pointer-events: none;
+    translate: -50% -50%;
+    scale: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-slot="button"] {
+      transition-property: color, background-color, border-color, scale;
+      transition-duration: var(--duration-fast);
+      transition-timing-function: var(--ease-standard);
+    }
+
+    [data-slot="button"]:active:not(:disabled, [aria-disabled="true"]) {
+      scale: 0.97;
+    }
+
+    /* An arrow or chevron at the end of a button or call to action nudges forward. */
+    :where(.site-header, [data-motion-tier="public"]) :is(a, button):hover > svg:is(.lucide-arrow-right, .lucide-chevron-right, .lucide-move-right):last-child,
+    :where(.site-header, [data-motion-tier="public"]) :is(a, button):focus-visible > svg:is(.lucide-arrow-right, .lucide-chevron-right, .lucide-move-right):last-child {
+      translate: var(--motion-distance-xs) 0;
+    }
+
+    :where(.site-header, [data-motion-tier="public"]) :is(a, button):hover > svg:is(.lucide-arrow-left, .lucide-chevron-left):first-child,
+    :where(.site-header, [data-motion-tier="public"]) :is(a, button):focus-visible > svg:is(.lucide-arrow-left, .lucide-chevron-left):first-child {
+      translate: calc(-1 * var(--motion-distance-xs)) 0;
+    }
+
+    :where(.site-header, [data-motion-tier="public"]) :is(a, button) > svg:is(.lucide-arrow-right, .lucide-chevron-right, .lucide-move-right, .lucide-arrow-left, .lucide-chevron-left) {
+      transition: translate var(--duration-fast) var(--ease-standard);
+    }
+
+    /* Icons that are the whole control (search, menu) turn a little on hover. */
+    :where(.site-header, [data-motion-tier="public"]) :is(a, button):hover > svg.lucide-search:only-child {
+      rotate: -12deg;
+      scale: 1.1;
+    }
+
+    :where(.site-header, [data-motion-tier="public"]) :is(a, button) > svg.lucide-search:only-child {
+      transition: rotate var(--duration-moderate) var(--ease-spring-expressive), scale var(--duration-moderate) var(--ease-spring-expressive);
+    }
+  }
+
+  @keyframes button-ripple {
+    from {
+      opacity: 1;
+      scale: 0;
+    }
+
+    to {
+      opacity: 0;
+      scale: 1;
+    }
+  }
+
+  /* The primary button's sheen. */
+  @keyframes button-sheen {
+    from { transform: translateX(-160%) skewX(-20deg); }
+    to { transform: translateX(260%) skewX(-20deg); }
+  }
+
+  [data-slot="button"].bg-primary::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset-block: 0;
+    left: 0;
+    width: 40%;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--on-primary) 28%, transparent), transparent);
+    transform: translateX(-160%) skewX(-20deg);
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
+    :where(.site-header, [data-motion-tier="public"]) [data-slot="button"].bg-primary:hover:not(:disabled)::before {
+      animation: button-sheen 700ms var(--ease-standard);
+    }
+  }
+
+  /* ---------- Text links: an underline that answers ---------- */
+
+  /*
+   * Every text link is underlined at rest (DESIGN.md 7). On hover the underline turns coral and a
+   * second, thicker coral bar draws in from the left beneath single-line links (the `inline-flex`
+   * links of calls to action and lists). Links that already use their ::after (card stretch links,
+   * navigation bars) are left alone.
+   */
+  :where([data-motion-tier="public"], .site-footer) a.underline {
+    transition: text-decoration-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
+  }
+
+  :where([data-motion-tier="public"], .site-footer) a.underline:hover {
+    text-decoration-color: var(--coral-decorative);
+  }
+
+  :where([data-motion-tier="public"], .site-footer) a.underline.inline-flex:not([class*="after:"]) {
+    position: relative;
+  }
+
+  :where([data-motion-tier="public"], .site-footer) a.underline.inline-flex:not([class*="after:"])::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: calc(50% - 0.95em);
+    height: 2px;
+    border-radius: 9999px;
+    background: var(--coral-decorative);
+    transform: scaleX(0);
+    transform-origin: left center;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :where([data-motion-tier="public"], .site-footer) a.underline.inline-flex:not([class*="after:"])::after {
+      transition: transform var(--duration-moderate) var(--ease-enter);
+    }
+
+    :where([data-motion-tier="public"], .site-footer) a.underline.inline-flex:not([class*="after:"]):hover::after {
+      transform: scaleX(1);
+    }
+  }
+
+  /* ---------- Cards: tilt towards the pointer and glow ---------- */
+
+  /*
+   * PointerEffects sets --tilt-x/--tilt-y (at most 3 degrees) on the `.card-lift` under a fine pointer.
+   * The card turns in 3D around its centre; its layout box never moves. A pale coral glow fades in
+   * on hover. Phones, keyboards, and reduced motion get the existing lift and colours only.
+   */
+  .card-lift::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(120% 80% at 0% 0%, color-mix(in srgb, var(--coral-decorative) 16%, transparent), transparent 60%);
+    opacity: 0;
+    transition: opacity var(--duration-moderate) var(--ease-standard);
+    pointer-events: none;
+  }
+
+  .card-lift:hover::before,
+  .card-lift:focus-within::before {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+    [data-motion-tier="public"] .card-lift {
+      transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+      transition:
+        transform var(--duration-moderate) var(--ease-spring-calm),
+        translate var(--duration-fast) var(--ease-standard),
+        scale var(--duration-fast) var(--ease-standard),
+        border-color var(--duration-fast) var(--ease-standard),
+        background-color var(--duration-fast) var(--ease-standard);
+    }
+
+    /* While the pointer moves the card follows closely; the slower spring is for settling back. */
+    [data-motion-tier="public"] .card-lift[data-tilting] {
+      transition-duration: 80ms, var(--duration-fast), var(--duration-fast), var(--duration-fast), var(--duration-fast);
+    }
+
+    [data-motion-tier="public"] .icon-badge {
+      transition: rotate var(--duration-moderate) var(--ease-spring-expressive), scale var(--duration-moderate) var(--ease-spring-expressive), background-color var(--duration-fast) var(--ease-standard);
+    }
+
+    [data-motion-tier="public"] .card-lift:hover .icon-badge {
+      scale: 1.08;
+    }
+  }
+
+  /* ---------- Reading pages: the table of contents marker ---------- */
+
+  /*
+   * One coral bar on the contents' left rule marks the chapter being read. ReadingProgress moves it
+   * with a transform (translateY to the item, scaleY to its height), so it slides from chapter to
+   * chapter. Without JavaScript there is no current chapter and no marker.
+   */
+  .reading-contents-marker {
+    display: none;
+  }
+
+  @media (min-width: 64rem) {
+    .reading-contents-marker {
+      position: absolute;
+      top: 0;
+      left: -2px;
+      display: block;
+      width: 2px;
+      height: 1px;
+      background: var(--primary);
+      transform-origin: top center;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .reading-contents-marker[data-visible] {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .reading-contents-marker {
+      transition:
+        transform var(--duration-moderate) var(--ease-spring-calm),
+        opacity var(--duration-base) var(--ease-standard);
+    }
+  }
+
+  /* ---------- Back to top ---------- */
+
+  /*
+   * BackToTop appears once the reader is more than a screen down. Hidden, it is `inert` and invisible,
+   * so it can be neither seen nor focused; it fades, rises, and scales in, and leaves the same way.
+   * With reduced motion it only fades.
+   */
+  .back-to-top {
+    position: fixed;
+    z-index: 25;
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    display: inline-grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border: 1px solid var(--border-control);
+    border-radius: 9999px;
+    background: var(--canvas);
+    color: var(--primary);
+    box-shadow: 0 8px 20px -10px rgba(20, 20, 19, 0.35);
+    opacity: 1;
+    transition:
+      opacity var(--duration-base) var(--ease-standard),
+      visibility var(--duration-base) allow-discrete,
+      translate var(--duration-moderate) var(--ease-spring-expressive),
+      scale var(--duration-moderate) var(--ease-spring-expressive),
+      background-color var(--duration-fast) var(--ease-standard);
+  }
+
+  .back-to-top:hover {
+    background: var(--surface-soft);
+  }
+
+  .back-to-top:not([data-visible]) {
+    visibility: hidden;
+    opacity: 0;
+    translate: 0 var(--motion-distance-md);
+    scale: 0.8;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .back-to-top:hover > svg {
+      translate: 0 calc(-1 * var(--motion-distance-xs));
+    }
+
+    .back-to-top > svg {
+      transition: translate var(--duration-fast) var(--ease-standard);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .back-to-top {
+      transition: opacity var(--duration-base) var(--ease-standard), visibility var(--duration-base) allow-discrete;
+    }
+
+    .back-to-top:not([data-visible]) {
+      scale: 1;
+    }
+  }
+
+  /* ---------- Results and the practice summary: a celebration ---------- */
+
+  /*
+   * A finished result may celebrate (the owner's request; proposed for DESIGN.md): the ring fills
+   * slowly, the score and the outcome counts count up (CountUp), the outcome bar grows segment by
+   * segment, and a good score (`data-celebrate`, 80% or more) sends a small ring of coral sparks out
+   * from the ring once. All of it runs once, ends within about a second and a half, and is absent with
+   * reduced motion.
+   */
+  @keyframes result-arc-fill {
+    from { stroke-dasharray: 0 100; }
+  }
+
+  @keyframes result-bar-grow {
+    from { transform: scaleX(0); }
+  }
+
+  @keyframes result-spark {
+    0% {
+      opacity: 0;
+      transform: rotate(var(--spark-angle)) translateY(0) scale(0.4);
+    }
+
+    20% {
+      opacity: 1;
+    }
+
+    100% {
+      opacity: 0;
+      transform: rotate(var(--spark-angle)) translateY(calc(-1 * var(--spark-distance, 7rem))) scale(1);
+    }
+  }
+
+  .result-sparks {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .result-spark {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin: -0.25rem 0 0 -0.25rem;
+    border-radius: 9999px;
+    background: var(--coral-decorative);
+    opacity: 0;
+  }
+
+  .result-spark:nth-child(even) {
+    width: 0.375rem;
+    height: 0.375rem;
+    background: var(--primary);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .result-ring-arc {
+      animation: result-arc-fill 1200ms var(--ease-enter) 150ms backwards;
+    }
+
+    .result-bar > * {
+      transform-origin: left center;
+      animation: result-bar-grow var(--duration-slow) var(--ease-enter) backwards;
+      animation-delay: calc(300ms + var(--bar-index, 0) * var(--stagger-base));
+    }
+
+    .result-spark {
+      animation: result-spark 900ms var(--ease-enter) 1100ms both;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .result-sparks {
+      display: none;
+    }
+  }
+
+  /* ---------- Admin: a calm entrance, nothing else ---------- */
+
+  /* Each admin page fades and rises by `sm` once within `base` when it opens; editors are never slowed. */
+  @keyframes admin-page-enter {
+    from {
+      opacity: 0;
+      translate: 0 var(--motion-distance-sm);
+    }
+  }
+
+  .admin-page-enter > * {
+    animation: admin-page-enter var(--duration-base) var(--ease-enter) backwards;
+  }
+}

@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { BookOpen, CircleCheck, CircleMinus, CircleX, Clock, PenLine, type LucideIcon } from "lucide-react";
 
+import { CelebrationSparks } from "@/components/celebration-sparks";
+import { CountUp } from "@/components/count-up";
 import { ProgressRing } from "@/components/progress-ring";
 import { formatPoints, questionOutcome, type AttemptResultView, type AttemptView } from "../attempt-view";
 import { AnsweredQuestion, OutcomeLine } from "./question-feedback";
@@ -25,7 +27,8 @@ export function PracticeSummary({ view, topicId, lessons }: { view: AttemptView;
 
     {result && <section aria-labelledby="summary-heading" className="assessment-panel grid gap-8 p-4 md:grid-cols-[auto_minmax(0,1fr)] md:items-center md:p-8">
       {/* Pictures the points written beside it; without automatic points there is nothing to picture. */}
-      <ProgressRing share={hasObjective ? result.earnedPoints / result.objectiveMaximumPoints : 0} className="size-32 md:size-40">
+      <ProgressRing share={hasObjective ? result.earnedPoints / result.objectiveMaximumPoints : 0} className="size-32 md:size-40" arcClassName="result-ring-arc">
+        {hasObjective && <CelebrationSparks share={result.earnedPoints / result.objectiveMaximumPoints} />}
         {hasObjective
           ? <span aria-hidden="true" className="font-serif text-ink"><span className="text-display-lg tabular-nums">{formatPoints(result.earnedPoints)}</span><span className="text-title text-muted"> / {formatPoints(result.objectiveMaximumPoints)}</span></span>
           : <PenLine aria-hidden="true" className="size-8 text-primary" />}
@@ -35,11 +38,11 @@ export function PracticeSummary({ view, topicId, lessons }: { view: AttemptView;
         {hasObjective
           ? <p className="text-body-lg">Точки от автоматично оценените въпроси: <strong>{formatPoints(result.earnedPoints)} от {formatPoints(result.objectiveMaximumPoints)}</strong></p>
           : <p>В това упражнение няма автоматично оценени въпроси.</p>}
-        <dl className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+        <dl className="enter-stagger grid gap-2 sm:grid-cols-2 xl:grid-cols-3 [--enter-start:200ms]">
           {summaryCounts.map(({ key, label, Icon, className }) => <div key={key} className="outcome-tile">
             <span aria-hidden="true" className={`outcome-tile-icon ${className}`}><Icon className="size-5" /></span>
             <dt className="flex-1 text-caption text-muted">{label}</dt>
-            <dd className="font-serif text-display-md tabular-nums text-ink">{result[key]}</dd>
+            <dd className="font-serif text-display-md tabular-nums text-ink"><CountUp value={result[key]} /></dd>
           </div>)}
         </dl>
         {(result.selfReview > 0 || result.ungraded > 0) && <p className="text-caption text-muted">Писмените отговори не получават точки от системата. Сравни ги с насоките по-долу.</p>}

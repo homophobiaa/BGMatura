@@ -28,7 +28,16 @@
   summary used to grow one after another; that stagger was removed to stay inside the focus tier.
 - **Profile and history** are the content tier (not listed in §10.1): `PageHero`, `.enter-stagger` for the history
   cards, `.card-lift` on history entries (whole card is one link), the history ring fills within `moderate`.
-- With reduced motion the rings, meters, and check marks are simply in their final state.
+- **Finished results and the practice summary celebrate** (#256, the owner's request; a proposed DESIGN.md change, see
+  [MOTION.md](../MOTION.md#proposed-designmd-changes)). Taking the exam and answering in practice stay in the focus tier.
+  - The score ring fills over 1.2s (`.result-ring-arc`).
+  - Whole-number points and the outcome counts count up (`CountUp`: the text is always the real number).
+  - The outcome tiles rise in one after another (`.enter-stagger`).
+  - The result bar grows segment by segment again (`.result-bar`).
+  - At 80% or more, twelve coral sparks fly out once from the ring (`CelebrationSparks`, `src/components/celebration-sparks.tsx`).
+
+  Everything runs once and ends within about 2 seconds.
+- With reduced motion the rings, meters, counts, and check marks are simply in their final state, and there are no sparks.
 
 ## Accessibility
 
