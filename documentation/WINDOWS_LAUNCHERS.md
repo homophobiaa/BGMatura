@@ -38,13 +38,21 @@ configuration and seed behaviour stays in those scripts.
 4. **Dependencies**: `npm ci` only when `package-lock.json` changed since the last install, recorded as a hash.
    Its postinstall script generates the Prisma client.
 5. **Database**: starts the project-local cluster (127.0.0.1:55432, created on first run) and applies
-   committed migrations with `prisma migrate deploy`.
+   committed migrations to it with `prisma migrate deploy`.
 6. **Configuration**: `setup:local` adds missing `.env.local` values and the local editor password. Two
    optional extras:
    - your own administrator email, with a password shown once;
    - Google sign-in: the client secret is typed masked and never logged.
-7. **Study content**: offers the starter content only when the database has no authors.
-8. **Verification**: Next.js, Prisma client, a database query, and port 3000.
+
+   It also asks which database the site uses: **local** (default) or the team's **shared development
+   database** (Neon). For shared, the pooled and direct connection strings are typed masked, checked with
+   `db:use -- check`, stored as `SHARED_DATABASE_URL`/`SHARED_DIRECT_URL` and activated with
+   `db:use -- shared`; its merged migrations are then applied (see
+   [DATABASE.md](DATABASE.md#shared-development-database-neon)).
+7. **Study content**: offers the starter content only when the local database has no authors. Seeds never
+   reach the shared database.
+8. **Verification**: Next.js, Prisma client, a local database query, which database the site uses, and
+   port 3000.
 
 **Start** checks the tools and `.env.local`, offering to run Setup if this copy is not set up. It then
 repairs what it can:
@@ -54,7 +62,9 @@ repairs what it can:
 - `.env.local` values that are missing;
 - migrations that are pending.
 
-It starts the database if needed and runs `next dev`. If port 3000 belongs to another program, it uses the
+It starts the local database if needed and runs `next dev`. When the site uses the shared database, Start
+leaves the local one alone, checks the shared migrations, and applies them only through `db:deploy`'s
+merged-into-main rule; if that refuses (a branch with a new migration), it warns and starts anyway. If port 3000 belongs to another program, it uses the
 next free port and passes matching `SITE_URL`/`BETTER_AUTH_URL` to the server only. If it is this copy
 already running, Start offers to open it or restart it. It waits for a real HTTP answer, opens the browser,
 then shows the live log.
@@ -69,7 +79,8 @@ object, so closing the window ends it as well.
 - the demo records, as drafts or published.
 
 It runs the matching seed script, reports created and skipped records, and prints a before/after table.
-Existing records are matched by slug and never changed.
+Existing records are matched by slug and never changed. Seed always writes to the local database, and says
+so when the site is set to the shared one.
 
 ## Guarantees
 
@@ -78,13 +89,14 @@ Existing records are matched by slug and never changed.
   - `.env.local` only gains missing names. Changing an existing value always takes an explicit answer
     (adding your admin email, entering Google credentials).
   - A migration that failed or drifted stops the launcher with an explanation. It never runs `db:reset`.
+  - The shared database only receives migrations merged into `main`, never a reset, seed or test.
 - **No system changes.**
   - The execution policy is bypassed for the launched process only.
   - PATH and `PG_BIN_DIR` are set for child processes only.
   - No administrator rights, services or registry entries.
 - **No hidden waiting.** Spinners and progress bars run only while a real process or download runs. The
   readiness wait polls the site itself.
-- **Secrets stay out of the logs.** Generated passwords and the Google secret are not written to
+- **Secrets stay out of the logs.** Generated passwords, shared database URLs and the Google secret are not written to
   `.local/logs/`. The editor password stays in the gitignored `.local/editor-sign-in.txt`.
 
 ## Paths with Cyrillic or spaces
@@ -119,6 +131,8 @@ file then runs Setup.
 | --- | --- |
 | Port 55432 is used by another PostgreSQL | Another BG Matura copy runs its database. Stop it (its Start window, or `npm run db:stop` there). |
 | The local database has a failed or changed migration | A decision is needed: fix the migration, or reset the **local** database with `npm run db:reset` (deletes local data). |
+| The shared database is missing migrations that this checkout has | Your branch adds a migration not yet merged into `main`. Develop it on the local database (`npm run db:use -- local`); it reaches the shared one after the merge. |
+| The shared database has migrations this checkout does not have | Pull `main` (`git pull`). |
 | A file in node_modules is locked | Close editors, terminals and running copies, then run Setup again. |
 | The PostgreSQL 18 programs do not run | Install the Microsoft Visual C++ Redistributable (x64). |
 | Colours or symbols look wrong | Use Windows Terminal (default on Windows 11). The classic console gets a simpler symbol set automatically. |

@@ -144,7 +144,7 @@ async function resetDevelopment(): Promise<void> {
   execFileSync(process.execPath, [
     join(repositoryRoot, "node_modules/prisma/build/index.js"), "migrate", "reset", "--force",
     "--config", "prisma7.config.ts",
-  ], { cwd: repositoryRoot, stdio: "inherit", env: { ...process.env, DATABASE_URL: settings.connectionString } });
+  ], { cwd: repositoryRoot, stdio: "inherit", env: { ...process.env, DATABASE_URL: settings.connectionString, DIRECT_URL: settings.connectionString } });
 }
 
 async function main(): Promise<void> {

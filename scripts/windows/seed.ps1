@@ -48,7 +48,12 @@ $exitCode = Invoke-BgmLauncher -Name 'seed' -NoPause -Body {
   if (-not (Test-Path -LiteralPath (Join-Path $script:BgmRepoRoot 'node_modules\.package-lock.json'))) { Stop-BgmWith 'Dependencies are not installed.' 'Run Setup.bat first.' }
   $script:StartedDatabase = Start-BgmDatabase
   try {
-  Update-BgmMigrations
+  # Seeds only ever write to the local database, so only its migrations matter here.
+  Update-BgmMigrations -Local
+  if ((Get-BgmDatabaseTarget).Kind -eq 'shared') {
+    Write-BgmWarn 'Your site uses the shared database; this adds content to your local database only'
+    Write-BgmNote 'Seeds never write to the shared database. To see the result, switch with npm run db:use -- local.'
+  }
   $before = Get-BgmContentCounts
   if (-not $before) { Stop-BgmWith 'Could not read the local database.' "See the log: $script:BgmLogPath" }
   $summary = @($before | ForEach-Object { "$($_.total) $($_.table.ToLowerInvariant())s" })

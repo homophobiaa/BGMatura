@@ -14,5 +14,10 @@ export function libpqEnvironment(connectionUrl: string): Record<string, string> 
   };
   const sslMode = url.searchParams.get("sslmode");
   if (sslMode) environment.PGSSLMODE = sslMode;
+  // verify-full checks the server certificate; "system" makes libpq (16+) use the operating system's trusted roots.
+  const sslRootCertificate = url.searchParams.get("sslrootcert") ?? (sslMode === "verify-full" ? "system" : null);
+  if (sslRootCertificate) environment.PGSSLROOTCERT = sslRootCertificate;
+  const channelBinding = url.searchParams.get("channel_binding");
+  if (channelBinding) environment.PGCHANNELBINDING = channelBinding;
   return environment;
 }

@@ -159,7 +159,9 @@ Prisma load the appropriate environment files; they must never be committed.
 
 | Variable | Purpose |
 | --- | --- |
-| `DATABASE_URL` | Server-only PostgreSQL connection URL, with a host and database name. Required when `getServerEnvironment()` is called by a server feature. |
+| `DATABASE_URL` | Server-only PostgreSQL connection URL, with a host and database name. Required when `getServerEnvironment()` is called by a server feature. On a shared or hosted database, the pooled endpoint. |
+| `DIRECT_URL` | Optional direct (unpooled) URL of the same database, for migrations and backups. `npm run db:use` sets it. |
+| `SHARED_DATABASE_URL` / `SHARED_DIRECT_URL` | The shared development database's pooled and direct URLs (from the project owner), read by `npm run db:use -- shared`. Only in `.env.local`. |
 | `NODE_ENV` | Validated as `development`, `test`, or `production`; Next.js sets it for its commands. An omitted value defaults to `development`. |
 | `TEST_DATABASE_URL` | Optional isolated test override. Only the documented local test role/database/port is accepted; ordinary `DATABASE_URL` is never a test fallback. |
 | `PG_BIN_DIR` | Optional absolute directory containing a complete PostgreSQL 18 `bin` toolset. Otherwise use the project-local portable cache or PATH. |
@@ -219,10 +221,11 @@ npm run db:status
 | Command | Behavior |
 | --- | --- |
 | `npm run db:generate` | Generate the ignored Prisma client; also runs on `npm ci` via postinstall. |
-| `npm run db:migrate -- --name change_name` | Create/apply a development migration for an intentional schema change. |
-| `npm run db:deploy` | Apply existing committed migrations to the explicitly configured database. |
+| `npm run db:migrate -- --name change_name` | Create/apply a development migration for an intentional schema change. Local database only. |
+| `npm run db:deploy` | Apply existing committed migrations to the configured database. On the shared database only migrations merged into `main`. |
+| `npm run db:use -- local\|shared\|status` | Switch the site between the local database and the team's shared development database (Neon), or show which is in use. See [shared development database](documentation/DATABASE.md#shared-development-database-neon). |
 | `npm run db:status` | Inspect migration status. |
-| `npm run db:backup` | Write a compressed `pg_dump` of the database at `DATABASE_URL` to `.local/backups/` (or `-- --out <file>`). Contains student data: keep it encrypted. See [backup and recovery](documentation/BACKUP_RECOVERY.md). |
+| `npm run db:backup` | Write a compressed `pg_dump` of the database at `DATABASE_URL` (through `DIRECT_URL`) to `.local/backups/` (or `-- --out <file>`). Contains student data: keep it encrypted. See [backup and recovery](documentation/BACKUP_RECOVERY.md). |
 | `npm run db:restore:drill` | Back up the local development database, restore it into a throwaway database and check every table matches; `-- --dump <file>` checks an existing backup instead. |
 | `npm run db:stop` | Stop only the project-local development cluster; retain its data. |
 | `npm run db:reset` | Destructively reset only the generated project-local development database; never a shell/hosted URL. |
