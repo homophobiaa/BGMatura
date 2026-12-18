@@ -72,6 +72,29 @@ This is the intended organization. Directories and documents should be added whe
 
 ## Development setup
 
+### Windows: the official workflow
+
+On Windows, three double-click launchers in the repository root do the whole setup and daily routine:
+
+1. **Clone** the repository (any folder works, including names with spaces or Cyrillic).
+2. **Double-click `Setup.bat`** once. It checks the computer, installs dependencies, creates the
+   project-local database, writes `.env.local`, applies migrations and offers the starter content. When
+   something is missing it says how to fix it, or offers to fix it itself. Setup can download a project-local
+   Node.js 24 or a portable PostgreSQL 18 into `.local/`; no administrator rights are needed.
+3. **Double-click `Start.bat`** whenever you work. It repairs what it can (dependencies after a pull, the
+   Prisma client after a schema change, pending migrations), starts the database and the dev server, opens
+   the browser when the site really answers, and shows the server log. Press **Q** or **Ctrl+C** to stop;
+   closing the window stops everything too.
+
+**`Seed.bat`** adds study content (the starter set or the demo records) and shows a before/after count per
+table. All three are safe to run again at any time: they never reset the database, delete records or change
+values already in `.env.local`. Logs are in `.local/logs/`. How they work, their switches and
+troubleshooting: [Windows launchers](documentation/WINDOWS_LAUNCHERS.md).
+
+Prerequisites: Windows 10 1809 or newer (Windows 11 recommended, Windows Terminal for the best look), Git,
+and an internet connection for the first setup. Node.js 24 and PostgreSQL 18 are used when installed;
+otherwise Setup offers to fetch them. macOS and Linux use the npm commands below.
+
 ### Runtime and package manager
 
 | Tool | Version | Why |
@@ -91,7 +114,7 @@ Lockfile and version-pinning conventions:
 
 ### Install and run
 
-From the repository root, using Node.js 24 and npm 11:
+On macOS and Linux (or on Windows without the launchers), from the repository root, using Node.js 24 and npm 11:
 
 ```sh
 npm ci
@@ -233,6 +256,7 @@ remain separate work. The only educational seed is the AI-drafted starter conten
 | Content and publishing | [learning content](documentation/FEATURES/learning-content.md), [learning publishing](documentation/FEATURES/learning-publishing.md), [editorial operations](documentation/FEATURES/editorial-operations.md), [starter content](documentation/FEATURES/starter-content.md) |
 | Admin access and student accounts | [admin authentication](documentation/FEATURES/admin-authentication.md), [student privacy](documentation/FEATURES/student-privacy.md) |
 | Security, accessibility, performance | [SECURITY](documentation/SECURITY.md), [ACCESSIBILITY](documentation/ACCESSIBILITY.md), [PERFORMANCE](documentation/PERFORMANCE.md) |
+| Windows launchers (Setup.bat, Start.bat, Seed.bat) | [WINDOWS_LAUNCHERS](documentation/WINDOWS_LAUNCHERS.md) |
 | CI, hosting, backups | [CONTINUOUS_INTEGRATION](documentation/CONTINUOUS_INTEGRATION.md), [HOSTING](documentation/HOSTING.md), [BACKUP_RECOVERY](documentation/BACKUP_RECOVERY.md) |
 | Licences and attribution | [ATTRIBUTION](documentation/ATTRIBUTION.md), [`LICENSE`](LICENSE) |
 

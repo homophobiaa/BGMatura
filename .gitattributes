@@ -1,3 +1,8 @@
 # Preserve migration checksums across Windows and Unix checkouts.
 prisma/migrations/**/migration.sql text eol=lf
 prisma/migrations/migration_lock.toml text eol=lf
+
+# The Windows launchers: cmd.exe needs CRLF in batch files; the PowerShell scripts keep CRLF and their UTF-8 BOM,
+# which Windows PowerShell 5.1 needs to read the Bulgarian text and symbols.
+*.bat text eol=crlf
+scripts/windows/*.ps1 text eol=crlf
