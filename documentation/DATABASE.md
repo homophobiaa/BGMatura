@@ -41,6 +41,70 @@ dedicated clusters and are not suitable production credentials.
 with `db:start`. The helpers use UTC for the server session default; application
 timestamps are `timestamptz`, and presentation time zones belong to the UI.
 
+## Shared development database (Neon)
+
+The team shares one persistent development database on [Neon](https://neon.tech) (free plan, project
+"BGMatura", region eu-central-1, PostgreSQL 18), so content entered in the admin panel is the same for every
+developer. Each copy of the site chooses between it and its own local database; nothing else changes.
+
+| Database | Where | Used by | Destructive commands |
+| --- | --- | --- | --- |
+| Local development | 127.0.0.1:55432, `bgmatura_dev` | your site when chosen; seeds; `db:migrate`; `db:reset` | allowed (`db:reset`) |
+| Local test | 127.0.0.1:55433, `bgmatura_test` | integration and browser tests only | tests truncate it |
+| Shared development | Neon branch `development` | your site when chosen | **never** |
+| Production | a separate Neon project or branch, not created yet | the deployed site | never |
+
+The Neon branch `development` (id `br-long-block-bhz0svl7`) holds the shared data; it was the project's
+default branch, renamed from `production` so the name cannot be mistaken for the real one. Production must be
+another branch or project with its own credentials, never this one.
+
+**Connections.** Neon gives two endpoints for the same database. The **pooled** one (its host contains
+`-pooler`, PgBouncer in transaction mode) is for the application: many short serverless connections. The
+**direct** one is for `prisma migrate` (it holds a session advisory lock that a transaction pooler cannot keep)
+and for `pg_dump`. So `DATABASE_URL` is pooled and `DIRECT_URL` is direct. Both use `sslmode=verify-full`:
+TLS with the server certificate and host name checked (`require` in Neon's strings is upgraded, and the `pg`
+driver treats it the same way anyway). [`prisma7.config.ts`](../prisma7.config.ts),
+`db:deploy` and `db:backup` take `DIRECT_URL` only when it names the same role and database as `DATABASE_URL`
+(`resolveSessionDatabaseUrl` in [`scripts/database-target.ts`](../scripts/database-target.ts)), so a command
+that aims `DATABASE_URL` at a local database (`db:reset`, the test runner) is never redirected to Neon.
+
+**Joining.** Ask the project owner for the two connection strings of the `development` branch (Neon console,
+Connect, with and without connection pooling), then either run `Setup.bat` and choose the shared database, or
+put them in `.env.local` yourself and switch:
+
+```sh
+# .env.local (gitignored; never commit, paste or log these)
+SHARED_DATABASE_URL=postgresql://…@ep-…-pooler.…neon.tech/neondb?sslmode=verify-full
+SHARED_DIRECT_URL=postgresql://…@ep-….…neon.tech/neondb?sslmode=verify-full
+```
+
+```sh
+npm run db:use -- shared   # DATABASE_URL = pooled, DIRECT_URL = direct (checked first)
+npm run db:use -- local    # back to 127.0.0.1:55432
+npm run db:use -- status   # which one is in use (host only, never credentials)
+```
+
+[`scripts/database-use.ts`](../scripts/database-use.ts) only rewrites those two lines; restart a running dev
+server afterwards. `db:use -- shared` refuses URLs that are local, unencrypted, without a password, for
+different databases or roles, or with the pooled and direct endpoints swapped, without printing them.
+
+**What may touch the shared database.**
+
+- `db:deploy` applies migrations, but only ones already merged into `main`: it refuses when `prisma/` has
+  uncommitted changes or `prisma/migrations` differs from `origin/main` (it fetches first). New migrations are
+  made and tested locally with `db:migrate`, reviewed in a pull request, and reach Neon after the merge.
+  Whoever merges a migration, or the next developer whose Start.bat finds it missing, runs the deploy.
+- `db:migrate` (`prisma migrate dev`, which can reset) and `db:reset` refuse anything but a local database.
+- Seeds (`db:seed:starter`, `db:seed:demo`) never read `DATABASE_URL`; they only reach the local database.
+- Tests only accept the local test cluster (`assertTestDatabaseUrl`).
+- `admin:password -- <email>` works against the shared database; administrators there are listed in each
+  developer's `ADMIN_EMAILS`. Use a strong password and keep it out of the repository (`.local/` is ignored).
+- `db:backup` dumps through the direct endpoint (`pg_dump` needs PostgreSQL 18 client tools).
+
+Neon's free plan scales the compute to zero when idle, so the first request after a pause takes about a second
+longer. Its branch history (restore window) is the plan's; take a `db:backup` before anything risky. No paid
+resources are used.
+
 ## Prisma and migrations
 
 - [`prisma7.config.ts`](../prisma7.config.ts) loads Next.js environment files in
@@ -51,10 +115,11 @@ timestamps are `timestamptz`, and presentation time zones belong to the UI.
   `npm run db:generate` writes the ignored `src/generated/prisma/` client. npm's
   postinstall runs this too, so a fresh lockfile install can type-check/build.
 - `npm run db:migrate -- --name descriptive_change` creates/applies a development
-  migration. For custom SQL, use `--create-only`, review/edit the **new unapplied**
+  migration on the **local** database only (it refuses any other host). For custom SQL, use `--create-only`, review/edit the **new unapplied**
   migration, then apply it. Do not rewrite an applied migration.
 - `npm run db:deploy` applies committed migrations to the explicitly configured
-  target. It does not provision accounts or seed educational content.
+  target (through `DIRECT_URL` when set). On a shared database it only applies
+  migrations merged into `main`. It does not provision accounts or seed content.
 - `npm run db:reset` is destructive **only to this project's generated local
   development database**. It gets the target from its private local settings,
   not the shell or `.env.local`, and refuses any test/other mode. It must never

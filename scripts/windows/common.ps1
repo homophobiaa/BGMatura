@@ -717,9 +717,9 @@ function Invoke-BgmNode {
 }
 
 function Invoke-BgmPrisma {
-  param([Parameter(Mandatory)][string]$Label, [Parameter(Mandatory)][string[]]$Arguments, [string]$DoneLabel = '', [switch]$AllowFailure, [switch]$Silent)
+  param([Parameter(Mandatory)][string]$Label, [Parameter(Mandatory)][string[]]$Arguments, [string]$DoneLabel = '', [switch]$AllowFailure, [switch]$Silent, [hashtable]$Environment = @{})
   $cli = Join-Path $script:BgmRepoRoot 'node_modules\prisma\build\index.js'
-  return Invoke-BgmNode -Label $Label -Arguments (@($cli) + $Arguments + @('--config', 'prisma7.config.ts')) -DoneLabel $DoneLabel -AllowFailure:$AllowFailure -Silent:$Silent
+  return Invoke-BgmNode -Label $Label -Arguments (@($cli) + $Arguments + @('--config', 'prisma7.config.ts')) -DoneLabel $DoneLabel -AllowFailure:$AllowFailure -Silent:$Silent -Environment $Environment
 }
 
 # ----------------------------------------------------------------------------------------------------------
@@ -1093,22 +1093,90 @@ function Stop-BgmDatabase {
   [void](Invoke-BgmLocalDatabase -Command 'stop' -Label 'Stopping the local database' -DoneLabel 'Local database stopped (its data is kept)' -AllowFailure)
 }
 
-# Applies committed migrations that are not in the local database yet. Never resets or rewrites data.
+# The database the site uses, from DATABASE_URL in .env.local: 'local' (this computer) or 'shared' (for example the
+# team's Neon development database). Only the host is returned; connection URLs hold passwords.
+function Get-BgmDatabaseTarget {
+  $environment = Read-BgmEnvFile
+  $url = ''
+  if ($environment.Contains('DATABASE_URL')) { $url = [string]$environment['DATABASE_URL'] }
+  $hostName = ''
+  if ($url -match '^postgres(ql)?://[^@/]*@(\[[^\]]+\]|[^:/?]+)') { $hostName = $Matches[2] }
+  $kind = 'shared'
+  if (-not $hostName -or @('127.0.0.1', 'localhost', '[::1]') -contains $hostName) { $kind = 'local' }
+  return [pscustomobject]@{ Kind = $kind; Host = $hostName }
+}
+
+# The project-local development database's URL, from the file db:start writes.
+function Get-BgmLocalDatabaseUrl {
+  $file = Join-Path $script:BgmLocalDir 'postgres\development\connection.env'
+  if (-not (Test-Path -LiteralPath $file)) { return $null }
+  $line = [IO.File]::ReadAllLines($file) | Where-Object { $_ -match '^DATABASE_URL=' } | Select-Object -First 1
+  if (-not $line) { return $null }
+  return $line.Substring('DATABASE_URL='.Length)
+}
+
+# Applies committed migrations that a database does not have yet. Never resets or rewrites data.
+#   -Local   the project-local database, whatever .env.local points the site at (both URLs are overridden, so a
+#            shared DIRECT_URL in .env.local cannot redirect it).
+#   default  the database the site uses. A shared database only receives migrations through npm run db:deploy,
+#            which refuses migrations that are not merged into main; a refusal is shown, not fatal.
 function Update-BgmMigrations {
-  $status = Invoke-BgmPrisma -Label 'Checking database migrations' -Arguments @('migrate', 'status') -AllowFailure -Silent
+  param([switch]$Local)
+  $environment = @{}
+  $name = 'the database'
+  $shared = $false
+  if ($Local) {
+    $url = Get-BgmLocalDatabaseUrl
+    if (-not $url) { Stop-BgmWith 'The local database has not been created yet.' 'Run Setup.bat first.' }
+    $environment = @{ DATABASE_URL = $url; DIRECT_URL = $url }
+    $name = 'the local database'
+  } else {
+    $target = Get-BgmDatabaseTarget
+    $shared = $target.Kind -eq 'shared'
+    if ($shared) { $name = "the shared database ($($target.Host))" } else { $name = 'the local database' }
+  }
+
+  $status = Invoke-BgmPrisma -Label "Checking migrations of $name" -Arguments @('migrate', 'status') -AllowFailure -Silent -Environment $environment
   $text = [string]::Join("`n", $status.Output)
+  $count = @(Get-ChildItem -LiteralPath (Join-Path $script:BgmRepoRoot 'prisma\migrations') -Directory).Count
   if ($status.ExitCode -eq 0 -and $text -match 'up to date') {
-    $count = @(Get-ChildItem -LiteralPath (Join-Path $script:BgmRepoRoot 'prisma\migrations') -Directory).Count
-    Write-BgmOk "Database schema up to date  $(Format-Bgm "$count migrations" 'Faint')" (Format-BgmSeconds $status.Seconds)
+    $label = 'Local database schema up to date'
+    if ($shared) { $label = 'Shared database schema up to date' }
+    Write-BgmOk "$label  $(Format-Bgm "$count migrations" 'Faint')" (Format-BgmSeconds $status.Seconds)
+    return
+  }
+  if ($text -match 'not found locally|have not been found locally') {
+    Write-BgmWarn "$name has migrations this checkout does not have: pull main (git pull) before working on it"
     return
   }
   if ($text -match 'failed|drift|modified after') {
-    Write-BgmFail 'The local database has a failed or changed migration'
+    Write-BgmFail "$name has a failed or changed migration"
     Write-BgmCommandOutput -Lines $status.Output
-    Write-BgmNote 'This needs a decision: fix the migration, or reset the LOCAL database with npm run db:reset (it deletes local data). The launchers never reset data on their own.' 'Text'
+    if ($shared) { Write-BgmNote 'Do not try to repair the shared database from here. Tell the project owner; it is fixed with a new migration, never a reset.' 'Text' }
+    else { Write-BgmNote 'This needs a decision: fix the migration, or reset the LOCAL database with npm run db:reset (it deletes local data). The launchers never reset data on their own.' 'Text' }
     throw $script:BgmStepFailedMessage
   }
-  [void](Invoke-BgmPrisma -Label 'Applying new database migrations' -Arguments @('migrate', 'deploy') -DoneLabel 'New database migrations applied')
+  if ($text -notmatch 'not yet been applied') {
+    Write-BgmFail "Could not read the migration state of $name"
+    Write-BgmCommandOutput -Lines $status.Output
+    throw $script:BgmStepFailedMessage
+  }
+  if ($Local) {
+    [void](Invoke-BgmPrisma -Label 'Applying new migrations to the local database' -Arguments @('migrate', 'deploy') -DoneLabel 'New migrations applied to the local database' -Environment $environment)
+    return
+  }
+  $result = Invoke-BgmNode -Label "Applying new migrations to $name" -Arguments @('scripts/database-migrate.ts', 'deploy') -DoneLabel "New migrations applied to $name" -AllowFailure
+  if ($result.ExitCode -ne 0) {
+    $reason = $result.Output | Where-Object { $_ -match '^Not deploying' } | Select-Object -First 1
+    if ($reason) {
+      Write-BgmWarn 'The shared database is missing migrations that this checkout has'
+      Write-BgmNote "$reason Pages that need them may fail until the migrations are merged and deployed." 'Text'
+      return
+    }
+    Write-BgmFail "Applying migrations to $name failed"
+    Write-BgmCommandOutput -Lines $result.Output
+    throw $script:BgmStepFailedMessage
+  }
 }
 
 function Get-BgmContentCounts {

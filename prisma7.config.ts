@@ -1,9 +1,14 @@
 import { loadEnvConfig } from "@next/env";
 import { defineConfig } from "prisma/config";
 
+import { resolveSessionDatabaseUrl } from "./scripts/database-target.ts";
+
 loadEnvConfig(process.cwd(), process.env.NODE_ENV !== "production");
 
-const databaseUrl = process.env.DATABASE_URL;
+// Migrations use the direct connection (DIRECT_URL) when it belongs to DATABASE_URL's database: a transaction
+// pooler cannot keep the session lock prisma migrate takes. See resolveSessionDatabaseUrl for why the pairing
+// check matters.
+const databaseUrl = resolveSessionDatabaseUrl(process.env);
 
 export default defineConfig({
   schema: "prisma/schema.prisma",

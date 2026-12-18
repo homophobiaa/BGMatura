@@ -248,13 +248,56 @@ function Invoke-DatabaseStage {
       if ($added.Count -gt 0) { Write-BgmOk "Added DATABASE_URL to .env.local" }
     }
   }
-  $environment = Read-BgmEnvFile
-  if ($environment.Contains('DATABASE_URL') -and $environment['DATABASE_URL'] -notmatch '@127\.0\.0\.1:55432/') {
-    Write-BgmWarn '.env.local points DATABASE_URL at another database; the site will use that one'
-    Write-BgmNote 'Migrations below go to that database too. Seed.bat always uses the project-local database.'
-  }
-  Update-BgmMigrations
+  # Always the local database here, whichever one the site uses (that choice comes in the next stage).
+  Update-BgmMigrations -Local
   if ($firstRun) { Set-BgmStageNote 'created on 127.0.0.1:55432' } else { Set-BgmStageNote '127.0.0.1:55432' }
+}
+
+# Local (default) keeps everything on this computer. Shared uses the team's development database (Neon): the
+# pooled URL for the site, the direct URL for migrations. They are typed masked, checked before they are stored in
+# .env.local, and never shown or logged. Seeds, resets and tests always stay local.
+function Select-SiteDatabase {
+  $environment = Read-BgmEnvFile
+  $current = Get-BgmDatabaseTarget
+  $default = 0
+  if ($current.Kind -eq 'shared') { $default = 1 }
+  $choice = Read-BgmChoice -Question 'Which database should the site use?' -Default $default -Options @(
+    [pscustomobject]@{ Label = 'Local (this computer)'; Hint = 'your own data; seeds and tests always use it' },
+    [pscustomobject]@{ Label = 'Shared development database (Neon)'; Hint = 'the team''s data; needs two URLs from the project owner' })
+  if ($choice -eq 0) {
+    if ($current.Kind -eq 'shared') {
+      [void](Invoke-BgmNode -Label 'Switching the site to the local database' -Arguments @('scripts/database-use.ts', 'local') -DoneLabel 'The site uses the local database')
+    } else {
+      Write-BgmOk "The site uses the local database  $(Format-Bgm '127.0.0.1:55432' 'Faint')"
+    }
+    return
+  }
+
+  $stored = $environment.Contains('SHARED_DATABASE_URL') -and $environment['SHARED_DATABASE_URL'] -and $environment.Contains('SHARED_DIRECT_URL') -and $environment['SHARED_DIRECT_URL']
+  if (-not $stored) {
+    Write-BgmNote 'Ask the project owner for the shared development branch''s two connection strings (Neon console, Connect): the pooled one (its host contains -pooler) and the direct one. They are stored only in the gitignored .env.local.' 'Text'
+    $pooled = Read-BgmText -Question 'Pooled connection string:' -Secret -AllowEmpty
+    $direct = ''
+    if ($pooled) { $direct = Read-BgmText -Question 'Direct connection string:' -Secret -AllowEmpty }
+    if (-not $pooled -or -not $direct) {
+      Write-BgmSkip 'Shared database not configured; the site keeps its current database'
+      return
+    }
+    # verify-full also checks the server certificate, which require does not promise in every driver.
+    $pooled = $pooled.Trim().Trim('"', "'") -replace 'sslmode=require', 'sslmode=verify-full'
+    $direct = $direct.Trim().Trim('"', "'") -replace 'sslmode=require', 'sslmode=verify-full'
+    $check = Invoke-BgmNode -Label 'Checking the connection strings' -Arguments @('scripts/database-use.ts', 'check') -Environment @{ SHARED_DATABASE_URL = $pooled; SHARED_DIRECT_URL = $direct } -Sensitive -AllowFailure -DoneLabel 'Connection strings look right'
+    if ($check.ExitCode -ne 0) {
+      Write-BgmFail 'Those connection strings cannot be used'
+      foreach ($line in $check.Output) { if ($line -match '^- ') { Write-BgmNote $line 'Text' } }
+      Write-BgmNote 'Nothing was stored. Run Setup.bat again to retry.' 'Muted'
+      return
+    }
+    [void](Add-BgmEnvValues -Values ([ordered]@{ SHARED_DATABASE_URL = $pooled; SHARED_DIRECT_URL = $direct }) -Comment 'Shared development database (Neon), added by Setup.bat. Never commit or share.')
+    Write-BgmOk 'Shared database connection saved to .env.local  (not shown or logged)'
+  }
+  [void](Invoke-BgmNode -Label 'Switching the site to the shared database' -Arguments @('scripts/database-use.ts', 'shared') -Sensitive -DoneLabel 'The site uses the shared database')
+  Update-BgmMigrations
 }
 
 function Add-PersonalAdministrator {
@@ -331,9 +374,10 @@ function Invoke-ConfigurationStage {
   if (Test-Path -LiteralPath $signIn) { Write-BgmOk "Local editor sign-in  $(Format-Bgm '.local\editor-sign-in.txt' 'Faint')" }
   else { Write-BgmWarn 'No local editor password file; run npm run admin:password -- editor@bgmatura.local for a new one' }
 
+  Select-SiteDatabase
   Add-PersonalAdministrator
   Add-GoogleSignIn
-  Set-BgmStageNote '.env.local complete'
+  Set-BgmStageNote ".env.local complete, $((Get-BgmDatabaseTarget).Kind) database"
 }
 
 function Write-CountTable {
@@ -354,12 +398,15 @@ function Write-CountTable {
 
 function Invoke-ContentStage {
   Start-BgmStage 7 $script:TotalStages 'Study content'
+  if ((Get-BgmDatabaseTarget).Kind -eq 'shared') {
+    Write-BgmInfo 'Seeds fill the local database only; the shared database''s content is managed by its editors'
+  }
   $before = Get-BgmContentCounts
   if (-not $before) { Stop-BgmWith 'Could not read the local database.' "See the log: $script:BgmLogPath" }
   $authors = ($before | Where-Object { $_.table -eq 'Author' }).total
   $questions = ($before | Where-Object { $_.table -eq 'Question' }).total
   if ($authors -gt 0) {
-    Write-BgmSkip "The database already has content  $(Format-Bgm "$authors authors, $questions questions; Seed.bat adds more" 'Faint')"
+    Write-BgmSkip "The local database already has content  $(Format-Bgm "$authors authors, $questions questions; Seed.bat adds more" 'Faint')"
     Set-BgmStageNote "$authors authors, $questions questions"
     Complete-BgmStage -Status 'skip'
     return
@@ -388,7 +435,10 @@ function Invoke-VerificationStage {
   if (Test-Path -LiteralPath (Join-Path $script:BgmRepoRoot 'src\generated\prisma\client.ts')) { Write-BgmOk 'Prisma client present' }
   else { Write-BgmFail 'The Prisma client is missing'; $problems++ }
   $counts = Get-BgmContentCounts
-  if ($counts) { Write-BgmOk 'Database answers queries' } else { Write-BgmFail 'The database does not answer'; $problems++ }
+  if ($counts) { Write-BgmOk 'Local database answers queries' } else { Write-BgmFail 'The local database does not answer'; $problems++ }
+  $target = Get-BgmDatabaseTarget
+  if ($target.Kind -eq 'shared') { Write-BgmOk "The site uses the shared database  $(Format-Bgm $target.Host 'Faint')" }
+  else { Write-BgmOk "The site uses the local database  $(Format-Bgm '127.0.0.1:55432' 'Faint')" }
   $owner = Get-BgmPortOwner -Port 3000
   if (-not $owner) { Write-BgmOk "Port 3000 is free for the site" }
   elseif (Test-BgmPathInText $owner.CommandLine) { Write-BgmOk 'BG Matura is already running on port 3000' }
@@ -411,9 +461,12 @@ $exitCode = Invoke-BgmLauncher -Name 'setup' -AssumeDefaults:$Yes -NoPause -Body
   Write-BgmStageSummary -Title "Setup complete in $(Format-BgmSeconds $script:BgmClock.Elapsed.TotalSeconds)"
 
   Write-BgmRaw ''
+  $adminHelp = '/admin/sign-in with the email and password in .local\editor-sign-in.txt'
+  if ((Get-BgmDatabaseTarget).Kind -eq 'shared') { $adminHelp = '/admin/sign-in with your own administrator password on the shared database' }
   Write-BgmPanel -Title 'Next' -Color 'Clay' -Lines @(
     "$(Format-Bgm 'Run the site   ' 'Muted') double-click $(Format-Bgm 'Start.bat' 'Coral' -Bold)  $(Format-Bgm '(opens http://localhost:3000)' 'Faint')",
-    "$(Format-Bgm 'Admin panel    ' 'Muted') /admin/sign-in with the email and password in .local\editor-sign-in.txt",
+    "$(Format-Bgm 'Admin panel    ' 'Muted') $adminHelp",
+    "$(Format-Bgm 'Switch database' 'Muted') npm run db:use -- local  or  npm run db:use -- shared",
     "$(Format-Bgm 'More content   ' 'Muted') double-click $(Format-Bgm 'Seed.bat' 'Coral' -Bold)",
     "$(Format-Bgm 'Setup log      ' 'Muted') $(Format-Bgm $script:BgmLogPath 'Faint')")
   Write-BgmRaw ''

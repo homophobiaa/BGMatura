@@ -16,7 +16,7 @@ async function run(): Promise<void> {
   const candidate = process.env.TEST_DATABASE_URL ?? (await getLocalDatabaseSettings("test")).connectionString;
   const databaseUrl = assertTestDatabaseUrl(candidate);
   const environment: NodeJS.ProcessEnv = {
-    ...process.env, ...adminTestEnvironment, NODE_ENV: "test", DATABASE_URL: databaseUrl,
+    ...process.env, ...adminTestEnvironment, NODE_ENV: "test", DATABASE_URL: databaseUrl, DIRECT_URL: databaseUrl,
     ...(inBrowser ? { SITE_URL: "http://127.0.0.1:3102" } : {}),
     ...(mode === "visual" ? { VISUAL_REGRESSION: "1" } : {}),
   };

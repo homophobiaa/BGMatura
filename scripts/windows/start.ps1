@@ -42,8 +42,8 @@ function Resolve-RunningInstance {
     [pscustomobject]@{ Label = 'Restart it here'; Hint = 'stop that copy and run it in this window' },
     [pscustomobject]@{ Label = 'Cancel' })
   if ($choice -eq 0) {
-    if (-not $NoBrowser) { Start-Process "http://localhost:$($script:ServerPort)" }
-    Write-BgmOk "Opened http://localhost:$($script:ServerPort)"
+    if ($NoBrowser) { Write-BgmOk "It is at http://localhost:$($script:ServerPort)" }
+    else { Start-Process "http://localhost:$($script:ServerPort)"; Write-BgmOk "Opened http://localhost:$($script:ServerPort)" }
     return $false
   }
   if ($choice -eq 2) { return $false }
@@ -106,8 +106,16 @@ function Invoke-CheckStage {
 
 function Invoke-DatabaseStage {
   Start-BgmStage 2 $script:TotalStages 'Database'
+  $target = Get-BgmDatabaseTarget
+  if ($target.Kind -eq 'shared') {
+    # The shared database runs in the cloud; the local one is left alone (start it for tests with npm run db:test:start).
+    Write-BgmOk "Using the shared development database  $(Format-Bgm $target.Host 'Faint')"
+    Update-BgmMigrations
+    Set-BgmStageNote "shared · $($target.Host)"
+    return
+  }
   $script:StartedDatabase = Start-BgmDatabase
-  Update-BgmMigrations
+  Update-BgmMigrations -Local
   Set-BgmStageNote '127.0.0.1:55432'
 }
 
@@ -240,11 +248,17 @@ function Invoke-LaunchStage {
 function Write-RunningPanel {
   $admin = "$($script:ServerUrl)admin/sign-in"
   $signIn = 'see .local\editor-sign-in.txt'
+  $target = Get-BgmDatabaseTarget
+  $database = "$(Format-Bgm 'Database   ' 'Muted') PostgreSQL $((Get-BgmPostgresVersion $script:BgmPostgresBin).Version) $(Format-Bgm '127.0.0.1:55432 · bgmatura_dev · local' 'Faint')"
+  if ($target.Kind -eq 'shared') {
+    $signIn = 'your administrator password on the shared database'
+    $database = "$(Format-Bgm 'Database   ' 'Muted') shared development database $(Format-Bgm $target.Host 'Faint')"
+  }
   Write-BgmRaw ''
   Write-BgmPanel -Title "$(Get-BgmSymbol Bolt) BG Matura is running" -Color 'Success' -Lines @(
     "$(Format-Bgm 'Site       ' 'Muted') $(Format-Bgm $script:ServerUrl 'Coral' -Bold)",
     "$(Format-Bgm 'Admin      ' 'Muted') $admin  $(Format-Bgm $signIn 'Faint')",
-    "$(Format-Bgm 'Database   ' 'Muted') PostgreSQL $((Get-BgmPostgresVersion $script:BgmPostgresBin).Version) $(Format-Bgm '127.0.0.1:55432 · bgmatura_dev' 'Faint')",
+    $database,
     "$(Format-Bgm 'Server log ' 'Muted') $(Format-Bgm $script:ServerLog 'Faint')",
     '',
     "$(Format-Bgm '[O]' 'Coral' -Bold) open site   $(Format-Bgm '[A]' 'Coral' -Bold) open admin   $(Format-Bgm '[R]' 'Coral' -Bold) restart   $(Format-Bgm '[C]' 'Coral' -Bold) clear   $(Format-Bgm '[Q]' 'Coral' -Bold) or $(Format-Bgm 'Ctrl+C' 'Coral' -Bold) stop")
