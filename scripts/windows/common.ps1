@@ -564,7 +564,8 @@ function Get-BgmChildEnvironment {
     'npm_config_fund' = 'false'; 'npm_config_audit' = 'false'; 'npm_config_update_notifier' = 'false'; 'npm_config_loglevel' = 'warn'
   }
   if ($script:BgmNode) { $environment['PATH'] = $script:BgmNode.Dir + ';' + $env:PATH }
-  if ($script:BgmPostgresBin) { $environment['PG_BIN_DIR'] = $script:BgmPostgresBin }
+  # ASCII form: pg_ctl cannot run from a folder name outside the ANSI code page (see Get-BgmAsciiRoot).
+  if ($script:BgmPostgresBin) { $environment['PG_BIN_DIR'] = ConvertTo-BgmAsciiPath $script:BgmPostgresBin }
   return $environment
 }
 
@@ -1026,11 +1027,12 @@ function Test-BgmDatabaseRunning { return [bool](Get-BgmPortOwner -Port 55432) }
 
 function Test-BgmAscii { param([string]$Text) return ($Text -match '^[\x20-\x7E]*$') }
 
-# The repository root as PostgreSQL may see it. initdb and postgres open files with the ANSI code page, so a
-# folder name in Cyrillic (or other characters outside it) makes them fail. The same folder is then reached
+# The repository root as an ASCII path, for programs that open files with the ANSI code page (PostgreSQL's
+# initdb, pg_ctl and postgres, and tar.exe): a folder name in Cyrillic (or other characters outside it) makes
+# them fail. The same folder is then reached
 # through an ASCII path: its 8.3 short name, or, where short names are turned off, a directory junction under
 # %LOCALAPPDATA%\BGMatura\paths (no administrator rights needed; it only points at this folder).
-function Get-BgmDatabaseRoot {
+function Get-BgmAsciiRoot {
   $root = $script:BgmRepoRoot.TrimEnd('\')
   if (Test-BgmAscii $root) { return [pscustomobject]@{ Path = $root; Kind = 'direct' } }
   $short = [BgmNative]::ShortPath($root)
@@ -1049,10 +1051,18 @@ function Get-BgmDatabaseRoot {
   return [pscustomobject]@{ Path = $link; Kind = 'junction' }
 }
 
-# Runs scripts/local-database.ts through the database root above, so every path it gives PostgreSQL is ASCII.
+# The same file or folder inside the repository, reached through the ASCII root above.
+function ConvertTo-BgmAsciiPath {
+  param([Parameter(Mandatory)][string]$Path)
+  $root = $script:BgmRepoRoot.TrimEnd('\')
+  if (-not $Path.StartsWith($root, [StringComparison]::OrdinalIgnoreCase)) { return $Path }
+  return (Get-BgmAsciiRoot).Path + $Path.Substring($root.Length)
+}
+
+# Runs scripts/local-database.ts through the ASCII root above, so every path it gives PostgreSQL is ASCII.
 function Invoke-BgmLocalDatabase {
   param([Parameter(Mandatory)][string]$Command, [Parameter(Mandatory)][string]$Label, [string]$DoneLabel = '', [switch]$AllowFailure)
-  $root = Get-BgmDatabaseRoot
+  $root = Get-BgmAsciiRoot
   $arguments = @()
   # Node otherwise resolves the junction back to the real (non-ASCII) folder for import.meta.url.
   if ($root.Kind -eq 'junction') { $arguments += @('--preserve-symlinks', '--preserve-symlinks-main') }
@@ -1064,7 +1074,7 @@ function Invoke-BgmLocalDatabase {
 function Start-BgmDatabase {
   if (Test-BgmDatabaseRunning) {
     $owner = Get-BgmPortOwner -Port 55432
-    $databaseRoot = (Get-BgmDatabaseRoot).Path
+    $databaseRoot = (Get-BgmAsciiRoot).Path
     $commandLine = ([string]$owner.CommandLine).Replace('/', '\')
     $ours = (Test-BgmPathInText $commandLine) -or ($commandLine.IndexOf($databaseRoot, [StringComparison]::OrdinalIgnoreCase) -ge 0)
     if ($owner.CommandLine -and -not $ours) {

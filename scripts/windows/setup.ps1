@@ -71,7 +71,7 @@ function Install-BgmNodeRuntime {
   Write-BgmOk "Checksum verified  $(Format-Bgm "SHA-256 from nodejs.org" 'Faint')"
   $runtime = Join-Path $script:BgmLocalDir 'node-runtime'
   New-Item -ItemType Directory -Force -Path $runtime | Out-Null
-  [void](Invoke-BgmProcess -Label 'Unpacking Node.js' -FilePath (Join-Path $env:SystemRoot 'System32\tar.exe') -Arguments @('-xf', $zip, '-C', $runtime) -DoneLabel "Node.js unpacked into $(Format-Bgm '.local\node-runtime' 'Faint')")
+  [void](Invoke-BgmProcess -Label 'Unpacking Node.js' -FilePath (Join-Path $env:SystemRoot 'System32\tar.exe') -Arguments @('-xf', (ConvertTo-BgmAsciiPath $zip), '-C', (ConvertTo-BgmAsciiPath $runtime)) -DoneLabel "Node.js unpacked into $(Format-Bgm '.local\node-runtime' 'Faint')")
   Remove-Item -LiteralPath $zip -Force -ErrorAction SilentlyContinue
 }
 
@@ -84,13 +84,13 @@ function Invoke-NodeStage {
     Write-BgmWarn "Node.js $($node.Version) found; BG Matura is built and tested on Node.js $required (package.json engines)"
     $choice = Read-BgmChoice -Question "Which Node.js should BG Matura use?" -Default 0 -Options @(
       [pscustomobject]@{ Label = "Keep Node.js $($node.Major)"; Hint = 'usually works; npm warns about the engine' },
-      [pscustomobject]@{ Label = "Download Node.js $required for this project"; Hint = '~30 MB, no admin, used only by these launchers' })
+      [pscustomobject]@{ Label = "Download Node.js $required for this project"; Hint = '~36 MB, no admin, used only by these launchers' })
     if ($choice -eq 1) { Install-BgmNodeRuntime; $node = $null }
   } elseif (-not $node -or $node.Major -lt $required) {
     if ($node) { Write-BgmWarn "Node.js $($node.Version) is too old: the project's scripts need Node.js $required" }
     else { Write-BgmWarn "Node.js was not found" }
     $choice = Read-BgmChoice -Question "How do you want to get Node.js $($required)?" -Default 0 -Options @(
-      [pscustomobject]@{ Label = "Download it for this project"; Hint = '~30 MB into .local\, no admin, nothing installed system-wide' },
+      [pscustomobject]@{ Label = "Download it for this project"; Hint = '~36 MB into .local\, no admin, nothing installed system-wide' },
       [pscustomobject]@{ Label = 'I will install it myself'; Hint = 'shows how, then stops' })
     if ($choice -eq 1) {
       Write-BgmNote "Install Node.js $required LTS from https://nodejs.org (or: winget install OpenJS.NodeJS.LTS --version $required.*), then run Setup.bat again." 'Text'
@@ -135,7 +135,7 @@ function Install-BgmPostgresRuntime {
   $runtime = Join-Path $script:BgmLocalDir 'postgresql-runtime'
   New-Item -ItemType Directory -Force -Path $runtime | Out-Null
   # Only the server tools: the archive also carries pgAdmin, documentation and the installer's extras.
-  [void](Invoke-BgmProcess -Label 'Unpacking the PostgreSQL server tools' -FilePath (Join-Path $env:SystemRoot 'System32\tar.exe') -Arguments @('-xf', $zip, '-C', $runtime, 'pgsql/bin', 'pgsql/lib', 'pgsql/share') -DoneLabel "PostgreSQL unpacked into $(Format-Bgm '.local\postgresql-runtime' 'Faint')")
+  [void](Invoke-BgmProcess -Label 'Unpacking the PostgreSQL server tools' -FilePath (Join-Path $env:SystemRoot 'System32\tar.exe') -Arguments @('-xf', (ConvertTo-BgmAsciiPath $zip), '-C', (ConvertTo-BgmAsciiPath $runtime), 'pgsql/bin', 'pgsql/lib', 'pgsql/share') -DoneLabel "PostgreSQL unpacked into $(Format-Bgm '.local\postgresql-runtime' 'Faint')")
   Remove-Item -LiteralPath $zip -Force -ErrorAction SilentlyContinue
 }
 
@@ -146,7 +146,7 @@ function Invoke-PostgresStage {
     Write-BgmWarn 'PostgreSQL 18 server tools (initdb, pg_ctl) were not found'
     Write-BgmNote 'BG Matura runs its own small database inside this folder on port 55432. It needs the PostgreSQL 18 programs, but no Windows service and no installer.'
     $choice = Read-BgmChoice -Question 'How do you want to get PostgreSQL 18?' -Default 0 -Options @(
-      [pscustomobject]@{ Label = 'Download a portable copy for this project'; Hint = '~330 MB download, ~90 MB kept, no admin, no service' },
+      [pscustomobject]@{ Label = 'Download a portable copy for this project'; Hint = '~370 MB download, ~150 MB kept, no admin, no service' },
       [pscustomobject]@{ Label = 'Use PostgreSQL 18 installed in another folder'; Hint = 'you type the bin folder' },
       [pscustomobject]@{ Label = 'I will install it myself'; Hint = 'shows how, then stops' })
     if ($choice -eq 0) { Install-BgmPostgresRuntime }

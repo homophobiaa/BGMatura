@@ -91,9 +91,10 @@ Existing records are matched by slug and never changed.
 
 The scripts never use the current directory; every path comes from the script's own location.
 
-PostgreSQL on Windows opens files through the ANSI code page, so `initdb` and `pg_ctl` fail in a folder
+PostgreSQL on Windows and `tar.exe` open files through the ANSI code page, so `initdb`, `pg_ctl` and
+`tar` fail in a folder
 whose name has characters outside it (for example Cyrillic on an English Windows). The launchers therefore
-give PostgreSQL an ASCII path to the same folder:
+give those programs an ASCII path to the same folder:
 
 - its 8.3 short name;
 - or, where short names are disabled, a directory junction in `%LOCALAPPDATA%\BGMatura\paths\`.
