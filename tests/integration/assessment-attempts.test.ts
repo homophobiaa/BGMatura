@@ -223,6 +223,24 @@ describe("owned practice", () => {
 });
 
 describe("timed exam submission", () => {
+  it("starts an exam for a whole class at the same moment, capturing each question version once", async () => {
+    const exam = await createExam();
+    await setExamPublication({ id: exam.id, publish: true }, adminHeaders(), database);
+    // A version nobody has started yet, so the starts also race to store its snapshot.
+    const explanation = `PRIVATE_FIXTURE_EXPLANATION ${randomUUID()}`;
+    await database.question.update({ where: { id: shortId }, data: { explanation } });
+    const classSize = 30;
+
+    const started = await Promise.all(Array.from({ length: classSize }, () => startExam({ examId: exam.id }, database)));
+
+    expect(new Set(started.map(({ id }) => id)).size).toBe(classSize);
+    const captured = await database.attemptQuestion.findMany({
+      where: { attemptId: { in: started.map(({ id }) => id) } }, select: { questionId: true, snapshotId: true },
+    });
+    expect(captured).toHaveLength(classSize * 2);
+    expect(new Set(captured.map(({ snapshotId }) => snapshotId)).size).toBe(2);
+  }, 30000);
+
   it("uses server deadlines, saves revisions without feedback and survives unpublication", async () => {
     const attempt = await startExam({ examId }, database);
     const again = await startExam({ examId }, database);

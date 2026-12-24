@@ -56,8 +56,8 @@ inserts it:
 - An unchanged question produces identical text and therefore the same hash, so the
   existing snapshot is reused and many attempts share one row. An edited question
   produces a new snapshot; older ones are untouched.
-- The insert ignores duplicates, so two attempts starting at once are safe, even inside
-  a transaction.
+- The insert ignores duplicates, so two attempts starting at once store it once. Inside a
+  repeatable-read transaction the later one can be aborted instead, and `startTransaction` retries it.
 
 Attempt creation (practice sessions, #78/#79, and exam attempts, #110) must call it
 **before any answer is evaluated**, store the snapshot's id with the attempt, and grade
