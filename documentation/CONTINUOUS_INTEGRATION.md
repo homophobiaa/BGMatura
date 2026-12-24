@@ -4,10 +4,28 @@ Two workflows give every pull request automated build and correctness feedback. 
 for each pull request and each push to `main`, and a newer push to the same pull request
 cancels that workflow's run that is still in progress.
 
-- [`.github/workflows/ci.yml`](../.github/workflows/ci.yml): the fast checks, always.
+- [`.github/workflows/ci.yml`](../.github/workflows/ci.yml): the fast checks.
 - [`.github/workflows/database-tests.yml`](../.github/workflows/database-tests.yml): the
   database and browser tests. It is **skipped when a change touches only Markdown,
   `documentation/` or `LICENSE`**, since those cannot affect it. Any other file runs it.
+
+## When checks are skipped
+
+Two kinds of runs could not tell us anything new, so they finish early
+([`.github/actions/needed`](../.github/actions/needed/action.yml) decides):
+
+- **Only documentation changed** (Markdown, `documentation/`, `LICENSE`). `database-tests.yml` does not start, and
+  `Lint, types, unit tests, build` reports success after a few seconds without running its commands.
+- **`main` received files that already passed.** When a pull request passes, a workflow stores a small artifact named
+  after the Git tree it tested (`passed-ci-<tree>`, `passed-database-tests-<tree>`, kept 30 days). The tree identifies
+  the exact contents of every file, and a pull request is tested merged into `main`. So if `main` has not moved, the
+  merge has the same tree and is not tested again. If it has moved, the tree differs and every check runs.
+
+Records from forks are ignored, since a fork could change the workflow that writes them. If anything about the
+decision fails, the checks run. On `main` the packages and Chromium are installed even when the checks are skipped,
+because pull requests can only reuse what a run on `main` has stored.
+
+## Browser test jobs
 
 The browser tests run as three parallel jobs, one per Playwright project (desktop, mobile,
 tablet), each with its own database and production server. The frame-time budgets
@@ -23,8 +41,8 @@ runner minutes are free.
 
 No check is currently required by the repository's rules; merges wait for green CI by
 practice. If checks are made required later, require only `Lint, types, unit tests, build`
-as a status check: a required check from `database-tests.yml` would never report on a
-documentation-only pull request and would block it.
+as a status check. It always reports, also when it skips its commands; a check from `database-tests.yml` would never
+report on a documentation-only pull request and would block it.
 
 | Check name | Workflow | What it runs |
 | --- | --- | --- |

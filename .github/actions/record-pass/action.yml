@@ -1,0 +1,25 @@
+name: Record a pass
+description: >-
+  Remembers that exactly these files passed, as an artifact named after their Git tree, so that main
+  does not test the same files again after the merge. Use it only after every check has passed.
+
+inputs:
+  record:
+    description: Which checks passed.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - id: tree
+      shell: bash
+      run: |
+        tree="$(git rev-parse 'HEAD^{tree}')"
+        echo "tree=$tree" >> "$GITHUB_OUTPUT"
+        echo "$tree" > "$RUNNER_TEMP/tested-tree.txt"
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: passed-${{ inputs.record }}-${{ steps.tree.outputs.tree }}
+        path: ${{ runner.temp }}/tested-tree.txt
+        overwrite: true
+        retention-days: 30

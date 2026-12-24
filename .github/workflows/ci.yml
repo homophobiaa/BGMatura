@@ -1,7 +1,7 @@
 name: CI
 
 # Runs for every pull request and for every push to main. Pull requests from forks get no
-# secrets, and this workflow needs none: the test database below uses no credentials.
+# secrets, and this workflow needs none.
 on:
   pull_request:
   push:
@@ -25,14 +25,39 @@ jobs:
     name: Lint, types, unit tests, build
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The commit before this one too, to see which files changed.
+          fetch-depth: 2
 
+      - uses: ./.github/actions/needed
+        id: needed
+        with:
+          record: ci
+
+      # On main this always runs, because pull requests can only reuse the packages and the
+      # browser that a run on main has stored.
       - uses: ./.github/actions/install
+        if: steps.needed.outputs.checks == 'true' || github.event_name == 'push'
+        with:
+          browser: ${{ github.event_name == 'push' }}
+
       - run: npm run lint
+        if: steps.needed.outputs.checks == 'true'
       - run: npm run typecheck
+        if: steps.needed.outputs.checks == 'true'
       - run: npm test
+        if: steps.needed.outputs.checks == 'true'
       # The build needs no database and no environment variables.
       - run: npm run build
+        if: steps.needed.outputs.checks == 'true'
+
+      - uses: ./.github/actions/record-pass
+        if: github.event_name == 'pull_request' && steps.needed.outputs.checks == 'true'
+        with:
+          record: ci
