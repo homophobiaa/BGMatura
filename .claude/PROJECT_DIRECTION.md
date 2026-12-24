@@ -265,13 +265,13 @@ There is no fixed question quota for launch. Coverage and correctness outrank nu
 
 ## 10. UX direction
 
-- Modern, calm, simple, and student-focused — not a generic school portal.
+- Modern, simple, and student-focused — not a generic school portal. Distinctive and enjoyable enough that students want to come back.
 - Bulgarian navigation, plain language, short paths to useful action.
 - Responsive/mobile-friendly layout, without compromising desktop exam-taking.
 - Visual clarity for answers, corrections, and remaining exam time.
 - Accessible contrast, keyboard support, and readable content formatting.
 - No mandatory sign-up wall for learning or practice.
-- Do not gamify everything or bury learning under dashboards and animations.
+- Expressive visuals and motion are welcome where they help or delight. They never get in the way of reading or answering, and learning is never buried under dashboards or gamification.
 
 The main navigation should make **Учи**, **Тестове**, and **Пробна матура** easy to find, with literature and language content discoverable from learning pages.
 
@@ -310,7 +310,7 @@ Do **not** create GitHub issues for the following unless scope is deliberately r
 M1–M4 are built and work locally. The remaining work, in order:
 
 1. **Teacher's content.** Import, review and publish it, and demote our own drafts (issue #283).
-2. **Better practice.** Several topics or works at once, a chosen number of questions, retrying mistakes (section 4.3).
+2. **Look, feel and better practice.** The site works but is plain; make it distinctive and enjoyable (issue #308). This includes the practice improvements in section 4.3. It runs alongside step 1 and starts with choosing a visual direction (#292), which then updates `DESIGN.md`.
 3. **Site online.** A deployment the teacher and a class can try (#148, #150). It may come first, because it does not depend on steps 1 and 2.
 4. **Teacher tests** (section 4.9), if the teacher confirms the need.
 5. **Suggestions that wait** (section 11), only if they are reconsidered.
