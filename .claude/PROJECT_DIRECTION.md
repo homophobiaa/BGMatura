@@ -254,7 +254,7 @@ The public product is **in Bulgarian**. Route slugs and internal code convention
 
 The teacher-supplied bank (524 active questions, 97 needing review, language rules and notes on works) is the main content source. We no longer write a question bank ourselves.
 
-- Import it as **unpublished drafts** through a repeatable importer. A draft is published only after the teacher or an approved editor confirms it.
+- Import it as **unpublished drafts** through a repeatable importer. The teacher has approved the 524 active questions, so they may be published in bulk once the import checks pass and any passage or image they need is in place. Anything else is published only after the teacher or an approved editor confirms it.
 - The teacher has allowed the package to be published and is credited by name as the author of its original tasks. Official exam questions and other people's texts and images keep their own source and rights.
 - The 97 questions needing review stay unpublished until the site is ready and someone reviews them.
 - Move our earlier AI-drafted content to draft as confirmed content replaces it. Delete nothing, and never leave the public catalog empty.
@@ -381,7 +381,7 @@ Another AI or contributor can translate this direction into GitHub issues using 
 
 These choices should be resolved close to implementation rather than asserted as product facts:
 
-- **For the teacher, before the first publication:** whether the 524 active questions count as approved, or who checks them. Whether the project is graded is not important for now (#272).
+- Whether the project is graded, and on which parts; not important for now (#272).
 - Whether question/exam attempts use database-backed anonymous sessions, signed tokens, or a hybrid; required properties are privacy, persistence, and refresh recovery. Optional accounts (section 4.8) do not change this: anonymous attempts stay the default and are attached to a student's account on sign-in.
 - Final physical database schema and content-editor approach (Markdown/rich text).
 - Details of short-answer normalization and which written items can be graded reliably.
