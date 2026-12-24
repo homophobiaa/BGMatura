@@ -101,7 +101,8 @@ no incoming references in this schema. Future relations must extend these rules.
 require finite nonnegative points (two decimal places, up to 9999.99); written
 items never accept numeric grading fields. Explanations/guidance may be empty in a
 draft. Multiple choice accepts ordered `options: [{ text }]` and nullable
-`correctOptionIndex`; objective short responses accept `acceptedAnswers`. Written
+`correctOptionIndex`; objective short responses accept `acceptedAnswers` and
+`caseSensitive` (default false). Written
 rubric criteria have unique IDs, descriptions and optional indicative points.
 All topic links must exist in the same subject; work links require literature.
 Duplicate links are rejected.

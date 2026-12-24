@@ -19,7 +19,7 @@ const choice: MultipleChoiceDefinition = {
 };
 const short: ShortResponseDefinition = {
   id: shortId, type: "short-response", prompt: "Кой е авторът на „Под игото“?",
-  assessment: { mode: "objective", maximumPoints: 7, explanation: "Иван Вазов.", acceptedAnswers: ["Иван Вазов"] },
+  assessment: { mode: "objective", maximumPoints: 7, explanation: "Иван Вазов.", acceptedAnswers: ["Иван Вазов"], caseSensitive: false },
 };
 const written: ExtendedResponseDefinition = {
   id: writtenId, type: "extended-response", prompt: "Опиши героя.",

@@ -35,7 +35,8 @@ never exceed the maximum.
 `normalizeShortResponse` from `normalize-short-response.ts`. The normalization and
 matching rules, with Bulgarian examples, are decided in
 [short-response-grading.md](short-response-grading.md); this service implements them
-and nothing more.
+and nothing more. A question with `caseSensitive` is compared with
+`normalizeCaseSensitiveShortResponse` instead, which keeps case.
 
 | Question configuration and response | Result |
 | --- | --- |

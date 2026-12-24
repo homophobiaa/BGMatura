@@ -58,10 +58,23 @@ export function MultipleChoiceEditor({ options, correctOptionKey, errors, create
   </fieldset>;
 }
 
-export function AcceptedAnswersEditor({ value, errors, onChange }: { value: string; errors: readonly string[]; onChange: (value: string) => void }) {
-  return <TextAreaField id="question-accepted-answers" label="Приемливи отговори" rows={4} value={value} errors={errors}
-    hint="Всеки ред е един приемлив отговор. Сравнението не отчита главни букви, интервали и кавички."
-    onChange={(event) => onChange(event.target.value)} />;
+export function AcceptedAnswersEditor({ value, caseSensitive, errors, onChange, onCaseSensitiveChange }: {
+  value: string; caseSensitive: boolean; errors: readonly string[];
+  onChange: (value: string) => void; onCaseSensitiveChange: (caseSensitive: boolean) => void;
+}) {
+  return <div className="space-y-3">
+    <TextAreaField id="question-accepted-answers" label="Приемливи отговори" rows={4} value={value} errors={errors}
+      hint={`Всеки ред е един приемлив отговор. Сравнението не отчита ${caseSensitive ? "излишни интервали и кавички" : "главни букви, излишни интервали и кавички"} около отговора.`}
+      onChange={(event) => onChange(event.target.value)} />
+    <div>
+      <label className="flex min-h-11 items-center gap-3 text-label">
+        <input type="checkbox" className="size-5 accent-primary" checked={caseSensitive} aria-describedby="question-case-sensitive-hint"
+          onChange={(event) => onCaseSensitiveChange(event.target.checked)} />
+        Различавай главни и малки букви
+      </label>
+      <p id="question-case-sensitive-hint" className="text-caption text-muted">Включи само когато въпросът проверява правописа на главните букви. Тогава отговор с друга главна или малка буква е грешен, затова напиши всеки приемлив вариант.</p>
+    </div>
+  </div>;
 }
 
 /** Guidance and rubric for written answers. Rubric points are a guide for students, never a score. */

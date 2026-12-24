@@ -69,7 +69,7 @@ describe("capturing a question snapshot", () => {
       const snapshot = await captureQuestionSnapshot(question.id, database);
       const view = readQuestionSnapshot(snapshot);
 
-      expect(snapshot.formatVersion).toBe(1);
+      expect(snapshot.formatVersion).toBe(2);
       expect(snapshot.contentHash).toMatch(/^[0-9a-f]{64}$/);
       expect(view.subject).toBe("LITERATURE");
       expect(view.source).toEqual({ origin: "ADAPTED", attribution: "По изпитен материал на МОН" });
@@ -123,6 +123,30 @@ describe("capturing a question snapshot", () => {
       const storedBefore = await database.questionSnapshot.findUniqueOrThrow({ where: { id: before.id } });
       expect(storedBefore).toEqual(before);
       expect(readQuestionSnapshot(storedBefore).definition.prompt).toBe("Кой е авторът на „Под игото“?");
+    });
+  });
+
+  it("keeps the case setting an attempt began with", async () => {
+    await withDatabaseFixture(async (database) => {
+      const question = await database.question.create({
+        data: {
+          subject: "BULGARIAN_LANGUAGE", type: "SHORT_RESPONSE", prompt: "Препишете името правилно.", assessmentMode: "OBJECTIVE",
+          maximumPoints: 1, explanation: "Тестово обяснение.", acceptedAnswers: ["Стара планина"], caseSensitive: true, status: "PUBLISHED",
+        },
+      });
+      const gradeLowercase = (snapshot: Awaited<ReturnType<typeof captureQuestionSnapshot>>) => {
+        const { definition } = readQuestionSnapshot(snapshot);
+        if (definition.type !== "short-response") throw new Error("Expected a short-response definition");
+        return gradeShortResponse(definition, { questionId: question.id, type: "short-response", text: "стара планина" });
+      };
+
+      const before = await captureQuestionSnapshot(question.id, database);
+      await database.question.update({ where: { id: question.id }, data: { caseSensitive: false } });
+      const after = await captureQuestionSnapshot(question.id, database);
+
+      expect(after.id).not.toBe(before.id);
+      expect(gradeLowercase(before)).toMatchObject({ earnedPoints: 0 });
+      expect(gradeLowercase(after)).toMatchObject({ earnedPoints: 1 });
     });
   });
 
@@ -345,10 +369,10 @@ describe("snapshot database constraints", () => {
     await withDatabaseFixture(async (database) => {
       const questionId = randomUUID();
       const stored = await database.questionSnapshot.create({
-        data: snapshotData(questionId, { formatVersion: 2, content: { formatVersion: 2, definition: { id: questionId } } }),
+        data: snapshotData(questionId, { formatVersion: 3, content: { formatVersion: 3, definition: { id: questionId } } }),
       });
 
-      expect(() => readQuestionSnapshot(stored)).toThrow("format version 2 is not supported");
+      expect(() => readQuestionSnapshot(stored)).toThrow("format version 3 is not supported");
     });
   });
 });

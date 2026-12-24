@@ -18,6 +18,7 @@ export type ExamPreviewItem = {
   sectionLabel: string | null;
   correctOptionText: string | null;
   acceptedAnswers: string[];
+  caseSensitive: boolean;
   explanation: string;
   referenceGuidance: string;
 };
@@ -82,7 +83,7 @@ export function ExamPreview({ items, durationMinutes }: { items: ExamPreviewItem
           <p className="text-label">Ключ (вижда се само в редакторския преглед)</p>
           <p>Точки по разпределение: {formatPoints(item.points)}{objective ? "" : " (не се оценяват автоматично)"}</p>
           {question.type === "multiple-choice" && <p>Верен отговор: {item.correctOptionText ?? "не е отбелязан"}</p>}
-          {question.type === "short-response" && objective && <p>Приемливи отговори: {item.acceptedAnswers.length ? item.acceptedAnswers.join("; ") : "няма"}</p>}
+          {question.type === "short-response" && objective && <p>Приемливи отговори: {item.acceptedAnswers.length ? item.acceptedAnswers.join("; ") : "няма"}{item.caseSensitive ? " (различават се главни и малки букви)" : ""}</p>}
           {objective && <p className="whitespace-pre-wrap">Обяснение: {item.explanation || "не е попълнено"}</p>}
           {!objective && <p className="whitespace-pre-wrap">Насоки: {item.referenceGuidance || "не са попълнени"}</p>}
         </div>}

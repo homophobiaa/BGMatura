@@ -16,8 +16,8 @@ const choiceDefinition = {
   assessment: { mode: "objective", maximumPoints: 2, explanation: "Иван Вазов.", correctOptionId: "a" },
 };
 
-function snapshotWith(content: Record<string, unknown>, formatVersion = 1) {
-  return { formatVersion, content: { formatVersion: 1, subject: "LITERATURE", source: null, ...content } };
+function snapshotWith(content: Record<string, unknown>, formatVersion = 2) {
+  return { formatVersion, content: { formatVersion, subject: "LITERATURE", source: null, ...content } };
 }
 
 describe("readQuestionSnapshot", () => {
@@ -34,7 +34,7 @@ describe("readQuestionSnapshot", () => {
       id: "q",
       type: "short-response",
       prompt: "Автор?",
-      assessment: { mode: "objective", maximumPoints: 1, explanation: "Вазов.", acceptedAnswers: ["Иван Вазов"] },
+      assessment: { mode: "objective", maximumPoints: 1, explanation: "Вазов.", acceptedAnswers: ["Иван Вазов"], caseSensitive: true },
     };
     const written = {
       id: "q",
@@ -45,6 +45,26 @@ describe("readQuestionSnapshot", () => {
 
     expect(readQuestionSnapshot(snapshotWith({ definition: objective })).definition).toEqual(objective);
     expect(readQuestionSnapshot(snapshotWith({ definition: written })).definition).toEqual(written);
+  });
+
+  it("reads version 1 snapshots, whose short responses were graded ignoring case", () => {
+    const assessment = { mode: "objective", maximumPoints: 1, explanation: "Вазов.", acceptedAnswers: ["Иван Вазов"] };
+    const shortResponse = { id: "q", type: "short-response", prompt: "Автор?", assessment };
+
+    expect(readQuestionSnapshot(snapshotWith({ definition: shortResponse }, 1)).definition).toEqual({
+      ...shortResponse,
+      assessment: { ...assessment, caseSensitive: false },
+    });
+    expect(readQuestionSnapshot(snapshotWith({ definition: choiceDefinition }, 1)).definition).toEqual(choiceDefinition);
+  });
+
+  it("refuses a short response whose case setting does not fit its version", () => {
+    const assessment = { mode: "objective", maximumPoints: 1, explanation: "Вазов.", acceptedAnswers: ["Иван Вазов"] };
+    const shortResponse = { id: "q", type: "short-response", prompt: "Автор?", assessment };
+    const withSetting = { ...shortResponse, assessment: { ...assessment, caseSensitive: true } };
+
+    expect(() => readQuestionSnapshot(snapshotWith({ definition: shortResponse }, 2))).toThrow(InvalidQuestionDefinitionError);
+    expect(() => readQuestionSnapshot(snapshotWith({ definition: withSetting }, 1))).toThrow(InvalidQuestionDefinitionError);
   });
 
   it("reads written snapshots with and without a rubric", () => {
@@ -70,8 +90,8 @@ describe("readQuestionSnapshot", () => {
   });
 
   it("refuses a layout version it does not know", () => {
-    expect(() => readQuestionSnapshot(snapshotWith({ definition: choiceDefinition }, 2))).toThrow(
-      "format version 2 is not supported",
+    expect(() => readQuestionSnapshot(snapshotWith({ definition: choiceDefinition }, 3))).toThrow(
+      "format version 3 is not supported",
     );
   });
 

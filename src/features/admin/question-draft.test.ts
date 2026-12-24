@@ -3,7 +3,7 @@ import { buildQuestionDraft, defaultAssessmentMode, parsePoints, type QuestionEd
 
 const base: QuestionEditorState = {
   subject: "BULGARIAN_LANGUAGE", type: "MULTIPLE_CHOICE", assessmentMode: "OBJECTIVE", prompt: "Въпрос?",
-  maximumPoints: "1,5", explanation: "Обяснение", acceptedAnswersText: "", options: [{ key: "a", text: "едно" }, { key: "b", text: "две" }],
+  maximumPoints: "1,5", explanation: "Обяснение", acceptedAnswersText: "", caseSensitive: false, options: [{ key: "a", text: "едно" }, { key: "b", text: "две" }],
   correctOptionKey: "b", referenceGuidance: "", rubric: [], topicIds: ["t"], workIds: ["w"],
   provenance: { origin: "ORIGINAL", editorName: " Редактор ", attribution: "", sourceReference: "", reviewNotes: "", reviewed: false },
 };
@@ -25,8 +25,15 @@ describe("question draft payload", () => {
   it("turns accepted answers into one item per line", () => {
     const short = { ...base, type: "SHORT_RESPONSE" as const, acceptedAnswersText: "Вазов\n\n Иван Вазов " };
     const draft = buildQuestionDraft(short);
-    expect(draft).toMatchObject({ assessmentMode: "OBJECTIVE", acceptedAnswers: ["Вазов", "Иван Вазов"] });
+    expect(draft).toMatchObject({ assessmentMode: "OBJECTIVE", acceptedAnswers: ["Вазов", "Иван Вазов"], caseSensitive: false });
     expect(draft).not.toHaveProperty("options");
+  });
+
+  it("sends the case setting only with accepted answers", () => {
+    const caseSensitive = { ...base, caseSensitive: true };
+    expect(buildQuestionDraft({ ...caseSensitive, type: "SHORT_RESPONSE" })).toMatchObject({ caseSensitive: true });
+    expect(buildQuestionDraft({ ...caseSensitive, type: "SHORT_RESPONSE", assessmentMode: "SELF_REVIEW" })).not.toHaveProperty("caseSensitive");
+    expect(buildQuestionDraft(caseSensitive)).not.toHaveProperty("caseSensitive");
   });
 
   it("never sends points for written questions", () => {

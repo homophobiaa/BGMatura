@@ -68,7 +68,7 @@ function toShortResponseDefinition(record: QuestionRecord): QuestionDefinition {
     id: record.id,
     type: "short-response",
     prompt: record.prompt,
-    assessment: { ...readObjectiveAssessment(record), acceptedAnswers: record.acceptedAnswers },
+    assessment: { ...readObjectiveAssessment(record), acceptedAnswers: record.acceptedAnswers, caseSensitive: record.caseSensitive },
   };
 }
 

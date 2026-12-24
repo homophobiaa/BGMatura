@@ -20,6 +20,7 @@ export type QuestionEditorState = {
   maximumPoints: string;
   explanation: string;
   acceptedAnswersText: string;
+  caseSensitive: boolean;
   options: EditableOption[];
   correctOptionKey: string | null;
   referenceGuidance: string;
@@ -74,7 +75,7 @@ export function buildQuestionDraft(state: QuestionEditorState): Record<string, u
       const correctIndex = state.options.findIndex((option) => option.key === state.correctOptionKey);
       return { ...objective, options: state.options.map((option) => ({ text: option.text })), correctOptionIndex: correctIndex === -1 ? null : correctIndex };
     }
-    return { ...objective, acceptedAnswers: lines(state.acceptedAnswersText) };
+    return { ...objective, acceptedAnswers: lines(state.acceptedAnswersText), caseSensitive: state.caseSensitive };
   }
   const rubric = state.rubric.map((criterion) => {
     const points = parsePoints(criterion.indicativePoints);

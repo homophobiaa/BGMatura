@@ -8,12 +8,12 @@ import { InvalidQuestionDefinitionError, InvalidSubmittedAnswerError } from "./g
 
 vi.mock("server-only", () => ({}));
 
-function createObjectiveDefinition(acceptedAnswers: string[], maximumPoints = 1): ShortResponseDefinition {
+function createObjectiveDefinition(acceptedAnswers: string[], maximumPoints = 1, caseSensitive = false): ShortResponseDefinition {
   return {
     id: "question-1",
     type: "short-response",
     prompt: "Кой е авторът на „Под игото“?",
-    assessment: { mode: "objective", maximumPoints, explanation: "Авторът е Иван Вазов.", acceptedAnswers },
+    assessment: { mode: "objective", maximumPoints, explanation: "Авторът е Иван Вазов.", acceptedAnswers, caseSensitive },
   };
 }
 
@@ -86,6 +86,32 @@ describe("gradeShortResponse with accepted answers", () => {
     for (const text of ["Иван Вазов", "Иван Вазоф", "", "Ivan Vazov"]) {
       expect(evaluationSchema.safeParse(gradeShortResponse(definition, answerWith(text))).success).toBe(true);
     }
+  });
+});
+
+describe("gradeShortResponse when capitalization is tested", () => {
+  const definition = createObjectiveDefinition(["Стара планина"], 1, true);
+
+  it.each(["Стара планина", "  Стара   планина. ", "„Стара планина“", "Ста\u0301ра планина"])("accepts %j", (text) => {
+    expect(gradeShortResponse(definition, answerWith(text))).toEqual(scoredFull);
+  });
+
+  it.each(["стара планина", "Стара Планина", "СТАРА ПЛАНИНА", ""])("scores %j as zero", (text) => {
+    expect(gradeShortResponse(definition, answerWith(text))).toEqual(scoredZero);
+  });
+
+  it("accepts each listed capitalization and no other", () => {
+    const withAlternatives = createObjectiveDefinition(["Министерски съвет", "министерски съвет"], 1, true);
+
+    expect(gradeShortResponse(withAlternatives, answerWith("министерски съвет"))).toEqual(scoredFull);
+    expect(gradeShortResponse(withAlternatives, answerWith("Министерски Съвет"))).toEqual(scoredZero);
+  });
+
+  it("still leaves a wrong keyboard layout ungraded", () => {
+    expect(gradeShortResponse(definition, answerWith("Stara planina"))).toEqual({
+      status: "ungraded",
+      reason: "not-auto-gradable",
+    });
   });
 });
 

@@ -4,7 +4,7 @@ import type { Evaluation } from "../evaluation";
 import type { SubmittedAnswer } from "../types";
 import type { ShortResponseDefinition } from "./contracts";
 import { InvalidQuestionDefinitionError, InvalidSubmittedAnswerError } from "./grading-errors";
-import { normalizeShortResponse } from "./normalize-short-response";
+import { normalizeCaseSensitiveShortResponse, normalizeShortResponse } from "./normalize-short-response";
 
 type ObjectiveShortResponseAssessment = Extract<
   ShortResponseDefinition["assessment"],
@@ -57,7 +57,7 @@ function gradeAgainstAcceptedAnswers(
   assessment: ObjectiveShortResponseAssessment,
   responseText: string,
 ): Evaluation {
-  const { maximumPoints, acceptedAnswers } = assessment;
+  const { maximumPoints, acceptedAnswers, caseSensitive } = assessment;
 
   if (!Number.isFinite(maximumPoints) || maximumPoints < 0) {
     throw new InvalidQuestionDefinitionError(
@@ -65,10 +65,11 @@ function gradeAgainstAcceptedAnswers(
     );
   }
 
+  const normalize = caseSensitive ? normalizeCaseSensitiveShortResponse : normalizeShortResponse;
   const usableAcceptedAnswers = acceptedAnswers
     .map((acceptedAnswer) => ({
       original: acceptedAnswer,
-      normalized: normalizeShortResponse(acceptedAnswer),
+      normalized: normalize(acceptedAnswer),
     }))
     .filter((acceptedAnswer) => acceptedAnswer.normalized !== "");
 
@@ -76,7 +77,7 @@ function gradeAgainstAcceptedAnswers(
     return { status: "ungraded", reason: "answer-rules-unavailable" };
   }
 
-  const normalizedResponse = normalizeShortResponse(responseText);
+  const normalizedResponse = normalize(responseText);
 
   if (normalizedResponse === "") {
     return { status: "scored", earnedPoints: 0, maximumPoints };

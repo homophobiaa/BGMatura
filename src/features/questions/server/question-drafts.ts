@@ -25,7 +25,7 @@ const objective = {
 };
 const written = { assessmentMode: z.enum(["SELF_REVIEW", "UNGRADED"]), referenceGuidance: z.string().max(20000).default(""), rubric: rubric.nullable().default(null) };
 const shortResponseSchema = z.discriminatedUnion("assessmentMode", [
-  z.strictObject({ ...common, type: z.literal("SHORT_RESPONSE"), ...objective, acceptedAnswers: z.array(text).max(100).default([]) }),
+  z.strictObject({ ...common, type: z.literal("SHORT_RESPONSE"), ...objective, acceptedAnswers: z.array(text).max(100).default([]), caseSensitive: z.boolean().default(false) }),
   z.strictObject({ ...common, type: z.literal("SHORT_RESPONSE"), ...written }),
 ]);
 export const questionDraftSchema = z.discriminatedUnion("type", [
@@ -63,6 +63,7 @@ export function saveQuestionDraft(input: unknown, requestHeaders: Headers, datab
       referenceGuidance: draft.assessmentMode === "OBJECTIVE" ? null : draft.referenceGuidance,
       rubric: draft.assessmentMode === "OBJECTIVE" || draft.rubric === null ? Prisma.DbNull : draft.rubric,
       acceptedAnswers: "acceptedAnswers" in draft ? draft.acceptedAnswers : [],
+      caseSensitive: "caseSensitive" in draft ? draft.caseSensitive : false,
     };
     if (draft.id) await transaction.question.update({ where: { id }, data });
     else await transaction.question.create({ data: { id, ...data } });

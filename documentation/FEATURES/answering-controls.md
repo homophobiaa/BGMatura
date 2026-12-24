@@ -56,6 +56,7 @@ width on a phone. Wording follows the fixed result labels in
 | Behaviour | How |
 | --- | --- |
 | Labelled | The prompt is the field's `label`. The field declares `lang="bg"` so spellchecking uses Bulgarian. |
+| No automatic capitals | A short response sets `autocapitalize="none"`, because some questions test capitalization. It applies to every short response, so it does not reveal which ones. |
 | Self-review explained | Extended and argumentative answers show, before writing, that the answer gets no automatic score and that guidance will follow. The public question does not say whether a question is self-review or ungraded, so the wording is true of both. A short response shows no such note. |
 | Text is never changed | No trimming or reformatting: line breaks, spacing, quotation marks, and Bulgarian letters are kept exactly as typed. The parent owns the text, so it survives moving between questions. |
 | Limits | `maxLength` comes from `WRITTEN_ANSWER_MAX_LENGTH`. A textarea shows `n от max знака`. Assistive technology hears about the limit only near it (the last 10%): "Остават N знака." and "Достигнат е лимитът от N знака." |

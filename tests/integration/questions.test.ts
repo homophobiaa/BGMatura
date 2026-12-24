@@ -103,6 +103,25 @@ describe("question bank persistence", () => {
     });
   });
 
+  it("stores the case setting, off by default, and grades capitalization with it", async () => {
+    await withDatabaseFixture(async (database) => {
+      const ignoringCase = await database.question.create({ data: questionData(), include: { options: true } });
+      const caseSensitive = await database.question.create({
+        data: questionData({ caseSensitive: true, status: "PUBLISHED" }),
+        include: { options: true },
+      });
+      const gradeLowercase = (stored: typeof caseSensitive) => {
+        const definition = toQuestionDefinition(stored);
+        if (definition.type !== "short-response") throw new Error("Expected a short-response definition");
+        return gradeShortResponse(definition, { questionId: stored.id, type: "short-response", text: "иван вазов" });
+      };
+
+      expect(ignoringCase.caseSensitive).toBe(false);
+      expect(gradeLowercase(ignoringCase)).toMatchObject({ status: "scored", earnedPoints: 1 });
+      expect(gradeLowercase(caseSensitive)).toMatchObject({ status: "scored", earnedPoints: 0 });
+    });
+  });
+
   it("stores ungraded written records with guidance and a rubric", async () => {
     await withDatabaseFixture(async (database) => {
       const rubric = [
@@ -213,6 +232,16 @@ describe("question structure constraints", () => {
       "accepted answers on multiple choice",
       multipleChoiceData({ acceptedAnswers: ["Отговор"] }),
       "Question_accepted_answers_short_response_only",
+    ],
+    [
+      "a case setting on multiple choice",
+      multipleChoiceData({ caseSensitive: true }),
+      "Question_case_sensitive_short_response_only",
+    ],
+    [
+      "a case setting on a written short response",
+      writtenData({ type: "SHORT_RESPONSE", caseSensitive: true }),
+      "Question_case_sensitive_short_response_only",
     ],
     ["a rubric that is not a list", writtenData({ rubric: { id: "a" } }), "Question_rubric_is_array"],
     ["a blank prompt", questionData({ prompt: "   " }), "Question_prompt_nonblank"],
