@@ -319,9 +319,11 @@ without one is simply unclassified.
 | `reviewStatus`, `reviewedBy`, `reviewedAt`, `reviewNotes` | private | review metadata |
 
 Constraints: optional text is absent or contains a visible character (tabs and line
-breaks do not count as content); a review is either complete (`REVIEWED` with
-reviewer and date) or absent (`UNREVIEWED` with neither); and adapted or official
-material must have an attribution before it can be marked reviewed.
+breaks do not count as content); a review is complete (`REVIEWED` with reviewer and
+date), absent (`UNREVIEWED` with neither), or asks for changes (`NEEDS_REVISION` with
+neither, and `reviewNotes` that say what to change); and adapted or official material
+must have an attribution before it can be marked reviewed. Only `REVIEWED` questions
+can be published.
 
 [`findPublishedQuestionAssociations`](../src/features/questions/server/question-associations.ts)
 is the public projection. A draft question never resolves; only **published** topics
@@ -330,6 +332,34 @@ question; and provenance is reduced to `origin` and `attribution`. Private edito
 fields are never selected, and an integration test checks that none of them can
 appear in the output. Admin editing of links and provenance, and requiring review
 before publication (#73), are separate issues.
+
+## Content sources and import identity
+
+`ContentSource` describes a package of supplied material, such as a teacher's question bank (#276): a `key`
+(lowercase words joined by hyphens), a title, the date received, what we may publish from it (`rightsNote`) and where
+the original is kept (`locationNote`). It is private to editors. The repository is public, so the package itself, its
+location and its content never go into a commit.
+
+An imported `Question` or `Work` carries three fields, and a CHECK requires all of them or none:
+
+| Field | Meaning |
+| --- | --- |
+| `sourceKey` | The package it came from |
+| `externalId` | Its ID inside that package, unique per source |
+| `sourceVersion` | The package version it was last taken from |
+
+They identify the record when the package is imported again, so a second import finds it instead of creating a copy.
+Editors cannot change them, and saving a draft leaves them as they are. A source that records refer to cannot be
+deleted.
+
+How the origin of imported questions is recorded in `QuestionProvenance`:
+
+| Material | `origin` | `attribution` |
+| --- | --- | --- |
+| A task from a real exam | `OFFICIAL` | Exam date and task number |
+| A task changed from another source | `ADAPTED` | The source |
+| The teacher's own task | `ORIGINAL` | The teacher's name, which the import reads from its local settings and never from this repository. Never present such a task as an official exam question. |
+| A task the package marks for rewriting | as above | as above, with `NEEDS_REVISION` and the package's reason in `reviewNotes` |
 
 ## Question snapshots
 

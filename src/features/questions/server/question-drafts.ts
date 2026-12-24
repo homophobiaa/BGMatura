@@ -15,7 +15,7 @@ const common = {
   provenance: z.strictObject({
     origin: z.enum(["ORIGINAL", "ADAPTED", "OFFICIAL"]), editorName: optionalText,
     attribution: optionalText, sourceReference: optionalText, reviewNotes: optionalText,
-    reviewed: z.boolean().default(false),
+    reviewStatus: z.enum(["UNREVIEWED", "NEEDS_REVISION", "REVIEWED"]).default("UNREVIEWED"),
   }).nullable().default(null),
 };
 const objective = {
@@ -77,12 +77,16 @@ export function saveQuestionDraft(input: unknown, requestHeaders: Headers, datab
     await transaction.questionWork.createMany({ data: draft.workIds.map((workId) => ({ questionId: id, workId, subject: "LITERATURE" })) });
     await transaction.questionProvenance.deleteMany({ where: { questionId: id } });
     if (draft.provenance) {
-      const { reviewed, ...source } = draft.provenance;
+      const source = draft.provenance;
+      const reviewed = source.reviewStatus === "REVIEWED";
       if (reviewed && (!source.editorName || (source.origin !== "ORIGINAL" && !source.attribution))) {
         throw new EditorialError("invalid", "Record the editor and source attribution before confirming review.", { provenance: ["Review requires an editor and appropriate attribution."] });
       }
+      if (source.reviewStatus === "NEEDS_REVISION" && !source.reviewNotes) {
+        throw new EditorialError("invalid", "Say what needs to change.", { reviewNotes: ["Describe what has to be revised."] });
+      }
       await transaction.questionProvenance.create({ data: {
-        questionId: id, ...source, reviewStatus: reviewed ? "REVIEWED" : "UNREVIEWED",
+        questionId: id, ...source,
         reviewedBy: reviewed ? admin.id : null, reviewedAt: reviewed ? new Date() : null,
       } });
     }

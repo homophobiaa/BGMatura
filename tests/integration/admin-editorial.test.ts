@@ -9,6 +9,7 @@ import { saveAuthorDraft } from "@/features/literature/server/author-drafts";
 import { saveWorkDraft } from "@/features/literature/server/work-drafts";
 import { saveTopicDraft } from "@/features/topics/server/topic-drafts";
 import { saveLessonDraft } from "@/features/language/server/lesson-drafts";
+import { readQuestionForEditor, toQuestionFormRecord } from "@/features/admin/server/question-editing";
 import { saveQuestionDraft } from "@/features/questions/server/question-drafts";
 import { setQuestionPublication } from "@/features/questions/server/question-status";
 import { deleteLearningDraft } from "@/features/learning/server/deletion";
@@ -45,7 +46,7 @@ const content = { version: 1, blocks: [
 ] };
 const authorDraft = () => ({ name: "Тестов автор", slug: slug(), context: "Тестов контекст" });
 const topicDraft = () => ({ title: "Тестова тема", slug: slug(), subject: "BULGARIAN_LANGUAGE" });
-const questionDraft = () => ({ prompt: `${prefix} въпрос`, subject: "BULGARIAN_LANGUAGE", type: "SHORT_RESPONSE", assessmentMode: "OBJECTIVE", maximumPoints: 2, explanation: "Тестово обяснение", acceptedAnswers: ["тест"], provenance: { origin: "ORIGINAL", editorName: "Test editor", reviewed: true } });
+const questionDraft = () => ({ prompt: `${prefix} въпрос`, subject: "BULGARIAN_LANGUAGE", type: "SHORT_RESPONSE", assessmentMode: "OBJECTIVE", maximumPoints: 2, explanation: "Тестово обяснение", acceptedAnswers: ["тест"], provenance: { origin: "ORIGINAL", editorName: "Test editor", reviewStatus: "REVIEWED" } });
 
 describe("all editorial services authorize before touching input or persistence", () => {
   const denied = [
@@ -181,6 +182,30 @@ describe("question drafting and availability", () => {
     expect(written).toMatchObject({ type: "ARGUMENTATIVE_WRITING", correctOptionId: null, maximumPoints: null, options: [], provenance: null });
     await expect(saveQuestionDraft({ ...questionDraft(), id: written.id, expectedUpdatedAt: written.updatedAt.toISOString(), topicIds: [randomUUID()] }, admin.headers)).rejects.toBeInstanceOf(EditorialError);
     expect((await database.question.findUniqueOrThrow({ where: { id: written.id } })).type).toBe("ARGUMENTATIVE_WRITING");
+  });
+  it("keeps a needed revision and the import identity through edits, and does not publish it", async () => {
+    const topic = await saveTopicDraft(topicDraft(), admin.headers);
+    await setLearningPublication({ kind: "topic", id: topic.id, publish: true }, admin.headers);
+    const provenance = { origin: "ORIGINAL", editorName: "Test editor", reviewStatus: "NEEDS_REVISION" };
+    await expect(saveQuestionDraft({ ...questionDraft(), provenance }, admin.headers)).rejects.toMatchObject({ code: "invalid", fields: { reviewNotes: anyArray } });
+
+    const input = { ...questionDraft(), topicIds: [topic.id], provenance: { ...provenance, reviewNotes: "Неясно условие" } };
+    const question = await saveQuestionDraft(input, admin.headers);
+    const sourceKey = `test-${randomUUID()}`;
+    await database.contentSource.create({ data: { key: sourceKey, title: "Тестов пакет", receivedOn: new Date("2026-12-01") } });
+    try {
+      const identity = { sourceKey, externalId: "Q-1", sourceVersion: "3" };
+      const imported = await database.question.update({ where: { id: question.id }, data: identity });
+      const edited = await saveQuestionDraft({ ...input, id: question.id, expectedUpdatedAt: imported.updatedAt.toISOString(), explanation: "Ново обяснение" }, admin.headers);
+      expect(edited).toMatchObject({ ...identity, provenance: { reviewStatus: "NEEDS_REVISION", reviewNotes: "Неясно условие", reviewedBy: null } });
+      await expect(setQuestionPublication({ id: question.id, publish: true }, admin.headers)).rejects.toMatchObject({ fields: { "review-missing": anyArray } });
+      const saved = await readQuestionForEditor(question.id, admin.headers);
+      if (!saved) throw new Error("Question is missing");
+      expect(toQuestionFormRecord(saved).importedFrom).toEqual({ title: "Тестов пакет", externalId: "Q-1", version: "3" });
+    } finally {
+      await database.question.delete({ where: { id: question.id } });
+      await database.contentSource.delete({ where: { key: sourceKey } });
+    }
   });
   it("requires published links, preserves captured grading across unpublish/edit and hides new selections", async () => {
     const topic = await saveTopicDraft(topicDraft(), admin.headers);

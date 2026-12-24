@@ -190,12 +190,18 @@ model Question {
   works             QuestionWork[]
   provenance        QuestionProvenance?
   exams             ExamQuestion[]
+  /// Set only on imported records: the package, the record's ID in it, and the package version it came from.
+  sourceKey         String?
+  source            ContentSource?      @relation(fields: [sourceKey], references: [key], onDelete: Restrict, onUpdate: Restrict)
+  externalId        String?
+  sourceVersion     String?
   status            PublicationStatus   @default(DRAFT)
   createdAt         DateTime            @default(now()) @db.Timestamptz(3)
   updatedAt         DateTime            @updatedAt @db.Timestamptz(3)
 
   @@unique([id, type])
   @@unique([id, subject])
+  @@unique([sourceKey, externalId])
   @@index([subject, status, createdAt, id])
 }
 
@@ -229,11 +235,17 @@ model Work {
   interpretation String?
   /// Reviewed year the work was written or first published, for the literature timeline. Null means not recorded.
   year           Int?
+  /// Set only on imported records, as on Question.
+  sourceKey      String?
+  source         ContentSource?    @relation(fields: [sourceKey], references: [key], onDelete: Restrict, onUpdate: Restrict)
+  externalId     String?
+  sourceVersion  String?
   status         PublicationStatus @default(DRAFT)
   questions      QuestionWork[]
   createdAt      DateTime          @default(now()) @db.Timestamptz(3)
   updatedAt      DateTime          @updatedAt @db.Timestamptz(3)
 
+  @@unique([sourceKey, externalId])
   @@index([authorId, title, id])
   @@index([status, title, id])
 }
@@ -247,6 +259,23 @@ enum QuestionOrigin {
 enum ReviewStatus {
   UNREVIEWED
   REVIEWED
+  /// Cannot be published as it is; reviewNotes says what to change.
+  NEEDS_REVISION
+}
+
+/// A package of supplied material, such as a teacher's question bank. All of it is private to editors.
+model ContentSource {
+  key          String     @id
+  title        String
+  receivedOn   DateTime   @db.Date
+  /// What we may publish from it and who allowed that.
+  rightsNote   String?
+  /// Where the original package is kept. Never a link anyone outside the team could open.
+  locationNote String?
+  questions    Question[]
+  works        Work[]
+  createdAt    DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime   @updatedAt @db.Timestamptz(3)
 }
 
 /// Links a question to a topic of the same subject. Deleting a linked topic is refused; unlink first.
