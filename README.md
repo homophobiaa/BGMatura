@@ -21,8 +21,9 @@ The complete student and editor experience runs locally:
   run in CI.
 
 Starter content (17 authors, 28 works, 11 lessons, 98 questions, 2 mock exams) is available with
-`npm run db:seed:starter`. It is drafted for development and must be reviewed before launch (#131–#140).
-Not done yet: real Google credentials (#203), production deployment (#148) and the launch checks (#142, #150).
+`npm run db:seed:starter`. It is drafted for development and will be replaced by teacher-supplied content (#283).
+Not done yet: real Google credentials (#203), production deployment (#148) and the launch checks (#150). The current plan
+is in [`.claude/PROJECT_DIRECTION.md`](.claude/PROJECT_DIRECTION.md) §12.
 
 The planning target is a usable release ahead of the May 2027 exam period.
 
