@@ -1,0 +1,44 @@
+name: Are the checks needed?
+description: >-
+  Answers "false" when a change touches only documentation, or when a push to main has exactly the
+  files that a pull request of this repository already passed with. Needs a checkout with fetch-depth 2.
+
+inputs:
+  record:
+    description: The name the matching record-pass step uses.
+    required: true
+
+outputs:
+  checks:
+    description: '"true" when the checks have to run.'
+    value: ${{ steps.decide.outputs.checks }}
+
+runs:
+  using: composite
+  steps:
+    - id: decide
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        RECORD: ${{ inputs.record }}
+      # Every failure on the way (no earlier commit, no answer from GitHub) means the checks run.
+      run: |
+        decide() { echo "$2"; echo "checks=$1" >> "$GITHUB_OUTPUT"; exit 0; }
+
+        # On a pull request HEAD is the merge into main, so its first parent is main.
+        if changed="$(git diff --name-only HEAD^1 HEAD)" && [ -n "$changed" ] \
+          && ! grep -qvE '(^documentation/|\.md$|^LICENSE$)' <<< "$changed"; then
+          decide false "Only documentation changed."
+        fi
+
+        if [ "$GITHUB_EVENT_NAME" = push ]; then
+          tree="$(git rev-parse 'HEAD^{tree}')"
+          # A fork can upload a record from a workflow it changed, so only this repository's runs count.
+          if passed="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=passed-$RECORD-$tree" --jq \
+            '[.artifacts[] | select(.workflow_run.head_repository_id == .workflow_run.repository_id)] | length')" \
+            && [ "$passed" -gt 0 ]; then
+            decide false "The same files (tree $tree) already passed in a pull request."
+          fi
+        fi
+
+        decide true "The checks are needed."

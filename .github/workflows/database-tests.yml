@@ -25,8 +25,31 @@ env:
   TEST_DATABASE_URL: postgresql://bgmatura_test@127.0.0.1:55433/bgmatura_test
 
 jobs:
+  # Only main asks whether the same files already passed; a pull request starts its tests at once.
+  needed:
+    name: Already tested?
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      checks: ${{ steps.needed.outputs.checks }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: ./.github/actions/needed
+        id: needed
+        with:
+          record: database-tests
+
   integration:
     name: Database integration tests
+    needs: needed
+    if: ${{ !cancelled() && needs.needed.outputs.checks != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
@@ -57,6 +80,8 @@ jobs:
   browser:
     # One job per Playwright project, in parallel; each has its own database and server.
     name: Browser tests (${{ matrix.project }})
+    needs: needed
+    if: ${{ !cancelled() && needs.needed.outputs.checks != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
@@ -97,3 +122,17 @@ jobs:
             playwright-report/
           if-no-files-found: ignore
           retention-days: 7
+
+  record:
+    name: Record the pass for main
+    needs: [integration, browser]
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.integration.result == 'success' && needs.browser.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/record-pass
+        with:
+          record: database-tests
