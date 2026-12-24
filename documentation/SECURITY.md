@@ -22,10 +22,22 @@ feature documents linked below; this page is the map.
   client. Answer-key *field names* appear only in practice/exam/admin client code; the values are sent only after an
   answer (practice) or submission (exam), which the integration tests assert.
 - **Logs:** two `console.error` calls in `src`, neither logs input, tokens or credentials.
-- **Dependencies** (`npm audit --omit=dev`): the critical `cross-spawn` advisory was fixed by updating the lockfile.
-  Three remaining "high" findings are one chain in the Prisma CLI (`prisma` → `@prisma/config` → `effect`, a ReDoS in
-  config parsing). It runs only as a developer/deploy tool on trusted input, and npm's suggested fix is a downgrade to
-  Prisma 6, so it is accepted until Prisma ships a fixed `effect`.
+- **Dependencies:** see [below](#dependency-advisories).
+
+## Dependency advisories
+
+Checked with `npm audit` on 2026-12-25 (#313). Fixed by updating: `vite` (critical, its development server),
+`better-auth` (phone-number sign-in, which this site does not use), `parse5`, `minimatch` and `semver`.
+
+Four "high" entries remain, all from two packages that Prisma 7 pins:
+
+| Package | Advisory | Why it does not affect us |
+| --- | --- | --- |
+| `effect` (through `@prisma/config`) | Slow regular expression when compiling a schema | Only the Prisma command-line tool uses it, on our own configuration file. No visitor input reaches it. |
+| `mysql2` (through `prisma`, and an optional database driver of `better-auth`) | SQL injection on a MySQL server in a particular mode | The project only connects to PostgreSQL, through `pg`. |
+
+`prisma` and `@prisma/config` are listed because they contain these two. The fix is Prisma 8, a major version that needs
+its own upgrade and testing. **Do not run `npm audit fix --force`**: it changes the major version of Prisma without that.
 
 ## Not done yet
 
