@@ -78,6 +78,8 @@ test("a visitor takes a timed exam, keeps answers across a refresh, submits and 
   await expect(page.getByRole("heading", { name: "Задача 1" })).toBeVisible();
   await page.getByText("маса", { exact: true }).click();
   await expect(page.getByText("Всички отговори са запазени")).toBeVisible();
+  // After a navigation inside the site the title arrives about half a second after the content.
+  await expect(page).toHaveTitle("Пробна матура — BG Matura");
   expect(await seriousAxeViolations(page)).toEqual([]);
 
   // The step button under the task leads on, beside the navigator.
@@ -123,6 +125,7 @@ test("a visitor takes a timed exam, keeps answers across a refresh, submits and 
   await expect(page.getByText("Моят писмен отговор.")).toBeVisible();
   await expect(page.getByText("Тестово обяснение за избора.")).toBeVisible();
   await expect(page.getByRole("list", { name: "За опита" })).toContainText("3 задачи");
+  await expect(page).toHaveTitle("Резултат — BG Matura");
   expect(await seriousAxeViolations(page)).toEqual([]);
 
   // Filtering the review shows only the written work.

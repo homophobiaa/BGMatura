@@ -50,11 +50,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
+      - uses: ./.github/actions/install
       # Applies the committed migrations to the service database, then runs the tests.
       - run: npm run test:integration
 
@@ -85,12 +81,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: ./.github/actions/install
         with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
+          browser: "true"
       # Migrates, builds the production app and runs this project's specs against it. The desktop job runs
       # "performance", which runs desktop-chromium first and then the frame-time budgets on an idle runner.
       - run: npm run test:e2e -- --project ${{ matrix.project == 'desktop-chromium' && 'performance' || matrix.project }}

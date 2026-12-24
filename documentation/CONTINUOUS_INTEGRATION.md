@@ -28,14 +28,30 @@ documentation-only pull request and would block it.
 
 | Check name | Workflow | What it runs |
 | --- | --- | --- |
-| `Lint, types, unit tests, build` | `ci.yml` | `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` |
+| `Lint, types, unit tests, build` | `ci.yml` | `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` |
 | `Database integration tests` | `database-tests.yml` | `npm run test:integration` |
 | `Browser tests (desktop-chromium)`, `(mobile-chromium)`, `(tablet-chromium)` | `database-tests.yml` | `npm run test:e2e -- --project <name>`; the desktop job passes `--project performance`, which runs the desktop tests first and then the frame-time budgets alone |
 
-All jobs run on Node.js 24 and install with `npm ci`, which uses exactly the versions
-in `package-lock.json` and fails when the lockfile and `package.json` disagree. Run the
+Every job installs through one shared step ([below](#installed-dependencies)). Run the
 same commands locally with `npm run check`, `npm run test:integration`, and
 `npm run test:e2e`.
+
+## Installed dependencies
+
+[`.github/actions/install`](../.github/actions/install/action.yml) sets up Node.js 24 and the packages for every job.
+It keeps two GitHub caches, because unpacking the packages was the slowest avoidable part of each job:
+
+| Cache | Holds | A new one is made when |
+| --- | --- | --- |
+| `packages-…` | `node_modules` | `package.json`, `package-lock.json`, the Node.js version or the operating system changes |
+| `chromium-…` | Playwright's Chromium (browser jobs only) | The installed Playwright version changes |
+
+Without a matching cache the job runs `npm ci`, which uses exactly the versions in `package-lock.json` and fails when
+the lockfile and `package.json` disagree. With one, it only generates the Prisma client, because the schema can change
+while the packages do not. A pull request can read the caches of `main` and its own, never those of another pull request.
+
+If a cache is ever suspected of being wrong, delete it (`gh cache list`, `gh cache delete <key>`) and rerun: the next
+job installs from the lockfile again.
 
 ## Database tests and secrets
 
