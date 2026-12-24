@@ -260,6 +260,7 @@ remain separate work. The only educational seed is the AI-drafted starter conten
 | Admin access and student accounts | [admin authentication](documentation/FEATURES/admin-authentication.md), [student privacy](documentation/FEATURES/student-privacy.md) |
 | Security, accessibility, performance | [SECURITY](documentation/SECURITY.md), [ACCESSIBILITY](documentation/ACCESSIBILITY.md), [PERFORMANCE](documentation/PERFORMANCE.md) |
 | Windows launchers (Setup.bat, Start.bat, Seed.bat) | [WINDOWS_LAUNCHERS](documentation/WINDOWS_LAUNCHERS.md) |
+| Setting up a development machine | [DEVELOPMENT_SETUP](documentation/DEVELOPMENT_SETUP.md) |
 | CI, hosting, backups | [CONTINUOUS_INTEGRATION](documentation/CONTINUOUS_INTEGRATION.md), [HOSTING](documentation/HOSTING.md), [BACKUP_RECOVERY](documentation/BACKUP_RECOVERY.md) |
 | Licences and attribution | [ATTRIBUTION](documentation/ATTRIBUTION.md), [`LICENSE`](LICENSE) |
 

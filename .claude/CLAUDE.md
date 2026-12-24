@@ -175,6 +175,19 @@ For each issue:
 - Respect existing work. Do not overwrite uncommitted user changes or run destructive Git commands without explicit authorization.
 - Do not commit, push, merge, close issues, or deploy unless the current request or agreed workflow authorizes that action.
 
+### Repository working rules
+
+These apply to every contributor's sessions.
+
+- **Pull requests.** One pull request per coherent piece of work, linked to its issue. Leave other contributors' pull requests alone unless asked.
+- **Assignment.** Assign every issue and pull request you create to the person you work for (`--assignee @me`), and check that it worked.
+- **Merging.** Merge only when every CI check is green. When working for the repository owner, merging the pull request you created is pre-approved once CI is green: a short review comment, then a squash merge with `--admin`. For other contributors, leave the merge to them.
+- **Branches.** Never delete branches, local or remote, including on merge (`--delete-branch`).
+- **Commits.** Stage explicit paths, never `git add -A`. Use the Git identity configured for the clone, and never write any other personal email address in the repository, issues or pull requests.
+- **Data.** Never reset a database without the user's explicit consent. Never run resets, seeds or tests against the shared database, and keep production separate (`documentation/DATABASE.md`).
+- **Confidential material.** This repository is public. Never commit teacher-supplied archives, question banks or answer keys, or credentials, and do not quote them in issues or pull requests.
+- **Autonomy.** Finish the work without asking about routine choices (see above), and record decisions in the issue or documentation, because other contributors cannot see your chat history.
+
 ## 12. Definition of done
 
 An issue is complete when:
