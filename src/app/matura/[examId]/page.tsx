@@ -10,7 +10,7 @@ import { revealOnEnter } from "@/features/exams/components/reveal";
 import { StartExamPanel } from "@/features/exams/components/start-exam-panel";
 import { examCatalogPath } from "@/features/exams/exam-paths";
 import {
-  classificationLabels, countPoints, countTasks, formatCheckedOn, formatDuration, verificationLabels,
+  classificationLabels, countPoints, countTasks, formatCheckedOn, formatDuration, sourceName, verificationLabels,
 } from "@/features/exams/exam-presentation";
 import { findPublicExam } from "@/features/exams/server/catalog";
 import { getSiteOrigin } from "@/server/site-origin";
@@ -114,14 +114,14 @@ export default async function ExamStartPage({ params }: Params) {
               <p><span className="font-medium text-ink">{verification.label}.</span> {verification.description}</p>
               <p className="text-caption text-muted">
                 Формат: матура {exam.targetYear}, {exam.session}, версия {exam.configurationVersion}
-                {exam.checkedOn ? <>, проверен на {formatCheckedOn(exam.checkedOn)}</> : null}.
+                {exam.checkedOn ? <>, сверен с източниците на {formatCheckedOn(exam.checkedOn)}</> : "."}
               </p>
               {exam.sources.length > 0 && (
                 <ul aria-label="Публични източници за формата" className="space-y-1">
                   {exam.sources.map((source) => (
                     <li key={source}>
                       <a href={source} rel="noopener noreferrer" target="_blank" className="inline-flex min-h-11 items-center gap-2 text-primary underline underline-offset-4 [overflow-wrap:anywhere]">
-                        {new URL(source).hostname}
+                        {sourceName(source)}
                         <ExternalLink aria-hidden="true" className="size-4 shrink-0" />
                         <span className="sr-only">(отваря се в нов раздел)</span>
                       </a>

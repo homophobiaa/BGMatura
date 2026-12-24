@@ -41,7 +41,7 @@ async function checkTimeline(page: Page) {
   await expect(timeline.getByText("(1850–1921)").first()).toBeVisible();
   // A work without a reviewed year is counted, never placed on a guessed date.
   await expect(timeline.getByRole("link", { name: titles.undated })).toHaveCount(0);
-  await expect(page.getByText(/нямат? проверена година/)).toBeVisible();
+  await expect(page.getByText(/нямат? посочена година/)).toBeVisible();
 }
 
 test("the timeline lists dated works in time order with the author's lifespan", async ({ page }) => {

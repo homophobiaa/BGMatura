@@ -60,8 +60,12 @@ export const starterExamConfiguration = {
   },
 };
 
-const sharedDescription =
+/** The text seeded before #291. The seed replaces it where no editor has changed it. */
+export const previousStarterExamDescription =
   "Пробна матура, моделирана по структурата на официалния изпит от 20 май 2026 г.: три части, 41 задачи, 240 минути. Въпросите са оригинални чернови, подготвени с помощта на AI, и трябва да бъдат проверени от редактор преди пускането на сайта.";
+
+const sharedDescription =
+  "Примерен вариант за упражнение по структурата на матурата от 20 май 2026 г.: три части, 41 задачи, 240 минути. Въпросите още не са проверени от учител и може да има грешки, затова сверявай важното с учебника си.";
 
 /**
  * Question numbers follow the slots of the blueprint in order. The unit test checks that

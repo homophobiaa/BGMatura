@@ -30,7 +30,8 @@ mock exams.
 - Authors, works, topics, and lessons are matched by slug; questions, the exam
   configuration, and exams by fixed UUIDs (questions share the prefix `5e1ec7ed-`). An
   existing record is skipped, never updated, so reruns create nothing new and keep editors'
-  changes.
+  changes. One exception: a mock exam that still has the description seeded before #291, word
+  for word, gets the current one.
 - Questions are created as drafts with provenance and topic/work links, then published in the
   same transaction, so the database checks apply exactly as for an editor.
 - Exam points come from the blueprint slot at each position; the unit test checks that

@@ -9,7 +9,7 @@ export type ExamVerification = "UNVERIFIED" | "CONDITIONAL" | "VERIFIED";
 export const classificationLabels: Record<ExamClassification, { label: string; description: string }> = {
   ORIGINAL: {
     label: "Авторски вариант",
-    description: "Съставен от редакторите на BG Matura по формата на матурата. Не е официален изпит.",
+    description: "Съставен за BG Matura по формата на матурата. Не е официален изпит.",
   },
   ADAPTED: {
     label: "Адаптиран вариант",
@@ -35,6 +35,21 @@ export const verificationLabels: Record<ExamVerification, { label: string; descr
     description: "Форматът още не е проверен.",
   },
 };
+
+/** Names of the official documents our exam configurations cite (documentation/EXAM_BLUEPRINT.md). */
+const officialSourceNames: Readonly<Record<string, string>> = {
+  "https://www.mon.bg/nfs/2026/05/dzi_bel_otgovori_20.05.2026.pdf": "Матура по БЕЛ от 20 май 2026 г. с отговори (МОН)",
+  "https://www.mon.bg/nfs/2021/09/bel_pril16-n7-2016.pdf": "Учебно-изпитна програма за матурата по БЕЛ (МОН)",
+};
+
+/** A name that tells sources apart: the document's title, or its site and file name when we have no title. */
+export function sourceName(source: string): string {
+  const officialName = officialSourceNames[source];
+  if (officialName) return officialName;
+  const { hostname, pathname } = new URL(source);
+  const fileName = pathname.split("/").filter(Boolean).at(-1);
+  return fileName ? `${hostname}: ${fileName}` : hostname;
+}
 
 /** "45 мин", "1 ч", "3 ч 30 мин". */
 export function formatDuration(totalMinutes: number): string {
