@@ -299,6 +299,12 @@ describe("question provenance", () => {
     ["a reviewed record without a reviewer", { reviewStatus: "REVIEWED", reviewedAt }, "QuestionProvenance_review_state"],
     ["a reviewed record without a date", { reviewStatus: "REVIEWED", reviewedBy: "Рецензент" }, "QuestionProvenance_review_state"],
     ["an unreviewed record with a reviewer", { reviewedBy: "Рецензент" }, "QuestionProvenance_review_state"],
+    ["a record needing revision without a note", { reviewStatus: "NEEDS_REVISION" }, "QuestionProvenance_review_state"],
+    [
+      "a record needing revision that also names a reviewer",
+      { reviewStatus: "NEEDS_REVISION", reviewNotes: "Неясно условие", reviewedBy: "Рецензент", reviewedAt },
+      "QuestionProvenance_review_state",
+    ],
     ["an unreviewed record with a review date", { reviewedAt }, "QuestionProvenance_review_state"],
     [
       "a reviewed adapted record without attribution",

@@ -8,6 +8,7 @@ import type { QuestionTypeValue } from "./question-list-filters";
 export type AssessmentModeValue = "OBJECTIVE" | "SELF_REVIEW" | "UNGRADED";
 export type SubjectValue = "BULGARIAN_LANGUAGE" | "LITERATURE";
 export type QuestionOrigin = "ORIGINAL" | "ADAPTED" | "OFFICIAL";
+export type ReviewStatusValue = "UNREVIEWED" | "NEEDS_REVISION" | "REVIEWED";
 
 export type EditableOption = { key: string; text: string };
 export type EditableCriterion = { key: string; id: string; description: string; indicativePoints: string };
@@ -27,7 +28,7 @@ export type QuestionEditorState = {
   rubric: EditableCriterion[];
   topicIds: string[];
   workIds: string[];
-  provenance: { origin: QuestionOrigin; editorName: string; attribution: string; sourceReference: string; reviewNotes: string; reviewed: boolean };
+  provenance: { origin: QuestionOrigin; editorName: string; attribution: string; sourceReference: string; reviewNotes: string; reviewStatus: ReviewStatusValue };
 };
 
 /** Which assessment modes each type allows. Multiple choice is always objective; long writing never is. */
@@ -65,7 +66,7 @@ export function buildQuestionDraft(state: QuestionEditorState): Record<string, u
       attribution: nullableText(state.provenance.attribution),
       sourceReference: nullableText(state.provenance.sourceReference),
       reviewNotes: nullableText(state.provenance.reviewNotes),
-      reviewed: state.provenance.reviewed,
+      reviewStatus: state.provenance.reviewStatus,
     },
   };
   const mode = defaultAssessmentMode(state.type, state.assessmentMode);
@@ -100,5 +101,6 @@ export const questionFieldKeys: Record<string, readonly string[]> = {
   rubric: ["rubric", "rubric-malformed"],
   topicIds: ["topicIds", "topic-link-missing"],
   workIds: ["workIds"],
+  reviewNotes: ["reviewNotes"],
   provenance: ["provenance", "source-missing", "editor-missing", "attribution-missing", "review-missing"],
 };

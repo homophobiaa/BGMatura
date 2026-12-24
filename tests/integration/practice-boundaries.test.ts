@@ -29,7 +29,7 @@ function questionInput(prompt: string, topic: string, accepted: string, explanat
   return {
     prompt: `${prefix} ${prompt}`, subject: "BULGARIAN_LANGUAGE", type: "SHORT_RESPONSE", assessmentMode: "OBJECTIVE",
     maximumPoints: 2, explanation, acceptedAnswers: [accepted], topicIds: [topic],
-    provenance: { origin: "ORIGINAL", editorName: "Test editor", reviewed: true },
+    provenance: { origin: "ORIGINAL", editorName: "Test editor", reviewStatus: "REVIEWED" },
   };
 }
 

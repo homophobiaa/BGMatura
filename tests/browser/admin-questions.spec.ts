@@ -38,7 +38,7 @@ async function openForm(page: Page, path: string) {
 
 async function fillReview(page: Page) {
   await page.getByLabel("Редактор", { exact: true }).fill("Тестов редактор");
-  await page.getByLabel("Прегледах въпроса и потвърждавам, че е верен").check();
+  await page.getByLabel("Преглед", { exact: true }).selectOption("REVIEWED");
 }
 
 test("an editor builds a multiple-choice question, fixes publication problems, and previews the key", async ({ page, context }) => {
@@ -138,6 +138,18 @@ test("an editor creates short-answer and self-review questions with the right co
   await expect(caseSetting).toBeChecked();
   await openForm(page, `/admin/preview/question/${short.id}`);
   await expect(page.getByText("различават се главни и малки букви")).toBeVisible();
+
+  // Asking for a revision needs a note, and both survive saving.
+  await openForm(page, `/admin/questions/${short.id}`);
+  await page.getByLabel("Преглед", { exact: true }).selectOption("NEEDS_REVISION");
+  await page.getByRole("button", { name: "Запази промените" }).click();
+  await expect(page.getByText("Опиши в бележките какво да се преработи.")).toBeVisible();
+  await page.getByLabel("Бележки от прегледа").fill("Условието е неясно.");
+  await page.getByRole("button", { name: "Запази промените" }).click();
+  await expect(page.getByText("Промените са запазени.")).toBeVisible();
+  await openForm(page, `/admin/questions/${short.id}`);
+  await expect(page.getByLabel("Преглед", { exact: true })).toHaveValue("NEEDS_REVISION");
+  await expect(page.getByLabel("Бележки от прегледа")).toHaveValue("Условието е неясно.");
 
   await openForm(page, "/admin/questions/new");
   await page.getByLabel("Вид въпрос").selectOption("ARGUMENTATIVE_WRITING");

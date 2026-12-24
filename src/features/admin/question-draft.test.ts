@@ -5,7 +5,7 @@ const base: QuestionEditorState = {
   subject: "BULGARIAN_LANGUAGE", type: "MULTIPLE_CHOICE", assessmentMode: "OBJECTIVE", prompt: "Въпрос?",
   maximumPoints: "1,5", explanation: "Обяснение", acceptedAnswersText: "", caseSensitive: false, options: [{ key: "a", text: "едно" }, { key: "b", text: "две" }],
   correctOptionKey: "b", referenceGuidance: "", rubric: [], topicIds: ["t"], workIds: ["w"],
-  provenance: { origin: "ORIGINAL", editorName: " Редактор ", attribution: "", sourceReference: "", reviewNotes: "", reviewed: false },
+  provenance: { origin: "ORIGINAL", editorName: " Редактор ", attribution: "", sourceReference: "", reviewNotes: "", reviewStatus: "UNREVIEWED" },
 };
 
 describe("question draft payload", () => {

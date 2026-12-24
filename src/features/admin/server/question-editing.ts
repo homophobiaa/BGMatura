@@ -52,6 +52,7 @@ export async function readQuestionForEditor(id: string, requestHeaders: Headers,
       topics: { select: { topicId: true } },
       works: { select: { workId: true } },
       provenance: true,
+      source: { select: { title: true } },
     },
   });
 }
@@ -95,8 +96,11 @@ export function toQuestionFormRecord(question: EditorQuestion): QuestionFormReco
       attribution: question.provenance?.attribution ?? "",
       sourceReference: question.provenance?.sourceReference ?? "",
       reviewNotes: question.provenance?.reviewNotes ?? "",
-      reviewed: question.provenance?.reviewStatus === "REVIEWED",
+      reviewStatus: question.provenance?.reviewStatus ?? "UNREVIEWED",
     },
   };
-  return { id: question.id, status: question.status, updatedAt: question.updatedAt.toISOString(), state };
+  const importedFrom = question.source && question.externalId && question.sourceVersion
+    ? { title: question.source.title, externalId: question.externalId, version: question.sourceVersion }
+    : null;
+  return { id: question.id, status: question.status, updatedAt: question.updatedAt.toISOString(), state, importedFrom };
 }

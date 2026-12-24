@@ -59,6 +59,8 @@ const translations: Record<string, string> = {
   "A linked work is missing.": "Свързано произведение липсва.",
   "Choose existing works.": "Избери съществуващи произведения.",
   "Record the editor and source attribution before confirming review.": "Попълни редактора и източника, преди да потвърдиш прегледа.",
+  "Say what needs to change.": "Опиши какво трябва да се промени.",
+  "Describe what has to be revised.": "Опиши в бележките какво да се преработи.",
   "Review requires an editor and appropriate attribution.": "Прегледът изисква редактор и посочен източник.",
   "Publish linked works and their authors first.": "Първо публикувай свързаните произведения и авторите им.",
   "A linked work or author is unpublished.": "Свързано произведение или автор не е публикуван.",
