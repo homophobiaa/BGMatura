@@ -58,7 +58,7 @@ Areas 4.1–4.8 are **in scope for the first release**; area 4.9 follows it. The
 - Author entries with essential context and linked works.
 - Work entries with structured study material: author, genre, summary, key themes, characters where applicable, important ideas, and interpretation notes.
 - Clear cross-links between authors, works, and related material.
-- The catalog follows the supplied programme of 9 themes and 27 works for grades 11 and 12, once the teacher confirms it.
+- The catalog follows the supplied programme of 9 themes and 27 works for grades 11 and 12.
 - Find content through simple search, filtering, or well-organized navigation.
 - Admins can create, edit, and publish entries.
 
@@ -141,7 +141,7 @@ Areas 4.1–4.8 are **in scope for the first release**; area 4.9 follows it. The
 
 ### 4.9 Тест за клас — teacher tests (after the first release)
 
-This is separate from the public Пробна матура and starts only after the site is online and the teacher confirms they would use it.
+This is separate from the public Пробна матура and starts only after the site is online. The teacher has confirmed they want it.
 
 - A teacher chooses questions, points, an availability period, a time limit and the number of attempts, and gives the test to a class.
 - Students take the test through controlled access. Until the teacher releases the results they see only that their answers are saved, never whether an answer is correct.
@@ -255,7 +255,8 @@ The public product is **in Bulgarian**. Route slugs and internal code convention
 The teacher-supplied bank (524 active questions, 97 needing review, language rules and notes on works) is the main content source. We no longer write a question bank ourselves.
 
 - Import it as **unpublished drafts** through a repeatable importer. A draft is published only after the teacher or an approved editor confirms it.
-- Publish nothing from the package until the teacher confirms the right to publish it and who wrote it.
+- The teacher has allowed the package to be published and is credited by name as the author of its original tasks. Official exam questions and other people's texts and images keep their own source and rights.
+- The 97 questions needing review stay unpublished until the site is ready and someone reviews them.
 - Move our earlier AI-drafted content to draft as confirmed content replaces it. Delete nothing, and never leave the public catalog empty.
 - Each published question has a source, topic or work links, a confirmed answer or appropriate assessment guidance, and an explanation.
 - Review materials against the current official exam model, and label original, adapted and official content.
@@ -312,7 +313,7 @@ M1–M4 are built and work locally. The remaining work, in order:
 1. **Teacher's content.** Import, review and publish it, and demote our own drafts (issue #283).
 2. **Look, feel and better practice.** The site works but is plain; make it distinctive and enjoyable (issue #308). This includes the practice improvements in section 4.3. It runs alongside step 1 and starts with choosing a visual direction (#292), which then updates `DESIGN.md`.
 3. **Site online.** A deployment the teacher and a class can try (#148, #150). It may come first, because it does not depend on steps 1 and 2.
-4. **Teacher tests** (section 4.9), if the teacher confirms the need.
+4. **Teacher tests** (section 4.9). The teacher wants to use the site for learning, practice and tests.
 5. **Suggestions that wait** (section 11), only if they are reconsidered.
 
 The milestones below describe the original outcomes.
@@ -380,7 +381,7 @@ Another AI or contributor can translate this direction into GitHub issues using 
 
 These choices should be resolved close to implementation rather than asserted as product facts:
 
-- **For the teacher:** whether the project is graded and which parts count; whether they would use class tests, live games or only practice; the right to publish the supplied material and its authorship; who confirms questions, and by when.
+- **For the teacher, before the first publication:** whether the 524 active questions count as approved, or who checks them. Whether the project is graded is not important for now (#272).
 - Whether question/exam attempts use database-backed anonymous sessions, signed tokens, or a hybrid; required properties are privacy, persistence, and refresh recovery. Optional accounts (section 4.8) do not change this: anonymous attempts stay the default and are attached to a student's account on sign-in.
 - Final physical database schema and content-editor approach (Markdown/rich text).
 - Details of short-answer normalization and which written items can be graded reliably.
