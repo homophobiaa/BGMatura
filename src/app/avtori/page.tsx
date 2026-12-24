@@ -72,7 +72,7 @@ export default async function AuthorsPage({ searchParams }: { searchParams: Prom
         <ViewSwitch view={view} />
         <div className="max-w-reading space-y-2">
           <h2 id="timeline-heading" className="section-heading">Хронология на произведенията</h2>
-          <p>Произведенията по година на създаване или първо издание, по десетилетия. На хронологията са само години, проверени от редакторите.</p>
+          <p>Произведенията по година на създаване или първо издание, по десетилетия. Произведенията без посочена година не са включени.</p>
         </div>
         <LiteratureTimeline {...await listTimelineWorks()} />
       </section>

@@ -16,7 +16,7 @@ import styles from "./home.module.css";
  * Notes and choreography: documentation/FEATURES/home-page.md.
  */
 
-const promises = ["Безплатно", "Без регистрация", "Материали с редакторска проверка"] as const;
+const promises = ["Безплатно", "Без регистрация", "Обяснения към отговорите"] as const;
 
 const startingPoints = [
   { href: "/literatura", title: "Литература", text: "Автори, произведения, теми и насоки за прочит.", Icon: BookOpen },

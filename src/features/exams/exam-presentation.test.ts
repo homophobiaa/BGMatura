@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { countPoints, countTasks, formatCheckedOn, formatDuration, formatPoints } from "./exam-presentation";
+import { starterExamConfiguration } from "../../../prisma/starter-content/exams";
+
+import { countPoints, countTasks, formatCheckedOn, formatDuration, formatPoints, sourceName } from "./exam-presentation";
 
 describe("exam presentation", () => {
   it("writes durations in hours and minutes", () => {
@@ -20,6 +22,13 @@ describe("exam presentation", () => {
     expect(countTasks(6)).toBe("6 задачи");
     expect(countPoints(1)).toBe("1 точка");
     expect(countPoints(1.5)).toBe("1,5 точки");
+  });
+
+  it("names every source of the starter exams, and tells unknown sources of one site apart", () => {
+    const names = starterExamConfiguration.blueprint.sources.map(sourceName);
+    expect(names).toEqual(["Матура по БЕЛ от 20 май 2026 г. с отговори (МОН)", "Учебно-изпитна програма за матурата по БЕЛ (МОН)"]);
+    expect(sourceName("https://example.com/files/first.pdf")).toBe("example.com: first.pdf");
+    expect(sourceName("https://example.com/")).toBe("example.com");
   });
 
   it("formats a check date without shifting the day", () => {

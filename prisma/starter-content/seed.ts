@@ -1,6 +1,6 @@
 import type { PrismaClient } from "../../src/generated/prisma/client.ts";
 import { starterAuthors } from "./authors.ts";
-import { starterExamConfiguration, starterExams, starterExamSlots } from "./exams.ts";
+import { previousStarterExamDescription, starterExamConfiguration, starterExams, starterExamSlots } from "./exams.ts";
 import { starterLessons } from "./lessons.ts";
 import { starterQuestions } from "./questions.ts";
 import { starterTopics } from "./topics.ts";
@@ -13,7 +13,8 @@ import { starterWorks } from "./works.ts";
  *
  * Like the demo seed, it is idempotent: a record that already exists (by slug, or by fixed id
  * for questions and exams) is left exactly as it is, so rerunning never duplicates anything and
- * never overwrites an editor's changes.
+ * never overwrites an editor's changes. The one exception is a mock exam that still has our earlier
+ * description word for word: it gets the current one (#291).
  */
 export interface StarterSeedOptions {
   /**
@@ -100,6 +101,11 @@ export async function seedStarterContent(database: PrismaClient, options: Starte
           questionId: starterQuestionId(number), position, points: slotPoints(slots, position, exam.title),
         })) },
       } });
+    } else {
+      await database.exam.updateMany({
+        where: { id: exam.id, description: previousStarterExamDescription },
+        data: { description: exam.description },
+      });
     }
     count(!exists);
   }
