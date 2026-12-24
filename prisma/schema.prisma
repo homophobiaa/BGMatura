@@ -41,11 +41,11 @@ model Session {
 }
 
 model Account {
-  id                    String   @id
+  id                    String    @id
   accountId             String
   providerId            String
   userId                String
-  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   accessToken           String?
   refreshToken          String?
   idToken               String?
@@ -53,8 +53,8 @@ model Account {
   refreshTokenExpiresAt DateTime? @db.Timestamptz(3)
   scope                 String?
   password              String?
-  createdAt             DateTime @default(now()) @db.Timestamptz(3)
-  updatedAt             DateTime @updatedAt @db.Timestamptz(3)
+  createdAt             DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime  @updatedAt @db.Timestamptz(3)
 
   @@unique([providerId, accountId])
   @@index([userId])
@@ -124,6 +124,7 @@ model Topic {
   status    PublicationStatus @default(DRAFT)
   questions QuestionTopic[]
   lessons   Lesson[]
+  works     Work[]
   createdAt DateTime          @default(now()) @db.Timestamptz(3)
   updatedAt DateTime          @updatedAt @db.Timestamptz(3)
 
@@ -220,33 +221,45 @@ model QuestionOption {
 
 /// A literary work by exactly one author. Study fields may be incomplete while a draft.
 model Work {
-  id             String            @id @default(uuid()) @db.Uuid
-  title          String
-  slug           String            @unique
-  authorId       String            @db.Uuid
-  author         Author            @relation(fields: [authorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  genre          String?
-  summary        String?
+  id              String            @id @default(uuid()) @db.Uuid
+  title           String
+  slug            String            @unique
+  authorId        String            @db.Uuid
+  author          Author            @relation(fields: [authorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  genre           String?
+  summary         String?
   /// Ordered study lists. Items are never blank; an empty list means "none recorded".
-  themes         String[]          @default([])
+  themes          String[]          @default([])
   /// Empty for works where characters do not apply (for example a lyric poem), which is valid.
-  characters     String[]          @default([])
-  importantIdeas String[]          @default([])
-  interpretation String?
+  characters      String[]          @default([])
+  importantIdeas  String[]          @default([])
+  interpretation  String?
+  /// When the work was written and first published, in words. `year` holds only the single reviewed year.
+  creationContext String?
+  composition     String?
+  titleMeaning    String?
+  /// Private: where the study notes come from.
+  sourceReference String?
+  /// The one theme of the literature programme this work belongs to.
+  topicId         String?           @db.Uuid
+  /// Always LITERATURE; the composite foreign key rejects a language topic.
+  topicSubject    Subject           @default(LITERATURE)
+  topic           Topic?            @relation(fields: [topicId, topicSubject], references: [id, subject], onDelete: Restrict, onUpdate: Restrict)
   /// Reviewed year the work was written or first published, for the literature timeline. Null means not recorded.
-  year           Int?
+  year            Int?
   /// Set only on imported records, as on Question.
-  sourceKey      String?
-  source         ContentSource?    @relation(fields: [sourceKey], references: [key], onDelete: Restrict, onUpdate: Restrict)
-  externalId     String?
-  sourceVersion  String?
-  status         PublicationStatus @default(DRAFT)
-  questions      QuestionWork[]
-  createdAt      DateTime          @default(now()) @db.Timestamptz(3)
-  updatedAt      DateTime          @updatedAt @db.Timestamptz(3)
+  sourceKey       String?
+  source          ContentSource?    @relation(fields: [sourceKey], references: [key], onDelete: Restrict, onUpdate: Restrict)
+  externalId      String?
+  sourceVersion   String?
+  status          PublicationStatus @default(DRAFT)
+  questions       QuestionWork[]
+  createdAt       DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime          @updatedAt @db.Timestamptz(3)
 
   @@unique([sourceKey, externalId])
   @@index([authorId, title, id])
+  @@index([topicId, title, id])
   @@index([status, title, id])
 }
 
@@ -329,16 +342,16 @@ model QuestionProvenance {
 /// results never change with later edits, unpublishing, or deletion of the question.
 /// `content` holds answer keys and must stay on the server.
 model QuestionSnapshot {
-  id            String   @id @default(uuid()) @db.Uuid
+  id               String            @id @default(uuid()) @db.Uuid
   /// The question this version was captured from. Deliberately not a foreign key: editing,
   /// unpublishing, or deleting the question must never alter or block a snapshot.
-  questionId    String   @db.Uuid
+  questionId       String            @db.Uuid
   /// Version of the layout of `content`; readers refuse versions they do not know.
-  formatVersion Int
-  content       Json
+  formatVersion    Int
+  content          Json
   /// SHA-256 of the exact content text, so an unchanged question reuses one snapshot.
-  contentHash   String
-  createdAt     DateTime @default(now()) @db.Timestamptz(3)
+  contentHash      String
+  createdAt        DateTime          @default(now()) @db.Timestamptz(3)
   attemptQuestions AttemptQuestion[]
 
   @@unique([id, questionId])
@@ -367,18 +380,18 @@ model ExamConfiguration {
 }
 
 model Exam {
-  id              String             @id @default(uuid()) @db.Uuid
+  id              String            @id @default(uuid()) @db.Uuid
   title           String
   description     String
   classification  QuestionOrigin
   attribution     String?
-  status          PublicationStatus  @default(DRAFT)
-  configurationId String             @db.Uuid
-  configuration   ExamConfiguration  @relation(fields: [configurationId], references: [id], onDelete: Restrict)
+  status          PublicationStatus @default(DRAFT)
+  configurationId String            @db.Uuid
+  configuration   ExamConfiguration @relation(fields: [configurationId], references: [id], onDelete: Restrict)
   questions       ExamQuestion[]
   attempts        Attempt[]
-  createdAt       DateTime           @default(now()) @db.Timestamptz(3)
-  updatedAt       DateTime           @updatedAt @db.Timestamptz(3)
+  createdAt       DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime          @updatedAt @db.Timestamptz(3)
 
   @@index([status, createdAt, id])
 }

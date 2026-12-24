@@ -2,9 +2,10 @@ import "server-only";
 
 import type { Prisma } from "@/generated/prisma/client";
 import type { CatalogFilters } from "@/features/literature/catalog-filters";
+import { publishedTopicIds } from "@/features/topics/server/visibility";
 import { getDatabase } from "@/server/database";
 
-type CatalogDatabase = Pick<Prisma.TransactionClient, "work" | "author">;
+type CatalogDatabase = Pick<Prisma.TransactionClient, "work" | "author" | "topic">;
 
 const workPreview = {
   title: true, slug: true, genre: true, summary: true,
@@ -13,11 +14,19 @@ const workPreview = {
 
 export async function getLiteratureCatalog(filters: CatalogFilters, database: CatalogDatabase = getDatabase()) {
   const publicWhere = { status: "PUBLISHED" } satisfies Prisma.WorkWhereInput;
-  const works = await database.work.findMany({
+  // Themes in programme order, each with at least one public work.
+  const topics = await database.topic.findMany({
+    where: { id: { in: [...await publishedTopicIds(database)] }, subject: "LITERATURE", works: { some: publicWhere } },
+    select: { id: true, title: true, slug: true }, orderBy: [{ position: "asc" }, { title: "asc" }, { id: "asc" }],
+  });
+  const topicId = topics.find((topic) => topic.slug === filters.topic)?.id;
+  // An unknown or hidden theme finds nothing, as an unknown author does.
+  const works = filters.topic && !topicId ? [] : await database.work.findMany({
     where: {
       ...publicWhere,
       ...(filters.author ? { author: { status: "PUBLISHED", slug: filters.author } } : {}),
       ...(filters.genre ? { genre: filters.genre } : {}),
+      ...(topicId ? { topicId } : {}),
     },
     select: workPreview,
     orderBy: [{ title: "asc" }, { id: "asc" }],
@@ -37,6 +46,7 @@ export async function getLiteratureCatalog(filters: CatalogFilters, database: Ca
   return {
     works: publicWorks.filter((work) => [work.title, work.author?.name ?? ""].some((value) => value.normalize("NFC").toLocaleLowerCase("bg").includes(searchText))),
     authors,
+    topics: topics.map(({ title, slug }) => ({ title, slug })),
     genres: genres.flatMap(({ genre }) => genre?.trim() ? [genre] : []),
   };
 }

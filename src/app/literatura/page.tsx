@@ -26,8 +26,9 @@ export default async function LiteraturePage({ searchParams }: {
 }) {
   await connection();
   const filters = readCatalogFilters(await searchParams);
-  const { works, authors, genres } = await getLiteratureCatalog(filters);
-  const filtered = Boolean(filters.query || filters.author || filters.genre);
+  const { works, authors, genres, topics } = await getLiteratureCatalog(filters);
+  const filtered = Boolean(filters.query || filters.author || filters.genre || filters.topic);
+  const topic = topics.find(({ slug }) => slug === filters.topic);
   return <div className="space-y-12 md:space-y-16">
     <CatalogIntro
       breadcrumbs={<Breadcrumbs items={[{ label: "Учи", href: "/uchi" }, { label: "Литература" }]} />}
@@ -43,8 +44,8 @@ export default async function LiteraturePage({ searchParams }: {
     />
 
     <section aria-labelledby="literature-results" className="space-y-6">
-      <h2 id="literature-results" className="sr-only">Произведения</h2>
-      <LiteratureFilters filters={filters} authors={authors} genres={genres} />
+      <h2 id="literature-results" className={topic ? "section-heading" : "sr-only"}>{topic ? `Произведения по темата „${topic.title}“` : "Произведения"}</h2>
+      <LiteratureFilters filters={filters} authors={authors} genres={genres} topics={topics} />
       {works.length > 0 && <p className="text-caption text-muted">
         {filtered ? `Намерени: ${countPhrase(works.length, "произведение", "произведения")}` : countPhrase(works.length, "произведение", "произведения")}
       </p>}

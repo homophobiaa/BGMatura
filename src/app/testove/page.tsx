@@ -91,6 +91,13 @@ function TopicCard({ topic }: { topic: PracticeTopic }) {
           <Link href={`/balgarski-ezik/${encodeURIComponent(lesson.slug)}`} className="text-primary underline underline-offset-4">{lesson.title}</Link>
         </span>)}</p>
       </div>}
+      {topic.works.length > 0 && <div className="flex gap-2 text-caption">
+        <BookOpen aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted" />
+        <p>Произведения: {topic.works.map((work, index) => <span key={work.slug}>
+          {index > 0 && ", "}
+          <Link href={`/literatura/${encodeURIComponent(work.slug)}`} className="text-primary underline underline-offset-4">{work.title}</Link>
+        </span>)}</p>
+      </div>}
       <div className="mt-auto pt-2"><StartPracticeButton topicId={topic.id} /></div>
     </div>
   </li>;

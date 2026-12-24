@@ -37,8 +37,10 @@ async function editorForm(kind: LearningKind, editing: EditorRecord | undefined,
   switch (kind) {
     case "author":
       return <AuthorForm record={editing?.kind === "author" ? editing.record : undefined} />;
-    case "work":
-      return <WorkForm record={editing?.kind === "work" ? editing.record : undefined} authors={await listAuthorOptions(requestHeaders)} />;
+    case "work": {
+      const [authors, topics] = await Promise.all([listAuthorOptions(requestHeaders), listTopicOptions(requestHeaders)]);
+      return <WorkForm record={editing?.kind === "work" ? editing.record : undefined} authors={authors} topics={topics.filter((topic) => topic.subject === "LITERATURE")} />;
+    }
     case "topic":
       return <TopicForm record={editing?.kind === "topic" ? editing.record : undefined} topics={await listTopicOptions(requestHeaders)} />;
     case "lesson": {

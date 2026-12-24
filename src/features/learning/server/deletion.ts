@@ -15,7 +15,8 @@ async function loadDeletionCandidate(transaction: Prisma.TransactionClient, kind
       const children = await transaction.topic.count({ where: { parentId: id } });
       const lessons = await transaction.lesson.count({ where: { topicId: id } });
       const questions = await transaction.questionTopic.count({ where: { topicId: id } });
-      return { record, linked: children + lessons + questions };
+      const works = await transaction.work.count({ where: { topicId: id } });
+      return { record, linked: children + lessons + questions + works };
     }
     case "lesson": return { record: await transaction.lesson.findUniqueOrThrow({ where: { id } }), linked: 0 };
   }

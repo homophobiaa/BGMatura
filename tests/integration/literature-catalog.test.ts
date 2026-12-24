@@ -3,6 +3,7 @@ import { expect, it } from "vitest";
 
 import { getLiteratureCatalog, listPublishedAuthorWorks } from "@/features/literature/server/catalog";
 import { findPublishedAuthorBySlug, listAuthorWorkConnections, listPublishedAuthors } from "@/features/literature/server/authors";
+import { findPublishedWorkBySlug } from "@/features/literature/server/works";
 import { withDatabaseFixture } from "./fixtures";
 
 it("searches Bulgarian titles and authors, combines facets, and hides draft relations", async () => {
@@ -13,19 +14,19 @@ it("searches Bulgarian titles and authors, combines facets, and hides draft rela
     const publicWork = await database.work.create({ data: { title: `Песента ${suffix}`, slug: `fixture-${randomUUID()}`, authorId: author.id, genre: "Разказ", summary: "Само тестови данни", status: "PUBLISHED" } });
     const draft = await database.work.create({ data: { title: `Чернова ${suffix}`, slug: `fixture-${randomUUID()}`, authorId: author.id, genre: "Скрит жанр" } });
     const hiddenAuthorWork = await database.work.create({ data: { title: `Друго ${suffix}`, slug: `fixture-${randomUUID()}`, authorId: hidden.id, genre: "Разказ", summary: "Само тестови данни", status: "PUBLISHED" } });
-    const catalog = await getLiteratureCatalog({ query: `ПЕСЕНТА ${suffix}`, author: "", genre: "" }, database);
+    const catalog = await getLiteratureCatalog({ query: `ПЕСЕНТА ${suffix}`, author: "", genre: "", topic: "" }, database);
     expect(catalog.works.map((entry) => entry.slug)).toEqual([publicWork.slug]);
-    const byAuthor = await getLiteratureCatalog({ query: `ЙОВКОВ ${suffix}`, author: author.slug, genre: "Разказ" }, database);
+    const byAuthor = await getLiteratureCatalog({ query: `ЙОВКОВ ${suffix}`, author: author.slug, genre: "Разказ", topic: "" }, database);
     expect(byAuthor.works.map((entry) => entry.slug)).toEqual([publicWork.slug]);
     expect(catalog.authors.map((entry) => entry.slug)).not.toContain(hidden.slug);
     expect(catalog.genres).not.toContain("Скрит жанр");
-    const all = await getLiteratureCatalog({ query: suffix, author: "", genre: "" }, database);
+    const all = await getLiteratureCatalog({ query: suffix, author: "", genre: "", topic: "" }, database);
     expect(all.works.map((entry) => entry.slug)).not.toContain(draft.slug);
     expect(all.works.find((entry) => entry.slug === hiddenAuthorWork.slug)?.author).toBeNull();
     expect(JSON.stringify(all)).not.toContain(hidden.name);
     expect((await listPublishedAuthorWorks(author.slug, database)).map((entry) => entry.slug)).toEqual([publicWork.slug]);
     expect(await findPublishedAuthorBySlug(hidden.slug, database)).toBeNull();
-    expect((await getLiteratureCatalog({ query: suffix, author: author.slug, genre: "Няма" }, database)).works).toEqual([]);
+    expect((await getLiteratureCatalog({ query: suffix, author: author.slug, genre: "Няма", topic: "" }, database)).works).toEqual([]);
     expect(catalog.works[0]).not.toHaveProperty("status");
     expect(catalog.works[0]).not.toHaveProperty("questions");
   });
@@ -64,5 +65,33 @@ it("connects published authors only to their published works for the author map"
       { title: earlier.title, slug: earlier.slug, genre: "Разказ" },
       { title: later.title, slug: later.slug, genre: "Повест" },
     ] }]);
+  });
+});
+
+it("groups public works by their programme theme and hides draft themes", async () => {
+  await withDatabaseFixture(async (database) => {
+    const suffix = randomUUID();
+    const author = await database.author.create({ data: { name: `Автор ${suffix}`, slug: `fixture-${suffix}`, context: "Само тестови данни.", status: "PUBLISHED" } });
+    const topic = await database.topic.create({ data: { title: `Тема ${suffix}`, slug: `theme-${suffix}`, subject: "LITERATURE", status: "PUBLISHED" } });
+    const draftTopic = await database.topic.create({ data: { title: `Скрита тема ${suffix}`, slug: `draft-theme-${suffix}`, subject: "LITERATURE" } });
+    const work = (title: string, topicId: string | null, status: "DRAFT" | "PUBLISHED" = "PUBLISHED") => database.work.create({ data: {
+      title: `${title} ${suffix}`, slug: `fixture-${randomUUID()}`, authorId: author.id, genre: "Разказ", summary: "Само тестови данни", status, topicId,
+      titleMeaning: "Смисъл", composition: "Композиция", creationContext: "Създаване", sourceReference: "ПРИВАТЕН ИЗТОЧНИК",
+    } });
+    const listed = await work("В темата", topic.id);
+    await work("Чернова в темата", topic.id, "DRAFT");
+    const hiddenTopicWork = await work("В скрита тема", draftTopic.id);
+    await work("Без тема", null);
+
+    const catalog = await getLiteratureCatalog({ query: "", author: "", genre: "", topic: topic.slug }, database);
+    expect(catalog.works.map((entry) => entry.slug)).toEqual([listed.slug]);
+    expect(catalog.topics).toContainEqual({ title: topic.title, slug: topic.slug });
+    expect(catalog.topics.map((entry) => entry.slug)).not.toContain(draftTopic.slug);
+    expect((await getLiteratureCatalog({ query: "", author: "", genre: "", topic: draftTopic.slug }, database)).works).toEqual([]);
+
+    const reading = await findPublishedWorkBySlug(listed.slug, database);
+    expect(reading).toMatchObject({ topic: { title: topic.title, slug: topic.slug }, titleMeaning: "Смисъл", composition: "Композиция", creationContext: "Създаване" });
+    expect(JSON.stringify(reading)).not.toContain("ПРИВАТЕН");
+    expect((await findPublishedWorkBySlug(hiddenTopicWork.slug, database))?.topic).toBeNull();
   });
 });

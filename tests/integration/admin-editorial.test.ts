@@ -94,6 +94,14 @@ describe("learning drafts, relations, publication and deletion", () => {
     const work = await saveWorkDraft(input, admin.headers);
     expect(work).toMatchObject(input);
     await expect(saveWorkDraft({ ...input, slug: slug(), authorId: randomUUID() }, admin.headers)).rejects.toMatchObject({ fields: { authorId: anyArray } });
+    const literature = await saveTopicDraft({ ...topicDraft(), subject: "LITERATURE" }, admin.headers);
+    const language = await saveTopicDraft(topicDraft(), admin.headers);
+    await expect(saveWorkDraft({ ...input, slug: slug(), topicId: language.id }, admin.headers)).rejects.toMatchObject({ fields: { topicId: anyArray } });
+    const filed = await saveWorkDraft({ ...input, slug: slug(), topicId: literature.id, titleMeaning: "Тестов смисъл" }, admin.headers);
+    expect(filed).toMatchObject({ topicId: literature.id, titleMeaning: "Тестов смисъл" });
+    await expect(deleteLearningDraft({ kind: "topic", id: literature.id, confirmation: literature.slug }, admin.headers)).rejects.toMatchObject({ code: "linked" });
+    await expect(saveTopicDraft({ ...topicDraft(), id: literature.id, expectedUpdatedAt: literature.updatedAt.toISOString() }, admin.headers)).rejects.toMatchObject({ code: "linked" });
+    await deleteLearningDraft({ kind: "work", id: filed.id, confirmation: filed.slug }, admin.headers);
     await expect(saveWorkDraft({ ...input, slug: slug(), themes: [""] }, admin.headers)).rejects.toBeInstanceOf(EditorialError);
     await expect(setLearningPublication({ kind: "work", id: work.id, publish: true }, admin.headers)).rejects.toMatchObject({ fields: { authorId: anyArray } });
     await setLearningPublication({ kind: "author", id: author.id, publish: true }, admin.headers);

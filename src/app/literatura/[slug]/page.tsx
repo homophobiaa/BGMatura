@@ -27,6 +27,11 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
   const work = await readPublicWork(slug);
   if (!work) notFound();
   const practiceTopics = await listPracticeTopicsForWork(work.id);
+  const notes = [
+    { id: "sazdavane", title: "Създаване и публикуване", text: work.creationContext },
+    { id: "zaglavie", title: "Смисъл на заглавието", text: work.titleMeaning },
+    { id: "kompozitsiya", title: "Композиция", text: work.composition },
+  ].flatMap(({ id, title, text }) => text?.trim() ? [{ id, title, text }] : []);
   const lists = [
     { id: "temi", title: "Теми", items: work.themes },
     { id: "geroi", title: "Герои", items: work.characters },
@@ -34,6 +39,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
   ].filter(({ items }) => items.length > 0);
   const chapters = [
     ...(work.summary?.trim() ? [{ id: "nakratko", title: "Накратко" }] : []),
+    ...notes.map(({ id, title }) => ({ id, title })),
     ...lists.map(({ id, title }) => ({ id, title })),
     ...(work.interpretation?.trim() ? [{ id: "nasoki", title: "Насоки за прочит" }] : []),
     ...(practiceTopics.length > 0 ? [{ id: "practice-heading", title: "Упражнения" }] : []),
@@ -52,9 +58,11 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
     <DetailHeader kind="work" slug={work.slug} title={work.title}
       eyebrow={<>Произведение{work.genre && <> · <span className="text-ink">{work.genre}</span></>}{work.year !== null && <> · <time dateTime={String(work.year)} className="tabular-nums text-ink">{work.year}</time></>}</>}>
       {work.author && <p><Link href={`/avtori/${encodeURIComponent(work.author.slug)}`} prefetch={true} className="inline-flex min-h-11 items-center text-body-lg text-primary underline underline-offset-4">{work.author.name}</Link></p>}
+      {work.topic && <p>Тема: <Link href={`/literatura?topic=${encodeURIComponent(work.topic.slug)}`} className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">{work.topic.title}</Link></p>}
     </DetailHeader>
     <ReadingLayout articleId={readingArticleId} chapters={chapters}>
       {work.summary?.trim() && <section aria-labelledby="nakratko" className="space-y-4"><h2 id="nakratko" className="section-heading">Накратко</h2><StudyText text={work.summary} /></section>}
+      {notes.map(({ id, title, text }) => <section key={id} aria-labelledby={id} className="space-y-4"><h2 id={id} className="section-heading">{title}</h2><StudyText text={text} /></section>)}
       {lists.length > 0 && <div className={lists.length > 1 ? "grid gap-8 lg:grid-cols-2" : ""}>
         {lists.map(({ id, title, items }, index) => <section key={id} aria-labelledby={id} className={`${index % 2 === 0 ? "reveal-left" : "reveal-right"} min-w-0 space-y-4 rounded-lg bg-surface-soft p-4 md:p-6`}>
           <h2 id={id} className="section-heading">{title}</h2>

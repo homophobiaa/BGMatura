@@ -5,15 +5,22 @@ import { Button } from "@/components/ui/button";
 import { Input, inputClassName } from "@/components/ui/input";
 import type { CatalogFilters } from "@/features/literature/catalog-filters";
 
-export function LiteratureFilters({ filters, authors, genres }: {
+export function LiteratureFilters({ filters, authors, genres, topics }: {
   filters: CatalogFilters;
   authors: { name: string; slug: string }[];
   genres: string[];
+  topics: { title: string; slug: string }[];
 }) {
   return <form action="/literatura" method="get" aria-label="Търсене в литературата" className="rounded-lg bg-surface-soft p-4 md:p-6">
-    <div className="grid items-end gap-4 md:grid-cols-3">
+    <div className="grid items-end gap-4 md:grid-cols-2 lg:grid-cols-4">
       <div><label className="mb-2 block text-label" htmlFor="literature-query">Заглавие или автор</label>
         <Input id="literature-query" type="search" name="q" maxLength={200} defaultValue={filters.query} placeholder="Потърси произведение…" /></div>
+      <div><label className="mb-2 block text-label" htmlFor="literature-topic">Тема</label>
+        <select id="literature-topic" name="topic" defaultValue={filters.topic} className={inputClassName}>
+          <option value="">Всички теми</option>
+          {filters.topic && !topics.some((topic) => topic.slug === filters.topic) && <option value={filters.topic}>Темата не е налична</option>}
+          {topics.map((topic) => <option key={topic.slug} value={topic.slug}>{topic.title}</option>)}
+        </select></div>
       <div><label className="mb-2 block text-label" htmlFor="literature-author">Автор</label>
         <select id="literature-author" name="author" defaultValue={filters.author} className={inputClassName}>
           <option value="">Всички автори</option>

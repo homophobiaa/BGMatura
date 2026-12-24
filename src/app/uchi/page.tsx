@@ -15,7 +15,7 @@ export function generateMetadata() {
 export default async function LearningHubPage() {
   await connection();
   const [{ works }, { lessons }] = await Promise.all([
-    getLiteratureCatalog({ query: "", author: "", genre: "" }),
+    getLiteratureCatalog({ query: "", author: "", genre: "", topic: "" }),
     getLanguageCatalog(),
   ]);
   const workEntries: HubEntry[] = works.slice(0, STARTING_POINTS).map((work) => ({

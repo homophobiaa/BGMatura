@@ -26,6 +26,8 @@ export default async function LearningPreviewPage({ params }: { params: Promise<
     {preview.kind === "work" && <>
       <h1>{preview.record.title}</h1><p>{preview.record.author.name}</p><p>{preview.record.genre}</p>
       {preview.record.summary && <section className="space-y-4"><h2>Накратко</h2><StudyText text={preview.record.summary} /></section>}
+      {[{ title: "Създаване и публикуване", text: preview.record.creationContext }, { title: "Смисъл на заглавието", text: preview.record.titleMeaning }, { title: "Композиция", text: preview.record.composition }].map(({ title, text }) =>
+        text && <section key={title} className="space-y-4"><h2>{title}</h2><StudyText text={text} /></section>)}
       {[{ title: "Теми", items: preview.record.themes }, { title: "Герои", items: preview.record.characters }, { title: "Важни идеи", items: preview.record.importantIdeas }].filter((section) => section.items.length > 0).map((section) =>
         <section key={section.title} className="space-y-4"><h2>{section.title}</h2><LearningContent content={{ version: 1, blocks: [{ type: "list", ordered: false, items: section.items.map((text) => [{ type: "text", text }]) }] }} /></section>)}
       {preview.record.interpretation && <section className="space-y-4"><h2>Насоки за прочит</h2><StudyText text={preview.record.interpretation} /></section>}
