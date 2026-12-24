@@ -73,6 +73,12 @@ a useful 409. Starts capture the ordered question versions and write the
 attempt atomically. Each successful start creates an independent attempt,
 including a retry after a lost start response.
 
+A start runs as a repeatable-read transaction: it sees one consistent version of
+the exam and its questions, and starts do not abort each other, so a whole class
+can press start together (#318). Only starts that store the same new question
+snapshot can collide; the later one is retried and reuses the stored snapshot.
+Starts queue up to 10 seconds for a free database connection.
+
 Answers use the existing `SubmittedAnswer` variants and text limits. A
 practice answer is final once graded. Repeating the same saved value
 acknowledges the existing response. Exam drafts may be replaced or cleared

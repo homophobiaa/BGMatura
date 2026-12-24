@@ -45,10 +45,21 @@ export const attemptWithQuestions = {
 export type CapturedAttempt = Prisma.AttemptGetPayload<{ include: typeof attemptWithQuestions }>;
 export type CapturedQuestion = CapturedAttempt["questions"][number];
 
+/** How long a start may wait for a free database connection when a whole class starts together. */
+const startQueueMilliseconds = 10_000;
+
+/**
+ * Creates an attempt from one consistent version of the content. Repeatable read gives that without aborting other
+ * starts: serializable transactions also cancel each other for merely reading the same questions, so a class starting
+ * together got conflicts. What remains is two starts storing the same new question snapshot; the later one is
+ * aborted once and finds the stored snapshot when it runs again.
+ */
 export async function startTransaction<T>(database: PrismaClient, operation: (transaction: Prisma.TransactionClient) => Promise<T>): Promise<T> {
   for (let retry = 0; ; retry++) {
     try {
-      return await database.$transaction(operation, { isolationLevel: "Serializable", timeout: 15000 });
+      return await database.$transaction(operation, {
+        isolationLevel: "RepeatableRead", timeout: 15000, maxWait: startQueueMilliseconds,
+      });
     } catch (error) {
       if (!isSerializationFailure(error)) throw error;
       if (retry === 2) throw new AttemptError("conflict");
