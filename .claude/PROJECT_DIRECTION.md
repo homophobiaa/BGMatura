@@ -1,7 +1,7 @@
 # BG Matura — Project Direction
 
-> **Status:** Product direction v1.0  
-> **Last updated:** 2026-10-13  
+> **Status:** Product direction v2.0  
+> **Last updated:** 2026-12-25  
 > **Purpose:** Define what BG Matura is, who it serves, what the first release must accomplish, and the boundaries that keep implementation focused. This document is the source of truth for planning features and creating GitHub issues. It is **not** an implementation guide, coding-style guide, or agent instruction file.
 
 ## 1. Product at a glance
@@ -12,7 +12,9 @@ Its value is to bring **studying, practicing, realistic exam simulation, and und
 
 **Product promise:** A student can find what to study, practice it, take a representative exam, and understand what they got right or wrong.
 
-**Initial audience:** Bulgarian 12th-grade students preparing for the БЕЛ matura. The product should also be useful for earlier revision, but this is not an independent MVP audience.
+**What changed in v2:** A БЕЛ teacher wants to use the platform with a class and supplied a question bank, study material and suggestions. BG Matura stays a **study and practice** platform. The supplied, teacher-confirmed material replaces the content we drafted ourselves, and one classroom capability is added after the first release: tests a teacher gives to a class (section 4.9). The teacher's other suggestions are recorded in section 11 with the reason each one waits.
+
+**Initial audience:** Bulgarian 12th-grade students preparing for the БЕЛ matura, including 11th-grade material the exam covers. After the first release, also the teacher of such a class.
 
 **Initial scope:** БЕЛ only. Other subjects and exams are excluded.
 
@@ -37,9 +39,10 @@ Its value is to bring **studying, practicing, realistic exam simulation, and und
 2. Student browses **Литература** or **Български език** to study a specific topic.
 3. Student starts a topic-based interactive practice test.
 4. After each practice answer, the student sees whether it is correct and why.
-5. Student can take a timed **Пробна матура** with exam-style navigation and delayed feedback.
-6. Student submits and reviews a result containing scores where grading is reliable, unanswered/ungraded items, correct answers where applicable, and explanations.
-7. Student can return to the relevant lessons and try again.
+5. Student can repeat only the questions they got wrong.
+6. Student can take a timed **Пробна матура** with exam-style navigation and delayed feedback.
+7. Student submits and reviews a result containing scores where grading is reliable, unanswered/ungraded items, correct answers where applicable, and explanations.
+8. Student can return to the relevant lessons and try again.
 
 **MVP core loop:** **Learn → Practice → Get feedback → Simulate exam → Review mistakes → Learn again.**
 
@@ -47,7 +50,7 @@ The loop works for anonymous visitors. Optional student profiles (section 4.8) e
 
 ## 4. Confirmed MVP capabilities
 
-All seven areas below are **in scope**. The support behaviors in each section are part of making them useful, not separate product expansions.
+Areas 4.1–4.8 are **in scope for the first release**; area 4.9 follows it. The support behaviors in each section are part of making them useful, not separate product expansions.
 
 ### 4.1 Каталог с произведения — literature catalog
 
@@ -55,6 +58,7 @@ All seven areas below are **in scope**. The support behaviors in each section ar
 - Author entries with essential context and linked works.
 - Work entries with structured study material: author, genre, summary, key themes, characters where applicable, important ideas, and interpretation notes.
 - Clear cross-links between authors, works, and related material.
+- The catalog follows the supplied programme of 9 themes and 27 works for grades 11 and 12, once the teacher confirms it.
 - Find content through simple search, filtering, or well-organized navigation.
 - Admins can create, edit, and publish entries.
 
@@ -72,6 +76,9 @@ All seven areas below are **in scope**. The support behaviors in each section ar
 ### 4.3 Интерактивни тестове — practice tests
 
 - Start practice by topic/category, based on a shared question bank.
+- Choose several topics or works at once and the number of questions; show how many are available and never repeat a question within a session.
+- Retry only the questions answered incorrectly.
+- Keep a question's reading passage, image or diagram available while answering, on a phone too.
 - Answer supported question types through an intuitive interface.
 - Receive immediate grading when an answer can be assessed reliably.
 - Navigate the session and finish it with a clear summary.
@@ -93,6 +100,7 @@ All seven areas below are **in scope**. The support behaviors in each section ar
 - Keep exam answers and correct answers hidden until the attempt is submitted.
 - Preserve an active attempt across accidental refreshes or navigation where feasible, without relying on registration.
 - Align the exam composition, duration, and scoring with the **official specification applicable to the targeted exam year**, not hard-coded assumptions about previous years.
+- A single module of an official exam may be offered as a **partial exam**, labelled as partial and never presented as a complete matura.
 - Clearly distinguish **official past papers**, **adapted questions**, and **original practice exams** when such material is used.
 
 **Not required:** Automated creation of unlimited randomized exams or an official-equivalent certification of performance.
@@ -131,6 +139,21 @@ All seven areas below are **in scope**. The support behaviors in each section ar
 
 **Not required:** Passwords or email registration, teacher or classroom accounts, social features, progress dashboards, rankings, personalized recommendations.
 
+### 4.9 Тест за клас — teacher tests (after the first release)
+
+This is separate from the public Пробна матура and starts only after the site is online and the teacher confirms they would use it.
+
+- A teacher chooses questions, points, an availability period, a time limit and the number of attempts, and gives the test to a class.
+- Students take the test through controlled access. Until the teacher releases the results they see only that their answers are saved, never whether an answer is correct.
+- The server locks an attempt at submission or at the deadline.
+- The teacher marks written answers, with points and a comment; unmarked answers stay pending and never count as zero.
+- The teacher decides when results and solutions are released, and can see and export them.
+- Build on the existing attempts, autosave, grading and snapshots rather than a second engine.
+
+**Decide before building:** how students join (name, code or account), what personal data is kept about minors and for how long, and who may hold a teacher role.
+
+**Not required:** School administration, timetables, gradebooks, parent accounts.
+
 ## 5. Exam and scoring integrity
 
 The platform must be **exam-informed**, not merely a collection of generic quizzes.
@@ -143,6 +166,7 @@ The platform must be **exam-informed**, not merely a collection of generic quizz
 - **Extended responses and essays:** provide prompts, reference guidance, and transparent self-review or ungraded status in the MVP. No fake machine-assigned official scores.
 - Preserve the original question/scoring version used in an attempt so editing content later does not rewrite old results.
 - Review usage rights and attribution before republishing official questions, passages, or other copyrighted material.
+- Practice questions reveal their answers and are known to the developers, so they must never be used in a graded class test. Graded tests use questions the teacher adds separately, which must not appear in practice, search or public pages.
 
 ## 6. Technical direction (decisions, not coding instructions)
 
@@ -157,8 +181,8 @@ The platform must be **exam-informed**, not merely a collection of generic quizz
 | Input validation | Zod |
 | Forms | React Hook Form when appropriate |
 | Server features | Next.js Server Components, Server Actions, and Route Handlers as appropriate |
-| Authentication | **Admin authentication required**; student authentication **not required for MVP** |
-| Hosting direction | Managed Next.js hosting and managed PostgreSQL; Vercel is a likely option, not an irreversible commitment |
+| Authentication | Better Auth. **Admin authentication required**; student sign-in optional, never required |
+| Hosting direction | Vercel for the application and Neon for PostgreSQL, with separate development and production databases (`documentation/HOSTING.md`) |
 
 **Architectural principles:**
 
@@ -166,6 +190,7 @@ The platform must be **exam-informed**, not merely a collection of generic quizz
 - No unnecessary microservices or independently deployed API at MVP stage.
 - Keep database access, grading, authorization, and privileged operations server-side.
 - Do not expose correct answers before exam submission.
+- Keep one database. Answer keys stay server-side and are read only by grading and editorial code; separate databases for keys and explanations are not planned for practice content. Revisit this when designing teacher tests.
 - Public learning pages should be fast, indexable, and SEO-friendly.
 - Structure the app so content, questions, exam attempts, and presentation are separable concerns.
 - Secure admin mutations server-side, regardless of what the UI hides.
@@ -227,14 +252,16 @@ The public product is **in Bulgarian**. Route slugs and internal code convention
 
 **Content quality is the principal product risk.** The website is not useful if its question bank is small, wrong, inconsistent, or poorly explained.
 
-- Build an admin-first workflow that makes producing accurate content practical.
-- Start with representative coverage of both literature and language, rather than filling just one category.
-- Each published question should have an owner/editorial source, topic tagging, a confirmed answer or appropriate assessment guidance, and an explanation.
-- Review materials against the current official exam model.
-- Avoid publishing unreviewed generated content.
-- Label original content versus materials adapted from external sources.
+The teacher-supplied bank (524 active questions, 97 needing review, language rules and notes on works) is the main content source. We no longer write a question bank ourselves.
 
-**Initial content planning target (not a contractual release gate):** approximately **100–200 reviewed questions**, core literature entries, key Bulgarian language lessons, and enough carefully assembled exam material to exercise the simulation feature. Coverage and correctness outrank arbitrary quotas.
+- Import it as **unpublished drafts** through a repeatable importer. A draft is published only after the teacher or an approved editor confirms it.
+- Publish nothing from the package until the teacher confirms the right to publish it and who wrote it.
+- Move our earlier AI-drafted content to draft as confirmed content replaces it. Delete nothing, and never leave the public catalog empty.
+- Each published question has a source, topic or work links, a confirmed answer or appropriate assessment guidance, and an explanation.
+- Review materials against the current official exam model, and label original, adapted and official content.
+- The repository is public: supplied archives, questions, answer keys and explanations never enter it. Content lives in the database.
+
+There is no fixed question quota for launch. Coverage and correctness outrank numbers.
 
 ## 10. UX direction
 
@@ -248,24 +275,47 @@ The public product is **in Bulgarian**. Route slugs and internal code convention
 
 The main navigation should make **Учи**, **Тестове**, and **Пробна матура** easy to find, with literature and language content discoverable from learning pages.
 
-## 11. Explicitly out of scope for MVP
+## 11. Out of scope
 
-Do **not** create MVP GitHub issues for the following unless scope is deliberately revised:
+### Suggested by the teacher, waiting
 
-- Other matura subjects; lower-grade exams
+| Suggestion | Why it waits | Reconsider when |
+| --- | --- | --- |
+| Live classroom game (room code, host screen, ranking) | The teacher already has a working tool for it, and it needs real-time infrastructure that nothing else here uses | The teacher asks to move live games to BG Matura |
+| Native Android and iOS apps | The website works on phones; two more apps would delay everything else | The website has been used by a real class |
+| Separate databases for questions, keys and explanations | One database with server-only keys is enough for practice content | Designing teacher tests (section 4.9) |
+| Paid domain | Needs the school's approval of the name and budget, and the school buys it | After a class has tried the site |
+
+If the project is graded on any of these, amend this section first.
+
+### Not planned
+
+Do **not** create GitHub issues for the following unless scope is deliberately revised:
+
+- Other matura subjects; exams for lower grades
 - Long-term progress analytics and dashboards (optional student profiles with saved results are in scope; see section 4.8)
 - Personalized/adaptive learning, weak-topic recommendations, revision planning
 - AI-generated questions, AI essays scoring, AI chatbot/tutor
 - Flashcards, spaced repetition, streaks, achievements, leaderboards
 - Payments, subscriptions, advertising, monetization
-- Teacher accounts, classrooms, school management
-- Native mobile apps, social sharing/community features
+- School management beyond the class tests in section 4.9
+- Social sharing/community features
 - Audio/video courses, full book hosting
-- Elaborate analytics dashboards, microservices, unnecessary external APIs
-
-These may be considered **post-MVP opportunities**, not implied MVP requirements.
+- Microservices, unnecessary external APIs
 
 ## 12. Delivery milestones and outcomes
+
+### Current plan (from 2026-12-25)
+
+M1–M4 are built and work locally. The remaining work, in order:
+
+1. **Teacher's content.** Import, review and publish it, and demote our own drafts (issue #283).
+2. **Better practice.** Several topics or works at once, a chosen number of questions, retrying mistakes (section 4.3).
+3. **Site online.** A deployment the teacher and a class can try (#148, #150). It may come first, because it does not depend on steps 1 and 2.
+4. **Teacher tests** (section 4.9), if the teacher confirms the need.
+5. **Suggestions that wait** (section 11), only if they are reconsidered.
+
+The milestones below describe the original outcomes.
 
 These milestones are **outcome-based planning units** for later conversion into GitHub epics/issues. They are not prescriptive task tickets.
 
@@ -313,7 +363,7 @@ Includes editorial QA, representative coverage, mobile/desktop testing, admin/se
 
 Another AI or contributor can translate this direction into GitHub issues using these rules:
 
-1. **Use M1–M5 as milestone/epic groupings.** Break them into reasonably sized, independently verifiable issues.
+1. **Create issues only for the current step of the plan in section 12**, reasonably sized and independently verifiable. Do not generate a backlog for later steps.
 2. **Map every issue to a specific requirement or enabling dependency** in this document. If it cannot be mapped, challenge whether it is MVP scope.
 3. **State an observable outcome and acceptance criteria** for each issue. Avoid vague tickets like “build backend” or “improve UI.”
 4. **Declare dependencies** only where necessary (e.g. questions before practice sessions, practice/attempt foundations before exams).
@@ -330,14 +380,13 @@ Another AI or contributor can translate this direction into GitHub issues using 
 
 These choices should be resolved close to implementation rather than asserted as product facts:
 
-- Exact admin authentication provider/implementation.
-- Exact hosting provider and database service.
+- **For the teacher:** whether the project is graded and which parts count; whether they would use class tests, live games or only practice; the right to publish the supplied material and its authorship; who confirms questions, and by when.
 - Whether question/exam attempts use database-backed anonymous sessions, signed tokens, or a hybrid; required properties are privacy, persistence, and refresh recovery. Optional accounts (section 4.8) do not change this: anonymous attempts stay the default and are attached to a student's account on sign-in.
 - Final physical database schema and content-editor approach (Markdown/rich text).
 - Details of short-answer normalization and which written items can be graded reliably.
 - How essays and ungraded written responses are entered and reviewed in the first public exam UI.
 - Exact official exam blueprint for the target year, subject to verification of current МОН materials.
-- Final visual identity and exact navigation wording.
+- The product's public name and domain, if the school prefers another.
 
 These are **open implementation/product details**, not permission to expand the MVP.
 
@@ -348,9 +397,10 @@ A proposed new feature should answer **yes** to at least one of:
 - Is it necessary for the core Learn → Practice → Simulate → Review loop?
 - Is it necessary to safely and accurately publish/administer that loop?
 - Is it necessary for a minimally usable public release?
+- Is it part of teacher tests (section 4.9), once the first release is online?
 
 If not, put it in a post-MVP backlog. If a new feature conflicts with the explicit exclusions in §11, amend this file deliberately before treating it as MVP work.
 
 ---
 
-**One-sentence north star:** *BG Matura helps Bulgarian students prepare for the БЕЛ matura through accurate study material, interactive practice, realistic exam simulations, and clear explanations — with minimal friction and no misleading scores.*
+**One-sentence north star:** *BG Matura helps Bulgarian students prepare for the БЕЛ matura through accurate study material, interactive practice, realistic exam simulations, and clear explanations — with minimal friction and no misleading scores — and lets their teacher test a class with the same tools.*

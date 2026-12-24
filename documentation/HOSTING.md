@@ -83,6 +83,6 @@ to the hosting accounts and production secrets. That role is responsible for:
    or an explicit restore plan instead of an automatic destructive rollback.
 5. Removing expired preview branches and credentials and reviewing usage.
 
-Provisioning/preview implementation belongs to #25, backup/recovery to #147 ([BACKUP_RECOVERY.md](BACKUP_RECOVERY.md)),
+Provisioning/preview implementation belongs to #148, backup/recovery to #147 ([BACKUP_RECOVERY.md](BACKUP_RECOVERY.md)),
 and production deployment automation to #148. This decision does not assert
 those operational checks have been performed.

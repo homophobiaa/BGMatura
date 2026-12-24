@@ -41,6 +41,6 @@ dependency upgrade, for example with `npm ls --omit=dev` and each package's `pac
 - The starter content (`prisma/starter-content/`, see [starter content](FEATURES/starter-content.md)) is drafted for
   the development phase and has not been editorially reviewed. Summaries, explanations and questions are written for
   this project; they are not copied from textbooks or past exam papers.
-- Quotations from literary works and usage rights for any material used at launch are tracked in #132. Until that is
+- Quotations from literary works and usage rights for any material used at launch are tracked in #272. Until that is
   done, no launch content is treated as cleared.
 - Demo records (`[ДЕМО]`, `prisma/demo-content.ts`) are invented examples for development only.
