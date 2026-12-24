@@ -15,7 +15,7 @@ One row holds a **versioned JSON document**:
 
 ```json
 {
-  "formatVersion": 1,
+  "formatVersion": 2,
   "subject": "LITERATURE",
   "definition": { "id": "…", "type": "multiple-choice", "prompt": "…", "options": [ … ],
                   "assessment": { "mode": "objective", "maximumPoints": 2,
@@ -28,7 +28,7 @@ One row holds a **versioned JSON document**:
 | --- | --- |
 | `formatVersion` | Layout version of this document. Readers refuse a version they do not know. |
 | `subject` | `BULGARIAN_LANGUAGE` or `LITERATURE` |
-| `definition` | The server-side `QuestionDefinition` exactly as the graders use it: prompt, options in order, accepted answers or correct option, points, explanation (objective) or reference guidance and rubric (written) |
+| `definition` | The server-side `QuestionDefinition` exactly as the graders use it: prompt, options in order, accepted answers and their case setting, or correct option, points, explanation (objective) or reference guidance and rubric (written) |
 | `source` | Public provenance only: origin and attribution, or `null` when unclassified |
 
 The table also stores the source `questionId`, the `formatVersion`, and a SHA-256
@@ -88,3 +88,8 @@ key only after submission, as for the live definitions.
 Add a new `formatVersion`, teach `readQuestionSnapshot` the new layout, and keep
 reading every older version for as long as snapshots of it exist. Never rewrite a
 stored snapshot.
+
+| Version | Change |
+| --- | --- |
+| 1 | First layout |
+| 2 | `caseSensitive` on objective short responses (#274). Version 1 is read as `false`, because every short response was then graded ignoring case. |

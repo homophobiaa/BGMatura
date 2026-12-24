@@ -79,6 +79,7 @@ export function toQuestionFormRecord(question: EditorQuestion): QuestionFormReco
     maximumPoints: question.maximumPoints === null ? "" : question.maximumPoints.toNumber().toLocaleString("bg-BG", { useGrouping: false, maximumFractionDigits: 2 }),
     explanation: question.explanation ?? "",
     acceptedAnswersText: question.acceptedAnswers.join("\n"),
+    caseSensitive: question.caseSensitive,
     options: question.options.map((option, index) => ({ key: `saved-${index}`, text: option.text })),
     correctOptionKey: correctIndex === -1 ? null : `saved-${correctIndex}`,
     referenceGuidance: question.referenceGuidance ?? "",

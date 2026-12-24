@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { normalizeShortResponse } from "./normalize-short-response";
+import { normalizeCaseSensitiveShortResponse, normalizeShortResponse } from "./normalize-short-response";
 
 vi.mock("server-only", () => ({}));
 
@@ -43,5 +43,14 @@ describe("normalizeShortResponse", () => {
 
   it.each(["", "   ", "\n\t", "...", "„“"])("reduces %j to an empty string", (input) => {
     expect(normalizeShortResponse(input)).toBe("");
+  });
+});
+
+describe("normalizeCaseSensitiveShortResponse", () => {
+  it("keeps case and applies every other rule", () => {
+    expect(normalizeCaseSensitiveShortResponse("  „Стара   планина“. ")).toBe("Стара планина");
+    expect(normalizeCaseSensitiveShortResponse("Северо–Запад")).toBe("Северо-Запад");
+    expect(normalizeCaseSensitiveShortResponse("Ѝ")).toBe("И");
+    expect(normalizeCaseSensitiveShortResponse("...")).toBe("");
   });
 });

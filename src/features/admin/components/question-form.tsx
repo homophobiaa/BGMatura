@@ -15,7 +15,7 @@ type TopicChoice = Choice & { subject: SubjectValue };
 
 export const emptyQuestionState: QuestionEditorState = {
   subject: "BULGARIAN_LANGUAGE", type: "MULTIPLE_CHOICE", assessmentMode: "OBJECTIVE", prompt: "", maximumPoints: "1",
-  explanation: "", acceptedAnswersText: "", options: [], correctOptionKey: null, referenceGuidance: "", rubric: [],
+  explanation: "", acceptedAnswersText: "", caseSensitive: false, options: [], correctOptionKey: null, referenceGuidance: "", rubric: [],
   topicIds: [], workIds: [],
   provenance: { origin: "ORIGINAL", editorName: "", attribution: "", sourceReference: "", reviewNotes: "", reviewed: false },
 };
@@ -68,8 +68,8 @@ export function QuestionForm({ record, topics, works }: { record?: QuestionFormR
 
     {state.type === "MULTIPLE_CHOICE" && <MultipleChoiceEditor options={state.options} correctOptionKey={state.correctOptionKey} errors={errors("options")}
       createKey={createKey} onChange={(options, correctOptionKey) => update({ options, correctOptionKey })} />}
-    {state.type === "SHORT_RESPONSE" && objective && <AcceptedAnswersEditor value={state.acceptedAnswersText} errors={errors("acceptedAnswers")}
-      onChange={(acceptedAnswersText) => update({ acceptedAnswersText })} />}
+    {state.type === "SHORT_RESPONSE" && objective && <AcceptedAnswersEditor value={state.acceptedAnswersText} caseSensitive={state.caseSensitive} errors={errors("acceptedAnswers")}
+      onChange={(acceptedAnswersText) => update({ acceptedAnswersText })} onCaseSensitiveChange={(caseSensitive) => update({ caseSensitive })} />}
     {objective && <TextAreaField id="question-explanation" label="Обяснение" rows={4} maxLength={20000} value={state.explanation} errors={errors("explanation")}
       hint="Ученикът вижда обяснението след като отговори. Нужно е за публикуване." onChange={(event) => update({ explanation: event.target.value })} />}
     {!objective && <WrittenGuidanceEditor guidance={state.referenceGuidance} rubric={state.rubric} guidanceErrors={errors("referenceGuidance")} rubricErrors={errors("rubric")}

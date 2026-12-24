@@ -57,6 +57,12 @@ describe("WrittenAnswer", () => {
       expect(rowsOf(essayQuestion)).toBeGreaterThan(rowsOf(extendedQuestion));
     });
 
+    it("stops phone keyboards from capitalizing a short response", () => {
+      render(<WrittenAnswer question={shortQuestion} value="" onChange={() => undefined} />);
+
+      expect(field().getAttribute("autocapitalize")).toBe("none");
+    });
+
     it("declares Bulgarian so spellchecking uses the right language", () => {
       render(<WrittenAnswer question={extendedQuestion} value="" onChange={() => undefined} />);
 

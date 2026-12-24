@@ -180,6 +180,8 @@ model Question {
   rubric            Json?
   /// Objective short-response questions only.
   acceptedAnswers   String[]            @default([])
+  /// Objective short-response questions only: a different capitalization is a wrong answer.
+  caseSensitive     Boolean             @default(false)
   /// Multiple-choice questions only; a trigger requires it to be one of this question's own options.
   correctOptionId   String?             @db.Uuid
   correctOption     QuestionOption?     @relation("CorrectOption", fields: [correctOptionId], references: [id], onDelete: NoAction, onUpdate: Restrict)

@@ -14,6 +14,7 @@ export type QuestionPreviewData = {
   maximumPoints: number | null;
   correctOptionId: string | null;
   acceptedAnswers: string[];
+  caseSensitive: boolean;
   explanation: string;
   referenceGuidance: string;
   rubric: SelfReviewCriterion[];
@@ -57,7 +58,7 @@ export function QuestionPreview({ data }: { data: QuestionPreviewData }) {
       <h2 id="answer-key" className="text-title">Ключ (вижда се само тук)</h2>
       {objective && <p>Точки: {data.maximumPoints === null ? "не са зададени" : data.maximumPoints.toLocaleString("bg-BG")}</p>}
       {question.type === "multiple-choice" && <p>Верен отговор: {question.options.find((option) => option.id === data.correctOptionId)?.text ?? "не е отбелязан"}</p>}
-      {question.type === "short-response" && objective && <p>Приемливи отговори: {data.acceptedAnswers.length ? data.acceptedAnswers.join("; ") : "няма"}</p>}
+      {question.type === "short-response" && objective && <p>Приемливи отговори: {data.acceptedAnswers.length ? data.acceptedAnswers.join("; ") : "няма"}{data.caseSensitive ? " (различават се главни и малки букви)" : ""}</p>}
       {!objective && <p>Писмен отговор без автоматична оценка ({data.assessmentMode === "UNGRADED" ? "без оценка" : "самооценка"}).</p>}
     </section>
   </div>;

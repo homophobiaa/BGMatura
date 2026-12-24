@@ -165,7 +165,7 @@ describe("mixed results", () => {
     id: "short-1",
     type: "short-response",
     prompt: "Назовете жанра.",
-    assessment: { mode: "objective", maximumPoints: 1, explanation: "Роман.", acceptedAnswers: ["роман"] },
+    assessment: { mode: "objective", maximumPoints: 1, explanation: "Роман.", acceptedAnswers: ["роман"], caseSensitive: false },
   };
 
   it("never counts written items as scored, correct, or fully scored", () => {

@@ -110,6 +110,8 @@ export function WrittenAnswer({ question, value, onChange, error, disabled = fal
           ref={inputRef}
           type="text"
           autoComplete="off"
+          // A phone keyboard must not capitalize for the student: some questions test capitalization.
+          autoCapitalize="none"
           onChange={(event) => onChange(event.target.value)}
           className={`${fieldProps.className} h-11`}
         />

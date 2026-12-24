@@ -7,7 +7,7 @@ import { z } from "zod";
 import type { Prisma } from "@/generated/prisma/client";
 import { getDatabase } from "@/server/database";
 
-import type { QuestionDefinition } from "./contracts";
+import type { QuestionDefinition, ShortResponseDefinition } from "./contracts";
 import { InvalidQuestionDefinitionError } from "./grading-errors";
 import type { PublicQuestionSource } from "./question-associations";
 import { parseRubric, toQuestionDefinition, type QuestionRecord } from "./question-definitions";
@@ -17,8 +17,10 @@ type QuestionSnapshotDatabase = Pick<Prisma.TransactionClient, "question" | "que
 /**
  * Version of the layout of a snapshot's `content`. Increase it, and keep reading the old
  * versions, whenever the layout changes: stored snapshots are never rewritten.
+ *
+ * Version 2 (#274) added `caseSensitive` to objective short responses.
  */
-const SNAPSHOT_FORMAT_VERSION = 1;
+const SNAPSHOT_FORMAT_VERSION = 2;
 
 /** What a snapshot remembers about a question, read back for grading and answer review. */
 export interface QuestionSnapshotView {
@@ -106,7 +108,18 @@ const writtenAssessmentSchema = z.strictObject({
   rubric: z.unknown().optional(),
 });
 
-const definitionSchema = z.discriminatedUnion("type", [
+type ObjectiveShortResponseAssessment = Extract<ShortResponseDefinition["assessment"], { readonly mode: "objective" }>;
+
+const acceptedAnswerFields = { ...objectiveAssessmentFields, acceptedAnswers: z.array(z.string()) };
+
+/** Version 1 predates the case setting, when every short response was graded ignoring case. */
+const shortResponseAssessmentV1 = z
+  .strictObject(acceptedAnswerFields)
+  .transform((assessment) => ({ ...assessment, caseSensitive: false }));
+
+const shortResponseAssessmentV2 = z.strictObject({ ...acceptedAnswerFields, caseSensitive: z.boolean() });
+
+const createDefinitionSchema = (shortResponseAssessment: z.ZodType<ObjectiveShortResponseAssessment>) => z.discriminatedUnion("type", [
   z.strictObject({
     id: z.string(),
     type: z.literal("multiple-choice"),
@@ -118,10 +131,7 @@ const definitionSchema = z.discriminatedUnion("type", [
     id: z.string(),
     type: z.literal("short-response"),
     prompt: z.string(),
-    assessment: z.union([
-      z.strictObject({ ...objectiveAssessmentFields, acceptedAnswers: z.array(z.string()) }),
-      writtenAssessmentSchema,
-    ]),
+    assessment: z.union([shortResponseAssessment, writtenAssessmentSchema]),
   }),
   z.strictObject({
     id: z.string(),
@@ -137,13 +147,23 @@ const definitionSchema = z.discriminatedUnion("type", [
   }),
 ]);
 
-const snapshotContentSchema = z.strictObject({
-  formatVersion: z.literal(SNAPSHOT_FORMAT_VERSION),
+const createContentSchema = (
+  formatVersion: number,
+  shortResponseAssessment: z.ZodType<ObjectiveShortResponseAssessment>,
+) => z.strictObject({
+  formatVersion: z.literal(formatVersion),
   subject: z.enum(["BULGARIAN_LANGUAGE", "LITERATURE"]),
-  definition: definitionSchema,
+  definition: createDefinitionSchema(shortResponseAssessment),
   source: z.strictObject({ origin: z.enum(["ORIGINAL", "ADAPTED", "OFFICIAL"]), attribution: z.string().nullable() }).nullable(),
 });
 
+/** Every layout that stored snapshots may have. Older ones are read into today's definitions. */
+const contentSchemasByVersion = new Map([
+  [1, createContentSchema(1, shortResponseAssessmentV1)],
+  [SNAPSHOT_FORMAT_VERSION, createContentSchema(SNAPSHOT_FORMAT_VERSION, shortResponseAssessmentV2)],
+]);
+
+type ParsedDefinition = z.infer<ReturnType<typeof createDefinitionSchema>>;
 type ParsedWrittenAssessment = z.infer<typeof writtenAssessmentSchema>;
 
 /**
@@ -151,13 +171,15 @@ type ParsedWrittenAssessment = z.infer<typeof writtenAssessmentSchema>;
  * Refuses a layout version it does not know instead of guessing at its meaning.
  */
 export function readQuestionSnapshot(snapshot: { formatVersion: number; content: Prisma.JsonValue }): QuestionSnapshotView {
-  if (snapshot.formatVersion !== SNAPSHOT_FORMAT_VERSION) {
+  const contentSchema = contentSchemasByVersion.get(snapshot.formatVersion);
+
+  if (!contentSchema) {
     throw new InvalidQuestionDefinitionError(
       `Question snapshot format version ${snapshot.formatVersion} is not supported.`,
     );
   }
 
-  const parsed = snapshotContentSchema.safeParse(snapshot.content);
+  const parsed = contentSchema.safeParse(snapshot.content);
 
   if (!parsed.success) {
     throw new InvalidQuestionDefinitionError("A stored question snapshot does not match its declared format.");
@@ -179,7 +201,7 @@ export function readQuestionSnapshot(snapshot: { formatVersion: number; content:
   }
 }
 
-function toDefinition(definition: Extract<z.infer<typeof definitionSchema>, { type: "multiple-choice" | "short-response" }>): QuestionDefinition {
+function toDefinition(definition: Extract<ParsedDefinition, { type: "multiple-choice" | "short-response" }>): QuestionDefinition {
   if (definition.type === "multiple-choice") {
     return definition;
   }

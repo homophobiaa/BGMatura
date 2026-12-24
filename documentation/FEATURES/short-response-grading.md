@@ -2,7 +2,8 @@
 
 This document records which short responses BG Matura grades automatically and how
 they are compared with the editor's accepted answers. It is the decision behind
-issue #64; the grading service for it is issue #66.
+issue #64; the grading service for it is issue #66. The case-sensitive setting is
+issue #274.
 
 The principle: **grade only when the comparison is reliable, and otherwise say so.**
 There is no fuzzy matching, spelling correction, similarity score, or AI grading.
@@ -37,14 +38,40 @@ accepted answer, in this order:
    The breve in `й` is not a stress mark and is kept.
 3. **Whitespace.** Any run of spaces, tabs, line breaks, or non-breaking spaces
    becomes one space, and leading and trailing whitespace is removed.
-4. **Case.** Compared case-insensitively using the Bulgarian locale.
-5. **Dashes.** Hyphen, non-breaking hyphen, en dash, em dash, and minus sign are
+4. **Dashes.** Hyphen, non-breaking hyphen, en dash, em dash, and minus sign are
    treated as the same hyphen.
-6. **Surrounding punctuation.** Punctuation and symbols at the very start or end
+5. **Surrounding punctuation.** Punctuation and symbols at the very start or end
    are removed: a trailing full stop, quotes such as `„…“` or `«…»`, a trailing
    `!`, and so on. Punctuation **inside** the response is kept.
+6. **Case.** Compared case-insensitively using the Bulgarian locale, unless the
+   question is case-sensitive (see below).
 
 After normalization the response must equal an accepted answer **exactly**.
+
+## Case-sensitive questions
+
+Some spelling questions test capitalization itself, so ignoring case would accept the
+very mistake being assessed. An editor can turn on `caseSensitive` for an objective
+short-response question (**Различавай главни и малки букви** in the question editor).
+It is off by default, and a database constraint keeps it off every other question type.
+
+When it is on, step 6 is skipped for the response and for the accepted answers. Every
+other rule stays the same. The first letter counts too: if a capital is also
+acceptable at the start of the answer, the editor must list that form.
+
+Accepted answer, case-sensitive: `Стара планина`
+
+| Student response | Outcome | Why |
+| --- | --- | --- |
+| `„Стара планина“.` | correct | punctuation is still ignored |
+| `стара планина` | incorrect | capital letter missing |
+| `Стара Планина` | incorrect | extra capital letter |
+| `Stara planina` | ungraded | Latin letters, no Latin accepted answer |
+
+The public question does not reveal the setting. The answer field turns off automatic
+capitalization on phones for **every** short response, so a keyboard cannot change the
+answer. The setting is part of the question snapshot, so changing it later never
+changes the result of an attempt that already began.
 
 ## What is deliberately not done
 

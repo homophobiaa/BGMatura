@@ -156,6 +156,7 @@ export type ExamPreviewQuestion = {
   sectionIndex: number | null;
   correctOptionText: string | null;
   acceptedAnswers: string[];
+  caseSensitive: boolean;
   explanation: string;
   referenceGuidance: string;
 };
@@ -206,6 +207,7 @@ export async function readExamForPreview(id: string, requestHeaders: Headers, da
       sectionIndex: configuration.slots[index]?.sectionIndex ?? null,
       correctOptionText: question.options.find((option) => option.id === question.correctOptionId)?.text ?? null,
       acceptedAnswers: question.acceptedAnswers,
+      caseSensitive: question.caseSensitive,
       explanation: question.explanation ?? "",
       referenceGuidance: question.referenceGuidance ?? "",
     })),

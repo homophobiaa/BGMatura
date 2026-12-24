@@ -37,6 +37,7 @@ export default async function QuestionPreviewPage({ params }: { params: Promise<
     maximumPoints: question.maximumPoints?.toNumber() ?? null,
     correctOptionId: question.correctOptionId,
     acceptedAnswers: question.acceptedAnswers,
+    caseSensitive: question.caseSensitive,
     explanation: question.explanation ?? "",
     referenceGuidance: question.referenceGuidance ?? "",
     rubric: (rubric.success ? rubric.data : []).map(({ id: criterionId, description, indicativePoints }) =>

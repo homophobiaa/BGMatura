@@ -24,7 +24,7 @@ const definitions: Record<Question["type"], QuestionDefinition> = {
     id: "short-1",
     type: "short-response",
     prompt: "Назовете жанра.",
-    assessment: { mode: "objective", maximumPoints: 7, explanation: `${SECRET} обяснение`, acceptedAnswers: [`${SECRET} роман`] },
+    assessment: { mode: "objective", maximumPoints: 7, explanation: `${SECRET} обяснение`, acceptedAnswers: [`${SECRET} роман`], caseSensitive: true },
   },
   "extended-response": {
     id: "extended-1",
@@ -69,7 +69,7 @@ describe("toPublicQuestion", () => {
   it.each(Object.values(definitions))("never serializes a private field of a $type question", (definition) => {
     const serialized = JSON.stringify(toPublicQuestion(definition));
 
-    for (const privateText of [SECRET, "assessment", "correctOptionId", "acceptedAnswers", "explanation", "referenceGuidance", "rubric", "maximumPoints"]) {
+    for (const privateText of [SECRET, "assessment", "correctOptionId", "acceptedAnswers", "caseSensitive", "explanation", "referenceGuidance", "rubric", "maximumPoints"]) {
       expect(serialized).not.toContain(privateText);
     }
   });

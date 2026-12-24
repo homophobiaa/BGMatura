@@ -127,6 +127,17 @@ test("an editor creates short-answer and self-review questions with the right co
   const short = await database.question.findFirstOrThrow({ where: { prompt: `${prefix} Напиши „тест“.` } });
   expect(short.acceptedAnswers).toEqual(["тест", "Тест"]);
   expect(short.maximumPoints?.toNumber()).toBe(1.5);
+  expect(short.caseSensitive).toBe(false);
+
+  // The case setting survives saving and is shown with the key.
+  const caseSetting = page.getByLabel("Различавай главни и малки букви");
+  await caseSetting.check();
+  await page.getByRole("button", { name: "Запази промените" }).click();
+  await expect(page.getByText("Промените са запазени.")).toBeVisible();
+  await openForm(page, `/admin/questions/${short.id}`);
+  await expect(caseSetting).toBeChecked();
+  await openForm(page, `/admin/preview/question/${short.id}`);
+  await expect(page.getByText("различават се главни и малки букви")).toBeVisible();
 
   await openForm(page, "/admin/questions/new");
   await page.getByLabel("Вид въпрос").selectOption("ARGUMENTATIVE_WRITING");

@@ -246,6 +246,7 @@ carry the fields of the server-side `QuestionDefinition` contract
 | `assessmentMode` | all | `OBJECTIVE`, `SELF_REVIEW`, or `UNGRADED` |
 | `maximumPoints`, `explanation` | objective only | `Decimal(6,2)`, so half points stay exact; zero is allowed |
 | `acceptedAnswers` | objective short response only | raw editor answers; normalization happens when grading |
+| `caseSensitive` | objective short response only | default false; true when the question tests capitalization (#274) |
 | `correctOptionId` | multiple choice only | one of the question's own options |
 | `referenceGuidance`, `rubric` | written (self-review/ungraded) only | `rubric` is a JSON array of criteria, parsed with Zod when a definition is built |
 | `status` | all | `DRAFT` or `PUBLISHED`, plus `createdAt`/`updatedAt` |
@@ -259,7 +260,7 @@ PostgreSQL enforces the structure, so it also holds for writes outside Prisma:
 - **Objective questions** require points and an explanation and forbid guidance
   and a rubric. **Written questions** require guidance and forbid points and an
   explanation, so written work can never carry a score.
-- Accepted answers belong to objective short responses only; a correct option to
+- Accepted answers and the case setting belong to objective short responses only; a correct option to
   multiple choice only; the rubric must be a JSON array; the prompt, option text,
   and published fields must be nonblank; points and positions are nonnegative.
 - **Publication.** A draft may be incomplete. A published question needs an

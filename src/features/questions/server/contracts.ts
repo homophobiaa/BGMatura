@@ -35,7 +35,11 @@ export type MultipleChoiceDefinition = MultipleChoiceQuestion & {
 
 export type ShortResponseDefinition = ShortResponseQuestion & {
   readonly assessment:
-    | (ObjectiveAssessment & { readonly acceptedAnswers: readonly string[] })
+    | (ObjectiveAssessment & {
+        readonly acceptedAnswers: readonly string[];
+        /** True when capitalization is what the question tests, so different case is a wrong answer. */
+        readonly caseSensitive: boolean;
+      })
     | WrittenAssessment;
 };
 

@@ -163,6 +163,14 @@ describe("question drafting and availability", () => {
       await expect(saveQuestionDraft({ ...questionDraft(), ...changes }, admin.headers)).rejects.toBeInstanceOf(EditorialError);
     }
   });
+  it("saves the case setting for accepted answers only and clears it when the type changes", async () => {
+    const saved = await saveQuestionDraft({ ...questionDraft(), caseSensitive: true }, admin.headers);
+    expect(saved.caseSensitive).toBe(true);
+    const choice = { prompt: `${prefix} избор`, subject: "BULGARIAN_LANGUAGE", type: "MULTIPLE_CHOICE", assessmentMode: "OBJECTIVE", maximumPoints: 1, options: [{ text: "А" }, { text: "Б" }] };
+    await expect(saveQuestionDraft({ ...choice, caseSensitive: true }, admin.headers)).rejects.toBeInstanceOf(EditorialError);
+    const changed = await saveQuestionDraft({ ...choice, id: saved.id, expectedUpdatedAt: saved.updatedAt.toISOString() }, admin.headers);
+    expect(changed).toMatchObject({ type: "MULTIPLE_CHOICE", caseSensitive: false });
+  });
   it("saves ordered choices, safely changes type, resets review and rolls back invalid edits", async () => {
     const input = { prompt: `${prefix} избор`, subject: "LITERATURE", type: "MULTIPLE_CHOICE", assessmentMode: "OBJECTIVE", maximumPoints: 1, explanation: "", options: [{ text: "А" }, { text: "Б" }], correctOptionIndex: 1 };
     const saved = await saveQuestionDraft(input, admin.headers);
