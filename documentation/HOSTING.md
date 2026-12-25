@@ -1,8 +1,7 @@
 # Managed hosting decision
 
 Decision for #5: use **Vercel** for the Next.js application and **Neon PostgreSQL** for the database.
-The code is ready for them (#148). **Nothing is online yet**: the accounts, the production database and any payment
-wait for the project owner. The steps are in [Going online](#going-online).
+**The site is deployed, and still closed to the public** (#148). See [What is online now](#what-is-online-now).
 
 Vercel fits the existing App Router/Node.js deployment without a second backend.
 Neon provides managed PostgreSQL and isolated database branches. Keep the current
@@ -43,10 +42,33 @@ static or disabled until a maintainer creates its isolated database. Protect
 preview access/indexing before exposing editor screens or non-public content.
 Never point tests, previews, seeds, or local helpers at the production URL.
 
+## What is online now
+
+Set up on 2026-12-25, on both providers' free plans.
+
+| Part | Where |
+| --- | --- |
+| Application | Vercel project `bgmatura`, address `https://bgmatura.vercel.app`, Node.js 24, region `fra1` |
+| Database | Neon project "BGMatura production", PostgreSQL 18, `eu-central-1`; separate from the development project |
+| Who can open it | Only people signed in to the Vercel account: Vercel Authentication covers all deployments |
+| Search engines | Kept away (`SITE_INDEXING` is not set) |
+| Releases | The GitHub repository is connected; `main` is the production branch |
+
+Checked on the live address, signed in to Vercel: the main pages and all 27 works open, a missing page answers 404, the
+database answers, practice starts and grades an answer, an administrator signs in with Google and reaches `/admin`, and
+a visitor without the Vercel account gets only Vercel's sign-in page.
+
+Not checked there yet: `npm run deploy:check` (Vercel's protection stops it, see step 6), a student account being
+refused at `/admin` (checked locally), a mock exam (none exists yet), and the first nightly clean-up.
+
+**To open the site to everyone:** turn the protection off, run the check, then publish the Google sign-in app as
+described in [admin-authentication.md](FEATURES/admin-authentication.md#google-sign-in-status). Google needs a home page
+and a privacy page that anyone can open.
+
 ## Going online
 
-These steps were rehearsed on 2026-12-25 against a new, empty local database: migrations, administrator password,
-production build, `deploy:check`, administrator sign-in and the clean-up all worked. Nothing has been tried on Vercel yet.
+This is how the site above was set up, and how to do it again. The steps were rehearsed on 2026-12-25 against a new, empty local database: migrations, administrator password,
+production build, `deploy:check`, administrator sign-in and the clean-up all worked. Step 5 is not needed when administrators sign in with Google.
 
 One person, the **release operator** (the project owner unless they name someone), does this. Until step 6 the site is
 visible only to people signed in to the Vercel account or given a share link.
@@ -97,9 +119,10 @@ previews no database: without `DATABASE_URL` their static pages open and nothing
 ### What goes into the production database
 
 - Never `db:seed:demo` or `db:seed:starter`. They cannot reach it: both only ever write to the local database.
-- Reviewed content is written once, in the shared development database, and then copied. The exact way (importing again
-  and publishing there, or copying the content tables) is decided when there is reviewed content to move, because it
-  depends on how much was edited by hand after the import.
+- Content is written once, in the shared development database, and then copied. The first copy, on 2026-12-25, moved the
+  content tables as they were, drafts included, in one transaction, and compared every table afterwards. No accounts,
+  sessions or attempts were copied. That way only fits an empty database: once students have attempts or an
+  administrator has edited content in production, later changes need a way that keeps both.
 - For a first look by the teacher and a class, the site can go online with whatever is reviewed by then. An empty
   catalogue says so honestly.
 

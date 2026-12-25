@@ -55,6 +55,17 @@ A signed-in student who opens `/admin` sees „Нямаш достъп до ад
 
 Hiding admin links in the UI is not access control; every admin page, Server Action, and Route Handler must call the guard (`.claude/CLAUDE.md` §7).
 
+### Google sign-in status
+
+The Google Cloud project has the consent screen „BG Matura“ (external) and one client for each environment, local and
+live. Verified by the project owner's account on 2026-12-25 (#203):
+
+- Local: first sign-in as a student, the profile page, the refusal at `/admin`, signing out and signing in again.
+- Live: sign-in as an allowlisted administrator, reaching `/admin`.
+
+The consent screen is still in **testing**, so only listed test users can sign in. Publishing it needs the address of a
+public home page and privacy page (`/poveritelnost`), so it waits until the site is open to everyone.
+
 ### Initial administrator provisioning
 
 1. In Google Cloud Console, create an OAuth client of type "Web application" for each environment (local, production) with authorised redirect URI `<BETTER_AUTH_URL>/api/auth/callback/google`. Configure the OAuth consent screen with the app name „BG Matura“; only the basic `openid email profile` scopes are requested.
