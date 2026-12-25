@@ -1,7 +1,7 @@
 # Managed hosting decision
 
 Decision for #5: use **Vercel** for the Next.js application and **Neon PostgreSQL** for the database.
-**The site is deployed, and still closed to the public** (#148). See [What is online now](#what-is-online-now).
+**The site is online and open to everyone, but hidden from search engines** (#148). See [What is online now](#what-is-online-now).
 
 Vercel fits the existing App Router/Node.js deployment without a second backend.
 Neon provides managed PostgreSQL and isolated database branches. Keep the current
@@ -50,20 +50,19 @@ Set up on 2026-12-25, on both providers' free plans.
 | --- | --- |
 | Application | Vercel project `bgmatura`, address `https://bgmatura.vercel.app`, Node.js 24, region `fra1` |
 | Database | Neon project "BGMatura production", PostgreSQL 18, `eu-central-1`; separate from the development project |
-| Who can open it | Only people signed in to the Vercel account: Vercel Authentication covers all deployments |
+| Who can open it | Anyone, at the address above. Every other deployment address asks for the Vercel account (Vercel's "Standard Protection") |
 | Search engines | Kept away (`SITE_INDEXING` is not set) |
 | Releases | The GitHub repository is connected; `main` is the production branch |
 
-Checked on the live address, signed in to Vercel: the main pages and all 27 works open, a missing page answers 404, the
-database answers, practice starts and grades an answer, an administrator signs in with Google and reaches `/admin`, and
-a visitor without the Vercel account gets only Vercel's sign-in page.
+Opened to everyone on 2026-12-25. Checked on the live address as a visitor without any account: all 11 checks of
+`npm run deploy:check`, the main pages, and the three mock exams taken from start to result. Checked earlier: all 27
+works open, practice grades an answer, and an administrator signs in with Google and reaches `/admin`.
 
-Not checked there yet: `npm run deploy:check` (Vercel's protection stops it, see step 6), a student account being
-refused at `/admin` (checked locally), and the first nightly clean-up.
+Not checked there yet: a second Google account signing in as a student and being refused at `/admin` (checked locally),
+and the first nightly clean-up.
 
-**To open the site to everyone:** turn the protection off, run the check, then publish the Google sign-in app as
-described in [admin-authentication.md](FEATURES/admin-authentication.md#google-sign-in-status). Google needs a home page
-and a privacy page that anyone can open.
+**To close it again:** in the Vercel project, Settings, Deployment Protection, set Vercel Authentication to "All
+Deployments". It works at once and needs no new release.
 
 ## Going online
 

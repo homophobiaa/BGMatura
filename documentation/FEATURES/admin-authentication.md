@@ -63,8 +63,9 @@ live. Verified by the project owner's account on 2026-12-25 (#203):
 - Local: first sign-in as a student, the profile page, the refusal at `/admin`, signing out and signing in again.
 - Live: sign-in as an allowlisted administrator, reaching `/admin`.
 
-The consent screen is still in **testing**, so only listed test users can sign in. Publishing it needs the address of a
-public home page and privacy page (`/poveritelnost`), so it waits until the site is open to everyone.
+The consent screen has been **in production** since 2026-12-25, so any Google account can sign in. It names the public
+home page and the privacy page (`/poveritelnost`), which must stay open to everyone. It has no logo: adding one makes
+Google review the app first.
 
 ### Initial administrator provisioning
 
