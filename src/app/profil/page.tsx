@@ -11,7 +11,7 @@ import { StudentAuthControl } from "@/features/account/components/student-auth-c
 import { getSignedInUser } from "@/features/admin/server/authorization";
 import { hasAdminConfiguration } from "@/features/admin/server/environment";
 
-export const metadata: Metadata = { title: "Моят профил — BG Matura", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Моят профил", robots: { index: false, follow: false } };
 
 export default async function ProfilePage() {
   const user = hasAdminConfiguration() ? await getSignedInUser(new Headers(await headers())).catch(() => null) : null;

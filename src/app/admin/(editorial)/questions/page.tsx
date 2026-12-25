@@ -11,7 +11,7 @@ import { listTopicOptions } from "@/features/admin/server/learning-lists";
 import { listQuestions } from "@/features/admin/server/question-editing";
 import { requireAdminPage } from "@/features/admin/server/page-authorization";
 
-export const metadata: Metadata = { title: "Въпроси — BG Matura", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Въпроси", robots: { index: false, follow: false } };
 
 export default async function QuestionListPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { requestHeaders } = await requireAdminPage();

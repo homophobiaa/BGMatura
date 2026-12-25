@@ -9,7 +9,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { EditorialError } from "@/server/editorial";
 import { LearningEditorPage, type EditorRecord } from "../editor-page";
 
-export const metadata: Metadata = { title: "Редакция — BG Matura", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Редакция", robots: { index: false, follow: false } };
 
 export default async function EditLearningRecordPage({ params, searchParams }: {
   params: Promise<{ kind: string; id: string }>;

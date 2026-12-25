@@ -13,7 +13,7 @@ import { ContentImageFigure } from "@/features/images/components/content-image";
 import { PassagePanel, passageLabel } from "@/features/passages/components/passage-panel";
 import { passagesOf, startsPassageGroup } from "@/features/passages/passage";
 
-export const metadata: Metadata = { title: "Резултат — BG Matura", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Резултат", robots: { index: false, follow: false } };
 
 const dateFormat = new Intl.DateTimeFormat("bg-BG", { dateStyle: "long", timeStyle: "short", timeZone: "Europe/Sofia" });
 

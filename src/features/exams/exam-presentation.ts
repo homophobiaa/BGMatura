@@ -3,13 +3,15 @@
  * Pure functions only, so the same labels are used everywhere and can be unit tested.
  */
 
+import { brandName } from "@/lib/brand";
+
 export type ExamClassification = "ORIGINAL" | "ADAPTED" | "OFFICIAL";
 export type ExamVerification = "UNVERIFIED" | "CONDITIONAL" | "VERIFIED";
 
 export const classificationLabels: Record<ExamClassification, { label: string; description: string }> = {
   ORIGINAL: {
     label: "Авторски вариант",
-    description: "Съставен за BG Matura по формата на матурата. Не е официален изпит.",
+    description: `Съставен за ${brandName} по формата на матурата. Не е официален изпит.`,
   },
   ADAPTED: {
     label: "Адаптиран вариант",

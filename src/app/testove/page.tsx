@@ -12,7 +12,7 @@ import { StartPracticeButton } from "@/features/practice/components/start-practi
 import { listPracticeTopics, practiceSessionSize, type PracticeTopic } from "@/features/practice/server/practice-topics";
 
 export const metadata: Metadata = {
-  title: "Тестове по теми — BG Matura",
+  title: "Тестове по теми",
   description: "Упражнения по теми с обяснения към отговорите. Без регистрация.",
   alternates: { canonical: "/testove" },
 };

@@ -11,7 +11,7 @@ import { getSignedInUser } from "@/features/admin/server/authorization";
 import { hasAdminConfiguration } from "@/features/admin/server/environment";
 import { listStudentHistory } from "@/features/attempts/server/history";
 
-export const metadata: Metadata = { title: "Моята история — BG Matura", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Моята история", robots: { index: false, follow: false } };
 
 export default async function HistoryPage() {
   const user = hasAdminConfiguration() ? await getSignedInUser(new Headers(await headers())).catch(() => null) : null;

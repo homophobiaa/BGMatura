@@ -5,7 +5,7 @@ import { z } from "zod";
 import { PracticeSession } from "@/features/practice/components/practice-session";
 import { listTopicLessons } from "@/features/practice/server/practice-topics";
 
-export const metadata: Metadata = { title: "Упражнение — BG Matura", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Упражнение", robots: { index: false, follow: false } };
 
 /**
  * The attempt itself is read in the browser: its access cookie is scoped to the attempt API,

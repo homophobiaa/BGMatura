@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 
 import { ExamWorkspace } from "@/features/exams/components/exam-workspace";
 
-export const metadata: Metadata = { title: "Пробна матура — BG Matura", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Пробна матура", robots: { index: false, follow: false } };
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

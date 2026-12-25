@@ -74,3 +74,15 @@ test("missing public content returns HTTP 404", async ({ page }) => {
   const response = await page.goto("/content-that-does-not-exist");
   expect(response?.status()).toBe(404);
 });
+
+test("the logo files are linked and load", async ({ page, request }) => {
+  await page.goto("/");
+  const addresses = await page.locator('link[rel="icon"], link[rel="apple-touch-icon"], link[rel="manifest"], meta[property="og:image"]')
+    .evaluateAll((elements) => elements.map((element) => element.getAttribute("href") ?? element.getAttribute("content") ?? ""));
+  expect(addresses).toHaveLength(4);
+  for (const address of addresses) {
+    // The share image has a full address; ask this server for the same path.
+    const { pathname, search } = new URL(address, page.url());
+    expect((await request.get(`${pathname}${search}`)).ok(), address).toBe(true);
+  }
+});

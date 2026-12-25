@@ -3,7 +3,7 @@ import { AdminAuthControl, AdminPasswordSignIn } from "@/features/admin/componen
 import { hasAdminConfiguration, isGoogleSignInConfigured } from "@/features/admin/server/environment";
 import { Feedback } from "@/components/ui/feedback";
 
-export const metadata: Metadata = { title: "Вход за редактори — BG Matura", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Вход за редактори", robots: { index: false, follow: false } };
 
 export default async function SignInPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const parameters = await searchParams;

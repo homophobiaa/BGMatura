@@ -31,6 +31,7 @@
     "test:e2e": "node scripts/run-database-tests.ts browser",
     "test:visual": "node scripts/run-database-tests.ts visual",
     "dev": "next dev",
+    "brand:images": "node scripts/brand-images.ts",
     "build": "next build",
     "start": "next start",
     "lint": "eslint . --max-warnings=0",

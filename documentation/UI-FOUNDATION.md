@@ -80,3 +80,14 @@ horizontal overflow. Temporary Bulgarian heading/paragraph probes included
 Bulgarian quotation marks, punctuation, й, ѝ, щ, and ъ; mobile and desktop
 screenshots were visually inspected. The probes and screenshots are local QA
 artifacts, not public content or application routes.
+
+## Logo and name
+
+The logo is a sun rising over an open book, seen through the arched window that also frames the scenes of the works.
+
+- **Name:** `src/lib/brand.ts`. Page titles contain only their own title; `src/app/layout.tsx` adds the name.
+- **Drawing:** `src/app/icon.svg` (the favicon) and `src/components/brand-mark.tsx` (header and footer). A unit test
+  keeps them identical.
+- **Image files:** `npm run brand:images` redraws the phone icons and the share image (`src/app/opengraph-image.png`)
+  after the logo or the name changes. The text beside the share image is `src/app/opengraph-image.alt.txt`.
+- **Share previews** need `SITE_URL`, because other sites load the image by its full address.

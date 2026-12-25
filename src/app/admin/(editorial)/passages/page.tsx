@@ -9,7 +9,7 @@ import { editorialEditPath, editorialPreviewPath, publicationStatusLabels } from
 import { requireAdminPage } from "@/features/admin/server/page-authorization";
 import { listPassages } from "@/features/admin/server/passage-editing";
 
-export const metadata: Metadata = { title: "Текстове — BG Matura", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Текстове", robots: { index: false, follow: false } };
 
 const subjectLabels = { BULGARIAN_LANGUAGE: "Български език", LITERATURE: "Литература" } as const;
 

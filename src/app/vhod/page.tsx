@@ -10,7 +10,7 @@ import { getSignedInUser } from "@/features/admin/server/authorization";
 import { hasAdminConfiguration, isGoogleSignInConfigured } from "@/features/admin/server/environment";
 
 export const metadata: Metadata = {
-  title: "Вход и регистрация — BG Matura",
+  title: "Вход и регистрация",
   description: "Влез с Google, за да запазваш резултатите си. За учене и упражнения не ти трябва профил.",
   robots: { index: false, follow: true },
 };

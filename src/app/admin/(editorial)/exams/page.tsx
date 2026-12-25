@@ -14,7 +14,7 @@ import { editorialEditPath, editorialPreviewPath, publicationStatusLabels } from
 import { listExams } from "@/features/admin/server/exam-editing";
 import { requireAdminPage } from "@/features/admin/server/page-authorization";
 
-export const metadata: Metadata = { title: "Пробни матури — BG Matura", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Пробни матури", robots: { index: false, follow: false } };
 
 const dateFormat = new Intl.DateTimeFormat("bg-BG", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Sofia" });
 

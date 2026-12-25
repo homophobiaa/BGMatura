@@ -29,11 +29,11 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const origin = getSiteOrigin();
   return exam
     ? {
-      title: `${exam.title} — Пробна матура — BG Matura`,
+      title: `${exam.title} — Пробна матура`,
       description: exam.description,
       ...(origin ? { alternates: { canonical: new URL(`${examCatalogPath}/${exam.id}`, origin).toString() } } : {}),
     }
-    : { title: "Матурата не е намерена — BG Matura", robots: { index: false } };
+    : { title: "Матурата не е намерена", robots: { index: false } };
 }
 
 const rules: readonly { title: string; Icon: LucideIcon; text: (minutes: number) => string }[] = [

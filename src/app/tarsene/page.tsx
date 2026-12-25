@@ -10,7 +10,7 @@ import { maximumQueryLength, normalizeForSearch, parseSearchQuery, type SearchHi
 import { searchPublishedContent } from "@/features/search/server/search";
 
 export const metadata: Metadata = {
-  title: "Търсене — BG Matura",
+  title: "Търсене",
   description: "Търси автори, произведения и уроци за подготовка за ДЗИ по БЕЛ.",
   // Result pages are endless variations of one page; the catalogs are what search engines should index.
   robots: { index: false, follow: true },

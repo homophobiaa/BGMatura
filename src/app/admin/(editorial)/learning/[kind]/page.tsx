@@ -13,7 +13,7 @@ import { listLearningRecords } from "@/features/admin/server/learning-lists";
 import { requireAdminPage } from "@/features/admin/server/page-authorization";
 import { isLearningKind } from "@/features/learning/kinds";
 
-export const metadata: Metadata = { title: "Съдържание — BG Matura", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Съдържание", robots: { index: false, follow: false } };
 
 const dateFormat = new Intl.DateTimeFormat("bg-BG", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Sofia" });
 

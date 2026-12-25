@@ -15,6 +15,11 @@ in [`public/fonts/licenses/`](../public/fonts/licenses/).
 | Inter | Interface and body text | [OFL 1.1](../public/fonts/licenses/Inter-OFL.txt) |
 | Literata | Headings and reading text | [OFL 1.1](../public/fonts/licenses/Literata-OFL.txt) |
 
+## Artwork
+
+The logo, the icons made from it and the share image (`src/app/icon.svg`, `src/app/apple-icon.png`,
+`src/app/opengraph-image.png`, `public/icon-*.png`) are original drawings made for this project.
+
 ## Runtime dependencies
 
 The packages in `dependencies` (`package.json`), as installed on 2026-12-16. Development-only tools (testing,

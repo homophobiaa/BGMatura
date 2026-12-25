@@ -9,7 +9,7 @@ import { readLearningPreview } from "@/features/learning/server/previews";
 import { Prisma } from "@/generated/prisma/client";
 import { EditorialError } from "@/server/editorial";
 
-export const metadata: Metadata = { title: "Редакторски преглед — BG Matura", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Редакторски преглед", robots: { index: false, follow: false } };
 
 export default async function LearningPreviewPage({ params }: { params: Promise<{ kind: string; id: string }> }) {
   const { kind, id } = await params;
