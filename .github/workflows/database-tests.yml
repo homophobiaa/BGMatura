@@ -78,8 +78,8 @@ jobs:
       - run: npm run test:integration
 
   browser:
-    # One job per Playwright project, in parallel; each has its own database and server.
-    name: Browser tests (${{ matrix.project }})
+    # One job for each entry below, in parallel; each has its own database, build and server.
+    name: Browser tests (${{ matrix.name }})
     needs: needed
     if: ${{ !cancelled() && needs.needed.outputs.checks != 'false' }}
     runs-on: ubuntu-latest
@@ -87,7 +87,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        project: [desktop-chromium, mobile-chromium, tablet-chromium]
+        include:
+          # The desktop size has the most tests, so two jobs share them.
+          - { name: desktop-1, tests: --project desktop-chromium --shard 1/2 }
+          - { name: desktop-2, tests: --project desktop-chromium --shard 2/2 }
+          - { name: mobile, tests: --project mobile-chromium }
+          - { name: tablet, tests: --project tablet-chromium }
+          # The frame-time budgets alone, without the desktop tests they wait for elsewhere.
+          - { name: performance, tests: --project performance --no-deps }
     services:
       postgres:
         image: postgres:18
@@ -109,14 +116,14 @@ jobs:
       - uses: ./.github/actions/install
         with:
           browser: "true"
-      # Migrates, builds the production app and runs this project's specs against it. The desktop job runs
-      # "performance", which runs desktop-chromium first and then the frame-time budgets on an idle runner.
-      - run: npm run test:e2e -- --project ${{ matrix.project == 'desktop-chromium' && 'performance' || matrix.project }}
+      # Migrates, builds the production app and runs this job's specs against it. Building here takes about 27 seconds;
+      # waiting for another job to install, build and hand over the result would take longer.
+      - run: npm run test:e2e -- ${{ matrix.tests }}
       - name: Keep browser traces of a failed run
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: playwright-traces-${{ matrix.project }}
+          name: playwright-traces-${{ matrix.name }}
           path: |
             test-results/
             playwright-report/

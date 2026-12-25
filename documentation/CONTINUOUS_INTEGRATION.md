@@ -27,15 +27,20 @@ because pull requests can only reuse what a run on `main` has stored.
 
 ## Browser test jobs
 
-The browser tests run as three parallel jobs, one per Playwright project (desktop, mobile,
-tablet), each with its own database and production server. The frame-time budgets
-(`motion.spec.ts`, "performance budgets") are a separate Playwright project, `performance`, that
-starts only after the desktop tests finish, so nothing else uses the CPU while frames are measured. On
-CI that project alone retries a failed budget up to twice, since shared runners are noisy; a real
-regression fails every attempt.
-Locally, `npm run test:e2e -- --project performance` gives the most reliable measurement. That takes about half the
-wall-clock time of one job running all three. The repository is public, so GitHub-hosted
-runner minutes are free.
+The browser tests run as five parallel jobs, each with its own database and production server: the desktop tests in
+two halves (`--shard`), the phone size, the tablet size, and the frame-time budgets. The repository is public, so
+GitHub-hosted runner minutes are free.
+
+- **Which sizes a test needs.** A spec runs at all three sizes unless `sizeIndependentSpecs` in
+  [`playwright.config.ts`](../playwright.config.ts) names it. That list is only for rules the server decides: access,
+  security headers, indexing, attempt cookies. Anything a student or editor sees stays at all three.
+- **Frame-time budgets** (`motion.spec.ts`, "performance budgets") are the Playwright project `performance`. In CI they
+  have a machine to themselves; locally, `npm run test:e2e -- --project performance` runs them after the desktop tests.
+  Either way nothing else uses the CPU while frames are measured. In CI a failed budget is retried up to twice, since
+  shared runners are noisy; a real regression fails every attempt.
+- **Each job builds the site itself**, which takes about 27 seconds. Building once in a job of its own and sharing the
+  result was considered and is slower: the browser jobs would wait about 70 seconds for that job to start, install, build
+  and upload.
 
 ## Jobs and required checks
 
@@ -48,7 +53,7 @@ report on a documentation-only pull request and would block it.
 | --- | --- | --- |
 | `Lint, types, unit tests, build` | `ci.yml` | `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` |
 | `Database integration tests` | `database-tests.yml` | `npm run test:integration` |
-| `Browser tests (desktop-chromium)`, `(mobile-chromium)`, `(tablet-chromium)` | `database-tests.yml` | `npm run test:e2e -- --project <name>`; the desktop job passes `--project performance`, which runs the desktop tests first and then the frame-time budgets alone |
+| `Browser tests (desktop-1)`, `(desktop-2)`, `(mobile)`, `(tablet)`, `(performance)` | `database-tests.yml` | `npm run test:e2e -- --project <name>`, with `--shard` for the two desktop halves and `--no-deps` for the frame-time budgets |
 
 Every job installs through one shared step ([below](#installed-dependencies)). Run the
 same commands locally with `npm run check`, `npm run test:integration`, and
@@ -90,7 +95,7 @@ Other protections in the workflow:
 - Actions are pinned to commit SHAs, with the release version in a comment. Update a pin
   deliberately and review the release when you do.
 - If a browser test fails, its traces are kept for seven days as the `playwright-traces`
-  artifact, named per project (`playwright-traces-desktop-chromium` and so on). Review a trace before sharing it outside the team, since it can contain page
+  artifact, named after the job (`playwright-traces-desktop-1` and so on). Review a trace before sharing it outside the team, since it can contain page
   content.
 
 ## When a check fails

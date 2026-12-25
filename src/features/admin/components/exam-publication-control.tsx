@@ -47,7 +47,7 @@ export function ExamPublicationControl({ id, title, status }: { id: string; titl
       {status === "DRAFT" && <Button type="button" busy={busy} aria-describedby={outcome ? outcomeId : undefined}
         aria-label={`Публикувай „${title}“`} onClick={() => { void change(true); }}>Публикувай</Button>}
       {status === "PUBLISHED" && !confirming && <Button type="button" variant="secondary" disabled={busy}
-        aria-label={`Свали „${title}“ от публикация`} onClick={() => { setOutcome(null); setConfirming(true); }}>Свали от публикация</Button>}
+        aria-label={`Свали от публикация „${title}“`} onClick={() => { setOutcome(null); setConfirming(true); }}>Свали от публикация</Button>}
     </div>
     {status === "PUBLISHED" && confirming && <div role="group" aria-label="Потвърждение" className="space-y-3 rounded-md bg-canvas p-3">
       <p>Матурата ще изчезне от каталога и няма да може да се започва. Започнатите опити се запазват. Да я сваля ли?</p>
