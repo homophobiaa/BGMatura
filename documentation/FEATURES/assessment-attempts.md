@@ -59,7 +59,7 @@ Auth admin session and admin mutation origin.
 
 | Operation | API |
 | --- | --- |
-| Start | `POST /api/attempts` with `{ mode: "practice", topicId }` or `{ mode: "exam", examId }`. Returns 201 with `{ id }` and sets the cookie. |
+| Start | `POST /api/attempts` with `{ mode: "practice", topicIds?, workIds?, size? }` or `{ mode: "exam", examId }`. Returns 201 with `{ id }` and sets the cookie. |
 | Restore | `GET /api/attempts/{id}` returns ordered prompts, persisted answers, position, state, clock data, and allowed feedback. |
 | Save | `POST /api/attempts/{id}` with `{ operation: "save", answer, expectedRevision }`. Revisions begin at zero, independently per question. |
 | Navigate | POST to the same route with `{ operation: "position", position, expectedPosition }`. Positions are zero-based. |

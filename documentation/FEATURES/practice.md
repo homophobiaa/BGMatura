@@ -8,9 +8,10 @@ answer is graded by the server, and the pages only show what the server returns.
 
 | Part | File | Owns |
 | --- | --- | --- |
-| Topic list | `src/app/testove/page.tsx`, `src/features/practice/server/practice-topics.ts` | Visible topics with usable questions, their lessons, start buttons |
+| Choosing | `src/app/testove/page.tsx`, `src/features/practice/components/practice-chooser.tsx` | Topics, works, whole years, the number of questions, and the button that says what will start |
+| What can be chosen | `src/features/practice/server/practice-topics.ts` (`readPracticeCatalog`), `src/features/practice/practice-selection.ts` | Public topics and works with usable questions, counting, the validated selection |
 | Start | `src/features/practice/components/start-practice-button.tsx` | `POST /api/attempts`, busy/error states, navigation to the new session |
-| Session page | `src/app/testove/[topicId]/[attemptId]/page.tsx` | Public lesson links only; the attempt is read in the browser |
+| Session page | `src/app/testove/uprazhnenie/[attemptId]/page.tsx` | Checks the address only; the attempt is read in the browser |
 | Session | `src/features/practice/components/practice-session.tsx` | Loading, answering, navigation, finishing |
 | Feedback | `src/features/practice/components/question-feedback.tsx` | Locked answer, outcome, reference answer, explanation, self-review guidance |
 | Summary | `src/features/practice/components/practice-summary.tsx` | Right answers, objective-only points, review list, retry (all or only the mistakes), related lessons |
@@ -22,7 +23,7 @@ answer is graded by the server, and the pages only show what the server returns.
 | Step | Module | Owns |
 | --- | --- | --- |
 | Editor saves and publishes | `POST /api/admin/questions` → `saveQuestionDraft` (`src/features/questions/server/question-drafts.ts`), `setQuestionPublication` (`question-status.ts`) | Admin authorization, Zod validation, publication checks ([question-publication.md](question-publication.md)) |
-| Start | `POST /api/attempts` (`src/app/api/attempts/route.ts`) → `startPractice` (`src/features/attempts/server/start.ts`) | Visible topic, up to ten published questions (`practiceQuestionWhere`), snapshot capture, owner token |
+| Start | `POST /api/attempts` (`src/app/api/attempts/route.ts`) → `startPractice` (`src/features/attempts/server/start.ts`) | Validated choice, up to 40 published questions (`practiceQuestionWhere`), snapshot capture, owner token |
 | Snapshot | `captureQuestionSnapshots` (`src/features/questions/server/question-snapshots.ts`) | The immutable question version and points every later grade uses ([question-snapshots.md](question-snapshots.md)) |
 | Read | `GET /api/attempts/{id}` → `readAttempt` (`session.ts`) | Ownership (`withOwnedAttempt`, `persistence.ts`), public projection (`toPublicQuestion`), feedback only for answered questions |
 | Answer | `POST /api/attempts/{id}` `save` → `saveAttemptAnswer` (`session.ts`) | `answerSchema` and `validateAnswer` (`answers.ts`), revision check, grading, persisting the evaluation |
@@ -52,13 +53,28 @@ Decisions that the flow relies on:
 ## Why the session is read in the browser
 
 The attempt cookie is scoped to `/api/attempts/{id}`, so a server-rendered page cannot
-see it. The page at `/testove/{topicId}/{attemptId}` therefore renders only public data
-(lessons for the topic) and the client component fetches the attempt. The topic id in
-the URL is used only for those public links and for „Ново упражнение“; it grants nothing.
+see it. The page at `/testove/uprazhnenie/{attemptId}` therefore renders no attempt data and the
+client component fetches it. Lessons and works to study next come with the finished attempt
+(`findRelatedStudy`), those behind the mistakes first.
+
+## Choosing what to practise (#300)
+
+- A choice is any mix of topics and works. **Nothing chosen means everything**, and the page says so.
+- The page gets no questions, only counts: `groups` says how many questions share the same topics and works.
+  From that `countAvailable` gives the exact number of different questions in any choice.
+- Sizes are 5, 10, 20 and 40 (`practiceSizeLimit`), or all there are when fewer. The last one on offer is remembered as
+  "as many as possible", so it grows with a wider choice.
+- `startPractice` validates the choice again: up to 200 topics and 200 works, a size from 1 to 40, and every id must be public,
+  otherwise `404`. It draws the questions at random with no repeats and keeps them in their usual order,
+  with questions on the same text together.
+- `Attempt.topicId` is set only for a practice on exactly one topic. A mixed one stores a title such as „2 теми и 1 произведение“.
+- The school years come from `src/features/topics/school-year.ts`, by the theme's slug. A literature topic outside the
+  programme is listed under „Други теми по литература“.
+- Every theme is its picture, and only the pictures that are part of the practice move.
 
 ## Flow
 
-`StartPracticeButton → POST /api/attempts → /testove/{topic}/{attempt} → GET /api/attempts/{id} →
+`StartPracticeButton → POST /api/attempts → /testove/uprazhnenie/{attempt} → GET /api/attempts/{id} →
 answer → POST save (one question, expectedRevision) → server-graded question → feedback`
 
 - Feedback appears only from the save response, never from local checks.
@@ -70,7 +86,7 @@ answer → POST save (one question, expectedRevision) → server-graded question
 - The summary shows points only for automatically scored questions, with written and
   ungraded answers counted separately. Unanswered objective questions count in the maximum,
   as the server's result defines.
-- „Ново упражнение по темата“ starts a new attempt. The earlier attempt keeps its own cookie
+- „Ново упражнение по темата“ starts a new attempt; after a mixed practice „Избери ново упражнение“ leads back to the choice. The earlier attempt keeps its own cookie
   and URL, so its summary stays readable on the same device.
 
 ## Layout and feedback motion (#187, #301)

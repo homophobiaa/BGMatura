@@ -29,7 +29,7 @@ export function QuestionBoxes({ questions, currentIndex, onNavigate }: {
   currentIndex: number;
   onNavigate: (index: number) => void;
 }) {
-  return <nav aria-label="Навигация по въпросите">
+  return <nav aria-label="Навигация по въпросите" className={questions.length > 12 ? "question-boxes-many" : undefined}>
     <ol className="flex flex-wrap gap-2 md:gap-2.5">{questions.map((item, index) => <li key={item.question.id}>
       <button type="button" className="question-box" aria-current={index === currentIndex ? "step" : undefined} onClick={() => onNavigate(index)}
         aria-label={`Въпрос ${index + 1}, ${spokenOutcome[questionOutcome(item)]}`}>

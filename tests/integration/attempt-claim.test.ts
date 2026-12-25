@@ -52,17 +52,17 @@ afterAll(async () => {
 
 describe("linking attempts to student accounts", () => {
   it("leaves an anonymous attempt anonymous and fully usable", async () => {
-    const attempt = await startPractice({ topicId }, database);
+    const attempt = await startPractice({ topicIds: [topicId] }, database);
     expect((await database.attempt.findUniqueOrThrow({ where: { id: attempt.id } })).userId).toBeNull();
     expect((await readAttempt(attempt, database)).id).toBe(attempt.id);
   });
 
   it("claims an attempt only with its own token, idempotently, and keeps the token working", async () => {
     const owner = await student();
-    const attempt = await startPractice({ topicId }, database);
+    const attempt = await startPractice({ topicIds: [topicId] }, database);
 
     await expect(claimAttempt({ id: attempt.id }, owner.user.id, database)).rejects.toMatchObject({ code: "not-found" });
-    const other = await startPractice({ topicId }, database);
+    const other = await startPractice({ topicIds: [topicId] }, database);
     await expect(claimAttempt({ id: attempt.id, token: other.token }, owner.user.id, database)).rejects.toMatchObject({ code: "not-found" });
     expect((await database.attempt.findUniqueOrThrow({ where: { id: attempt.id } })).userId).toBeNull();
 
@@ -75,7 +75,7 @@ describe("linking attempts to student accounts", () => {
   it("does not let a second account on the same browser take or learn about a claimed attempt", async () => {
     const first = await student();
     const second = await student();
-    const attempt = await startPractice({ topicId }, database);
+    const attempt = await startPractice({ topicIds: [topicId] }, database);
     await claimAttempt(attempt, first.user.id, database);
 
     await expect(claimAttempt(attempt, second.user.id, database)).rejects.toMatchObject({ code: "not-found" });
@@ -86,7 +86,7 @@ describe("linking attempts to student accounts", () => {
     vi.stubEnv("SITE_URL", origin);
     const signedIn = await student();
     const started = await startRoute(new NextRequest(`${origin}/api/attempts`, {
-      method: "POST", headers: { origin, "content-type": "application/json" }, body: JSON.stringify({ mode: "practice", topicId }),
+      method: "POST", headers: { origin, "content-type": "application/json" }, body: JSON.stringify({ mode: "practice", topicIds: [topicId] }),
     }));
     const id = ((await started.json()) as { id: string }).id;
     const token = /__Secure-bgm_attempt=([^;]+)/.exec(started.headers.get("set-cookie") ?? "")?.[1] ?? "";
@@ -112,7 +112,7 @@ describe("linking attempts to student accounts", () => {
       const response = await startRoute(new NextRequest(`${origin}/api/attempts`, {
         method: "POST",
         headers: { origin, "content-type": "application/json", ...(cookie ? { cookie } : {}) },
-        body: JSON.stringify({ mode: "practice", topicId }),
+        body: JSON.stringify({ mode: "practice", topicIds: [topicId] }),
       }));
       return ((await response.json()) as { id: string }).id;
     };
@@ -125,7 +125,7 @@ describe("linking attempts to student accounts", () => {
 
   it("detaches attempts instead of deleting them when an account is removed", async () => {
     const leaving = await student();
-    const attempt = await startPractice({ topicId }, database);
+    const attempt = await startPractice({ topicIds: [topicId] }, database);
     await claimAttempt(attempt, leaving.user.id, database);
     await leaving.cleanup();
     expect((await database.attempt.findUniqueOrThrow({ where: { id: attempt.id } })).userId).toBeNull();

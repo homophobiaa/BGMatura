@@ -95,10 +95,9 @@ test("the same published bank record powers anonymous practice with its points a
   try {
     await page.goto("/testove");
     await page.waitForLoadState("networkidle");
-    const card = page.locator(`#tema-${topicId}`);
-    await expect(card.getByRole("heading", { name: topicTitle })).toBeVisible();
-    await card.getByRole("button", { name: "Започни упражнение" }).click();
-    await expect(page).toHaveURL(new RegExp(`/testove/${topicId}/[0-9a-f-]{36}$`));
+    await page.getByRole("checkbox", { name: topicTitle }).check();
+    await page.getByRole("button", { name: "Започни 1 въпрос по" }).click();
+    await expect(page).toHaveURL(/\/testove\/uprazhnenie\/[0-9a-f-]{36}$/);
     await expect(page.getByText(`${prefix} Коя дума е съществително?`)).toBeVisible();
     // Nothing of the key is on the page before answering.
     expect(await page.content()).not.toContain("Тестово обяснение.");

@@ -3,68 +3,60 @@ import type { PrismaClient } from "@/generated/prisma/client";
 import { practiceQuestionWhere } from "@/features/attempts/server/start";
 import { publishedTopicIds } from "@/features/topics/server/visibility";
 import { getDatabase } from "@/server/database";
+import type { PracticeCatalog, PracticeCatalogTopic } from "../practice-selection";
 
-export type PracticeTopic = {
-  id: string;
-  title: string;
-  subject: "BULGARIAN_LANGUAGE" | "LITERATURE";
-  questionCount: number;
-  /** Published lessons on the topic, for "learn first" links. */
-  lessons: { title: string; slug: string }[];
-  /** Published works of a literature theme; empty for language topics. */
-  works: { title: string; slug: string }[];
-};
-
-/** At most this many questions are used per session; see startPractice. */
-export const practiceSessionSize = 10;
-
-async function countPracticeQuestions(database: PrismaClient, topicIds: readonly string[]) {
-  const counts = new Map<string, number>();
-  for (const topicId of topicIds) {
-    const count = await database.question.count({ where: practiceQuestionWhere(topicId) });
-    if (count > 0) counts.set(topicId, count);
-  }
-  return counts;
-}
-
-/** Public topics a visitor can practice now, with their lessons. Topics without questions are left out. */
-export async function listPracticeTopics(database: PrismaClient = getDatabase()): Promise<PracticeTopic[]> {
+/** Everything a visitor can practise now. Topics and works without questions are left out. */
+export async function readPracticeCatalog(database: PrismaClient = getDatabase()): Promise<PracticeCatalog> {
   const visible = await publishedTopicIds(database);
-  const candidates = await database.topic.findMany({
-    where: { id: { in: [...visible] }, questions: { some: {} } },
-    orderBy: [{ subject: "asc" }, { position: "asc" }, { title: "asc" }, { id: "asc" }],
-    select: {
-      id: true, title: true, subject: true,
-      lessons: { where: { status: "PUBLISHED" }, orderBy: [{ title: "asc" }, { id: "asc" }], select: { title: true, slug: true } },
-      works: { where: { status: "PUBLISHED" }, orderBy: [{ title: "asc" }, { id: "asc" }], select: { title: true, slug: true } },
-    },
-  });
-  const counts = await countPracticeQuestions(database, candidates.map(({ id }) => id));
-  return candidates.flatMap((topic) => {
-    const questionCount = counts.get(topic.id);
-    return questionCount ? [{ ...topic, questionCount }] : [];
-  });
+  const [topics, works, questions] = await Promise.all([
+    database.topic.findMany({
+      where: { id: { in: [...visible] }, questions: { some: {} } },
+      orderBy: [{ subject: "asc" }, { position: "asc" }, { title: "asc" }, { id: "asc" }],
+      select: { id: true, title: true, slug: true, subject: true },
+    }),
+    database.work.findMany({
+      where: { status: "PUBLISHED", author: { status: "PUBLISHED" }, questions: { some: {} } },
+      orderBy: [{ title: "asc" }, { id: "asc" }],
+      select: { id: true, title: true, author: { select: { name: true } } },
+    }),
+    database.question.findMany({
+      where: practiceQuestionWhere([...visible]),
+      select: {
+        topics: { orderBy: { topicId: "asc" }, select: { topicId: true } },
+        works: { orderBy: { workId: "asc" }, select: { workId: true } },
+      },
+    }),
+  ]);
+
+  const groups = new Map<string, PracticeCatalog["groups"][number]>();
+  const counts = new Map<string, number>();
+  for (const question of questions) {
+    const topicIds = question.topics.map(({ topicId }) => topicId).filter((id) => visible.has(id));
+    const workIds = question.works.map(({ workId }) => workId);
+    const key = [...topicIds, "/", ...workIds].join();
+    const group = groups.get(key) ?? { topicIds, workIds, count: 0 };
+    group.count += 1;
+    groups.set(key, group);
+    for (const id of [...topicIds, ...workIds]) counts.set(id, (counts.get(id) ?? 0) + 1);
+  }
+
+  const withCount = <T extends { id: string }>(item: T) => ({ ...item, questionCount: counts.get(item.id) ?? 0 });
+  return {
+    topics: topics.map(withCount).filter(({ questionCount }) => questionCount > 0),
+    works: works.map(({ id, title, author }) => withCount({ id, title, author: author.name })).filter(({ questionCount }) => questionCount > 0),
+    groups: [...groups.values()],
+  };
 }
 
 /** One public practice topic, or null when it is hidden or has no usable questions. */
-export async function findPracticeTopic(topicId: string, database: PrismaClient = getDatabase()): Promise<PracticeTopic | null> {
-  const topics = await listPracticeTopics(database);
+export async function findPracticeTopic(topicId: string, database: PrismaClient = getDatabase()): Promise<PracticeCatalogTopic | null> {
+  const { topics } = await readPracticeCatalog(database);
   return topics.find((topic) => topic.id === topicId) ?? null;
 }
 
 /** Practice topics whose questions are about this work, for the work page. */
-export async function listPracticeTopicsForWork(workId: string, database: PrismaClient = getDatabase()): Promise<PracticeTopic[]> {
-  const linked = await database.questionTopic.findMany({
-    where: { question: { status: "PUBLISHED", works: { some: { workId } } } },
-    select: { topicId: true },
-    distinct: ["topicId"],
-  });
-  const linkedIds = new Set(linked.map(({ topicId }) => topicId));
-  return (await listPracticeTopics(database)).filter((topic) => linkedIds.has(topic.id));
-}
-
-/** Published lessons of a visible topic. Used beside a practice session even after the topic stops offering practice. */
-export async function listTopicLessons(topicId: string, database: PrismaClient = getDatabase()): Promise<{ title: string; slug: string }[]> {
-  if (!(await publishedTopicIds(database)).has(topicId)) return [];
-  return database.lesson.findMany({ where: { topicId, status: "PUBLISHED" }, orderBy: [{ title: "asc" }, { id: "asc" }], select: { title: true, slug: true } });
+export async function listPracticeTopicsForWork(workId: string, database: PrismaClient = getDatabase()): Promise<PracticeCatalogTopic[]> {
+  const { topics, groups } = await readPracticeCatalog(database);
+  const linked = new Set(groups.filter(({ workIds }) => workIds.includes(workId)).flatMap(({ topicIds }) => topicIds));
+  return topics.filter(({ id }) => linked.has(id));
 }

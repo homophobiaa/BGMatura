@@ -11,7 +11,7 @@ import { finishAttempt, readAttempt, saveAttemptAnswer } from "@/features/attemp
 import { startPractice } from "@/features/attempts/server/start";
 import { setLearningPublication } from "@/features/learning/server/publication";
 import { savePassageDraft, setPassagePublication } from "@/features/passages/server/passage-editorial";
-import { listPracticeTopics } from "@/features/practice/server/practice-topics";
+import { findPracticeTopic } from "@/features/practice/server/practice-topics";
 import { saveQuestionDraft } from "@/features/questions/server/question-drafts";
 import { setQuestionPublication } from "@/features/questions/server/question-status";
 import { saveTopicDraft } from "@/features/topics/server/topic-drafts";
@@ -172,7 +172,7 @@ describe("passages in an attempt", () => {
     const alone = await publishedQuestion("два", topicId, []);
     const again = await publishedQuestion("три", topicId, [second, first]);
 
-    const attempt = await startPractice({ topicId }, database);
+    const attempt = await startPractice({ topicIds: [topicId] }, database);
     const view = await readAttempt(attempt, database);
     expect(view.questions.map(({ question, passageIds }) => [question.id, passageIds])).toEqual([[together, [second, first]], [again, [second, first]], [alone, []]]);
     expect(view.passages.map(({ id }) => id)).toEqual([second, first]);
@@ -187,13 +187,13 @@ describe("passages in an attempt", () => {
     expect((await finishAttempt(attempt, database)).passages[1]?.content).toEqual(content("Първоначален текст."));
 
     // An unpublished passage takes its questions out of new sessions, and the catalog agrees.
-    const next = await readAttempt(await startPractice({ topicId }, database), database);
+    const next = await readAttempt(await startPractice({ topicIds: [topicId] }, database), database);
     expect(next.questions.map(({ question }) => question.id)).toEqual([alone]);
-    expect((await listPracticeTopics(database)).find(({ id }) => id === topicId)?.questionCount).toBe(1);
+    expect((await findPracticeTopic(topicId, database))?.questionCount).toBe(1);
 
     // Publishing the edited text gives new attempts a new snapshot.
     await setPassagePublication({ id: first, publish: true }, admin.headers);
-    const edited = await readAttempt(await startPractice({ topicId }, database), database);
+    const edited = await readAttempt(await startPractice({ topicIds: [topicId] }, database), database);
     expect(edited.passages[1]?.content).toEqual(content("Променен текст."));
   });
 });

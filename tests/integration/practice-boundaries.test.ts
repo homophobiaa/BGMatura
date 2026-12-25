@@ -94,8 +94,8 @@ describe("practice ownership and feedback disclosure", () => {
   it("discloses a key only for the owner's answered question and refuses tampered or foreign requests", async () => {
     vi.stubEnv("SITE_URL", origin);
     try {
-      const owner = await startPractice({ topicId }, database);
-      const stranger = await startPractice({ topicId }, database);
+      const owner = await startPractice({ topicIds: [topicId] }, database);
+      const stranger = await startPractice({ topicIds: [topicId] }, database);
 
       // Before any answer, neither the service nor the route response carries a key or explanation.
       const response = await readRoute(new NextRequest(`${origin}/api/attempts/${owner.id}`, { headers: { cookie: `bgm_attempt=${owner.token}` } }), { params: Promise.resolve({ id: owner.id }) });
@@ -128,7 +128,7 @@ describe("practice ownership and feedback disclosure", () => {
 
 describe("unpublishing a question", () => {
   it("removes it from new practice without changing a finished practice result", async () => {
-    const attempt = await startPractice({ topicId }, database);
+    const attempt = await startPractice({ topicIds: [topicId] }, database);
     await saveAttemptAnswer(attempt, answer(firstId, "първи"), database);
     await saveAttemptAnswer(attempt, answer(secondId, "грешно"), database);
     const before = await finishAttempt(attempt, database);
@@ -142,7 +142,7 @@ describe("unpublishing a question", () => {
       }, admin.headers);
     }
 
-    await expect(startPractice({ topicId }, database)).rejects.toMatchObject({ code: "no-questions" });
+    await expect(startPractice({ topicIds: [topicId] }, database)).rejects.toMatchObject({ code: "no-questions" });
     const after = await readAttempt(attempt, database);
     expect(after.result).toEqual(before.result);
     expect(after.questions.map(({ question }) => question.prompt)).toEqual([`${prefix} първи`, `${prefix} втори`]);

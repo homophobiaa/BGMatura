@@ -17,9 +17,7 @@ import { PracticeLandscape } from "./practice-landscape";
 import { PracticeSummary } from "./practice-summary";
 import { QuestionBoxes } from "./question-boxes";
 import { AnsweredQuestion } from "./question-feedback";
-import { StartPracticeButton } from "./start-practice-button";
 
-type Lesson = { title: string; slug: string };
 
 /** Turns the student's draft into the answer the server expects. */
 function toSubmittedAnswer(item: AttemptQuestionView, draft: string): SubmittedAnswer {
@@ -57,7 +55,7 @@ function PracticeFrame({ view, children }: { view: AttemptView | null; children:
  * loads the session, sends one answer at a time, and shows feedback only from the
  * server's reply. Unsent drafts stay in memory while the student moves between questions.
  */
-export function PracticeSession({ attemptId, topicId, lessons }: { attemptId: string; topicId: string; lessons: Lesson[] }) {
+export function PracticeSession({ attemptId }: { attemptId: string }) {
   const [view, setView] = useState<AttemptView | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [position, setPosition] = useState(0);
@@ -110,13 +108,12 @@ export function PracticeSession({ attemptId, topicId, lessons }: { attemptId: st
       <h1>Упражнението не е достъпно</h1>
       <Feedback tone="error">{loadError}</Feedback>
       <div className="flex flex-wrap items-start gap-3">
-        <StartPracticeButton topicId={topicId} label="Започни ново упражнение" />
-        <Link href="/testove" className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">Към всички теми</Link>
+        <Button asChild><Link href="/testove">Избери ново упражнение</Link></Button>
       </div>
     </div>;
   }
   if (!view) return <PracticeFrame view={null}><PracticeSessionSkeleton /></PracticeFrame>;
-  if (view.state !== "ACTIVE") return <PracticeFrame view={view}><PracticeSummary view={view} topicId={topicId} lessons={lessons} /></PracticeFrame>;
+  if (view.state !== "ACTIVE") return <PracticeFrame view={view}><PracticeSummary view={view} /></PracticeFrame>;
 
   const current = view.questions[position];
   if (!current) return <Feedback tone="error">Упражнението няма въпроси.</Feedback>;

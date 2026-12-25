@@ -26,7 +26,7 @@ describe("practice attempt view", () => {
 
   it("accepts the server's practice response and ignores extra clock fields", () => {
     const parsed = attemptViewSchema.safeParse({
-      id: questionId, title: "Тема", mode: "PRACTICE", state: "ACTIVE", position: 0,
+      id: questionId, topicId: null, title: "Тема", mode: "PRACTICE", state: "ACTIVE", position: 0,
       startedAt: "2026-11-10T07:00:00.000Z", deadline: null, passages: [], questions: [base], result: null,
     });
     expect(parsed.success).toBe(true);

@@ -24,7 +24,7 @@ async function student() {
 
 /** A finished practice attempt, claimed by the student. `minutesAgo` orders the history. */
 async function finished(userId: string, minutesAgo: number, answered = true) {
-  const attempt = await startPractice({ topicId }, database);
+  const attempt = await startPractice({ topicIds: [topicId] }, database);
   await claimAttempt(attempt, userId, database);
   if (answered) await saveAttemptAnswer(attempt, { answer: { questionId, type: "short-response", text: "Вазов" }, expectedRevision: 0 }, database);
   await finishAttempt(attempt, database);
@@ -57,7 +57,7 @@ describe("a student's history", () => {
     const ids: string[] = [];
     for (let index = 0; index < 12; index++) ids.push((await finished(owner.user.id, 100 - index)).id);
     await finished(other.user.id, 1);
-    const unfinished = await startPractice({ topicId }, database);
+    const unfinished = await startPractice({ topicIds: [topicId] }, database);
     await claimAttempt(unfinished, owner.user.id, database);
 
     const first = await listStudentHistory(owner.user.id, undefined, database);

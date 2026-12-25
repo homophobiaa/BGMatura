@@ -61,7 +61,7 @@ afterAll(async () => {
 });
 
 async function finishedRelated(topicId: string, questionId: string) {
-  const attempt = await startPractice({ topicId }, database);
+  const attempt = await startPractice({ topicIds: [topicId] }, database);
   const active = await readAttempt(attempt, database);
   expect(active.questions[0]).not.toHaveProperty("related");
   expect(active).toMatchObject({ topicId, examId: null });

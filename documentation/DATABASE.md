@@ -491,3 +491,4 @@ Only a credential digest is stored. Exam drafts can change independently of
 previous attempts, which retain their configuration version and ordered snapshots.
 See [assessment attempts](FEATURES/assessment-attempts.md) for transaction,
 ownership, and deadline behavior.
+A practice has a `topicId` only when it covers exactly one topic; a mixed one has none (#300).

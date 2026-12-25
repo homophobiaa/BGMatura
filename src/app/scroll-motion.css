@@ -289,21 +289,3 @@
     }
   }
 }
-
-/* ---------- Practice topics: the question meter fills segment by segment ---------- */
-
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .question-meter {
-      view-timeline-name: --question-meter;
-    }
-
-    .question-meter > * {
-      transform-origin: left center;
-      animation: reveal-draw-x linear both;
-      animation-timeline: --question-meter;
-      /* Each segment starts a little later along the same stretch of scrolling. */
-      animation-range: entry calc(10% + var(--segment-index, 0) * 6%) cover calc(30% + var(--segment-index, 0) * 3%);
-    }
-  }
-}

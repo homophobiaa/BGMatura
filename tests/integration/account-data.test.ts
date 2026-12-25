@@ -21,7 +21,7 @@ async function student() {
 }
 
 async function attemptFor(userId: string) {
-  const attempt = await startPractice({ topicId }, database);
+  const attempt = await startPractice({ topicIds: [topicId] }, database);
   await claimAttempt(attempt, userId, database);
   return attempt.id;
 }
@@ -50,7 +50,7 @@ describe("deleting an account and its data", () => {
     const staying = await student();
     const mine = await attemptFor(leaving.user.id);
     const theirs = await attemptFor(staying.user.id);
-    const anonymous = (await startPractice({ topicId }, database)).id;
+    const anonymous = (await startPractice({ topicIds: [topicId] }, database)).id;
 
     expect(await deleteAccountAndData(leaving.user.id, database)).toEqual({ attempts: 1, accounts: 1 });
 
@@ -114,9 +114,9 @@ describe("retention", () => {
 
 describe("anonymous attempt retention (#146)", () => {
   it("deletes only anonymous attempts whose 30-day access has passed", async () => {
-    const expired = (await startPractice({ topicId }, database)).id;
-    const lastMoment = (await startPractice({ topicId }, database)).id;
-    const current = (await startPractice({ topicId }, database)).id;
+    const expired = (await startPractice({ topicIds: [topicId] }, database)).id;
+    const lastMoment = (await startPractice({ topicIds: [topicId] }, database)).id;
+    const current = (await startPractice({ topicIds: [topicId] }, database)).id;
     const owner = await student();
     const linkedExpired = await attemptFor(owner.user.id);
     // Attempts must expire after they start, so the clock moves forward past the 30 days instead.

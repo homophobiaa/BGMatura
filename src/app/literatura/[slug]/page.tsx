@@ -76,7 +76,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
         <p className="max-w-reading">Провери колко добре познаваш произведението с въпроси по темите му. След всеки отговор ще видиш обяснение.</p>
         <ul className="grid gap-4 md:grid-cols-2">{practiceTopics.map((topic) => <li key={topic.id} className="reveal-rise space-y-3 rounded-md bg-surface-soft p-4">
           <p className="text-label text-ink">{topic.title}</p>
-          <StartPracticeButton topicId={topic.id} label={`Упражни „${topic.title}“`} variant="secondary" />
+          <StartPracticeButton from={{ topicIds: [topic.id] }} label={`Упражни „${topic.title}“`} variant="secondary" />
         </li>)}</ul>
       </section>}
     </ReadingLayout>

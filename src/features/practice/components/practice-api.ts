@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { SubmittedAnswer } from "@/features/questions/types";
+import type { PracticeSelection } from "../practice-selection";
 import { attemptQuestionSchema, attemptViewSchema, type AttemptQuestionView, type AttemptView } from "../attempt-view";
 
 /** Browser calls to the attempt API. The HttpOnly cookie travels with them automatically. */
@@ -25,8 +26,8 @@ async function call<T>(path: string, init: RequestInit, schema: z.ZodType<T>): P
   return parsed.success ? { ok: true, value: parsed.data } : unexpected;
 }
 
-export function startPracticeAttempt(topicId: string) {
-  return call("/api/attempts", { method: "POST", body: JSON.stringify({ mode: "practice", topicId }) }, z.object({ id: z.uuid() }));
+export function startPracticeAttempt(selection: PracticeSelection) {
+  return call("/api/attempts", { method: "POST", body: JSON.stringify({ mode: "practice", ...selection }) }, z.object({ id: z.uuid() }));
 }
 
 /** Starts a new practice with only the questions answered wrongly in this finished one. */
