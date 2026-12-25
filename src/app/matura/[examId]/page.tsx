@@ -12,6 +12,7 @@ import {
 } from "@/features/exams/exam-presentation";
 import { findPublicExam } from "@/features/exams/server/catalog";
 import { FocusHeadingOnNavigation } from "@/features/learning/components/focus-heading-on-navigation";
+import { SharedElement } from "@/features/learning/components/shared-element";
 import { PaperScene } from "@/features/scenes/components/paper-scene";
 import { getSiteOrigin } from "@/server/site-origin";
 
@@ -58,7 +59,7 @@ export default async function ExamStartPage({ params }: Params) {
   return <div className="study-page space-y-10 md:space-y-14">
     <PaperScene scene="wide-exam">
       <Breadcrumbs items={[{ label: "Пробна матура", href: examCatalogPath }, { label: exam.title }]} />
-      <h1 id={headingId} tabIndex={-1}>{exam.title}</h1>
+      <SharedElement kind="exam" slug={exam.id} part="title"><h1 id={headingId} tabIndex={-1}>{exam.title}</h1></SharedElement>
       <p className="text-muted">{classification.label} · {verification.label.toLocaleLowerCase("bg")} {exam.targetYear}{isPartOfMatura(exam) && <> · <strong className="text-ink">само част от матурата</strong></>}</p>
       <ExamFacts exam={exam} />
       <ExamParts parts={exam.parts} />

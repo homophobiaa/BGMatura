@@ -5,9 +5,8 @@ import { BackToTop } from "@/components/back-to-top";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { EmptyState } from "@/components/empty-state";
 import { countPhrase } from "@/features/learning/catalog-text";
-import { catalogHeadingId } from "@/features/learning/components/catalog-intro";
 import { SceneCard, smallSceneGridClass } from "@/features/learning/components/learning-card";
-import { SceneHead } from "@/features/learning/components/scene-head";
+import { detailHeadingId, SceneHead } from "@/features/learning/components/scene-head";
 import { learningPageMetadata } from "@/features/learning/server/page-metadata";
 import { AuthorWorkMap } from "@/features/literature/components/author-work-map";
 import { LiteratureTimeline } from "@/features/literature/components/literature-timeline";
@@ -40,11 +39,11 @@ export default async function AuthorsPage({ searchParams }: { searchParams: Prom
   const authors = await listPublishedAuthors();
   const { scene, lede } = viewHeads[view];
   return <div className="study-page space-y-8 md:space-y-10">
-    <SceneHead headingId={catalogHeadingId} title="Автори" scene={scene}
+    <SceneHead title="Автори" scene={scene}
       breadcrumbs={<Breadcrumbs items={[{ label: "Учи", href: "/uchi" }, { label: "Литература", href: "/literatura" }, { label: "Автори" }]} />}>
       <p className="mt-2">{lede}</p>
     </SceneHead>
-    <BackToTop headingId={catalogHeadingId} />
+    <BackToTop headingId={detailHeadingId} />
     <LiteratureViews current={view} />
 
     {authors.length === 0

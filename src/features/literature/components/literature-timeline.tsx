@@ -21,7 +21,7 @@ export function LiteratureTimeline({ works, withoutYear }: { works: TimelineWork
         <div aria-hidden="true" className="literature-timeline-spine absolute inset-y-2 left-3 w-0.5 origin-top rounded-pill bg-rose-decorative md:left-[7.5rem]" />
         <ol aria-label="Произведения по години" className="space-y-10">
         {decades.map(({ decade, label, works: decadeWorks }) => <li key={decade} className="relative md:grid md:grid-cols-[6.5rem_minmax(0,1fr)] md:gap-8">
-          <h3 className="timeline-decade-label text-display-md tabular-nums text-ink md:pt-1 md:text-right" id={`desetiletie-${decade}`}>{label}</h3>
+          <h3 className="text-display-md tabular-nums text-ink md:pt-1 md:text-right" id={`desetiletie-${decade}`}>{label}</h3>
           <ol aria-labelledby={`desetiletie-${decade}`} className="mt-3 space-y-3 md:mt-0">
             {decadeWorks.map((work) => {
               const lifespan = authorLifespanLabel(work.author);

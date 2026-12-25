@@ -3,7 +3,6 @@ import { Alegreya, Shantell_Sans, Sofia_Sans } from "next/font/google";
 import type { ReactNode } from "react";
 
 import { PageTransition } from "@/components/page-transition";
-import { PointerEffects } from "@/components/pointer-effects";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteNavigation } from "@/components/site-navigation";
 
@@ -42,7 +41,6 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         <SiteNavigation />
         <main id="main-content" tabIndex={-1} className="page-frame w-full flex-1 overflow-x-clip pb-16 pt-6 md:pb-24 md:pt-10"><PageTransition>{children}</PageTransition></main>
         <SiteFooter />
-        <PointerEffects />
       </body>
     </html>
   );

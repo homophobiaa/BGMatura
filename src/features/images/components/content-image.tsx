@@ -19,7 +19,7 @@ export function ContentImageFigure({ image }: { image: QuestionImage }) {
       </button>
       {image.credit && <span className="[overflow-wrap:anywhere]">Изображение: {image.credit}{image.licence && ` · ${image.licence}`}</span>}
     </figcaption>
-    <dialog ref={dialog} aria-label="Увеличено изображение" className="m-auto max-h-[95dvh] max-w-[95vw] rounded-lg bg-canvas p-3 text-ink backdrop:bg-ink/60">
+    <dialog ref={dialog} aria-label="Увеличено изображение" className="image-dialog m-auto max-h-[95dvh] max-w-[95vw] rounded-lg bg-canvas p-3 text-ink backdrop:bg-ink/60">
       <div className="flex justify-end pb-3">
         <Button type="button" variant="secondary" onClick={() => dialog.current?.close()}><X aria-hidden="true" />Затвори</Button>
       </div>

@@ -112,8 +112,7 @@ function AccountMenu({ account }: { account: NonNullable<Account> }) {
     </button>
     {open && <div id="account-menu"
       className={cn(
-        "absolute right-0 top-full z-30 mt-2 grid w-60 gap-1 rounded-lg border border-hairline bg-canvas p-2 shadow-[0_1px_3px_rgba(23,48,47,0.12)]",
-        "origin-top-right transition-[opacity,scale] duration-(--duration-base) ease-enter starting:scale-96 starting:opacity-0 motion-reduce:transition-none",
+        "account-menu absolute right-0 top-full z-30 mt-2 grid w-60 gap-1 rounded-lg border border-hairline bg-canvas p-2 shadow-[0_1px_3px_rgba(23,48,47,0.12)]",
       )}>
       <p className="truncate px-3 pt-2 text-caption text-muted lg:hidden">{account.name}</p>
       <Link href="/profil" className={itemClass} onClick={() => setOpenPath(null)}>Профил</Link>

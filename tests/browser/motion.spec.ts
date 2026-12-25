@@ -305,6 +305,17 @@ test.describe("site chrome (#254)", () => {
     expect(animations.filter((entry) => entry.includes("(site-header)"))).toEqual([]);
   });
 
+  test("the picture and the title of a card are carried to the page it opens", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name === "tablet-chromium", "Desktop and mobile cover both layouts.");
+    await open(page, `/literatura?q=${content.suffix}`);
+    const animations = await viewTransitionAnimations(page, () => page.getByRole("link", { name: `Произведение ${content.suffix}`, exact: true }).click());
+    await expect(page).toHaveURL(new RegExp(`/literatura/${content.slugs.work}$`));
+    for (const part of ["picture", "title"]) {
+      expect(animations.some((entry) => entry.startsWith(`::view-transition-group(learning-work-${part}-${content.slugs.work})`)), part).toBe(true);
+    }
+    expect(animations.some((entry) => entry.includes("picture-open"))).toBe(true);
+  });
+
   test.describe("with reduced motion", () => {
     test.use({ reducedMotion: "reduce" });
 
@@ -359,6 +370,15 @@ test.describe("scroll reveals and hero motion (#255)", () => {
       }
     });
   });
+});
+
+test("every page with living pictures has a pause control", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop-chromium", "The same markup is used at every width.");
+  for (const { name, path } of surfaces) {
+    await open(page, path);
+    if (await page.locator("[data-scene]").count() === 0) continue;
+    await expect(page.getByRole("button", { name: "Спри анимацията на рисунката" }), name).toBeVisible();
+  }
 });
 
 test.describe("micro-interactions and reading aids (#256)", () => {

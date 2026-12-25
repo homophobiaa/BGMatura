@@ -51,96 +51,7 @@
     }
   }
 
-  /* The arc of an exam's duration dial fills once, within `moderate` (content tier). */
-  @keyframes surface-arc-fill {
-    from { stroke-dasharray: 0 100; }
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .duration-dial-arc {
-      animation: surface-arc-fill var(--duration-moderate) var(--ease-enter) backwards;
-      animation-delay: var(--stagger-base);
-    }
-  }
-
-  /* ---------- Entrances: children arrive one after another on first paint ---------- */
-
-  @keyframes surface-rise {
-    from {
-      opacity: 0;
-      translate: 0 var(--motion-distance-md);
-    }
-  }
-
-  /*
-   * Direct children of .enter-stagger rise into place in order, `tight` apart and never later than
-   * `max-total`. The page heading is never inside one: it is visible at first paint.
-   * With reduced motion the distance is 0 and the duration `base`: a short fade in place.
-   */
-  .enter-stagger > * {
-    --enter-index: 0;
-    animation: surface-rise var(--duration-moderate) var(--ease-enter) backwards;
-    animation-delay: min(calc(var(--enter-start, 0ms) + var(--enter-index) * var(--stagger-tight)), var(--stagger-max-total));
-  }
-
-  .enter-stagger > :nth-child(2) { --enter-index: 1; }
-  .enter-stagger > :nth-child(3) { --enter-index: 2; }
-  .enter-stagger > :nth-child(4) { --enter-index: 3; }
-  .enter-stagger > :nth-child(5) { --enter-index: 4; }
-  .enter-stagger > :nth-child(6) { --enter-index: 5; }
-  .enter-stagger > :nth-child(7) { --enter-index: 6; }
-  .enter-stagger > :nth-child(8) { --enter-index: 7; }
-  .enter-stagger > :nth-child(9) { --enter-index: 8; }
-  .enter-stagger > :nth-child(n + 10) { --enter-index: 9; }
-
-  @media (prefers-reduced-motion: reduce) {
-    .enter-stagger > * {
-      animation-duration: var(--duration-base);
-      animation-delay: 0ms;
-    }
-  }
-
   /* ---------- Cards that answer the pointer ---------- */
-
-  /*
-   * A card that is one large target lifts by `xs` on hover and settles back to 0.98 while pressed.
-   * This goes past DESIGN.md 10.3 rule 6 (hover only changes colour); the amendment is proposed with
-   * issue #230. Only transform and colours change, so the layout box never moves, and with reduced
-   * motion only the colours change.
-   */
-  .card-lift {
-    position: relative;
-    isolation: isolate;
-    border: 2px solid transparent;
-    transition:
-      translate var(--duration-fast) var(--ease-standard),
-      scale var(--duration-fast) var(--ease-standard),
-      border-color var(--duration-fast) var(--ease-standard),
-      background-color var(--duration-fast) var(--ease-standard);
-  }
-
-  .card-lift:hover,
-  .card-lift:focus-within {
-    border-color: var(--ink);
-  }
-
-  @media (hover: hover) {
-    .card-lift:hover {
-      translate: 0 calc(-1 * var(--motion-distance-xs));
-    }
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .card-lift:active {
-      scale: 0.98;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .card-lift {
-      transition-property: border-color, background-color;
-    }
-  }
 
   /* A work's picture on a card rises a little under the pointer, and the scene comes closer. */
   .scene-card-picture {
@@ -161,27 +72,45 @@
     }
   }
 
-  /* The icon that leads a card. */
-  .icon-badge {
-    display: inline-grid;
-    flex-shrink: 0;
-    place-items: center;
-    color: var(--hill);
+  /* Pressed, it gives way like a button. */
+  @media (prefers-reduced-motion: no-preference) {
+    .scene-card:active .scene-card-picture {
+      scale: 0.97;
+      transition: scale var(--duration-fast) var(--ease-standard);
+    }
   }
 
-  .icon-badge svg {
-    width: 2rem;
-    height: 2rem;
+  /* ---------- What opens over the page: menus, sheets and dialogs ---------- */
+
+  /*
+   * They all open alike: a fade and a short way from where they belong (`--panel-from`), within `base`. What closes is
+   * gone at once, so it is never in the way. With reduced motion the distance is 0 and only the fade stays.
+   */
+  @keyframes panel-open {
+    from {
+      opacity: 0;
+      translate: 0 var(--panel-from, calc(-1 * var(--motion-distance-sm)));
+    }
   }
 
-  /* An arrow that nudges forward when its card is hovered: decoration beside a label. */
-  .card-arrow {
-    transition: translate var(--duration-fast) var(--ease-standard);
+  @keyframes backdrop-open {
+    from { opacity: 0; }
   }
 
-  .card-lift:hover .card-arrow,
-  .card-lift:focus-within .card-arrow {
-    translate: var(--motion-distance-xs) 0;
+  :is(.account-menu, .search-dialog-panel, .image-dialog[open]) {
+    animation: panel-open var(--duration-base) var(--ease-enter);
+  }
+
+  @media (width < 48rem) {
+    /* The sheet comes up from the bottom edge. */
+    .catalog-filters-more:popover-open {
+      --panel-from: var(--motion-distance-lg);
+      animation: panel-open var(--duration-base) var(--ease-enter);
+    }
+  }
+
+  :is(.search-dialog, .image-dialog, .catalog-filters-more)::backdrop {
+    animation: backdrop-open var(--duration-base) linear;
   }
 
   /* ---------- Empty states ---------- */

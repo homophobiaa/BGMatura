@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useState, type CSSProperties } from "react";
 
 import { EmptyState } from "@/components/empty-state";
-import { heroLinkClass } from "@/components/page-hero";
 import { Button } from "@/components/ui/button";
 import { Feedback } from "@/components/ui/feedback";
 import type { HistoryItem } from "@/features/attempts/history-item";
@@ -54,8 +53,8 @@ export function EmptyHistory() {
   return <section aria-labelledby="empty" className="space-y-4">
     <h2 id="empty" className="text-title">Още няма запазени резултати</h2>
     <EmptyState illustration="checklist" actions={<>
-      <Link href="/testove" className={heroLinkClass}>Започни упражнение</Link>
-      <Link href="/uchi" className={heroLinkClass}>Към уроците</Link>
+      <Link href="/testove" className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">Започни упражнение</Link>
+      <Link href="/uchi" className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">Към уроците</Link>
     </>}>
       Когато завършиш упражнение или пробна матура, докато си влязъл, резултатът се появява тук.
     </EmptyState>

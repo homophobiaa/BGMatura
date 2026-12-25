@@ -35,14 +35,14 @@ const presentation: Record<EditorialKind, KindPresentation> = {
 
 const updatedFormat = new Intl.DateTimeFormat("bg-BG", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
-const cardMotion = "transition-[translate,box-shadow,background-color] duration-[var(--duration-quick)] ease-out motion-safe:hover:-translate-y-0.5 hover:shadow-md";
+const cardMotion = "transition-[translate,box-shadow,background-color] duration-[var(--duration-fast)] ease-out motion-safe:hover:-translate-y-0.5 hover:shadow-md";
 
 /** The admin start page: totals by publication state with quick actions, recent edits and anonymous activity. */
 export function EditorialDashboard({ overview }: { readonly overview: EditorialOverview }) {
   const totalDrafts = overview.counts.reduce((sum, { draft }) => sum + draft, 0);
   const { practiceStarted, examsStarted, completed } = overview.activity;
 
-  return <div className="learning-reveal space-y-10">
+  return <div className="space-y-10">
     <header className="space-y-3">
       <h1>Администрация</h1>
       <p className="max-w-reading text-body-lg">

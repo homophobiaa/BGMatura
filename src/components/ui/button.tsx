@@ -5,8 +5,8 @@ import type { ComponentProps } from "react";
 
 import { cn } from "@/lib/utils";
 
-// shadcn/ui button composition, themed for the approved BG Matura tokens. Press, ripple, and sheen:
-// `[data-slot="button"]` in src/app/micro-interactions.css and PointerEffects.
+// shadcn/ui button composition, themed for the approved BG Matura tokens. The press:
+// `[data-slot="button"]` in src/app/micro-interactions.css.
 export const buttonVariants = cva(
   "inline-flex min-h-12 min-w-12 items-center justify-center gap-2 rounded-pill px-6 py-3 text-label transition-[color,background-color,border-color,scale] duration-(--duration-fast) ease-standard motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:pointer-events-none aria-disabled:opacity-60 [&_svg]:size-5 [&_svg]:shrink-0",
   {

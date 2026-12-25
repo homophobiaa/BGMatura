@@ -9,20 +9,101 @@
 
 /* ---------- Shared-element page transitions (#184) ---------- */
 
-/* A catalog card's surface and title morph into the detail page header, and back. */
-::view-transition-group(.learning-morph) {
+/* A card's title grows into the heading of the page it opens, and its picture into the landscape behind the heading. */
+::view-transition-group(.learning-title) {
+  z-index: 3;
   animation-duration: var(--duration-moderate);
-  animation-timing-function: var(--ease-standard, cubic-bezier(0.2, 0, 0, 1));
+  animation-timing-function: var(--ease-standard);
+}
+
+::view-transition-group(.learning-picture) {
+  z-index: 1;
+  animation-duration: var(--duration-slow);
+  animation-timing-function: var(--ease-standard);
+}
+
+/*
+ * The landscape is the card's own drawing, continued to the left (`panoramaOf`). So there is one picture and not a
+ * crossfade of two: the landscape stands in the arch from the first frame, and the arch opens around it. On the way
+ * back it closes, and the card's picture takes over at the end.
+ */
+@keyframes picture-open {
+  from { clip-path: inset(0 round 50% 50% 0.875rem 0.875rem / 35% 35% 0.875rem 0.875rem); }
+  to { clip-path: inset(0 round 0% 0% 0rem 0rem / 0% 0% 0rem 0rem); }
+}
+
+@keyframes picture-close {
+  from { clip-path: inset(0 round 0% 0% 0rem 0rem / 0% 0% 0rem 0rem); }
+  to { clip-path: inset(0 round 50% 50% 0.875rem 0.875rem / 35% 35% 0.875rem 0.875rem); }
+}
+
+::view-transition-old(.learning-picture),
+::view-transition-new(.learning-picture) {
+  height: 100%;
+  object-fit: cover;
+  object-position: right bottom;
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(.learning-picture-open) {
+    display: none;
+  }
+
+  ::view-transition-new(.learning-picture-open) {
+    animation: picture-open var(--duration-slow) var(--ease-standard) both;
+  }
+
+  ::view-transition-old(.learning-picture-close) {
+    animation: picture-close var(--duration-slow) var(--ease-standard) both;
+  }
+
+  ::view-transition-new(.learning-picture-close) {
+    object-fit: contain;
+    animation: page-fade-in var(--duration-fast) linear calc(var(--duration-slow) - var(--duration-fast)) both;
+  }
+}
+
+/* The card is not on the screen the visitor returns to: they leave with their page. `:only-child` means "has no
+   partner"; `:not()` may not follow these pseudo-elements, so this comes after the rules for a pair. */
+::view-transition-old(.learning-title):only-child,
+::view-transition-old(.learning-picture):only-child {
+  display: block;
+  animation: page-exit calc(var(--duration-base) * 2 / 3) var(--ease-exit) both;
+}
+
+/* The hill and the pause button stand in front of the picture, so they need a place above it while it grows. */
+.scene-head[data-record] .scene-head-text {
+  view-transition-name: scene-head-text;
+  view-transition-class: scene-head-front;
+}
+
+.scene-head[data-record] .scene-head-pause {
+  view-transition-name: scene-head-pause;
+  view-transition-class: scene-head-front;
+}
+
+::view-transition-group(.scene-head-front) {
+  z-index: 2;
+}
+
+::view-transition-old(.scene-head-front):only-child {
+  animation: page-exit calc(var(--duration-base) * 2 / 3) var(--ease-exit) both;
+}
+
+::view-transition-new(.scene-head-front):only-child {
+  animation: page-enter var(--duration-slow) var(--ease-enter) calc(var(--duration-base) * 2 / 3) both;
 }
 
 /* Card and header text differ in size; crossfade the two snapshots quickly so the reader never
    sees two pieces of text at full opacity on top of each other (DESIGN 10.3, rule 2). */
-::view-transition-old(.learning-morph) {
+::view-transition-old(.learning-title) {
   animation-duration: calc(var(--duration-moderate) * 2 / 3);
   animation-timing-function: var(--ease-exit, cubic-bezier(0.7, 0, 0.84, 0));
 }
 
-::view-transition-new(.learning-morph) {
+::view-transition-new(.learning-title) {
   animation-duration: var(--duration-moderate);
   animation-timing-function: var(--ease-enter, cubic-bezier(0.16, 1, 0.3, 1));
 }
@@ -32,40 +113,37 @@
   pointer-events: none;
 }
 
-/* Reduced motion: no travel. The morph becomes a short crossfade in place (DESIGN 10.4). */
+/* Reduced motion: no travel. What was carried across becomes a short crossfade in place (DESIGN 10.4). */
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(.learning-morph) {
+  ::view-transition-group(.learning-title),
+  ::view-transition-group(.learning-picture) {
     animation: none;
   }
 
-  ::view-transition-old(.learning-morph),
-  ::view-transition-new(.learning-morph),
+  ::view-transition-old(.learning-picture-open),
+  ::view-transition-old(.learning-picture-close) {
+    display: none;
+  }
+
+  ::view-transition-new(.learning-picture-open),
+  ::view-transition-new(.learning-picture-close) {
+    animation: page-fade-in var(--duration-base) linear both;
+  }
+
+  ::view-transition-old(.learning-title),
+  ::view-transition-new(.learning-title),
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation-duration: var(--duration-base);
   }
-}
 
-/* ---------- Detail pages: the rest of the content follows the header ---------- */
-
-/* Direct children of .learning-reveal rise into place one after another, after the header.
-   The heading is outside the sequence and is visible at first paint. */
-@keyframes learning-reveal {
-  from {
-    opacity: 0;
-    translate: 0 var(--motion-distance-md);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .learning-reveal > * {
-    animation: learning-reveal var(--duration-moderate) var(--ease-enter, cubic-bezier(0.16, 1, 0.3, 1)) backwards;
-    animation-delay: calc(var(--stagger-base) * 4);
+  ::view-transition-old(.scene-head-front):only-child {
+    animation: page-fade-out var(--duration-base) linear both;
   }
 
-  .learning-reveal > :nth-child(1) { animation-delay: var(--stagger-base); }
-  .learning-reveal > :nth-child(2) { animation-delay: calc(var(--stagger-base) * 2); }
-  .learning-reveal > :nth-child(3) { animation-delay: calc(var(--stagger-base) * 3); }
+  ::view-transition-new(.scene-head-front):only-child {
+    animation: page-fade-in var(--duration-base) linear both;
+  }
 }
 
 /* ---------- Catalog items: skip rendering what is far off screen (#143) ---------- */

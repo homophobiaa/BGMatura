@@ -1,6 +1,6 @@
 /*
  * The visual layer of the student flows (#245): the timed exam, practice sessions, results, and the
- * small rings and meters they share. These are FOCUS-tier surfaces (.claude/DESIGN.md section 10.1):
+ * small meters they share. These are FOCUS-tier surfaces (.claude/DESIGN.md section 10.1):
  * only essential feedback, each change at most `base` long and at most `sm` far, the calm curves
  * only, nothing staggered, looping, or scroll-linked, and nothing moves while a student reads.
  * Feature notes: documentation/FEATURES/student-flow-surfaces.md.
@@ -10,30 +10,6 @@
  */
 
 @layer components {
-  /* ---------- Panels ---------- */
-
-  /* The surface a summary or a review item sits on: a sheet of paper with an ink outline. */
-  .assessment-panel {
-    position: relative;
-    isolation: isolate;
-    border: 2px solid var(--ink);
-    border-radius: var(--radius-lg);
-    background: var(--canvas);
-  }
-
-  /* ---------- Rings and meters ---------- */
-
-  /* The filled arc of a `ProgressRing` (src/components/progress-ring.tsx) fills once, within `base`. */
-  @keyframes assessment-arc-fill {
-    from { stroke-dasharray: 0 100; }
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .progress-ring-arc {
-      animation: assessment-arc-fill var(--duration-base) var(--ease-enter) backwards;
-    }
-  }
-
   /* ---------- The exam timer ---------- */
 
   .timer-chip {
