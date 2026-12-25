@@ -11,7 +11,7 @@ import type { MultipleChoiceQuestion } from "@/features/questions/types";
 import { publishedTopicIds } from "@/features/topics/server/visibility";
 import { getDatabase } from "@/server/database";
 
-import type { TrialVerdict } from "./check-trial-answer";
+import type { TrialVerdict } from "../check-trial-answer";
 
 type TrialDatabase = Pick<Prisma.TransactionClient, "question" | "topic">;
 
