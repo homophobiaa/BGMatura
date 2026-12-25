@@ -33,6 +33,7 @@
     "dev": "next dev",
     "scenes:draw": "node scripts/draw-scenes.ts",
     "brand:images": "node scripts/brand-images.ts",
+    "readme:media": "node scripts/readme-media.ts",
     "build": "next build",
     "start": "next start",
     "lint": "eslint . --max-warnings=0",

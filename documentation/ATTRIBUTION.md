@@ -25,6 +25,9 @@ The pictures of the works and themes (`public/scenes/`) are original too, drawn 
 `src/features/scenes/drawing/`. No photographs, stock pictures or portraits are used. What each one is based on is
 listed in [work scenes](FEATURES/work-scenes.md).
 
+The moving pictures in the README (`documentation/media/`) are recordings of the site with the starter content, made by
+`npm run readme:media`.
+
 ## Runtime dependencies
 
 The packages in `dependencies` (`package.json`), as installed on 2026-12-16. Development-only tools (testing,
