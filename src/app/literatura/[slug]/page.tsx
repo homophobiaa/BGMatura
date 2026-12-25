@@ -49,7 +49,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
   ];
   const authorHref = work.author && `/avtori/${encodeURIComponent(work.author.slug)}`;
   return <article id={readingArticleId} className="reading-article study-page space-y-10 md:space-y-14">
-    <SceneHead kind="work" slug={work.slug} title={work.title} scene={sceneForWork(work.slug, work.topic?.slug)}
+    <SceneHead record={{ kind: "work", slug: work.slug }} title={work.title} scene={sceneForWork(work.slug, work.topic?.slug)}
       breadcrumbs={<Breadcrumbs items={[{ label: "Литература", href: "/literatura" }, { label: work.title }]} />}>
       <p className="mt-3">
         {work.author && authorHref && <Link href={authorHref} prefetch={true} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">{work.author.name}</Link>}

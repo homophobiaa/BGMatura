@@ -39,7 +39,7 @@ export default async function AuthorPage({ params }: { params: Promise<{ slug: s
     <StartPracticeButton from={{ workIds: practiceWorkIds }} label="Упражни автора" />
   </PracticeCard>;
   return <article id={readingArticleId} className="reading-article study-page space-y-10 md:space-y-14">
-    <SceneHead kind="author" slug={author.slug} title={author.name} scene={sceneForAuthor(author.slug, works)}
+    <SceneHead record={{ kind: "author", slug: author.slug }} title={author.name} scene={sceneForAuthor(author.slug, works)}
       breadcrumbs={<Breadcrumbs items={[{ label: "Автори", href: "/avtori" }, { label: author.name }]} />}>
       <p className="mt-3">{[lifespan, works.length > 0 ? countPhrase(works.length, "произведение", "произведения") : null].filter(Boolean).join(" · ")}</p>
     </SceneHead>

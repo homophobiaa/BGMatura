@@ -4,7 +4,7 @@ import { groupTimelineByDecade, type TimelineWork } from "./timeline";
 import { formatLifespan, literatureYear } from "./years";
 
 function work(title: string, year: number): TimelineWork {
-  return { title, slug: title, year, genre: null, author: null };
+  return { title, slug: title, year, genre: null, scene: "theme-prirodata", author: null };
 }
 
 describe("literature timeline", () => {

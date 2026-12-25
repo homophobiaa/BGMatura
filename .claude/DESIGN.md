@@ -178,7 +178,7 @@ Built on shadcn/ui and themed with the tokens above.
 - **Secondary button:** transparent background, `ink` text, 2px `ink` border, same size. On dark surfaces: `on-deep` text and border.
 - **Text link:** `primary`, always underlined in running text (not only on hover), so links are not identified by colour alone.
 - **Card:** `surface-card` or `deep` background, `rounded-lg`, no shadow.
-- **Work card:** the work's scene in an arch, then its title and author. Two columns on phones, never a sideways-scrolling strip.
+- **Work card:** the work's scene in an arch, then its title and author. Two columns on phones, or three small ones in a catalogue, never a sideways-scrolling strip.
 - **Input:** `canvas` background, 1px `border-control` border, height 48px, `rounded-md`. Error: `error` border plus an error message below in `error` with an icon.
 - **Badge:** `surface-card` background, `ink` text, `rounded-pill`.
 - **Exam timer:** always visible (sticky on mobile), `ink` text; switches to `warning` with an icon in the last 5 minutes. Announced to screen readers at fixed intervals, not every second.
@@ -205,6 +205,11 @@ The grid stays faint enough that text over it keeps its contrast. In an exam the
 - Below it: the text on the left; beside it the contents, one handwritten note at most, and the dark practice card. On a phone the practice card follows the text.
 - The parts take the room they need: short names stand side by side, sentences go one under another on hairlines, and an empty part is left out. No panels around text.
 - The text being read never moves.
+
+### A catalogue
+
+- The same head as a work, lower, with the landscape of the chosen theme. Under it one row of views; the open one has a `highlight` marker behind it.
+- Works stand by school year and theme, with the picture, title and author only.
 
 ### Study text
 

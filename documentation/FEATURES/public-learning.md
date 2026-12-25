@@ -39,9 +39,9 @@ Reading width is at most 70ch, with long-word wrapping and Bulgarian typography.
 | Route | Behavior |
 | --- | --- |
 | `/`, `/uchi` | Bulgarian preparation choices and learning hub |
-| `/literatura` | Published works, URL-backed title/author search and author/genre facets |
+| `/literatura` | Published works by theme under 11th and 12th grade; search and filters that answer at once (see "The catalogues") |
 | `/literatura/[slug]` | Author, genre, summary, themes, applicable characters, ideas, interpretation |
-| `/avtori` | Published authors grouped by first letter, with a context preview and published-work count; `?izgled=karta` shows the author–work map and `?izgled=hronologiya` the timeline |
+| `/avtori` | Published authors as one alphabetical grid of pictures, with their published-work count; `?izgled=karta` shows the author–work map and `?izgled=hronologiya` the timeline |
 | `/avtori/[slug]` | Published author context and available published works |
 | `/balgarski-ezik` | Published language-topic hierarchy and lesson links |
 | `/balgarski-ezik/[slug]` | Validated lesson blocks with topic/return links |
@@ -49,7 +49,7 @@ Reading width is at most 70ch, with long-word wrapping and Bulgarian typography.
 | `/za-proekta` | Free anonymous access and honest written-response assessment |
 | `/testove`, `/matura` | Explicit development-status entry pages; session engines are unfinished |
 
-Literature GET filters use `q`, `author` (slug), and `genre`. Values are bounded,
+Literature GET filters use `q`, `class` (11 or 12), `topic` (slug), `author` (slug), and `genre`. Values are bounded,
 trimmed, and NFC-normalized; repeated parameters become empty. Search folds public
 titles and visible author names with Bulgarian Unicode lowercase in Node because
 PostgreSQL C-collation ILIKE does not fold Cyrillic. This scans the small MVP
@@ -78,12 +78,23 @@ own route-group shell rather than reusing public navigation.
 
 ## Page design and transitions
 
-Catalogs (`/literatura`, `/avtori`, `/balgarski-ezik`) open with `CatalogIntro` and list
-records as `LearningCard`s (or lesson rows in `TopicTree`); detail pages open with
-`DetailHeader`. These live in `src/features/learning/components/`. Text helpers for previews,
-Bulgarian count phrases, and the alphabetical author groups are in
-`src/features/learning/catalog-text.ts`. `listPublishedAuthors` (`literature/server/authors.ts`)
-returns only a short context preview and counts only published works.
+`/literatura`, `/avtori` and the pages of a work or an author open with `SceneHead`; the language
+pages with `CatalogIntro` and `DetailHeader`. These live in `src/features/learning/components/`.
+Bulgarian count phrases are in `src/features/learning/catalog-text.ts`.
+
+### The catalogues (#297)
+
+- **Four views, one row of links** (`LiteratureViews`): works, authors, the author–work map and the timeline.
+- **Works by theme.** With nothing searched, `/literatura` follows the programme: 11th and 12th grade, then the themes
+  in their order (`src/features/topics/school-year.ts`), then works without a theme. A theme is as wide as its works, up
+  to three. A search, an author or a genre gives one alphabetical list instead.
+- **The landscape follows the choice.** A theme or a school year brings its own scene to the top of the page.
+- **Results at once.** `LiteratureFilters` replaces the address on every choice, and 250 ms after the last letter; the
+  server answers with the new page. So a selection can be shared or reloaded, and there is no second search in the
+  browser. Letters typed while an answer is on its way are kept. The number of results is a live region.
+- **Without JavaScript** the same form is sent with a button, and all filters are open. On a phone the theme, author and
+  genre are otherwise behind „Още филтри“.
+- The map and the timeline show each work's picture as a still image: dozens of living ones would be too many.
 
 **Shared-element transitions (#184).** A card's surface and title morph into the detail
 header through React's `<ViewTransition>` (`SharedElement`), which Next.js runs for `<Link>`
@@ -195,7 +206,7 @@ the work and, when the author is published, a link to the author with their life
 - **Motion.** The spine grows from the top as the timeline scrolls into view (a scale scrub on a named
   view timeline, from `entry 0%` to `exit 0%`, so its tip follows the bottom of the screen and the line
   is complete once the last entry is in view), and entries reuse the card reveal. Decade labels slide
-  in and each entry's dot springs onto the spine (#255, `src/app/scroll-motion.css`). Years briefly
+  in (#255, `src/app/scroll-motion.css`). Years briefly
   counted up from the start of their decade. That was removed in #256: a counter animates a custom
   property on the main thread, and dozens of them pushed a long timeline to 75 ms p95 against a
   31 ms motion-free baseline. CSS only, no JavaScript. With reduced motion or without support the

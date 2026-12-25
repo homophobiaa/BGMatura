@@ -28,8 +28,8 @@ a count of 0 is left out, because the empty state below explains it better.
 - **`.enter-stagger`**: direct children rise in by `md`, `tight` apart, capped at `max-total`. With reduced motion this is
   a fade of `base` in place.
 - **`SceneCard`** (`src/features/learning/components/learning-card.tsx`): a work or an author as a picture in an arch, with
-  the title and one quiet line under it and no box around it. Used in the catalogues and on author pages; two in a row on
-  phones. Hover raises the picture by `sm` and brings the scene a little closer. Lessons keep `LearningCard`.
+  the title and one quiet line under it and no box around it. Two in a row on phones, or three with `small`, which
+  the catalogues use. Hover raises the picture by `sm` and brings the scene a little closer.
 - **`.card-lift`**: hover lifts by `xs` and shows an `ink` outline; press settles to 0.98; `.card-arrow` nudges forward.
   With reduced motion only the outline changes.
 - **`.empty-state`**: a `surface-card` panel with a small drawing.

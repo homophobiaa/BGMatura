@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { getLanguageCatalog } from "@/features/language/server/published-lessons";
 import { LearningHub, type HubEntry } from "@/features/learning/components/LearningHub";
 import { learningPageMetadata } from "@/features/learning/server/page-metadata";
+import { noCatalogFilters } from "@/features/literature/catalog-filters";
 import { getLiteratureCatalog } from "@/features/literature/server/catalog";
 
 /** How many published entries each area offers as a place to start. */
@@ -15,7 +16,7 @@ export function generateMetadata() {
 export default async function LearningHubPage() {
   await connection();
   const [{ works }, { lessons }] = await Promise.all([
-    getLiteratureCatalog({ query: "", author: "", genre: "", topic: "" }),
+    getLiteratureCatalog(noCatalogFilters),
     getLanguageCatalog(),
   ]);
   const workEntries: HubEntry[] = works.slice(0, STARTING_POINTS).map((work) => ({

@@ -1,13 +1,14 @@
 import Link from "next/link";
 
 import { countPhrase } from "@/features/learning/catalog-text";
+import { sceneArchClass, sceneFile } from "@/features/scenes/scene-names";
 import { authorLifespanLabel, groupTimelineByDecade, type TimelineWork } from "@/features/literature/timeline";
 
 /**
  * Published works on a vertical timeline, grouped by decade (#185). The markup is an ordered list in
  * time order, so it reads the same without CSS, JavaScript or motion. The spine draws itself as the
- * reader scrolls and each entry rises in (src/app/learning-motion.css); decade labels slide in and each
- * entry's dot springs onto the spine (src/app/scroll-motion.css). Years do not count up here: a
+ * reader scrolls and each entry rises in (src/app/learning-motion.css); decade labels slide in
+ * (src/app/scroll-motion.css). The work's picture stands beside it, still: dozens of living ones would be too many. Years do not count up here: a
  * counter is a main-thread animation, and dozens of them made long timelines miss the frame budget. With reduced motion or without scroll-driven animation support the
  * spine is simply drawn and everything is in place.
  */
@@ -24,13 +25,15 @@ export function LiteratureTimeline({ works, withoutYear }: { works: TimelineWork
           <ol aria-labelledby={`desetiletie-${decade}`} className="mt-3 space-y-3 md:mt-0">
             {decadeWorks.map((work) => {
               const lifespan = authorLifespanLabel(work.author);
-              return <li key={work.slug} className="timeline-entry learning-scroll-reveal relative rounded-lg border border-hairline bg-canvas p-4 before:absolute before:top-6 before:-left-[1.6rem] before:size-3 before:rounded-full before:bg-rose-decorative before:ring-4 before:ring-canvas md:before:-left-[1.15rem]">
-                <p className="text-label tabular-nums text-muted"><time dateTime={String(work.year)}>{work.year}</time>{work.genre && <> · {work.genre}</>}</p>
-                <Link href={`/literatura/${encodeURIComponent(work.slug)}`} className="inline-flex min-h-11 items-center font-serif text-title text-primary underline underline-offset-4 [overflow-wrap:anywhere]">{work.title}</Link>
+              return <li key={work.slug} className="learning-scroll-reveal relative flex items-center gap-4 py-1">
+                {/* eslint-disable-next-line @next/next/no-img-element -- a small SVG file: there is nothing for the image optimiser to do */}
+                <img src={sceneFile(work.scene)} alt="" width={300} height={430} loading="lazy" decoding="async" className={`w-16 shrink-0 object-cover md:w-20 ${sceneArchClass}`} />
+                <div className="min-w-0"><p className="text-label tabular-nums text-muted"><time dateTime={String(work.year)}>{work.year}</time>{work.genre && <> · {work.genre}</>}</p>
+                <Link href={`/literatura/${encodeURIComponent(work.slug)}`} className="inline-flex min-h-11 items-center font-serif text-title font-bold text-ink underline decoration-1 underline-offset-4 hover:decoration-2 [overflow-wrap:anywhere]">{work.title}</Link>
                 {work.author && <p className="text-caption text-muted">
                   <Link href={`/avtori/${encodeURIComponent(work.author.slug)}`} className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">{work.author.name}</Link>
                   {lifespan && <span> ({lifespan})</span>}
-                </p>}
+                </p>}</div>
               </li>;
             })}
           </ol>

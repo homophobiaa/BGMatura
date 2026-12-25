@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { countPhrase } from "@/features/learning/catalog-text";
 import type { AuthorWorkConnections } from "@/features/literature/server/authors";
+import { sceneArchClass, sceneFile } from "@/features/scenes/scene-names";
 
 /** Each work node is this tall, with this gap, so the connecting curves can be computed on the server. */
 const workNodeHeight = 56;
@@ -37,20 +38,22 @@ export function AuthorWorkMap({ authors }: { authors: AuthorWorkConnections[] })
     {authors.map((author) => {
       const height = workColumnHeight(author.works.length);
       return <li key={author.slug} className="author-map-row grid items-center gap-3 sm:grid-cols-[minmax(0,12rem)_4rem_minmax(0,1fr)] sm:gap-0 md:grid-cols-[minmax(0,15rem)_8rem_minmax(0,1fr)]">
-        <div className="relative rounded-lg bg-surface-card px-4 py-3">
-          <Link href={`/avtori/${encodeURIComponent(author.slug)}`} className="inline-flex min-h-11 items-center font-serif text-title text-primary underline underline-offset-4 [overflow-wrap:anywhere]">{author.name}</Link>
-          <p className="text-caption text-muted">{countPhrase(author.works.length, "произведение", "произведения")}</p>
+        <div className="relative sm:pr-4">
+          <Link href={`/avtori/${encodeURIComponent(author.slug)}`} className="inline-flex min-h-11 items-center font-serif text-title font-extrabold text-ink underline decoration-1 underline-offset-4 hover:decoration-2 [overflow-wrap:anywhere]">{author.name}</Link>
+          {author.works.length > 0 && <p className="text-caption text-muted">{countPhrase(author.works.length, "произведение", "произведения")}</p>}
         </div>
         {author.works.length > 0
           ? <>
             <svg aria-hidden="true" focusable="false" viewBox={`0 0 100 ${height}`} preserveAspectRatio="none"
-              className="author-map-lines hidden w-full overflow-visible text-rose-decorative sm:block" style={{ height }}>
+              className="author-map-lines hidden w-full overflow-visible text-pen sm:block" style={{ height }}>
               {author.works.map((work, index) => <path key={work.slug} d={connectionPath(index, author.works.length)}
                 fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" vectorEffect="non-scaling-stroke" />)}
             </svg>
             <ul aria-label={`Произведения: ${author.name}`} className="author-map-works ml-4 space-y-2 border-l-2 border-hairline pl-4 sm:ml-0 sm:border-0 sm:pl-0">
-              {author.works.map((work) => <li key={work.slug} className="relative flex h-14 min-w-0 items-center rounded-md border border-hairline bg-canvas px-3 before:absolute before:-left-1.5 before:hidden before:size-3 before:rounded-full before:bg-rose-decorative sm:before:block">
-                <Link href={`/literatura/${encodeURIComponent(work.slug)}`} className="line-clamp-2 text-label text-primary underline underline-offset-4 after:absolute after:inset-0 after:rounded-md [overflow-wrap:anywhere]">{work.title}</Link>
+              {author.works.map((work) => <li key={work.slug} className="relative flex h-14 min-w-0 items-center gap-3 sm:pl-2">
+                {/* eslint-disable-next-line @next/next/no-img-element -- a small SVG file: there is nothing for the image optimiser to do */}
+                <img src={sceneFile(work.scene)} alt="" width={300} height={430} loading="lazy" decoding="async" className={`h-full w-auto shrink-0 ${sceneArchClass}`} />
+                <Link href={`/literatura/${encodeURIComponent(work.slug)}`} className="line-clamp-2 text-body-lg text-ink underline decoration-1 underline-offset-4 hover:decoration-2 after:absolute after:inset-0 after:rounded-md [overflow-wrap:anywhere]">{work.title}</Link>
               </li>)}
             </ul>
           </>
