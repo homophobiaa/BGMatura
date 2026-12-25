@@ -12,7 +12,8 @@ const shortNumbers = (text: string): string => text.replaceAll(/-?\d+\.\d{2,}/gu
 export function stillScene(name: string): string {
   const { window } = new JSDOM(sceneSvg(name), { contentType: "image/svg+xml" });
   const svg = window.document.documentElement;
-  createScene(svg).start();
+  const scene = createScene(svg);
+  while (!scene.prepare());
   for (const element of svg.querySelectorAll("[data-move]")) {
     for (const moved of [element, ...element.querySelectorAll("*")]) {
       for (const attribute of ["d", "transform"]) {

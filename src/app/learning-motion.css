@@ -81,6 +81,11 @@
   overflow-clip-margin: 0.75rem;
 }
 
+/* A picture card is taller. */
+.learning-scroll-reveal:has(> .scene-card) {
+  contain-intrinsic-size: auto 24rem;
+}
+
 /* ---------- Catalog cards: a short scrubbed reveal as each card enters the viewport ---------- */
 
 @keyframes learning-card-enter {
@@ -97,6 +102,17 @@
       animation-timeline: view();
       animation-range: entry 0% entry 70%;
     }
+  }
+}
+
+/* Cards with a picture only slide in: a half-faded picture looks washed out. */
+@keyframes scene-card-enter {
+  from { translate: 0 var(--motion-distance-lg); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .learning-scroll-reveal:has(> .scene-card) {
+    animation-name: scene-card-enter;
   }
 }
 

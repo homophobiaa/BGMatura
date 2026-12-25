@@ -19,7 +19,8 @@ themes have one each. The rules are in [DESIGN.md](../../.claude/DESIGN.md), sec
 | `src/features/scenes/still-scene.ts`, `scripts/draw-scenes.ts` | Write `public/scenes/<name>.svg`: the drawing at the moment its movement starts. |
 
 The page arrives with a plain lazy image. When the picture comes near the screen, the script loads the same file, puts
-it on top in the same pose and starts moving it, so nothing jumps. Without JavaScript, with reduced motion, or if a
+it on top in the same pose and starts moving it, so nothing jumps. That pose needs four simulated seconds of wind, which are
+worked out in pieces of about 6 ms so that a slow device never freezes. Without JavaScript, with reduced motion, or if a
 request fails, the finished picture stays. Drawing code never reaches the browser; only the movement code does.
 
 Authors are shown through one of their works, so no photographs with unknown rights are needed (#272, #275).

@@ -23,14 +23,16 @@ export function WorkScene({ name, className }: { name: SceneName; className?: st
     let stop: (() => void) | undefined;
 
     async function bringToLife(place: HTMLDivElement) {
-      const [{ playScene }, response] = await Promise.all([import("../motion/player"), fetch(sceneFile(name), { signal: request.signal })]);
+      const [{ playScene, prepareScene }, response] = await Promise.all([import("../motion/player"), fetch(sceneFile(name), { signal: request.signal })]);
       if (!response.ok) return;
       const drawing = new DOMParser().parseFromString(await response.text(), "image/svg+xml").documentElement;
       if (request.signal.aborted || drawing.nodeName !== "svg") return;
       const svg = document.importNode(drawing, true);
       svg.setAttribute("class", "absolute inset-0 size-full");
+      const scene = await prepareScene(svg, request.signal);
+      if (request.signal.aborted) return;
       place.replaceChildren(svg);
-      stop = playScene(svg);
+      stop = playScene(svg, scene);
       if (image.current) image.current.style.visibility = "hidden";
     }
 

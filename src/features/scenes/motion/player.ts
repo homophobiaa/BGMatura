@@ -1,6 +1,6 @@
 import { prefersReducedMotion, subscribeToReducedMotion } from "@/lib/reduced-motion";
 
-import { createScene } from "./movers.ts";
+import { createScene, type Scene } from "./movers.ts";
 import { clamp, ease } from "./wind.ts";
 
 /**
@@ -68,11 +68,24 @@ function listenOnce() {
   new MutationObserver(wake).observe(document.documentElement, { attributes: true, attributeFilter: ["data-ambient-motion"] });
 }
 
-/** Starts playing a drawing. Returns the function that stops and forgets it. */
-export function playScene(svg: Element): () => void {
+/** The longest the page may be kept busy at a time while a scene is prepared. */
+const longestTaskMs = 6;
+
+/** Prepares a drawing that is not on the page yet, letting the browser breathe between the pieces. */
+export async function prepareScene(svg: Element, signal: AbortSignal): Promise<Scene> {
+  const scene = createScene(svg);
+  let started = performance.now();
+  while (!signal.aborted && !scene.prepare()) {
+    if (performance.now() - started < longestTaskMs) continue;
+    await new Promise((resolve) => setTimeout(resolve));
+    started = performance.now();
+  }
+  return scene;
+}
+
+/** Starts playing a prepared drawing. Returns the function that stops and forgets it. */
+export function playScene(svg: Element, { advance }: Scene): () => void {
   listenOnce();
-  const { advance, start } = createScene(svg);
-  start();
   const scene: PlayedScene = { advance, seen: false, rate: 0 };
   scenes.add(scene);
   const observer = new IntersectionObserver(([entry]) => {

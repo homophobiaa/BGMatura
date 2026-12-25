@@ -9,7 +9,7 @@ import { heroLinkClass } from "@/components/page-hero";
 import { EmptyState } from "@/components/empty-state";
 import { countFact, countPhrase } from "@/features/learning/catalog-text";
 import { CatalogIntro } from "@/features/learning/components/catalog-intro";
-import { LearningCard, sceneGridClass } from "@/features/learning/components/learning-card";
+import { SceneCard, sceneGridClass } from "@/features/learning/components/learning-card";
 import { learningPageMetadata } from "@/features/learning/server/page-metadata";
 import { readCatalogFilters } from "@/features/literature/catalog-filters";
 import { LiteratureFilters } from "@/features/literature/components/catalog-filters";
@@ -55,11 +55,8 @@ export default async function LiteraturePage({ searchParams }: {
         </EmptyState>
         : <ul aria-label="Произведения" className={sceneGridClass}>
           {works.map((work) => <li key={work.slug} className="learning-scroll-reveal min-w-0">
-            <LearningCard kind="work" slug={work.slug} href={`/literatura/${encodeURIComponent(work.slug)}`} title={work.title} scene={work.scene}
-              eyebrow={work.genre ? <span className="inline-flex rounded-pill bg-canvas px-3 py-1 text-label text-ink">{work.genre}</span> : undefined}
-              actionLabel="Към произведението">
-              {work.author && <p><Link href={`/avtori/${encodeURIComponent(work.author.slug)}`} prefetch={true} className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">{work.author.name}</Link></p>}
-            </LearningCard>
+            <SceneCard kind="work" slug={work.slug} href={`/literatura/${encodeURIComponent(work.slug)}`} title={work.title} scene={work.scene}
+              detail={[work.author?.name, work.genre].filter(Boolean).join(" · ") || undefined} />
           </li>)}
         </ul>}
     </section>

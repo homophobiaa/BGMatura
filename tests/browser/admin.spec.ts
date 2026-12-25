@@ -97,7 +97,7 @@ test("admin endpoints isolate drafts, preview safely, publish fresh pages and re
     await expect(reader.getByRole("heading", { name: "Тестово произведение", level: 1 })).toBeVisible();
     for (const text of ["Тестов жанр", "Тестово резюме", "Тестова идея", "Тестов прочит"]) await expect(reader.getByText(text, { exact: true }).first()).toBeVisible();
     await expect(reader.locator("main").getByRole("link", { name: authorInput.name }).first()).toHaveAttribute("href", `/avtori/${author.slug}`);
-    await expect(reader.locator("article img")).toHaveCount(0);
+    await expect(reader.locator('article img:not([src^="/scenes/"])')).toHaveCount(0);
   });
   expect(await (await request.get(`/literatura?q=${prefix}`)).text()).toContain(work.slug);
   await saved(await mutate(request, "work", { operation: "unpublish", id: work.id }));

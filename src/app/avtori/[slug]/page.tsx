@@ -10,7 +10,7 @@ import { Feedback } from "@/components/ui/feedback";
 import { countPhrase } from "@/features/learning/catalog-text";
 import { DetailHeader, detailHeadingId } from "@/features/learning/components/detail-header";
 import { formatLifespan } from "@/features/literature/years";
-import { LearningCard, sceneGridClass } from "@/features/learning/components/learning-card";
+import { SceneCard, sceneGridClass } from "@/features/learning/components/learning-card";
 import { readPublicAuthor } from "@/features/learning/server/page-reading";
 import { learningPageMetadata, missingLearningMetadata, studyDescription } from "@/features/learning/server/page-metadata";
 import { listPublishedAuthorWorks } from "@/features/literature/server/catalog";
@@ -50,8 +50,8 @@ export default async function AuthorPage({ params }: { params: Promise<{ slug: s
         <h2 id="author-works" className="section-heading">Произведения</h2>
         {works.length > 0
           ? <ul className={sceneGridClass}>{works.map((work) => <li key={work.slug} className="min-w-0">
-            <LearningCard kind="work" slug={work.slug} href={`/literatura/${encodeURIComponent(work.slug)}`} title={work.title} titleLevel="h3" scene={work.scene}
-              eyebrow={[work.year, work.genre].filter(Boolean).join(" · ") || undefined} actionLabel="Към произведението" />
+            <SceneCard kind="work" slug={work.slug} href={`/literatura/${encodeURIComponent(work.slug)}`} title={work.title} titleLevel="h3" scene={work.scene}
+              detail={[work.year, work.genre].filter(Boolean).join(" · ") || undefined} />
           </li>)}</ul>
           : <Feedback>Все още няма публикувани произведения от този автор.</Feedback>}
       </section>

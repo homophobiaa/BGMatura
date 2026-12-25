@@ -48,7 +48,7 @@ export function sceneForAuthor(slug: string, works: readonly { readonly slug: st
   return work?.scene ?? sceneForWork(slug);
 }
 
-/** The window a scene is seen through (DESIGN.md 6): a round-topped arch, four wide and five high. */
-export const sceneArchClass = "aspect-[4/5] [border-radius:50%_50%_1rem_1rem/40%_40%_1rem_1rem]";
+/** The window a scene is seen through (DESIGN.md 6): a round-topped arch, as tall as the whole drawing. */
+export const sceneArchClass = "aspect-[300/430] [border-radius:50%_50%_0.875rem_0.875rem/35%_35%_0.875rem_0.875rem]";
 
 export const sceneFile = (name: SceneName): string => `/scenes/${name}.svg`;

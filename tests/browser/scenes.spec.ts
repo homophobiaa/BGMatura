@@ -12,8 +12,8 @@ const slug = `scene-work-${suffix}`;
 const path = `/literatura/${slug}`;
 
 test.beforeAll(async () => {
-  const author = await database.author.create({ data: { name: `Автор на рисунка ${suffix}`, slug: `scene-author-${suffix}`, status: "PUBLISHED" } });
-  await database.work.create({ data: { title: `Рисунка ${suffix}`, slug, authorId: author.id, status: "PUBLISHED" } });
+  const author = await database.author.create({ data: { name: `Автор на рисунка ${suffix}`, slug: `scene-author-${suffix}`, context: "Тестов контекст.", status: "PUBLISHED" } });
+  await database.work.create({ data: { title: `Рисунка ${suffix}`, slug, authorId: author.id, genre: "Тестов жанр", summary: "Тестово резюме.", themes: ["Тестова тема"], importantIdeas: ["Тестова идея"], interpretation: "Тестов прочит.", status: "PUBLISHED" } });
 });
 test.afterAll(async () => {
   await database.work.deleteMany({ where: { slug } });

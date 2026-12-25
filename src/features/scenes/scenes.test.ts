@@ -40,7 +40,7 @@ describe("the drawings", () => {
       `${element.getAttribute("transform") ?? ""} ${element.getAttribute("d") ?? ""}`.match(/-?\d+(?:\.\d+)?/gu) ?? []).map(Number);
     const still = numbers();
     const scene = createScene(svg);
-    scene.start();
+    while (!scene.prepare());
     const started = numbers();
     expect(started.length).toBe(still.length);
     const jump = Math.max(0, ...started.map((value, index) => Math.abs(value - (still[index] ?? 0))));

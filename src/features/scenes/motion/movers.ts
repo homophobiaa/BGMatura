@@ -617,9 +617,18 @@ const isMoverKind = (kind: string): kind is MoverKind => Object.hasOwn(movers, k
 /** How long a scene runs before its first picture, so springs have settled and rain is falling. */
 const secondsBeforeFirstPicture = 4;
 const longestStep = 1 / 60;
+/** The preparation is cut into this many pieces, so that it never holds up a slow device. */
+const preparationSlices = 40;
 
-/** One drawing brought to life. `advance` is the only thing that moves it. */
-export function createScene(svg: Element): { readonly advance: (seconds: number) => void; readonly start: () => void } {
+export interface Scene {
+  /** The only thing that moves the drawing. */
+  readonly advance: (seconds: number) => void;
+  /** Does the next piece of the work before the first picture. True once the drawing stands where its movement begins. */
+  readonly prepare: () => boolean;
+}
+
+/** One drawing brought to life. Call `prepare` until it is done, then `advance` for every picture. */
+export function createScene(svg: Element): Scene {
   const clock: SceneClock = { time: 0, wind: Number(svg.getAttribute("data-wind") ?? 1), live: false };
   const updates = [...svg.querySelectorAll("[data-move]")].flatMap((element) => {
     const kind = element.getAttribute("data-move") ?? "";
@@ -632,6 +641,14 @@ export function createScene(svg: Element): { readonly advance: (seconds: number)
       for (const update of updates) update(step);
     }
   }
-  advance(secondsBeforeFirstPicture);
-  return { advance, start: () => { clock.live = true; } };
+  let prepared = 0;
+  function prepare() {
+    if (prepared < preparationSlices) {
+      advance(secondsBeforeFirstPicture / preparationSlices);
+      prepared += 1;
+      clock.live = prepared === preparationSlices;
+    }
+    return clock.live;
+  }
+  return { advance, prepare };
 }
