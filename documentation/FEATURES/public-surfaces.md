@@ -8,12 +8,10 @@
 | --- | --- |
 | `src/app/public-surfaces.css` | The global classes below, in the `components` cascade layer so Tailwind utilities on the same element still win. Imported by `globals.css`. |
 | `src/components/page-hero.tsx` | `PageHero`: breadcrumbs, `h1`, lede, facts and actions straight on the paper, without a banner. `heroLinkClass` for shortcut links beside the facts. |
-| `src/components/step-list.tsx` | `StepList`: numbered steps in plain text (`/testove`, `/matura`). |
 | `src/components/hero-illustration.tsx` | `HeroIllustration`: small line drawings for empty states. |
 | `src/components/empty-state.tsx` | `EmptyState`: a drawing, the status message, and links onward, for catalogues with nothing published or nothing found. |
 | `src/features/learning/components/catalog-intro.tsx` | `CatalogIntro`: `PageHero` for the catalogues, with heading focus after client navigation. |
-| `src/features/exams/components/duration-dial.tsx` | `DurationDial`: an exam's length as the filled arc of a four-hour dial, beside the written duration. |
-| `src/components/progress-ring.tsx` | `ProgressRing`: the ring `DurationDial` draws, shared with results, practice summaries and history (#245, [student-flow-surfaces.md](student-flow-surfaces.md)). |
+| `src/components/progress-ring.tsx` | `ProgressRing`: a ring that pictures a share, used by results, practice summaries and history (#245, [student-flow-surfaces.md](student-flow-surfaces.md)). |
 
 ## Page openings
 

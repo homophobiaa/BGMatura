@@ -27,6 +27,10 @@ function projectExam(exam: ExamWithQuestions, topics: ReadonlySet<string>) {
     checkedOn: configuration.blueprint.checkedOn,
     durationMinutes: totals.durationMinutes,
     questionCount: totals.taskCount,
+    parts: configuration.blueprint.sections.map((section) => ({
+      durationMinutes: section.durationMinutes,
+      questionCount: section.tasks.reduce((sum, { count }) => sum + count, 0),
+    })),
     objectiveMaximumPoints: availability.objectiveMaximumPoints,
     writtenCount: availability.writtenCount,
   };

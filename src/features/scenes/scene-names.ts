@@ -45,6 +45,12 @@ export function sceneForWork(slug: string, topicSlug?: string | null): SceneName
 /** The picture of a theme of the programme. */
 export const sceneForTheme = (topicSlug: string): SceneName => sceneForWork("", topicSlug);
 
+/** Mock exams have no subject of their own: each gets the picture of a theme, always the same, so they are told apart. */
+export function sceneForExam(id: string): SceneName {
+  const sum = [...id].reduce((total, letter) => total + (letter.codePointAt(0) ?? 0), 0);
+  return sceneForTheme(themes[sum % themes.length] ?? themes[0]);
+}
+
 /** An author is shown through one of their works: the first with a scene of its own. Never a photograph or a drawn face. */
 export function sceneForAuthor(slug: string, works: readonly { readonly slug: string; readonly scene: SceneName }[]): SceneName {
   const work = works.find((candidate) => candidate.scene === candidate.slug) ?? works[0];
@@ -55,7 +61,7 @@ export function sceneForAuthor(slug: string, works: readonly { readonly slug: st
 export const sceneArchClass = "aspect-[300/430] [border-radius:50%_50%_0.875rem_0.875rem/35%_35%_0.875rem_0.875rem]";
 
 /** Landscapes that cross a whole page. They belong to a page, never to a work. */
-export const wideSceneNames = ["wide-practice", "wide-home", "wide-home-phone", "wide-language"] as const;
+export const wideSceneNames = ["wide-practice", "wide-home", "wide-home-phone", "wide-language", "wide-exam"] as const;
 /** A scene continued to the left, for the head of a page about the work. */
 type PanoramaName = `panorama-${SceneName}`;
 export const panoramaOf = (scene: SceneName): PanoramaName => `panorama-${scene}`;

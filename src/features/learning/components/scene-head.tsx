@@ -20,7 +20,7 @@ export function SceneHead({ record, headingId = detailHeadingId, scene, breadcru
   /** The work, author or lesson the page is about. A catalogue has none. */
   record?: { kind: LearningRecordKind; slug: string };
   headingId?: string;
-  scene: SceneName | "wide-language";
+  scene: SceneName | "wide-language" | "wide-exam";
   breadcrumbs: ReactNode;
   title: string;
   /** One or two short lines under the title. */

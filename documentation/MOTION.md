@@ -58,7 +58,7 @@ only when motion is welcome.
 - **Sticky** on every page except `isFocusRoute()` pages. Exam and practice screens pin their own
   timer bar, and admin editors pin their own panels.
 - **Keeping clear of the header.** `--site-header-height` (4.5rem) is the height of the header's
-  layout box. Sticky panels (the reading table of contents, the exam start panel, the about index)
+  layout box. Sticky panels (the reading table of contents, the about index)
   sit below it, and `scroll-padding-top` keeps anchors and focused controls clear of it
   (WCAG 2.4.11).
 - **Condensing** is a scrub on the root scroll timeline over the first 96px of scrolling:

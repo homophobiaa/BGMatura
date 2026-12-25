@@ -91,6 +91,15 @@ function kite(letter: keyof typeof penLetters, childX: number, childY: number, x
         <g transform="translate(0 ${half * 0.05}) scale(${size * 0.95})">${line(penLetters[letter], "#fff8ec", 5.5)}</g></g>`)}`)}`;
 }
 
+/** A Revival-period clock tower, 70 wide and 250 high: stone below, a wooden bell floor, a pointed roof. Half past eight. */
+const clockTower = (x: number, y: number, scale: number, colours: HouseColours): string => place(x, y, scale, `${shape("M-32 0L-28-150H28L32 0Z", colours.stone)}${shape("M8 0V-150H28L32 0Z", colours.shade, 0.16)}
+  ${line("M-26-20H-6M4-20H26M-18-42H8M14-42H28M-26-64H-4M4-64H24M-16-86H12M-26-108H-8M2-108H24M-18-130H10", colours.shade, 1.6, 0.3)}${shape("M-9 0V-24a9 9 0 0118 0V0Z", colours.beam)}${shape("M-4-60v-14a4 4 0 018 0v14Z", colours.beam)}
+  ${shape("M-31-150H31V-206H-31Z", colours.wall)}${shape("M8-150H31V-206H8Z", colours.shade, 0.13)}${shape("M-35-154H35V-148H-35ZM-35-210H35V-204H-35Z", colours.beam)}
+  ${circle(0, -179, 21, colours.beam)}${circle(0, -179, 18, "#fff8e6")}${line("M0-194v3M0-167v3M-15-179h3M12-179h3", colours.beam, 1.8)}${line("M0-179L-9.7-176.4", colours.beam, 3)}${line("M0-179V-165", colours.beam, 2.2)}${circle(0, -179, 2, colours.beam)}
+  ${shape("M-25-210H25V-234H-25Z", "#f7d9b4")}${line("M-25-210V-234M-8-210V-234M8-210V-234M25-210V-234", colours.beam, 3.4)}
+  ${moving("sway", "0 -234 24 3.6", shape("M-7-217C-3-219-5-230 0-231C5-230 3-219 7-217Z", "#d99b36") + circle(0, -215, 2, "#a86f1f"))}
+  ${shape("M-37-232C-20-240-12-262 0-290C12-262 20-240 37-232Z", colours.roof)}${shape("M0-290C12-262 20-240 37-232H12C10-250 6-270 0-290Z", colours.shade, 0.16)}${line("M0-288V-308", colours.beam, 2.2)}${moving("sway", "0 -300 14 4.4", shape("M0-306L20-301L0-296Z", "#d99b36"))}`);
+
 /**
  * Wide landscapes for whole pages. They show the right end when there is little room, so what matters stands there.
  * Parts with the classes `scene-sun` and `scene-warmth` answer to the page (src/app/notebook.css).
@@ -114,6 +123,23 @@ export const wideScenes: Readonly<Record<string, SceneDrawing>> = {
     ${kite("А", 1104, 356, 1176, 116, 0.92, ["#e4573d", "#f2a14e"], "#2b47b8")}${kite("Ъ", 1236, 352, 1330, 78, 1.12, ["#2b47b8", "#5f7ee0"], "#d2483f")}${kite("Я", 1010, 362, 1040, 74, 0.8, ["#8a3f7d", "#c878ae"], "#e8a13c")}
     ${birds("900 210 1440 60 0.8", "#4f6d7a", 3)}
     ${grass(130, 0, 1440, (x) => 366 - x / 65, "#4c9c6c", 17, 18)}` },
+
+  // Mock exam: the square of a small town at half past eight in the morning, when the matura begins.
+  "wide-exam": { wind: 0.9, size: [1440, 430], draw: () => `${backdrop(1440, 430, "#8fa9cf", "#d9b9c9", "#fbd0a4")}
+    ${circle(980, 236, 150, "#fff1cf", 0.16)}${circle(980, 236, 104, "#fff1cf", 0.24)}${circle(980, 236, 62, "#fff4d8")}
+    ${cloud(160, 92, 1.1, "#fbeef0", "#d9b3c4", 0.85, 1900)}${cloud(760, 78, 0.9, "#fbeef0", "#e0b4bf", 0.85, 1900)}${cloud(1240, 122, 0.8, "#fff0e4", "#eebfae", 0.8, 1900)}
+    ${shape("M0 250C120 206 230 240 340 212C450 184 560 236 690 226C820 214 900 250 1040 236C1180 222 1290 190 1440 214V430H0Z", "#a98fb0")}${shape("M340 212C450 184 560 236 690 226C640 250 520 252 420 274C396 250 370 228 340 212ZM1040 236C1180 222 1290 190 1440 214V236C1310 224 1200 252 1100 262Z", "#c0a5bd", 0.65)}
+    ${shape("M0 300C220 250 420 306 640 282C880 256 1140 302 1440 262V430H0Z", "#74849a")}
+    ${repeat(23, (index) => pine(24 + index * 63 + ((index * 31) % 28), Math.round(292 - 12 * Math.sin(index / 2.8) - (index > 18 ? 14 : 0)), Number((0.24 + (index % 3) * 0.05).toFixed(2)), "#566a83", "#677c94"))}
+    ${shape("M0 342C260 300 520 346 800 322C1060 300 1260 336 1440 314V430H0Z", "#43736f")}
+    ${poplar(590, 330, 0.9, "#1f5350", "#33766c")}${revivalHouse(640, 332, 0.86, dayHouse("#fbdccb", "#a03744"), true)}${revivalHouse(752, 328, 0.98, dayHouse("#fff1dd", "#b2434a"))}${oak(872, 328, 1, "#1f5350", "#33766c")}
+    ${revivalHouse(900, 326, 0.9, dayHouse("#f3d6b8", "#8f2f40"), true)}${poplar(1008, 326, 1.05, "#1f5350", "#33766c")}${revivalHouse(1238, 330, 1.02, dayHouse("#fbe6cf", "#a03744"), true)}${revivalHouse(1356, 326, 0.88, dayHouse("#fbdccb", "#8f2f40"))}${poplar(1212, 332, 0.8, "#1f5350", "#33766c")}
+    ${shape("M0 366C300 330 600 366 900 344C1120 328 1280 350 1440 338V430H0Z", "#d9b99a")}${shape("M0 366C300 330 600 366 900 344C1120 328 1280 350 1440 338V350C1280 362 1120 342 900 358C600 380 300 346 0 382Z", "#ecd2b4", 0.8)}
+    ${line("M980 372H1040M1070 384H1140M900 388H960M1180 370H1236M1262 392H1330M1010 404H1080M1150 410H1220M820 400H880M1350 372H1410", "#b8927a", 2.4, 0.5)}
+    ${clockTower(1112, 352, 1.06, dayHouse("#fff1dd", "#9c3348"))}
+    ${person(1016, 382, 0.74, "#2b47b8", "#f3c9a5", "#3c2526", shape("M9-44H17V-24H9Z", "#d2483f"))}${person(1044, 386, 0.74, "#b02e50", "#f3c9a5", "#6b3f2a", shape("M-17-44H-9V-24H-17Z", "#e8a13c"))}${person(1196, 378, 0.72, "#33766c", "#f3c9a5", "#2c1d1d", shape("M9-44H17V-24H9Z", "#2b47b8"))}
+    ${birds("1150 96 1500 40 0.9", "#6b4a62", 4)}
+    ${falling(9, "640 1460 180 400", 18, 1, () => shape("M-4 0C-3-4 3-4 4 0C2 3-2 3-4 0Z", "#fdeef0"))}` },
 
   // Above the questions: a valley before sunrise. The sun climbs with every right answer.
   "wide-practice": { wind: 0.8, size: [1440, 250], draw: () => `${backdrop(1440, 250, "#cbb8dc", "#f0b3a6")}<g class="scene-warmth" opacity="0">${shape("M0 0H1440V250H0Z", "#ffdc9c")}</g>
