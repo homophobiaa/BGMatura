@@ -4,7 +4,8 @@ import { CircleCheck, Plus, Search, TriangleAlert } from "lucide-react";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { Button } from "@/components/ui/button";
 import { Feedback } from "@/components/ui/feedback";
-import { Input, inputClassName } from "@/components/ui/input";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import { ExamProblemList } from "@/features/admin/components/exam-problem-list";
 import { ExamPublicationControl } from "@/features/admin/components/exam-publication-control";
 import { configurationLabel } from "@/features/admin/exam-draft";
@@ -40,14 +41,14 @@ export default async function ExamListPage({ searchParams }: { searchParams: Pro
         <div><label htmlFor="exam-query" className="mb-2 block text-label">Заглавие</label>
           <Input id="exam-query" type="search" name="q" maxLength={200} defaultValue={filters.query} /></div>
         <div><label htmlFor="exam-year" className="mb-2 block text-label">Година</label>
-          <select id="exam-year" name="year" defaultValue={filters.targetYear ?? ""} className={inputClassName}>
+          <Select id="exam-year" name="year" defaultValue={filters.targetYear ?? ""}>
             <option value="">Всички години</option>
             {list.targetYears.map((year) => <option key={year} value={year}>{year}</option>)}
-          </select></div>
+          </Select></div>
         <div><label htmlFor="exam-status" className="mb-2 block text-label">Състояние</label>
-          <select id="exam-status" name="status" defaultValue={filters.status} className={inputClassName}>
+          <Select id="exam-status" name="status" defaultValue={filters.status}>
             <option value="all">Всички</option><option value="DRAFT">Чернови</option><option value="PUBLISHED">Публикувани</option>
-          </select></div>
+          </Select></div>
       </div>
       <div className="mt-4 flex flex-wrap gap-3">
         <Button type="submit"><Search aria-hidden="true" />Търси</Button>

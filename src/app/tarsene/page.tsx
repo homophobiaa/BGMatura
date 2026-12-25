@@ -33,7 +33,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
 
   return <div className="learning-reveal space-y-10">
     <PageHero breadcrumbs={<Breadcrumbs items={[{ label: "Учи", href: "/uchi" }, { label: "Търсене" }]} />}
-      title="Търсене" illustration="search"
+      title="Търсене"
       lede={<p>Намери автор, произведение или урок по име или по дума от текста.</p>}>
       <form role="search" action="/tarsene" className="flex max-w-reading flex-col gap-3 sm:flex-row">
         <label htmlFor="search-query" className="sr-only">Какво търсиш?</label>
@@ -109,6 +109,6 @@ function Highlighted({ text, query }: { readonly text: string; readonly query: s
     position = next + length;
   }
   return <>{parts.map((part, index) => part.marked
-    ? <mark key={index} className="rounded-sm bg-[color-mix(in_srgb,var(--color-coral-decorative)_30%,transparent)] px-0.5 text-inherit">{part.text}</mark>
+    ? <mark key={index} className="rounded-sm bg-[color-mix(in_srgb,var(--color-rose-decorative)_30%,transparent)] px-0.5 text-inherit">{part.text}</mark>
     : <span key={index}>{part.text}</span>)}</>;
 }

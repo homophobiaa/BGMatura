@@ -2,6 +2,7 @@
 
 import type { ComponentProps, ReactNode } from "react";
 import { Input, inputClassName } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 
 /** Label, hint, and server errors wired to one control with the matching ARIA attributes. */
@@ -34,7 +35,7 @@ export function TextAreaField({ id, label, hint, errors = [], className, ...prop
 
 export function SelectField({ id, label, hint, errors = [], className, children, ...props }: FieldProps & ComponentProps<"select">) {
   return <FieldFrame id={id} label={label} hint={hint} errors={errors}>
-    {(describedBy) => <select id={id} aria-describedby={describedBy} aria-invalid={errors.length > 0 || undefined}
-      className={cn(inputClassName, className)} {...props}>{children}</select>}
+    {(describedBy) => <Select id={id} aria-describedby={describedBy} aria-invalid={errors.length > 0 || undefined}
+      className={className} {...props}>{children}</Select>}
   </FieldFrame>;
 }

@@ -6,14 +6,15 @@ BG Matura is licensed under the GNU General Public License v3.0; the full text i
 
 ## Fonts
 
-Both fonts are loaded with `next/font/google` (`src/app/layout.tsx`) and served from the site itself, so readers'
-browsers never contact Google for them. Both are under the SIL Open Font License 1.1, whose texts ship with the site
+The fonts are loaded with `next/font/google` (`src/app/layout.tsx`) and served from the site itself, so readers'
+browsers never contact Google for them. All are under the SIL Open Font License 1.1, whose texts ship with the site
 in [`public/fonts/licenses/`](../public/fonts/licenses/).
 
 | Font | Used for | Licence |
 | --- | --- | --- |
-| Inter | Interface and body text | [OFL 1.1](../public/fonts/licenses/Inter-OFL.txt) |
-| Literata | Headings and reading text | [OFL 1.1](../public/fonts/licenses/Literata-OFL.txt) |
+| Alegreya | Headings and reading text | [OFL 1.1](../public/fonts/licenses/Alegreya-OFL.txt) |
+| Sofia Sans | Interface and body text | [OFL 1.1](../public/fonts/licenses/SofiaSans-OFL.txt) |
+| Shantell Sans | A few handwritten words | [OFL 1.1](../public/fonts/licenses/ShantellSans-OFL.txt) |
 
 ## Artwork
 

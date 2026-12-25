@@ -56,9 +56,7 @@ export default async function AuthorsPage({ searchParams }: { searchParams: Prom
     <CatalogIntro
       breadcrumbs={<Breadcrumbs items={[{ label: "Учи", href: "/uchi" }, { label: "Литература", href: "/literatura" }, { label: "Автори" }]} />}
       title="Автори"
-      eyebrow="Учи · литература"
       lede="Разгледай авторите от програмата: кратък контекст за всеки от тях и произведенията му за преговор."
-      illustration="quill"
       facts={authors.length > 0 ? [countFact(authors.length, "автор", "автори"), countFact(workCount, "произведение", "произведения")] : []}
       actions={<Link href="/literatura" prefetch={true} className={heroLinkClass}>Всички произведения <ArrowRight aria-hidden="true" className="size-4" /></Link>}
     />

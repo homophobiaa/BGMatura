@@ -19,7 +19,7 @@ export default async function ProfilePage() {
 
   return (
     <article className="space-y-8">
-      <PageHero eyebrow="Профил" title="Моят профил" illustration="letter"
+      <PageHero title="Моят профил"
         lede={<>Влязъл си като {user.name}.</>}
         actions={<Link href="/istoriya" className={heroLinkClass}><History aria-hidden="true" className="size-4" />Моята история</Link>} />
 

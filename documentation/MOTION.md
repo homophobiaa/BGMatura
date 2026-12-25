@@ -16,10 +16,10 @@ The rules for motion (tiers, tokens, choreography, reduced motion, budget) are i
 | `src/lib/route-motion.ts` | `isFocusRoute()` (exam attempts, practice sessions, admin) and `pageTransitionKey()`: which routes get the sticky header and when a navigation animates. |
 | `src/app/site-motion.css` | The site chrome: page transitions, the sticky condensing header, the sliding active-link indicator, and the mobile menu (#254). |
 | `src/components/page-transition.tsx` | The keyed `<ViewTransition>` around every page in the root layout. Its `data-motion-tier` (`public` or `focus`) scopes scroll reveals to public pages. |
-| `src/app/scroll-motion.css` | Scroll-driven reveal utilities, drawn heading rules, reading-block reveals, count-up numbers, hero parallax, the timeline's dots and decades, and the practice question meters (#255). |
+| `src/app/scroll-motion.css` | Scroll-driven reveal utilities, reading-block reveals, count-up numbers, the timeline's dots and decades, and the practice question meters (#255). |
 | `src/components/count-up.tsx` | `CountUp`: a whole number that counts up; its text is always the real number. |
-| `src/app/micro-interactions.css` | Focus rings, button press/ripple/sheen, arrow and icon nudges, link underlines, card tilt and glow, the contents marker, back to top, the result celebration, and admin page entrances (#256). |
-| `src/components/pointer-effects.tsx` | `PointerEffects`, mounted once in the root layout. It sets the card tilt variables and plays the button ripple (about 1 KB). |
+| `src/app/micro-interactions.css` | Focus rings, button press/ripple/sheen, arrow and icon nudges, link underlines, the contents marker, back to top, the result celebration, and admin page entrances (#256). |
+| `src/components/pointer-effects.tsx` | `PointerEffects`, mounted once in the root layout. It plays the button ripple. |
 | `src/components/back-to-top.tsx`, `src/components/celebration-sparks.tsx` | The back-to-top button, and the sparks of a good result. |
 
 Use the tokens in Tailwind classes with arbitrary values, for example
@@ -85,10 +85,9 @@ screen, such as the editors' lesson preview, stays still.
 | Class or element | What it does |
 | --- | --- |
 | `.reveal-rise`, `.reveal-left`, `.reveal-right`, `.reveal-zoom`, `.reveal-focus`, `.reveal-pop`, `.reveal-line` | Utilities: rise by `lg`, slide in from either side by `lg`, zoom from 0.94, come into focus (6px blur), spring in (decoration only), or draw a divider from the left. `--reveal-end` adjusts the range. |
-| `.section-heading` | A short coral rule under a section heading (finished design). With motion the heading slides in and the rule draws. In a reading body only the rule draws, because the heading keeps its line wipe (#186). |
-| `.learning-content` blocks | Paragraphs rise, list items slide in one by one, example boxes zoom, and quotes come into focus while a coral rule grows down their side. `h2` gets the drawn rule. |
+| `.section-heading` | A short rose rule under a section heading (finished design). With motion the heading slides in and the rule draws. In a reading body only the rule draws, because the heading keeps its line wipe (#186). |
+| `.learning-content` blocks | Paragraphs rise, list items slide in one by one, example boxes zoom, and quotes come into focus while a rose rule grows down their side. `h2` gets the drawn rule. |
 | `.count-up` (`CountUp`) | The real number is the text. With motion the text is painted transparent and a generated `counter()` (alternative text `""`) counts from `--count-from` to `--count-to` over a registered `@property --count`. Tabular digits keep the width. It counts once on load (hero facts and result counts) or scrubs with the scroll (`data-trigger="scroll"`). The counter animates a custom property on the main thread, so use it for a handful of numbers, never for every item of a long list. Timeline years stopped counting in #256 for this reason. Forced colours and reduced motion show the plain number. |
-| `PageHero` | Two pale orbs bloom in and drift in opposite directions, the dotted grid and the line drawing drift at their own speeds (root scroll timeline over the first 512px), a sheen sweeps once, the eyebrow slides in, and whole-number facts count up. The heading and lede never move. `/tarsene` now uses `PageHero` with a new `search` drawing. |
 | Literature timeline | Decade labels slide in, and each entry's dot springs onto the spine. The existing spine draw and entry reveal are unchanged. |
 | `/testove` | Subject headings draw their rule, the topic-count pill springs in, and each question meter fills segment by segment. |
 | Author index | Letter headings slide in and their divider draws. |
@@ -100,47 +99,14 @@ screen, such as the editors' lesson preview, stays still.
 | Every control | The focus ring appears at once and settles from a 6px to a 2px offset (`base`, calm spring). Only `outline-offset` transitions, which repaints the ring alone. | Ring appears in place |
 | `Button` | Settles to 0.97 while pressed. A ripple grows from the pressed point (`PointerEffects` plays the `::after` with the Web Animations API). The primary variant gets a sheen sweep on hover. Ripple and sheen are skipped on focus screens. | Colour only |
 | Links and buttons with arrows on public pages and in the header | A trailing arrow or chevron nudges forward by `xs`, and a leading back arrow nudges back. The search icon turns. | None |
-| Text links on public pages and in the footer | The underline turns coral. Single-line (`inline-flex`) links also draw a coral bar from the left. | Colour only |
-| `.card-lift` on public pages | Turns towards a mouse pointer by at most 3° (`perspective(900px)`, calm spring) and gains a coral glow. The icon badge grows to 1.08. | Existing lift and colours only, no tilt |
+| Text links on public pages and in the footer | The underline turns rose. Single-line (`inline-flex`) links also draw a rose bar from the left. | Colour only |
 | Reading contents | One marker slides to the current chapter by `translateY` / `scaleY`. | Jumps |
 | `BackToTop` | Fades, rises by `md` and scales in from 0.8 on the expressive spring; leaves the same way. It is `inert` while hidden. | Fade only |
 | Results and the practice summary | Slow ring fill, counted points and outcome counts, tiles rising in, a growing bar, and sparks at 80% or more. | Final state |
 | Admin pages | Each page fades and rises by `sm` once, within `base`. | Fade of `base` |
 
 The exam workspace and the practice question screen get none of the decorative hover motion. The
-tilt, ripple, nudges, and link bars are scoped to `[data-motion-tier="public"]` or the header.
-
-## Living hero drawings (#268)
-
-The line drawings in `PageHero` (`HeroIllustration` with `ambient`) draw themselves once and then keep
-moving gently. Styles: [`src/app/hero-ambient.css`](../src/app/hero-ambient.css).
-
-| Part | Loop |
-| --- | --- |
-| Dashed ring and coral marks | Orbit together once every 24 s; each mark twinkles in turn |
-| Pale disc | Breathes to 1.08 and back (2.6 s) |
-| Subject | Floats up 7px and back (2.2 s) |
-| Pencil (`/balgarski-ezik`) | The two short lines are wiped and rewritten while the pencil tip travels along them (5 s, linear, in step) |
-| Book, checklist, letter | Their text lines, ticks or letter are wiped and rewritten (5 s) |
-| Clock | The hands tick round in twelve steps (12 s) |
-| Magnifying glass | Scans over the lines of text and back (5 s) |
-| Quill | Sways from its nib (3 s) |
-| Pages (`/uchi`) | The top sheet lifts and settles (4 s) |
-
-- **Pause control.** These loops last longer than five seconds, so DESIGN.md 10.5 requires a visible
-  stop. `AmbientMotionToggle` (a 44px round button on the drawing's corner, „Спри / Пусни анимацията на
-  рисунката“) sets `data-ambient-motion="paused"` on `<html>`, which removes every ambient loop. The
-  choice is saved in `localStorage` (`bgmatura:ambient-motion`) and applies on every page and tab.
-- **Never:** with reduced motion (no loops, and the button is hidden), on focus screens (the rules are
-  scoped to `[data-motion-tier="public"]`), or in empty states (they do not pass `ambient`).
-- **Structure.** Loops run on wrapper groups (`.hero-ambient-*`, `.hero-loop-draw`, `.hero-loop-move`),
-  never on the strokes, so they never override the one-time drawing. The rewrite animates
-  `stroke-dashoffset` on the wrapper, which the strokes inherit; everything else is `transform`.
-- **Cost.** Measured by the frame budgets (`npm run test:e2e -- --project performance`): every surface
-  passed with the loops running.
-- **Fixed with it:** `cn()` (tailwind-merge) read `stroke-draw` and `stroke-draw-quick` as two Tailwind
-  `stroke-*` colours and dropped `stroke-draw`, so on every page except `/uchi` the drawing never drew
-  itself in. `motionClasses` now joins these classes outside `cn`, with a unit test.
+ripple, nudges, and link bars are scoped to `[data-motion-tier="public"]` or the header.
 
 ## Tooling decision (2026-11-03)
 
@@ -295,21 +261,17 @@ amend DESIGN.md, which agents do not edit.
    blur. Replace "No scroll-scrubbed animation of reading text" with "Reading text may be revealed
    by a scrub that completes while the block is in the lower part of the viewport. Text never moves
    once it has arrived."
-6. **§10.1 Content tier:** allow hero parallax of decorative layers (orbs, dotted grid, line
-   drawing) on the root scroll timeline, and count-up numbers whose text is always the real value.
+6. Removed with #295: hero parallax.
 7. **§10.3 rule 5:** allow `reveal-pop` (scale from 0 with a 1.25 overshoot) for small decorative
    marks only: timeline dots and count pills.
-8. **§10.3:** add a rule: "Section headings carry a short coral rule that draws itself when the
-   heading enters."
+8. Removed with #295: drawn heading rules.
 
 ### From #256 (micro-interactions, reading aids, results)
 
 9. **§10.3 rule 6:** replace "Hover never moves layout; it may only change colour or a decorative
    underline" with the following. "Hover never moves layout. It may change colour, draw a
-   decorative underline, nudge an icon by `xs`, and, on fine pointers on public pages, tilt a card
-   towards the pointer by at most 3° with a soft glow."
-10. **§10.3 rule 4:** allow a 3° 3D tilt of a whole card, text included. The text is not rotated
-   on its own.
+   decorative underline, nudge an icon by `xs`.
+10. Removed with #295: card tilt.
 11. **§10.1 Focus tier:** move "result review" out of the focus tier into a new **Celebration** row:
    - the score ring may fill over 1.2s;
    - scores and counts may count up;
@@ -321,9 +283,3 @@ amend DESIGN.md, which agents do not edit.
    `base`. The ring itself is never faded in."
 13. **§10.1:** add the back-to-top button and the table-of-contents marker to the Content tier as
    state transitions.
-
-### From #268 (living hero drawings)
-
-14. **§10.1 Showcase and Content tiers:** allow ambient loops on the decorative hero drawing only (orbit,
-   breathing, float, and a subject loop such as the pencil rewriting its lines), with the pause control
-   10.5 already requires, and never with reduced motion. Text and the heading never take part.

@@ -74,7 +74,7 @@
    4x CPU slowdown, setting them all up at load blocked the main thread for about a second. With
    content-visibility: auto the browser lays out and paints a card only as it nears the viewport; `auto` in the
    intrinsic size remembers the real height once rendered, so scrolling back does not shift. The clip margin keeps
-   the hover lift, the coral top rule and focus rings visible past the item's edge despite paint containment. */
+   the hover lift, the rose top rule and focus rings visible past the item's edge despite paint containment. */
 .learning-scroll-reveal {
   content-visibility: auto;
   contain-intrinsic-size: auto 15rem;
@@ -195,7 +195,7 @@
   bottom: -0.05em;
   height: 0.5em;
   border-radius: var(--radius-sm, 0.375rem);
-  background: color-mix(in srgb, var(--coral-decorative) 30%, transparent);
+  background: color-mix(in srgb, var(--rose-decorative) 30%, transparent);
   content: "";
   transform-origin: left center;
 }

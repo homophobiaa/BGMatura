@@ -27,7 +27,7 @@
   border: 1px solid var(--hairline);
   border-radius: 1.25rem;
   background:
-    radial-gradient(70% 60% at 100% 100%, color-mix(in srgb, var(--coral-decorative) 12%, transparent), transparent 70%),
+    radial-gradient(70% 60% at 100% 100%, color-mix(in srgb, var(--rose-decorative) 12%, transparent), transparent 70%),
     var(--surface-card);
   padding: 1.5rem;
 }
@@ -39,7 +39,7 @@
   inset-inline: 0;
   top: 0;
   height: 4px;
-  background: var(--coral-decorative);
+  background: var(--rose-decorative);
   transform: scaleX(0);
   transform-origin: left center;
   transition: transform var(--duration-slow) var(--ease-enter);
@@ -60,10 +60,10 @@
   z-index: -1;
   top: -0.5rem;
   right: 1rem;
-  font-family: var(--font-literata), Georgia, serif;
+  font-family: var(--font-reading);
   font-size: 8rem;
   line-height: 1;
-  color: color-mix(in srgb, var(--coral-decorative) 15%, transparent);
+  color: color-mix(in srgb, var(--rose-decorative) 15%, transparent);
   pointer-events: none;
 }
 
@@ -73,7 +73,7 @@
 .areaLink {
   color: var(--ink);
   text-decoration: underline;
-  text-decoration-color: var(--coral-decorative);
+  text-decoration-color: var(--rose-decorative);
   text-decoration-thickness: 2px;
   text-underline-offset: 6px;
   transition: color var(--duration-fast) var(--ease-standard);
@@ -120,7 +120,7 @@
 .entryNumber {
   flex-shrink: 0;
   color: var(--primary);
-  font-family: var(--font-literata), Georgia, serif;
+  font-family: var(--font-reading);
   font-size: var(--text-title);
   font-variant-numeric: tabular-nums;
 }
@@ -221,7 +221,7 @@
   bottom: -2rem;
   left: calc(1.25rem - 1px);
   width: 2px;
-  background: var(--coral-decorative);
+  background: var(--rose-decorative);
   transform-origin: top center;
 }
 
@@ -259,7 +259,7 @@
     right: calc((100% - 4rem) / 3 - 1.25rem);
     width: auto;
     height: 2px;
-    background: var(--coral-decorative);
+    background: var(--rose-decorative);
     transform-origin: left center;
   }
 

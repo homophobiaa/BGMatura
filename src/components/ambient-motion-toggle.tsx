@@ -39,7 +39,7 @@ function readPaused(): boolean {
 
 /**
  * The visible pause control that DESIGN.md 10.5 requires for motion that loops longer than five seconds:
- * here the hero drawings (src/app/hero-ambient.css, #268). Pausing sets `data-ambient-motion="paused"`
+ * the living scenes (#294). Pausing sets `data-ambient-motion="paused"`
  * on <html>, which removes every ambient loop, and is remembered in localStorage across pages and
  * visits. With reduced motion nothing loops and the control is hidden.
  */

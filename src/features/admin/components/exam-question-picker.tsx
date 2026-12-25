@@ -5,7 +5,8 @@ import { useEffect, useState, type FormEvent } from "react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Feedback } from "@/components/ui/feedback";
-import { Input, inputClassName } from "@/components/ui/input";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import type { ExamQuestionSummary } from "../exam-draft";
 import { assessmentModeLabels, questionTypeLabels, questionTypes } from "../question-list-filters";
 
@@ -105,29 +106,29 @@ export function ExamQuestionPicker({ topics, selectedIds, disabled, onAdd }: {
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
         <div>
           <label htmlFor="picker-type" className="mb-2 block text-label">Вид</label>
-          <select id="picker-type" className={inputClassName} value={draftFilters.type}
+          <Select id="picker-type" value={draftFilters.type}
             onChange={(event) => setDraftFilters({ ...draftFilters, type: event.target.value })}>
             <option value="all">Всички видове</option>
             {questionTypes.map((type) => <option key={type} value={type}>{questionTypeLabels[type]}</option>)}
-          </select>
+          </Select>
         </div>
         <div>
           <label htmlFor="picker-status" className="mb-2 block text-label">Състояние</label>
-          <select id="picker-status" className={inputClassName} value={draftFilters.status}
+          <Select id="picker-status" value={draftFilters.status}
             onChange={(event) => setDraftFilters({ ...draftFilters, status: event.target.value })}>
             <option value="PUBLISHED">Публикувани</option>
             <option value="DRAFT">Чернови</option>
             <option value="all">Всички</option>
-          </select>
+          </Select>
         </div>
       </div>
       <div>
         <label htmlFor="picker-topic" className="mb-2 block text-label">Тема</label>
-        <select id="picker-topic" className={inputClassName} value={draftFilters.topicId}
+        <Select id="picker-topic" value={draftFilters.topicId}
           onChange={(event) => setDraftFilters({ ...draftFilters, topicId: event.target.value })}>
           <option value="">Всички теми</option>
           {topics.map((topic) => <option key={topic.id} value={topic.id}>{topic.title}</option>)}
-        </select>
+        </Select>
       </div>
       <Button type="submit" variant="secondary" className="w-full"><Search aria-hidden="true" />Търси</Button>
     </form>

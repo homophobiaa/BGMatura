@@ -20,7 +20,7 @@ export default async function HistoryPage() {
 
   return (
     <article className="space-y-8">
-      <PageHero eyebrow="Профил" title="Моята история" illustration="checklist"
+      <PageHero title="Моята история"
         lede="Резултатите, които си запазил, най-новите първи."
         actions={<Link href="/profil" className={heroLinkClass}><UserRound aria-hidden="true" className="size-4" />Моят профил</Link>} />
       {page === null

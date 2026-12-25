@@ -24,9 +24,7 @@ export default async function LanguagePage() {
     <CatalogIntro
       breadcrumbs={<Breadcrumbs items={[{ label: "Учи", href: "/uchi" }, { label: "Български език" }]} />}
       title="Български език"
-      eyebrow="Учи · правила с примери"
       lede="Избери тема и преговори правилата с обяснения и примери."
-      illustration="pencil"
       facts={lessons.length > 0 ? [countFact(rootTopics.length, "тема", "теми"), countFact(lessons.length, "урок", "урока")] : []}
       actions={<Link href="/testove" className={heroLinkClass}>Тестове по теми <ArrowRight aria-hidden="true" className="size-4" /></Link>}
     />

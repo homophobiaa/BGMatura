@@ -44,12 +44,12 @@ export function AuthorWorkMap({ authors }: { authors: AuthorWorkConnections[] })
         {author.works.length > 0
           ? <>
             <svg aria-hidden="true" focusable="false" viewBox={`0 0 100 ${height}`} preserveAspectRatio="none"
-              className="author-map-lines hidden w-full overflow-visible text-coral-decorative sm:block" style={{ height }}>
+              className="author-map-lines hidden w-full overflow-visible text-rose-decorative sm:block" style={{ height }}>
               {author.works.map((work, index) => <path key={work.slug} d={connectionPath(index, author.works.length)}
                 fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" vectorEffect="non-scaling-stroke" />)}
             </svg>
             <ul aria-label={`Произведения: ${author.name}`} className="author-map-works ml-4 space-y-2 border-l-2 border-hairline pl-4 sm:ml-0 sm:border-0 sm:pl-0">
-              {author.works.map((work) => <li key={work.slug} className="relative flex h-14 min-w-0 items-center rounded-md border border-hairline bg-canvas px-3 before:absolute before:-left-1.5 before:hidden before:size-3 before:rounded-full before:bg-coral-decorative sm:before:block">
+              {author.works.map((work) => <li key={work.slug} className="relative flex h-14 min-w-0 items-center rounded-md border border-hairline bg-canvas px-3 before:absolute before:-left-1.5 before:hidden before:size-3 before:rounded-full before:bg-rose-decorative sm:before:block">
                 <Link href={`/literatura/${encodeURIComponent(work.slug)}`} className="line-clamp-2 text-label text-primary underline underline-offset-4 after:absolute after:inset-0 after:rounded-md [overflow-wrap:anywhere]">{work.title}</Link>
               </li>)}
             </ul>

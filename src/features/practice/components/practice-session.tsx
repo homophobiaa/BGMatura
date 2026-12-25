@@ -141,7 +141,7 @@ export function PracticeSession({ attemptId, topicId, lessons }: { attemptId: st
     <header className="hero-panel space-y-4 p-6 md:p-8">
       <div className="space-y-2">
         <p className="inline-flex items-center gap-2 text-label text-primary">
-          <span aria-hidden="true" className="size-2 rounded-pill bg-coral-decorative" />Упражнение
+          <span aria-hidden="true" className="size-2 rounded-pill bg-rose-decorative" />Упражнение
         </p>
         <h1 className="[overflow-wrap:anywhere]">{view.title}</h1>
       </div>

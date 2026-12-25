@@ -139,7 +139,7 @@ html:has(.site-header[data-sticky]) {
   content: "";
   position: absolute;
   inset: 0;
-  box-shadow: 0 10px 24px -12px rgba(20, 20, 19, 0.28);
+  box-shadow: 0 10px 24px -12px rgba(23, 48, 47, 0.28);
   opacity: 0;
 }
 
