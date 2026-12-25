@@ -54,12 +54,16 @@ test.describe("homepage with reduced motion", () => {
 });
 
 test("a visitor answers a real question on the home page", async ({ page }) => {
-  await page.goto("/");
   const section = page.getByRole("region", { name: "Опитай един въпрос" });
+  await page.goto("/");
   test.skip(await section.count() === 0, "No suitable question is published in this database.");
-  await section.getByRole("radio").first().check({ force: true });
-  await section.getByRole("button", { name: "Провери отговора" }).click();
-  await expect(section.locator("p[data-feedback-marker]")).toBeFocused();
+  // The page may offer another test's question, which that test deletes when it ends: then start over with a new one.
+  await expect(async () => {
+    await page.goto("/");
+    await section.getByRole("radio").first().check({ force: true });
+    await section.getByRole("button", { name: "Провери отговора" }).click();
+    await expect(section.locator("p[data-feedback-marker]")).toBeFocused({ timeout: 4000 });
+  }).toPass({ timeout: 20_000 });
   await expect(section.locator("p[data-feedback-marker]")).toHaveText(/^(Вярно|Грешно)$/);
   await expect(section.getByRole("button", { name: "Още въпроси" })).toBeVisible();
 });
