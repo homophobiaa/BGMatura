@@ -50,7 +50,8 @@ node scripts/import-question-bank.ts --source <key> --path <folder> --publish-ap
 
 Everything is checked before the first write: known types and fields, one key and one explanation of the same version
 for every question, choice keys in range, existing references. Any problem stops the import with a list of ids.
-Rule texts and exam modules are only checked here; they become lessons and exams in #282 and #281. The `shuffle` field
+Rule texts and exam modules are only checked here; lessons come in #282, and an exam is created from
+bank questions as described in [exam-pages.md](exam-pages.md#past-papers-as-partial-exams). The `shuffle` field
 is accepted and ignored, because the site shows options in their stored order.
 
 ## Importing again

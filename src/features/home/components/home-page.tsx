@@ -11,7 +11,7 @@ import type { SceneName } from "@/features/scenes/scene-names";
 
 import { TrialQuestion } from "./trial-question";
 
-const examFacts = ["Цял вариант с таймер", "Отговорите се пазят, докато решаваш", "Обяснения след предаване", "Критерии за писмените задачи"] as const;
+const examFacts = ["Вариант с таймер", "Отговорите се пазят, докато решаваш", "Обяснения след предаване", "Насоки за писмените задачи"] as const;
 
 export interface HomePageProps {
   /** A few published works to begin with. */
@@ -59,7 +59,7 @@ export function HomePage({ works, question }: HomePageProps) {
     <section aria-labelledby="home-exam" className="home-exam">
       <div>
         <h2 id="home-exam">Пробна матура <span className="home-marked">като истинската</span></h2>
-        <p>Решаваш за време, предаваш и веднага виждаш обяснения към отговорите. Писмените задачи преглеждаш сам по критерии.</p>
+        <p>Решаваш за време, предаваш и веднага виждаш обяснения към отговорите. Писмените задачи преглеждаш сам по насоки.</p>
         <Button asChild><Link href="/matura">Реши пробна матура</Link></Button>
       </div>
       <ul>{examFacts.map((fact) => <li key={fact}><PenSign right className="size-8 text-success" />{fact}</li>)}</ul>

@@ -19,6 +19,17 @@ Shared pieces:
 The catalog never shows answer keys: it reads only the public catalog projection. Starting creates a
 new attempt every time, so starting again never replaces an earlier result.
 
+## Past papers as partial exams
+
+Part 1 of an official past paper is an ordinary exam (#281): classification `OFFICIAL`, a `VERIFIED` configuration with
+one section for that paper's year and session, and the paper itself as the source. The pages say „само част от матурата“ by
+themselves. The tasks are references to bank questions, so the same task is also in practice. What was read from the
+papers is in [EXAM_BLUEPRINT.md](../EXAM_BLUEPRINT.md#part-1-of-three-past-papers).
+
+Before one is published: every key is compared with the ministry's, `checkExamAvailability` reports no problem, and the
+exam is completed once with the official answers (all automatic points) and once with wrong ones (none). New exams are created
+in the development database first and then, with the same ids, in production.
+
 ## Demo data
 
 `npm run db:seed:demo -- --publish` also creates a `[ДЕМО]` exam with a conditional, invented

@@ -44,7 +44,7 @@ const rules = (minutes: number): readonly { readonly title: string; readonly tex
   { title: "Ред на задачите", text: "Отговаряй в какъвто ред искаш и се връщай към всяка задача, докато не предадеш." },
   { title: "Запазване", text: "Всеки отговор се запазва сам. Ако връзката прекъсне, текстът остава на екрана и можеш да опиташ пак." },
   { title: "Предаване", text: "Накрая виждаш кои задачи са без отговор и потвърждаваш. След това отговорите не се променят." },
-  { title: "Писмени задачи", text: "Те нямат автоматична оценка. След предаване получаваш насоки и критерии, по които сам да прецениш текста си." },
+  { title: "Писмени задачи", text: "Те нямат автоматична оценка. След предаване получаваш насоки, по които сам да прецениш текста си." },
   { title: "Достъп", text: "Опитът се пази в този браузър 30 дни и не се отваря на друго устройство. Ако си влязъл в профила си, резултатът остава и в историята ти." },
 ];
 
@@ -63,7 +63,7 @@ export default async function ExamStartPage({ params }: Params) {
       <p className="text-muted">{classification.label} · {verification.label.toLocaleLowerCase("bg")} {exam.targetYear}{isPartOfMatura(exam) && <> · <strong className="text-ink">само част от матурата</strong></>}</p>
       <ExamFacts exam={exam} />
       <ExamParts parts={exam.parts} />
-      <p>Точките са от задачите с автоматична проверка.{exam.writtenCount > 0 && ` ${countTasks(exam.writtenCount)} ${exam.writtenCount === 1 ? "е писмена и я" : "са писмени и ги"} преценяваш сам по критерии.`}</p>
+      <p>Точките са от задачите с автоматична проверка.{exam.writtenCount > 0 && ` ${countTasks(exam.writtenCount)} ${exam.writtenCount === 1 ? "е писмена и я" : "са писмени и ги"} преценяваш сам по насоки.`}</p>
       <StartExamPanel examId={exam.id} durationMinutes={exam.durationMinutes} />
       <FocusHeadingOnNavigation headingId={headingId} />
     </PaperScene>

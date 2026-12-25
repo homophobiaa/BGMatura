@@ -41,6 +41,8 @@ export const verificationLabels: Record<ExamVerification, { label: string; descr
 /** Names of the official documents our exam configurations cite (documentation/EXAM_BLUEPRINT.md). */
 const officialSourceNames: Readonly<Record<string, string>> = {
   "https://www.mon.bg/nfs/2026/05/dzi_bel_otgovori_20.05.2026.pdf": "Матура по БЕЛ от 20 май 2026 г. с отговори (МОН)",
+  "https://www.mon.bg/nfs/2025/08/dzi-bel-22.08.2025-otgovori.pdf": "Матура по БЕЛ от 22 август 2025 г. с отговори (МОН)",
+  "https://www.mon.bg/nfs/2024/05/dzi-bel_17052024-otgovori.pdf": "Матура по БЕЛ от 17 май 2024 г. с отговори (МОН)",
   "https://www.mon.bg/nfs/2021/09/bel_pril16-n7-2016.pdf": "Учебно-изпитна програма за матурата по БЕЛ (МОН)",
 };
 

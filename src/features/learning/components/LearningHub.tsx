@@ -56,7 +56,7 @@ export function LearningHub({ works, lessons }: LearningHubProps) {
       <Area id="uchi-proveri" title="Провери се" href="/testove">
         <ul className="border-b border-hairline [&>li]:border-t [&>li]:border-hairline [&>li]:py-4">
           <li><Link href="/testove" className={`${wayOnClass} font-serif text-title`}>Тестове по теми</Link><p>Въпроси с обяснение след всеки отговор.</p></li>
-          <li><Link href="/matura" className={`${wayOnClass} font-serif text-title`}>Пробна матура</Link><p>Цял вариант с време, както на изпита.</p></li>
+          <li><Link href="/matura" className={`${wayOnClass} font-serif text-title`}>Пробна матура</Link><p>Задачите и времето са като на изпита.</p></li>
         </ul>
       </Area>
     </div>

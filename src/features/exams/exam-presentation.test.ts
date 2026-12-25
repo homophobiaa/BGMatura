@@ -25,6 +25,7 @@ describe("exam presentation", () => {
   it("names every source of the starter exams, and tells unknown sources of one site apart", () => {
     const names = starterExamConfiguration.blueprint.sources.map(sourceName);
     expect(names).toEqual(["Матура по БЕЛ от 20 май 2026 г. с отговори (МОН)", "Учебно-изпитна програма за матурата по БЕЛ (МОН)"]);
+    expect(sourceName("https://www.mon.bg/nfs/2025/08/dzi-bel-22.08.2025-otgovori.pdf")).toBe("Матура по БЕЛ от 22 август 2025 г. с отговори (МОН)");
     expect(sourceName("https://example.com/files/first.pdf")).toBe("example.com: first.pdf");
     expect(sourceName("https://example.com/")).toBe("example.com");
   });
