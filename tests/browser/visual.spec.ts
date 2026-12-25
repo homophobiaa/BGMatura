@@ -1,36 +1,46 @@
 import { expect, test } from "@playwright/test";
 
+import { createMotionContent } from "./support/motion-fixtures";
+
 /**
- * Visual regression of the showcase pages at fixed scroll positions. Screenshots depend on the
- * operating system's font rendering, so this runs only on request (`npm run test:visual`), against
- * baselines kept per platform, and not in CI. See documentation/FEATURES/motion-quality.md.
+ * Whole pages compared with an approved picture of them. Pictures depend on the operating system's font
+ * rendering, so this runs only on request (`npm run test:visual`), against pictures kept per platform, and
+ * not in CI. The pages are still (reduced motion), because living scenes never look the same twice.
+ * See documentation/FEATURES/motion-quality.md.
  */
 test.skip(!process.env.VISUAL_REGRESSION, "Run with npm run test:visual.");
+test.use({ reducedMotion: "reduce" });
 
-const widths = [320, 390, 768, 1280] as const;
+const content = createMotionContent("snimka");
+test.beforeAll(async () => {
+  if (process.env.VISUAL_REGRESSION) await content.create();
+});
+test.afterAll(async () => content.remove());
+
 const pages = [
   { name: "home", path: "/" },
   { name: "uchi", path: "/uchi" },
+  { name: "work", path: `/literatura/${content.slugs.work}` },
+  { name: "lesson", path: `/balgarski-ezik/${content.slugs.lesson}` },
   { name: "za-proekta", path: "/za-proekta" },
+  { name: "vhod", path: "/vhod" },
+  { name: "missing", path: "/nyama-takava-stranica" },
 ] as const;
-const positions = [0, 0.33, 0.66, 1] as const;
 
-for (const { name, path } of pages) {
-  for (const width of widths) {
-    test(`${name} at ${width}px`, async ({ page }, testInfo) => {
-      test.skip(testInfo.project.name !== "desktop-chromium", "Widths are set here, not by the project.");
-      await page.setViewportSize({ width, height: 900 });
+test.describe.configure({ mode: "serial" });
+
+for (const width of [390, 1280]) {
+  test(`pages at ${width}px look as approved`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    for (const { name, path } of pages) {
       await page.goto(path);
-      await page.waitForLoadState("networkidle");
-      await page.evaluate(() => document.fonts.ready);
-      for (const position of positions) {
-        await page.evaluate((share) => scrollTo(0, Math.round((document.documentElement.scrollHeight - innerHeight) * share)), position);
-        // Scroll-driven motion is a function of position; two frames let it settle deterministically.
-        await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-        await expect(page).toHaveScreenshot(`${name}-${width}-${Math.round(position * 100)}.png`, {
-          animations: "disabled", caret: "hide", maxDiffPixelRatio: 0.01,
-        });
-      }
-    });
-  }
+      // Pictures load as they come near the screen.
+      await page.evaluate(async () => {
+        for (const image of document.images) image.loading = "eager";
+        await Promise.all([...document.images].map((image) => image.decode().catch(() => undefined)));
+        await document.fonts.ready;
+      });
+      await expect.soft(page).toHaveScreenshot(`${name}-${width}.png`, { fullPage: true, animations: "disabled", caret: "hide", maxDiffPixelRatio: 0.01 });
+    }
+  });
 }

@@ -6,11 +6,11 @@ import { PrismaClient } from "../../../src/generated/prisma/client";
 
 /**
  * Published learning content for the motion checks: an author with a long work (so reading pages
- * scroll and the progress indicator moves) and a language lesson. Each test file gets its own copy.
+ * scroll and the progress indicator moves) and a language lesson. Each test file gets its own copy;
+ * a fixed suffix gives pages that look the same in every run.
  */
-export function createMotionContent() {
+export function createMotionContent(suffix: string = randomUUID()) {
   const database = new PrismaClient({ adapter: new PrismaPg({ connectionString: assertTestDatabaseUrl(process.env.DATABASE_URL ?? "") }) });
-  const suffix = randomUUID();
   const slugs = { author: `motion-author-${suffix}`, work: `motion-work-${suffix}`, topic: `motion-topic-${suffix}`, lesson: `motion-lesson-${suffix}` };
   const long = "Тестов текст за проверка на движението при четене. ".repeat(120);
 

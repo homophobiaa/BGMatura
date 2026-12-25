@@ -153,3 +153,5 @@ vite.config.ts.timestamp-*
 src/generated/prisma/
 playwright-report/
 test-results/
+# Pictures of pages for npm run test:visual; every computer has its own
+tests/browser/__screenshots__/

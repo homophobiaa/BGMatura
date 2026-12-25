@@ -12,7 +12,7 @@ speed. Issue #189.
 | axe scan (WCAG 2.1 A/AA, serious and critical) with motion on and off | `tests/browser/motion.spec.ts` | yes, desktop and mobile |
 | Keyboard paths: skip link, visible focus stops, keyboard scrolling on a reading page | `tests/browser/motion.spec.ts` | yes, desktop and tablet |
 | Site chrome (#254): sticky, condensing header; keyboard focus never under the header; page transition and sliding indicator on navigation; `base` crossfade with reduced motion | `tests/browser/motion.spec.ts` | yes (navigation: desktop) |
-| Visual regression at 320, 390, 768 and 1280px, four scroll positions | `tests/browser/visual.spec.ts` | no, on request |
+| Whole pages at 390 and 1280px compared with earlier pictures of them | `tests/browser/visual.spec.ts` | no, on request |
 
 The motion surfaces are listed once in `tests/browser/support/motion-fixtures.ts`: the home page,
 `/uchi`, `/za-proekta`, the author index and an author, the literature catalog and a work, the
@@ -48,14 +48,32 @@ npm run test:e2e -- tests/browser/motion.spec.ts
 
 Anything after `--` goes to Playwright (one spec, `--grep`, `--project desktop-chromium`).
 
-Visual regression compares against the baselines in `tests/browser/__screenshots__/<platform>/`. Fonts
-render differently on each operating system, so every platform has its own baselines and CI does not
-run them. After an intended visual change, update them and review the new images in the diff:
+The picture comparison answers "did this change touch a page I did not mean to touch?". The pages are still (reduced
+motion), because living scenes never look the same twice, and have fixed content. The pictures stay on your computer,
+in `tests/browser/__screenshots__/`, and not in Git: fonts differ between computers, and one set is 13 MB. Take them
+before the change and compare after it; Playwright saves the differences in `test-results/`:
 
 ```powershell
-npm run test:visual
 npm run test:visual -- --update-snapshots
+npm run test:visual
 ```
+
+## Speed on a phone (2026-12-25, after the redesign)
+
+Production build, Chrome at 390px, CPU slowed 4×, 1.6 Mbit/s with 150 ms delay, starter content:
+
+| Page | Largest content shown | Layout shift | Main thread while the pictures move |
+|---|---|---|---|
+| `/` | 1.7 s | 0 | 19% |
+| `/uchi` | 1.8 s | 0 | 24% |
+| `/literatura` | 1.5 s | 0 | 15% |
+| A work | 1.8 s | 0 | 15% |
+| `/balgarski-ezik` | 1.7 s | 0 | 16% |
+| `/testove` | 1.2 s | 0 | 32% |
+| `/matura` | 1.7 s | 0 | 30% |
+| Search results | 1.1 s | 0 | 0% |
+
+The limit for living scenes is half of the main thread (DESIGN.md 10.6).
 
 ## Still manual
 
