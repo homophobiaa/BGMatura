@@ -2,15 +2,17 @@
 
 > Purpose: Visual and UX rules for BG Matura. `.claude/PROJECT_DIRECTION.md` decides **what** is built; this file decides **how it looks and feels**.
 >
-> Origin: An earlier version of this file was a description of the Claude.com marketing site. Issue #2 adapted it into BG Matura's own identity. The warm cream, muted coral, and editorial serif direction is kept. Everything that belongs to Claude or Anthropic (logos, wordmarks, licensed fonts, product mockups, marketing components) is removed and must not be used.
+> Origin: An earlier version of this file was a description of the Claude.com marketing site. Issue #2 adapted it into BG Matura's own identity. Everything that belongs to Claude or Anthropic (logos, wordmarks, licensed fonts, product mockups, marketing components) is removed and must not be used.
+>
+> Direction: On 2026-12-25 the owner chose from working prototypes (#292): **illustrated landscapes** as the base, with **notebook** elements for studying and above all for questions. A third direction, bold posters, was rejected as too much. This replaces the earlier plain cream "study book". The code follows in #293–#307; until an issue lands, its pages still show the old look.
 
 ## 1. Identity
 
-BG Matura should feel like a calm, well-made study book: warm paper, clear type, and a single quiet accent. It is not a school portal, not a gamified app, and not an AI product.
+BG Matura takes the student into the world of the works, then hands them a notebook. Drawn Bulgarian landscapes open the pages; highlighter, handwritten notes and pen marks carry the studying. It is not a school portal, not a gamified app, and not an AI product.
 
-- **Name and wordmark:** "BG Matura" set in the display serif (section 4) in `ink`. No logo glyph is required for the MVP; if one is created later, it must be original.
+- **Name and wordmark:** "BG Matura" set in the display serif (section 4) in `ink`, or in `on-deep` over dark scenes. The logo is designed in #293 and must be original.
 - **Voice:** plain, encouraging Bulgarian. Short sentences. Address the student directly („Започни теста“, not „Тестът може да бъде започнат“).
-- **Mood:** literary and calm. Colour is used to guide attention, never to decorate. Motion guides attention everywhere; on public showcase pages it may also be expressive, like turning the pages of a well-made book, under the rules of section 10. Where a student reads, practises, or takes an exam, motion stays calm and only explains what changed.
+- **Mood:** warm, literary and alive. The art may be rich; the text beside it stays plain and easy to read. Where a student reads, practises, or takes an exam, everything calms down and only explains what changed.
 
 ### Not allowed
 
@@ -50,78 +52,95 @@ Navigation wording can change only through an explicit decision recorded here.
 
 ## 3. Colours
 
-All text/background pairs below were checked against WCAG 2.2 AA. Ratios are listed so a future change can be re-checked. Never inline hex values in components; use the tokens.
+All text/background pairs below were checked against WCAG 2.2 AA. Ratios are listed so a future change can be re-checked. Never inline hex values in components; use the tokens. Colours inside an illustration are part of the drawing and are exempt.
 
 ### Surfaces
 
 | Token | Hex | Use |
 | --- | --- | --- |
-| `canvas` | #faf9f5 | Default page background. |
-| `surface-soft` | #f5f0e8 | Soft section bands, sidebars. |
-| `surface-card` | #efe9de | Cards, question panels. |
-| `surface-strong` | #e8e0d2 | Selected tab, selected answer option. |
-| `hairline` | #e6dfd8 | Decorative dividers between blocks. Not enough contrast to mark an interactive boundary on its own. |
-| `border-control` | #8f897f | Borders of inputs, checkboxes, radio buttons, answer options (3.29:1 on `canvas`, meets the 3:1 rule for controls). |
+| `canvas` | #fffdf9 | Default page background; the paper of the notebook. |
+| `surface-soft` | #fff5ee | Soft section bands, the page behind a question. |
+| `surface-card` | #fbeadf | Cards, chips. |
+| `surface-strong` | #f7dccd | Selected tab, selected row. |
+| `deep` | #123b3b | Dark bands, the footer, calls to action. The ground colour of the landscapes. |
+| `hairline` | #ecdcd0 | Decorative dividers. Not enough contrast to mark an interactive boundary on its own. |
+| `border-control` | #6b7a78 | Borders of inputs, checkboxes, radio buttons, answer circles (4.42:1 on `canvas`, 3.43:1 on `surface-strong`). |
 
 ### Text
 
 | Token | Hex | Contrast on `canvas` / `surface-card` | Use |
 | --- | --- | --- | --- |
-| `ink` | #141413 | 17.5 / 15.3 | Headings, primary text. |
-| `body` | #3d3d3a | 10.3 / 9.0 | Running text, lesson content. |
-| `muted` | #5f5d57 | 6.3 / 5.5 | Secondary text, captions, breadcrumbs, metadata. |
-| `on-primary` | #ffffff | 5.9 on `primary` | Text on primary buttons. |
+| `ink` | #17302f | 13.8 / 12.0 | Headings, primary text, the outline of the notebook page. |
+| `body` | #2f4645 | 9.9 / 8.6 | Running text, lesson content. |
+| `muted` | #4f605e | 6.5 / 5.7 | Secondary text, captions, breadcrumbs, metadata. |
+| `on-primary` | #ffffff | 6.1 on `primary` | Text on primary buttons. |
+| `on-deep` | #fbeee4 | 10.8 on `deep` | Text on dark bands and night scenes. |
 
 There is no lighter "fine print" grey: every piece of text must meet 4.5:1.
 
-### Accent
+### Accent and pens
 
 | Token | Hex | Contrast | Use |
 | --- | --- | --- | --- |
-| `primary` | #9c4f36 | 5.6 on `canvas`, 4.9 on `surface-card` | Primary buttons, links, focus ring, active navigation item. |
-| `primary-active` | #7f3f2a | 7.9 with white text | Pressed/hover state of primary buttons and links. |
-| `coral-decorative` | #cc785c | 3.1 on `canvas` | Large decorative shapes and illustrations only. **Never for text, icons that carry meaning, or control borders.** |
+| `primary` | #b3304c | 6.0 on `canvas`, 5.2 on `surface-card`, 4.7 on `surface-strong` | Primary buttons, links, active navigation item. The roof red of the villages. |
+| `primary-active` | #8f2139 | 8.6 with white text | Pressed/hover state of primary buttons and links. |
+| `pen` | #2b47b8 | 7.7 on `canvas` | Blue pen: the circle around a chosen answer, handwritten notes, the focus ring. |
+| `hill` | #1f5a55 | 7.8 on `canvas` | Secondary accents and icons. |
+| `rose-decorative` | #e2788a | 2.8 on `canvas` | Large decorative shapes only. **Never for text, icons that carry meaning, or control borders.** |
 
-`primary` is a darker version of the original coral (#cc785c). The original coral fails contrast with white text (3.3:1) and as text on cream (3.1:1), so it is kept only as a decorative tone.
+`primary` and `pen` do not reach 3:1 on `deep`; on dark surfaces text, links and focus rings use `on-deep`.
 
-Do not place `primary` text on `surface-strong` (4.47:1, just under AA).
+### Highlighters
+
+Behind text only, never as text. `ink` on all three is at least 9.6:1.
+
+| Token | Hex | Use |
+| --- | --- | --- |
+| `highlight` | #ffe07a | Key phrases in study text and headings. |
+| `highlight-rose` | #ffc9c4 | A second kind of key phrase, for example causes or conflicts. |
+| `highlight-green` | #c5ecc9 | The correct answer after checking. Reserved for that. |
 
 ### Feedback
 
 | Token | Hex | Contrast on `canvas` / `surface-card` | Use |
 | --- | --- | --- | --- |
-| `success` | #2b6e3e | 5.9 / 5.1 | Correct answer. |
-| `error` | #a83434 | 6.2 / 5.4 | Wrong answer, validation error. |
-| `warning` | #7a5600 | 6.3 / 5.5 | Last minutes of the exam timer, unsaved changes. |
-| `pending` | uses `muted` | 6.3 / 5.5 | Ungraded / self-review responses. |
+| `success` | #1c6b45 | 6.4 / 5.5 | Correct answer. |
+| `error` | #a52a2a | 7.0 / 6.1 | Wrong answer, validation error. |
+| `warning` | #7a5200 | 6.8 / 5.9 | Last minutes of the exam timer, unsaved changes. |
+| `pending` | uses `muted` | 6.5 / 5.7 | Ungraded / self-review responses. |
 
-Colour is never the only signal. Each feedback state also has an icon (Lucide `CircleCheck`, `CircleX`, `TriangleAlert`, `Clock`) and a text label from section 2.
+Colour is never the only signal. Each feedback state also has an icon or pen mark and a text label from section 2.
 
 ## 4. Typography
 
-Both fonts are free (SIL Open Font License), available through `next/font/google`, and have full **Cyrillic** support, which BG Matura requires.
+All three fonts are free (SIL Open Font License), available through `next/font/google`, and have full **Cyrillic** support, which BG Matura requires.
 
 | Role | Font | Fallback |
 | --- | --- | --- |
-| Display (h1–h3, wordmark) | **Literata** | Georgia, "Times New Roman", serif |
-| Body, UI, navigation | **Inter** | system-ui, -apple-system, "Segoe UI", Roboto, sans-serif |
+| Display (h1–h3, wordmark) and long-form reading text | **Alegreya** | Georgia, "Times New Roman", serif |
+| Body, UI, navigation | **Sofia Sans** | system-ui, -apple-system, "Segoe UI", Roboto, sans-serif |
+| Handwriting | **Shantell Sans** | `cursive` |
 
-Literata was designed for long-form reading, which suits literature content. Lesson and study text may also be set in Literata at body size when it is long-form reading; UI controls stay in Inter.
+Sofia Sans and Shantell Sans draw the Bulgarian letter forms when the page is `lang="bg"`. Shantell Sans was chosen over more slanted scripts because its letters stay separate and easy to read.
+
+Handwriting is for a few words at a time: „Въпрос 2 от 10“, „Вярно“, a margin note. Never for questions, answers, controls, or running text, and never under 18px.
 
 ### Scale
 
 | Token | Size (desktop / mobile) | Weight | Line height | Use |
 | --- | --- | --- | --- | --- |
-| `display-xl` | 48 / 32px | 400 | 1.1 | Home page heading. |
-| `display-lg` | 36 / 28px | 400 | 1.15 | Page headings. |
-| `display-md` | 28 / 24px | 400 | 1.2 | Section headings. |
-| `title` | 20 / 18px | 600 | 1.35 | Card titles, question numbers. |
+| `display-hero` | 84 / 42px | 800 | 1.05 | The heading over a landscape. |
+| `display-xl` | 52 / 36px | 800 | 1.1 | Page headings without a landscape. |
+| `display-lg` | 40 / 30px | 800 | 1.15 | Section headings. |
+| `display-md` | 28 / 24px | 700 | 1.2 | Smaller headings, the text of a question. |
+| `title` | 20 / 18px | 700 | 1.35 | Card titles. |
 | `body-lg` | 18px | 400 | 1.65 | Long-form lesson and literature text. |
 | `body` | 16px | 400 | 1.55 | Default text. Never smaller for running text. |
-| `label` | 14px | 500 | 1.4 | Buttons, navigation, form labels, badges. |
-| `caption` | 14px | 400 | 1.4 | Metadata. No text smaller than 14px. |
+| `label` | 16px | 600 | 1.4 | Buttons, navigation, form labels, badges. |
+| `caption` | 15px | 400 | 1.4 | Metadata. No text smaller than 14px. |
+| `note` | 21 / 20px | 600 | 1.3 | Handwriting. |
 
-Display headings use weight 400 with slight negative tracking (-0.01em). Use a larger size before a heavier weight for emphasis. Do not use all-caps for Cyrillic labels; it hurts readability.
+Display headings are heavy, with slight negative tracking (-0.01em) and balanced lines (`text-wrap: balance`). Do not use all-caps for Cyrillic labels; it hurts readability.
 
 ## 5. Layout and spacing
 
@@ -142,26 +161,46 @@ Display headings use weight 400 with slight negative tracking (-0.01em). Use a l
 | Token | Value | Use |
 | --- | --- | --- |
 | `rounded-sm` | 6px | Small controls, checkboxes. |
-| `rounded-md` | 8px | Buttons, inputs, answer options. |
-| `rounded-lg` | 12px | Cards, panels. |
-| `rounded-pill` | 9999px | Badges. |
+| `rounded-md` | 12px | Inputs, menus, answer rows. |
+| `rounded-lg` | 20px | Cards, panels, the notebook page. |
+| `rounded-pill` | 9999px | Buttons, badges, chips. |
+| Arch | a half circle on top, `rounded-md` below | The window through which a work's scene is seen. Only for scenes. |
 
-Depth comes from surface colour, not shadows. A single faint shadow (`0 1px 3px rgba(20,20,19,0.08)`) is allowed for menus and dialogs that float above content.
+Depth comes from the layers of a landscape and from surface colour, not from shadows. A single faint shadow (`0 1px 3px rgba(23,48,47,0.12)`) is allowed for menus and dialogs that float above content.
 
-Illustrations, when used, are simple line art in `ink` and `coral-decorative` on cream. No stock photos of exam halls.
+Do not open every page with the same banner. A page opens with a scene, with a plain heading, or directly with its content, whichever suits it.
 
 ## 7. Components
 
 Built on shadcn/ui and themed with the tokens above.
 
-- **Primary button:** `primary` background, white text, `label` type, height 44px, padding 12×20px, `rounded-md`. Pressed: `primary-active`.
-- **Secondary button:** `canvas` background, `ink` text, 1px `border-control` border, same size.
+- **Primary button:** `primary` background, white text, `label` type, height at least 48px, padding 12×24px, `rounded-pill`. Pressed: `primary-active`.
+- **Secondary button:** transparent background, `ink` text, 2px `ink` border, same size. On dark surfaces: `on-deep` text and border.
 - **Text link:** `primary`, always underlined in running text (not only on hover), so links are not identified by colour alone.
-- **Card:** `surface-card` background, `rounded-lg`, no shadow.
-- **Input:** `canvas` background, 1px `border-control` border, height 44px, `rounded-md`. Error: `error` border plus an error message below in `error` with an icon.
-- **Answer option:** full-width tappable row, min height 48px, `border-control` border. Selected: `surface-strong` background and 2px `primary` border. After grading: `success` / `error` border, icon, and text label.
-- **Badge:** `surface-card` background, `ink` text, `label` type, `rounded-pill`.
+- **Card:** `surface-card` or `deep` background, `rounded-lg`, no shadow.
+- **Work card:** the work's scene in an arch, then its title and author. Two columns on phones, never a sideways-scrolling strip.
+- **Input:** `canvas` background, 1px `border-control` border, height 48px, `rounded-md`. Error: `error` border plus an error message below in `error` with an icon.
+- **Badge:** `surface-card` background, `ink` text, `rounded-pill`.
 - **Exam timer:** always visible (sticky on mobile), `ink` text; switches to `warning` with an icon in the last 5 minutes. Announced to screen readers at fixed intervals, not every second.
+
+### The notebook page (questions)
+
+A question sits on one sheet: `canvas` paper with a faint square grid (28px, `hill` at 11% opacity), a 2px `ink` outline, `rounded-lg`, and a red margin line on the left. The answer circles stand in the margin, so question, answers and explanation share one left edge.
+
+| Moment | Look |
+| --- | --- |
+| Counter | Handwriting in `pen`: „Въпрос 2 от 10“. |
+| Chosen answer | A `pen` loop drawn around its circle, and bolder text. |
+| Correct answer | `highlight-green` behind the text and a tick. |
+| Wrong choice | A red line through the text and a cross. |
+| Verdict | „Вярно“ or „Грешно“ in handwriting, then the explanation in normal type. |
+| Progress | A small box per question that gets a tick or a cross. |
+
+The grid stays faint enough that text over it keeps its contrast. In an exam the same sheet is used without feedback until the exam is submitted.
+
+### Study text
+
+At most two highlighted phrases in a paragraph, chosen by an editor, never by code. Margin notes are short facts from the reviewed notes, never invented remarks.
 
 ## 8. Accessibility
 
@@ -169,7 +208,7 @@ These rules resolve the accessibility gaps of the original reference and follow 
 
 - **Contrast:** all text at least 4.5:1; large text (≥ 24px, or ≥ 19px bold) and control boundaries at least 3:1. Ratios in section 3.
 - **Touch targets:** every interactive element at least **44×44px**, including icon buttons (the original reference used 36px). Adjacent targets have at least 8px between them.
-- **Focus:** every focusable element shows a visible focus ring: 2px `primary` outline with 2px offset. Never remove outlines without a replacement.
+- **Focus:** every focusable element shows a visible focus ring: 3px `pen` outline with 2px offset (`on-deep` on dark surfaces). Never remove outlines without a replacement.
 - **Keyboard:** the full exam flow (choose answer, move between questions, submit) works with the keyboard alone.
 - **Motion:** no essential information in animation; respect `prefers-reduced-motion`; never take over scrolling; nothing flashes more than three times per second. The full rules are in section 10.
 - **Language:** pages declare `lang="bg"`.
@@ -179,17 +218,19 @@ These rules resolve the accessibility gaps of the original reference and follow 
 
 **Do**
 
-- Keep the cream canvas and one quiet accent.
+- Let every scene come from the work itself (section 11).
+- Keep text on plain surfaces; over a landscape only the main heading, one sentence and one button.
 - Let content lead: readable text, generous spacing, short paths to „Учи“, „Тестове“, „Пробна матура“.
 - Show exam time and answer state clearly.
 
 **Don't**
 
 - Don't use anything from the "Not allowed" list in section 1.
-- Don't use `coral-decorative` for text or controls.
-- Don't add gamification (streaks, confetti, leaderboards) or dashboard clutter.
+- Don't use `rose-decorative` for text or controls.
+- Don't add gamification (streaks, points, confetti, leaderboards) or dashboard clutter. The small rewards that are wanted: progress ticks, the sun rising with correct answers, and a stamp for a full score.
+- Don't hide content in sideways-scrolling strips on phones.
 - Don't use pure white or cool grey as the page background.
-- Don't animate anything on practice or exam answering screens beyond the essential feedback allowed in section 10.
+- Don't animate anything on practice or exam answering screens beyond what section 10 allows.
 - Don't use smooth-scroll libraries, scroll snapping that traps the reader, or anything else that takes scrolling away from the browser.
 
 ## 10. Motion
@@ -202,9 +243,9 @@ Every surface belongs to one tier. A page that is not listed belongs to the **co
 
 | Tier | Surfaces | Allowed |
 | --- | --- | --- |
-| **Showcase** | Home page `/`, learning hub `/uchi`, about page `/za-proekta` | Expressive and scroll-driven motion, scene sequences, the `slow` and `deliberate` durations, the `xl` distance, the expressive spring. Never on the first paint of the main heading (see 10.6). |
-| **Content** | Catalogues and reading pages: `/literatura`, `/avtori/*`, `/balgarski-ezik`, `/testove` and `/matura` topic and simulation lists, page transitions | A short reveal when a block first enters (at most `moderate`, at most `md` distance), state transitions, page transitions. Text that a student is reading never moves. No scroll-scrubbed animation of reading text. |
-| **Focus** | Practice and exam answering screens (`/testove/[id]`, `/matura/[id]`), result review, the exam timer, every admin page | Only essential feedback: an answer becoming selected, a validation message appearing, the navigator updating, a dialog opening. At most `base` duration, at most `sm` distance, the calm spring only. No scroll-linked, ambient, looping, or staggered motion, and nothing that moves while the student reads or answers a question. |
+| **Showcase** | Headers of single works, home page `/`, learning hub `/uchi`, about page `/za-proekta` | Living scenes (10.9), expressive and scroll-driven motion, scene sequences, the `slow` and `deliberate` durations, the `xl` distance, the expressive spring. Never on the first paint of the main heading (see 10.6). |
+| **Content** | Catalogues and reading pages below their opening scene: `/literatura`, `/avtori/*`, `/balgarski-ezik`, `/testove` and `/matura` topic and simulation lists, page transitions | A short reveal when a block first enters (at most `moderate`, at most `md` distance), state transitions, page transitions, living scenes inside work cards. Text that a student is reading never moves. No scroll-scrubbed animation of reading text. |
+| **Focus** | Practice and exam answering screens (`/testove/[id]`, `/matura/[id]`), result review, the exam timer, every admin page | Only essential feedback: an answer becoming selected, a validation message appearing, the navigator updating, a dialog opening. In practice, a correct answer also raises the sun and sends one breath of wind (at most six seconds) through the scene above the sheet; the scene is still while the student thinks. Exams show no scene. Everything else: at most `base` duration, at most `sm` distance, the calm spring only. No scroll-linked, ambient, looping, or staggered motion, and nothing that moves while the student reads a question or chooses an answer. |
 
 ### 10.2 Tokens
 
@@ -245,6 +286,7 @@ The springs are also available in pure CSS: `linear()` curves sampled from the s
 - **No travel.** With reduced motion the distance tokens become 0, so token-based transforms stay put. Do not add scale, parallax, rotation, or scroll-linked animation; scroll-driven sequences become ordinary stacked sections with the same content and controls.
 - **Fades stay.** Opacity and colour transitions of at most `base` duration remain, because they explain a change without movement. View Transitions become an instant swap or a crossfade of at most `base`.
 - **One check.** CSS uses the `motion-safe:` / `motion-reduce:` variants or the media query. Scripts use `usePrefersReducedMotion()` or `prefersReducedMotion()` from `src/lib/reduced-motion.ts`, which answer "reduce" whenever the preference is unknown (on the server, before hydration). Never re-implement the check.
+- **Scenes are complete when still.** A scene is drawn by the server as a finished picture; movement only starts from it.
 
 ### 10.5 Pause, stop, and flashing
 
@@ -257,10 +299,11 @@ The springs are also available in pure CSS: `linear()` curves sampled from the s
 | Budget | Limit | How it is measured |
 | --- | --- | --- |
 | Frame rate | Steady 60 fps on a mid-range phone; no frame over 16.7ms caused by our motion. | Chrome DevTools Performance panel with 4× CPU throttling as the mid-range-phone proxy, recording a scroll through the motion; plus the in-page frame-time script in `documentation/MOTION.md`. |
-| Properties | Only `transform`, `opacity`, `clip-path`, and small cheap `filter` values are animated. Never `width`, `height`, `top`, `left`, `margin`, `padding`, `box-shadow`, or font properties. | Code review; the Performance panel shows no Layout or Paint work during the animation. |
+| Living scenes | At most 60 drawings a second, 30 on phones; under half of the main thread at 4× CPU throttling; nothing runs off screen, in a hidden tab, or after the device proves too slow. | `documentation/MOTION.md`. |
+| Properties | Outside living scenes, only `transform`, `opacity`, `clip-path`, and small cheap `filter` values are animated. Never `width`, `height`, `top`, `left`, `margin`, `padding`, `box-shadow`, or font properties. | Code review; the Performance panel shows no Layout or Paint work during the animation. |
 | Layout shift | 0 added Cumulative Layout Shift. Motion uses transforms, so the layout box never moves. | `PerformanceObserver` for `layout-shift` entries while loading and scrolling (script in `documentation/MOTION.md`), or Lighthouse. |
 | Largest Contentful Paint | No regression. The main heading (the usual LCP element) is fully visible in its final place at first paint, without JavaScript, and is never faded in. | Lighthouse mobile preset, median of three runs before and after the change, and the `largest-contentful-paint` observer. |
-| Added JavaScript | Focus tier: 0 KB. Content tier: at most 5 KB gzip per route. Showcase: at most 10 KB gzip per route in the initial load, and at most 30 KB gzip in total including lazy-loaded chunks. Motion code loads only on the routes that use it. | Sum of `transferSize` of script resources for the route before and after (script in `documentation/MOTION.md`); every motion pull request states the result. |
+| Added JavaScript | The scene engine (at most 10 KB gzip, shared, loaded after the page) is counted separately. Focus tier: 0 KB otherwise. Content tier: at most 5 KB gzip per route. Showcase: at most 10 KB gzip per route in the initial load, and at most 30 KB gzip in total including lazy-loaded chunks. Motion code loads only on the routes that use it. | Sum of `transferSize` of script resources for the route before and after (script in `documentation/MOTION.md`); every motion pull request states the result. |
 
 ### 10.7 Tooling
 
@@ -278,8 +321,29 @@ Not adopted: `motion/react` components, GSAP with ScrollTrigger, and every smoot
 - A transition never moves or traps focus. Targets stay at least 44×44px through the whole animation.
 - Native scrolling, keyboard scrolling (Space, Page Down, arrow keys), anchor links, find in page, and back/forward always keep working.
 
-## 11. Open items
+### 10.9 Living scenes
 
-- An original BG Matura logo is not designed yet; the serif wordmark is used until then.
+What makes drawn movement look artificial is everything swaying in one rhythm, on a loop, without a cause. So:
+
+1. **One cause.** Each scene has one wind: calm spells, then uneven gusts that cross from one side to the other. Trees, grass, smoke, petals and flags all answer that same wind. Rain and hail slant the way it blows.
+2. **Own weight.** Each thing answers with its own stiffness: grass at once, poplars quickly, oaks late; each overshoots a little and settles.
+3. **No loops.** Movement comes from wandering noise and simple physics, never from a short repeated keyframe.
+4. **Visible without searching.** A visitor notices within a few seconds that the scene is alive, and is never pulled away from the text.
+5. **Physically right.** Smoke keeps its bends as they rise; birds beat and glide and shrink with distance; animals move the way they face.
+6. **Rare things stay rare.** Lightning, a lamp going out, a ringing bell: seconds apart, never in step.
+
+## 11. Scenes and illustration
+
+- **Drawn from the text.** A work's scene shows what the text describes: its place, season, hour, weather, objects and creatures. What moves in it moves because of the text (the hail in „Градушка“, the still water of „Спи езерото“). Nothing is added because it looks nice. Read the text or a reliable source first, and record the source and the details used in `documentation/FEATURES/work-scenes.md`.
+- **When the text gives no place,** as in many poems, use its central image or object, not a generic landscape.
+- **Style:** flat shapes, two or three tones per object, thin detail lines, no outlines around everything, no gradients except skies and smoke. Light has one source per scene. Bulgarian buildings, plants and clothes of the right period.
+- **People** appear only small or from behind, and never as an invented portrait of a real person.
+- **Fallback:** a work without its own scene gets a scene for its theme, so new works still look intentional.
+- **Format:** original SVG made for this project, drawn by code, about 10 KB gzip for all shared drawing code. No stock photos. Origins are recorded in `documentation/ATTRIBUTION.md`.
+- Scenes are decorative: hidden from screen readers, and never the only place where a fact appears.
+
+## 12. Open items
+
+- An original BG Matura logo is not designed yet (#293); the serif wordmark is used until then.
 - Dark mode is not part of the MVP.
 - Final wording for secondary pages is decided per feature and added to section 2.
