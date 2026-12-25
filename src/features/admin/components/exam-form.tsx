@@ -9,6 +9,7 @@ import {
   formatPoints, suggestedPoints, type ExamConfigurationChoice, type ExamEditorState, type ExamFormRecord, type ExamQuestionSummary,
 } from "../exam-draft";
 import { classificationLabels } from "@/features/exams/exam-presentation";
+import { brandName } from "@/lib/brand";
 import { EditorFrame } from "./editor-frame";
 import { ExamConfigurationSummary } from "./exam-configuration-summary";
 import { ExamProblemList } from "./exam-problem-list";
@@ -18,7 +19,7 @@ import { SelectField, TextAreaField, TextField } from "./form-fields";
 import { useEditorialEditor } from "./use-editorial-editor";
 
 const classificationHints = {
-  ORIGINAL: "Матура, съставена от редакторите на BG Matura.",
+  ORIGINAL: `Матура, съставена от редакторите на ${brandName}.`,
   ADAPTED: "Матура по външен източник. Посочи източника по-долу.",
   OFFICIAL: "Официален минал вариант. Изисква проверено разпределение и официални въпроси.",
 } as const;

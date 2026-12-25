@@ -2,6 +2,7 @@ import "server-only";
 import { betterAuth, APIError } from "better-auth";
 import { prismaAdapter } from "@better-auth/prisma-adapter";
 import type { PrismaClient } from "@/generated/prisma/client";
+import { brandName } from "@/lib/brand";
 import { getDatabase } from "@/server/database";
 import { credentialProviderId, maximumPasswordLength, minimumPasswordLength } from "../password-accounts";
 import { getAdminEnvironment, isApprovedAdmin, isGoogleSignInConfigured, type AdminEnvironment } from "./environment";
@@ -18,7 +19,7 @@ import { getAdminEnvironment, isApprovedAdmin, isGoogleSignInConfigured, type Ad
  */
 export function createAdminAuth(database: PrismaClient, environment: AdminEnvironment) {
   return betterAuth({
-    appName: "BG Matura",
+    appName: brandName,
     baseURL: environment.BETTER_AUTH_URL,
     secret: environment.BETTER_AUTH_SECRET,
     trustedOrigins: [new URL(environment.BETTER_AUTH_URL).origin],

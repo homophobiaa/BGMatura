@@ -6,7 +6,7 @@ import { EditorialDashboard } from "@/features/admin/components/editorial-dashbo
 import { readEditorialOverview } from "@/features/admin/server/overview";
 import { readAdminPageAccess } from "@/features/admin/server/page-authorization";
 
-export const metadata: Metadata = { title: "Администрация — BG Matura", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Администрация", robots: { index: false, follow: false } };
 
 export default async function AdminPage() {
   const access = await readAdminPageAccess();

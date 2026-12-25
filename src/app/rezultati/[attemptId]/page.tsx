@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 
 import { ExamResult } from "@/features/results/components/exam-result";
 
-export const metadata: Metadata = { title: "Резултат — BG Matura", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Резултат", robots: { index: false, follow: false } };
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

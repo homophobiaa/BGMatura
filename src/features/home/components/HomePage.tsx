@@ -2,6 +2,7 @@ import { ArrowRight, BookOpen, CircleCheck, ClipboardCheck, ListChecks, SpellChe
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
+import { brandName } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 
 import { HomeFeatures } from "./HomeFeatures";
@@ -45,7 +46,7 @@ function HomeHero() {
           </svg>
         </span>
       </h1>
-      <p className="max-w-reading text-body-lg">BG Matura събира литература, български език и упражнения на едно място. Започни безплатно, без регистрация.</p>
+      <p className="max-w-reading text-body-lg">{brandName} събира литература, български език и упражнения на едно място. Започни безплатно, без регистрация.</p>
       <div className={styles.heroActions}>
         <Button asChild><Link href="/uchi">Избери какво да учиш <ArrowRight aria-hidden="true" /></Link></Button>
         <Button asChild variant="secondary"><Link href="/matura">Реши пробна матура</Link></Button>

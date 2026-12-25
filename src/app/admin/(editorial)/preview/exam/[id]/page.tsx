@@ -11,7 +11,7 @@ import { editorialEditPath, publicationStatusLabels } from "@/features/admin/lea
 import { readExamForPreview } from "@/features/admin/server/exam-editing";
 import { requireAdminPage } from "@/features/admin/server/page-authorization";
 
-export const metadata: Metadata = { title: "Преглед на пробна матура — BG Matura", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Преглед на пробна матура", robots: { index: false, follow: false } };
 
 /**
  * Protected preview of the saved exam. It reads through the admin service, renders the

@@ -5,8 +5,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 
+import { brandName } from "@/lib/brand";
 import { isFocusRoute } from "@/lib/route-motion";
 import { cn } from "@/lib/utils";
+
+import { BrandMark } from "./brand-mark";
 
 type Account = { name: string; role: "admin" | "student" } | null;
 
@@ -153,9 +156,9 @@ export function SiteNavigation() {
     <div aria-hidden="true" className="site-header-surface" />
     <a href="#main-content" className="sr-only z-50 rounded-md bg-canvas p-4 text-primary underline focus:not-sr-only focus:absolute focus:left-4 focus:top-4">Към съдържанието</a>
     <div className="site-header-row mx-auto flex min-h-18 max-w-[1200px] items-center justify-between gap-4 px-4">
-      <Link href="/" aria-label="BG Matura — начало"
-        className={cn("site-header-logo inline-flex min-h-11 items-center font-serif text-title text-ink underline decoration-transparent decoration-2 underline-offset-8 hover:decoration-coral-decorative", motion)}>
-        BG Matura
+      <Link href="/" aria-label={`${brandName} — начало`}
+        className={cn("site-header-logo brand-link inline-flex min-h-11 items-center gap-2.5 font-serif text-title text-ink underline decoration-transparent decoration-2 underline-offset-8 hover:decoration-coral-decorative", motion)}>
+        <BrandMark />{brandName}
       </Link>
 
       <div className="hidden items-center gap-3 lg:flex">

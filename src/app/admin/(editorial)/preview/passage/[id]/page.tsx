@@ -8,7 +8,7 @@ import { requireAdminPage } from "@/features/admin/server/page-authorization";
 import { readPassageForEditor } from "@/features/admin/server/passage-editing";
 import { PassagePanel } from "@/features/passages/components/passage-panel";
 
-export const metadata: Metadata = { title: "Преглед на текст — BG Matura", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Преглед на текст", robots: { index: false, follow: false } };
 
 export default async function PassagePreviewPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

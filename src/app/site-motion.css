@@ -281,3 +281,9 @@ html:has(.site-header[data-sticky]) {
     }
   }
 }
+
+/* The logo: its sun rises a little when the link around it is pointed at or focused (#293). */
+@media (prefers-reduced-motion: no-preference) {
+  .brand-sun { transition: transform var(--duration-slow) var(--ease-spring-expressive); }
+  .brand-link:is(:hover, :focus-visible) .brand-sun { transform: translateY(-7px); }
+}

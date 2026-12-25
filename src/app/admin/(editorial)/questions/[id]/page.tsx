@@ -5,7 +5,7 @@ import { requireAdminPage } from "@/features/admin/server/page-authorization";
 import { readQuestionForEditor, toQuestionFormRecord } from "@/features/admin/server/question-editing";
 import { QuestionEditorPage } from "../question-editor-page";
 
-export const metadata: Metadata = { title: "Редакция на въпрос — BG Matura", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Редакция на въпрос", robots: { index: false, follow: false } };
 
 export default async function EditQuestionPage({ params, searchParams }: {
   params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>>;

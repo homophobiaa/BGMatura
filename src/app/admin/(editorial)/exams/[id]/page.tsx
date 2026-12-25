@@ -5,7 +5,7 @@ import { readExamForEditor } from "@/features/admin/server/exam-editing";
 import { requireAdminPage } from "@/features/admin/server/page-authorization";
 import { ExamEditorPage } from "../exam-editor-page";
 
-export const metadata: Metadata = { title: "Редакция на пробна матура — BG Matura", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Редакция на пробна матура", robots: { index: false, follow: false } };
 
 export default async function EditExamPage({ params, searchParams }: {
   params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>>;

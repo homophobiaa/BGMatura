@@ -2,6 +2,7 @@ import { ArrowRight, BookOpen, ListChecks, SpellCheck, Timer } from "lucide-reac
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
+import { brandName } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 
 import styles from "./about.module.css";
@@ -52,12 +53,12 @@ export function AboutProject() {
     <header className={styles.hero}>
       <div aria-hidden="true" className={styles.heroArt}><span className={styles.heroSheet} /><span className={styles.heroSheet} /><span className={styles.heroGlyph} /></div>
       <p className="text-caption text-muted">За проекта</p>
-      <h1 className="text-display-xl">За BG Matura</h1>
+      <h1 className="text-display-xl">За {brandName}</h1>
       <p className={cn(styles.lead, "font-serif text-display-md text-ink")}>
         Безплатен проект за подготовка за ДЗИ по български език и литература в 12. клас.
       </p>
       <p className="max-w-reading text-body-lg">
-        BG Matura събира на едно място ученето, упражненията, пробната матура и разбираемата обратна
+        {brandName} събира на едно място ученето, упражненията, пробната матура и разбираемата обратна
         връзка. Платформата се разработва постепенно.
       </p>
     </header>
@@ -103,7 +104,7 @@ export function AboutProject() {
     </section>
 
     <footer className={cn(styles.block, styles.closing)}>
-      <p className="max-w-reading text-body-lg">BG Matura е независим учебен проект и не е официална платформа на МОН.</p>
+      <p className="max-w-reading text-body-lg">{brandName} е независим учебен проект и не е официална платформа на МОН.</p>
       <Button asChild><Link href="/uchi">Започни да учиш <ArrowRight aria-hidden="true" /></Link></Button>
     </footer>
   </article>;

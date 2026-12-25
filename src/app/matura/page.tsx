@@ -14,7 +14,7 @@ import { examCatalogPath } from "@/features/exams/exam-paths";
 import { listPublicExams } from "@/features/exams/server/catalog";
 
 export const metadata: Metadata = {
-  title: "Пробна матура — BG Matura",
+  title: "Пробна матура",
   description: "Пробни матури по БЕЛ с време, автоматична проверка на тестовите задачи и насоки за самооценка на писмените.",
 };
 

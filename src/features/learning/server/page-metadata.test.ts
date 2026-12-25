@@ -8,7 +8,7 @@ afterEach(() => vi.unstubAllEnvs());
 it("uses only an explicit configured origin for canonical URLs", () => {
   vi.stubEnv("SITE_URL", "https://example.test");
   expect(learningPageMetadata("Литература", "Описание", "/literatura")).toEqual({
-    title: "Литература — BG Matura", description: "Описание", alternates: { canonical: "https://example.test/literatura" },
+    title: "Литература", description: "Описание", alternates: { canonical: "https://example.test/literatura" },
   });
   vi.stubEnv("SITE_URL", "");
   expect(learningPageMetadata("Литература", "Описание", "/literatura")).not.toHaveProperty("alternates");

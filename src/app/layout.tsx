@@ -7,6 +7,9 @@ import { PointerEffects } from "@/components/pointer-effects";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteNavigation } from "@/components/site-navigation";
 
+import { brandDescription, brandName, brandTagline } from "@/lib/brand";
+import { getSiteOrigin } from "@/server/site-origin";
+
 import "./globals.css";
 
 const inter = Inter({
@@ -21,10 +24,18 @@ const literata = Literata({
   variable: "--font-literata",
 });
 
+const homeTitle = `${brandName} — ${brandTagline}`;
+const siteOrigin = getSiteOrigin();
+
 export const metadata: Metadata = {
-  title: "BG Matura — подготовка за ДЗИ по БЕЛ",
-  description:
-    "Платформа в разработка за подготовка по български език и литература.",
+  // Pages give only their own title; the name is added here.
+  title: { default: homeTitle, template: `%s — ${brandName}` },
+  description: brandDescription,
+  applicationName: brandName,
+  openGraph: { type: "website", locale: "bg_BG", siteName: brandName },
+  twitter: { card: "summary_large_image" },
+  // Share images need full addresses. Without SITE_URL (local work) Next.js falls back to localhost.
+  ...(siteOrigin ? { metadataBase: siteOrigin } : {}),
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {

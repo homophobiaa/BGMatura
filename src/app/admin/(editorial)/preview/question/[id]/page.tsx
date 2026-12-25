@@ -10,7 +10,7 @@ import { readQuestionForEditor } from "@/features/admin/server/question-editing"
 import { toPublicPassages } from "@/features/passages/server/public-passages";
 import type { Question } from "@/features/questions/types";
 
-export const metadata: Metadata = { title: "Преглед на въпрос — BG Matura", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Преглед на въпрос", robots: { index: false, follow: false } };
 
 type SavedQuestion = NonNullable<Awaited<ReturnType<typeof readQuestionForEditor>>>;
 

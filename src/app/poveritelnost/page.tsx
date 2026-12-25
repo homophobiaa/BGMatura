@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { inactiveAccountMonths } from "@/features/account/retention";
+import { brandName } from "@/lib/brand";
 
 export const metadata: Metadata = {
-  title: "Поверителност — BG Matura",
+  title: "Поверителност",
   description: "Какви данни пазим, ако влезеш с профил, за какво, за колко време и как да ги изтриеш.",
 };
 
@@ -30,7 +31,7 @@ export default function PrivacyPage() {
           <li><strong>Защо:</strong> за да влизаш и да виждаш резултатите си от всяко устройство. Не ги използваме за реклама и не ги продаваме.</li>
           <li><strong>Колко време:</strong> докато не изтриеш профила си. Профил, в който не си влизал {inactiveAccountMonths} месеца, се изтрива автоматично заедно с резултатите му. Изтеклите входове се изтриват.</li>
           <li><strong>Кой ги вижда:</strong> само ти. Редакторите на съдържанието нямат достъп до резултатите ти. Достъп до базата данни имат само отговорните за поддръжката на сайта.</li>
-          <li><strong>Услуги:</strong> входът минава през Google. Google вижда, че влизаш в BG Matura, според собствените си условия.</li>
+          <li><strong>Услуги:</strong> входът минава през Google. Google вижда, че влизаш в {brandName}, според собствените си условия.</li>
         </ul>
       </section>
 

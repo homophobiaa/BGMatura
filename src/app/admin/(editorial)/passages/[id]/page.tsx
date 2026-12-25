@@ -5,7 +5,7 @@ import { requireAdminPage } from "@/features/admin/server/page-authorization";
 import { readPassageForEditor } from "@/features/admin/server/passage-editing";
 import { PassageEditorPage } from "../passage-editor-page";
 
-export const metadata: Metadata = { title: "Редакция на текст — BG Matura", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Редакция на текст", robots: { index: false, follow: false } };
 
 export default async function EditPassagePage({ params, searchParams }: {
   params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>>;
