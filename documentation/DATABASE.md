@@ -352,6 +352,23 @@ They identify the record when the package is imported again, so a second import 
 Editors cannot change them, and saving a draft leaves them as they are. A source that records refer to cannot be
 deleted.
 
+How a supplied work note maps onto `Work` (#277):
+
+| In the package | Here |
+| --- | --- |
+| theme | `topicId`. The programme gives each work one theme, so a work has at most one, and it must be a literature topic. |
+| title, author, genre | `title`, `authorId`, `genre` |
+| period and first publication | `creationContext`, as two paragraphs. `year` stays empty until an editor confirms one year. |
+| composition | `composition` |
+| meaning of the title | `titleMeaning` |
+| focus | `importantIdeas`, one item per part |
+| about the author | `Author.context`, only when the author has none |
+| source codes | `sourceReference` (private) |
+
+The notes contain no summary, characters, key themes or interpretation, and no birth and death years of authors. Those
+stay empty and are never filled with unchecked text. A work cannot be published until an editor has written the missing
+parts that publication requires (see [editorial operations](FEATURES/editorial-operations.md)).
+
 How the origin of imported questions is recorded in `QuestionProvenance`:
 
 | Material | `origin` | `attribution` |

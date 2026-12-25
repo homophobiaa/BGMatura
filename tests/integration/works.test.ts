@@ -194,9 +194,14 @@ describe("public work reading boundary", () => {
         importantIdeas: ["Идея"],
         interpretation: fixtureNotice,
         year: null,
+        creationContext: null,
+        composition: null,
+        titleMeaning: null,
+        topic: null,
         author: { name: "Тестов автор", slug: author.slug },
       });
       expect(reading).not.toHaveProperty("status");
+      expect(reading).not.toHaveProperty("sourceReference");
       expect(reading).not.toHaveProperty("authorId");
       expect(reading).not.toHaveProperty("createdAt");
     });
@@ -213,6 +218,28 @@ describe("public work reading boundary", () => {
 
       expect(reading?.author).toBeNull();
       expect(JSON.stringify(reading)).not.toContain("Чернова на автор");
+    });
+  });
+});
+
+describe("the programme theme of a work", () => {
+  it("accepts a literature topic, refuses a language one and keeps a topic that works still use", async () => {
+    await withDatabaseFixture(async (database) => {
+      const author = await createAuthor(database);
+      const topic = await database.topic.create({ data: { title: "Тестова тема", slug: `fixture-${randomUUID()}`, subject: "LITERATURE" } });
+      const work = await database.work.create({ data: workData(author.id, { topicId: topic.id }) });
+      expect(work).toMatchObject({ topicId: topic.id, topicSubject: "LITERATURE" });
+      await expect(database.topic.delete({ where: { id: topic.id } })).rejects.toMatchObject({ code: "P2003" });
+    });
+    await withDatabaseFixture(async (database) => {
+      const author = await createAuthor(database);
+      const topic = await database.topic.create({ data: { title: "Тестова тема", slug: `fixture-${randomUUID()}`, subject: "BULGARIAN_LANGUAGE" } });
+      await expect(database.work.create({ data: workData(author.id, { topicId: topic.id }) })).rejects.toMatchObject({ code: "P2003" });
+    });
+    await withDatabaseFixture(async (database) => {
+      const author = await createAuthor(database);
+      const topic = await database.topic.create({ data: { title: "Тестова тема", slug: `fixture-${randomUUID()}`, subject: "BULGARIAN_LANGUAGE" } });
+      await expect(database.work.create({ data: workData(author.id, { topicId: topic.id, topicSubject: "BULGARIAN_LANGUAGE" }) })).rejects.toThrow("Work_topic_literature_only");
     });
   });
 });

@@ -54,6 +54,8 @@ const translations: Record<string, string> = {
   "Select an option in this draft.": "Избери един от отговорите в тази чернова.",
   "Choose existing topics of the question's subject.": "Избери съществуващи теми от предмета на въпроса.",
   "A topic is missing or belongs to another subject.": "Тема липсва или е от друг предмет.",
+  "Choose an existing literature topic.": "Избери съществуваща тема по литература.",
+  "The topic is missing or belongs to another subject.": "Темата липсва или е от друг предмет.",
   "Only literature questions can link to works.": "Само въпроси по литература се свързват с произведения.",
   "Remove work links from language questions.": "Премахни произведенията от въпроса по български език.",
   "A linked work is missing.": "Свързано произведение липсва.",

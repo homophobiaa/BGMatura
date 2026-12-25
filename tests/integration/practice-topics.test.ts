@@ -51,7 +51,7 @@ beforeAll(async () => {
   const author = await database.author.create({ data: { name: `${prefix} автор`, slug: `${prefix}-author`, status: "PUBLISHED", context: "Тест." } });
   authorId = author.id;
   const work = await database.work.create({ data: { title: `${prefix} произведение`, slug: `${prefix}-work`, authorId,
-    status: "PUBLISHED", genre: "Тест", summary: "Тест", interpretation: "Тест", themes: ["Тест"], importantIdeas: ["Тест"] } });
+    status: "PUBLISHED", genre: "Тест", summary: "Тест", interpretation: "Тест", themes: ["Тест"], importantIdeas: ["Тест"], topicId: literatureTopic } });
   workId = work.id;
   const linked = await question("LITERATURE", literatureTopic);
   await database.questionWork.create({ data: { questionId: linked, workId, subject: "LITERATURE" } });
@@ -71,7 +71,8 @@ describe("practice topics", () => {
   it("list only visible topics with usable published questions", async () => {
     const mine = (await listPracticeTopics()).filter((item) => topicIds.includes(item.id));
     expect(mine.map((item) => item.id).sort()).toEqual([languageTopic, literatureTopic].sort());
-    expect(mine.find((item) => item.id === languageTopic)).toMatchObject({ questionCount: 2, subject: "BULGARIAN_LANGUAGE", lessons: [{ slug: `${prefix}-lesson` }] });
+    expect(mine.find((item) => item.id === languageTopic)).toMatchObject({ questionCount: 2, subject: "BULGARIAN_LANGUAGE", lessons: [{ slug: `${prefix}-lesson` }], works: [] });
+    expect(mine.find((item) => item.id === literatureTopic)?.works).toEqual([{ title: `${prefix} произведение`, slug: `${prefix}-work` }]);
   });
 
   it("hide drafts, children of drafts, and topics without published questions", async () => {

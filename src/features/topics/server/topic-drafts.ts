@@ -18,7 +18,8 @@ export function saveTopicDraft(input: unknown, requestHeaders: Headers, database
       if (previous.subject !== data.subject && (
         await transaction.topic.count({ where: { parentId: id } }) > 0 ||
         await transaction.lesson.count({ where: { topicId: id } }) > 0 ||
-        await transaction.questionTopic.count({ where: { topicId: id } }) > 0
+        await transaction.questionTopic.count({ where: { topicId: id } }) > 0 ||
+        await transaction.work.count({ where: { topicId: id } }) > 0
       )) throw new EditorialError("linked", "Unlink dependent records before changing this topic's subject.");
     }
     let parentId = data.parentId;

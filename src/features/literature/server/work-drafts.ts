@@ -10,6 +10,8 @@ const workDraftSchema = z.strictObject({
   ...draftIdentity, title: editorialTitle, slug: editorialSlug, authorId: editorialId,
   genre: z.string().max(200).nullable().default(null), summary: studyText,
   themes: studyList, characters: studyList, importantIdeas: studyList, interpretation: studyText,
+  creationContext: studyText, composition: studyText, titleMeaning: studyText,
+  sourceReference: studyText, topicId: editorialId.nullable().default(null),
   year: literatureYear,
 });
 
@@ -18,6 +20,9 @@ export function saveWorkDraft(input: unknown, requestHeaders: Headers, database?
     const { id, expectedUpdatedAt, ...data } = parseEditorialInput(workDraftSchema, input);
     if (!await transaction.author.findUnique({ where: { id: data.authorId }, select: { id: true } })) {
       throw new EditorialError("invalid", "Choose an existing author.", { authorId: ["The author does not exist."] });
+    }
+    if (data.topicId && !await transaction.topic.findUnique({ where: { id: data.topicId, subject: "LITERATURE" }, select: { id: true } })) {
+      throw new EditorialError("invalid", "Choose an existing literature topic.", { topicId: ["The topic is missing or belongs to another subject."] });
     }
     if (!id) return transaction.work.create({ data });
     const previous = await transaction.work.findUniqueOrThrow({ where: { id } });

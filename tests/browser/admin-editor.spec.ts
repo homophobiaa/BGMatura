@@ -15,8 +15,8 @@ test.describe.configure({ mode: "serial" });
 test.beforeAll(async ({}, info) => { admin = await createTestAdmin(database, `editor-${info.project.name}@example.test`); });
 test.afterAll(async () => {
   await database.lesson.deleteMany({ where: { slug: { startsWith: prefix } } });
-  await database.topic.deleteMany({ where: { slug: { startsWith: prefix } } });
   await database.work.deleteMany({ where: { slug: { startsWith: prefix } } });
+  await database.topic.deleteMany({ where: { slug: { startsWith: prefix } } });
   await database.author.deleteMany({ where: { slug: { startsWith: prefix } } });
   await admin.cleanup();
   await database.$disconnect();
@@ -68,16 +68,20 @@ test("an editor creates, publishes, unpublishes, and deletes learning content", 
   await page.goto(`/avtori/${prefix}-author`);
   await expect(page.getByRole("heading", { name: authorName })).toBeVisible();
 
+  const theme = await database.topic.create({ data: { title: `Тестова тема на програмата ${prefix}`, slug: `${prefix}-theme`, subject: "LITERATURE" } });
+
   // A linked author cannot be deleted; the list explains why.
   await openForm(page, "/admin/learning/work/new");
-  await page.getByLabel("Заглавие").fill("Тестово произведение");
+  await page.getByLabel("Заглавие", { exact: true }).fill("Тестово произведение");
   await page.getByLabel("Адрес (slug)").fill(`${prefix}-work`);
   await page.getByLabel("Автор").selectOption({ label: authorName });
+  await page.getByLabel("Тема от програмата").selectOption(theme.id);
+  await page.getByLabel("Смисъл на заглавието").fill("Тестов смисъл.");
   await page.getByLabel("Теми").fill("Първа тема\nВтора тема");
   await page.getByRole("button", { name: "Създай чернова" }).click();
   await expect(page.getByText("Черновата е създадена.")).toBeVisible();
   const work = await database.work.findUniqueOrThrow({ where: { slug: `${prefix}-work` } });
-  expect(work.themes).toEqual(["Първа тема", "Втора тема"]);
+  expect(work).toMatchObject({ themes: ["Първа тема", "Втора тема"], topicId: theme.id, titleMeaning: "Тестов смисъл." });
 
   await openForm(page, `/admin/learning/author?q=${prefix}`);
   await page.getByRole("link", { name: `Редактирай „${authorName}“` }).click();
@@ -107,7 +111,7 @@ test("an editor creates, publishes, unpublishes, and deletes learning content", 
 test("an editor builds and publishes a lesson from blocks", async ({ page, context }) => {
   await context.addCookies(admin.cookies);
   await openForm(page, "/admin/learning/topic/new");
-  await page.getByLabel("Заглавие").fill("Тестова тема");
+  await page.getByLabel("Заглавие").fill(`Тестова тема ${prefix}`);
   await page.getByLabel("Адрес (slug)").fill(`${prefix}-topic`);
   await page.getByRole("button", { name: "Създай чернова" }).click();
   await expect(page.getByText("Черновата е създадена.")).toBeVisible();
@@ -117,7 +121,7 @@ test("an editor builds and publishes a lesson from blocks", async ({ page, conte
   await openForm(page, "/admin/learning/lesson/new");
   await page.getByLabel("Заглавие", { exact: true }).fill("Тестов урок");
   await page.getByLabel("Адрес (slug)").fill(`${prefix}-lesson`);
-  await page.getByLabel("Тема по български език").selectOption({ label: "Тестова тема" });
+  await page.getByLabel("Тема по български език").selectOption({ label: `Тестова тема ${prefix}` });
   await page.getByRole("button", { name: "+ Пример" }).click();
   await page.getByRole("button", { name: "+ Абзац" }).click();
   await page.getByLabel("Заглавие на примера").fill("Тестов пример");

@@ -11,6 +11,8 @@ export type PracticeTopic = {
   questionCount: number;
   /** Published lessons on the topic, for "learn first" links. */
   lessons: { title: string; slug: string }[];
+  /** Published works of a literature theme; empty for language topics. */
+  works: { title: string; slug: string }[];
 };
 
 /** At most this many questions are used per session; see startPractice. */
@@ -34,6 +36,7 @@ export async function listPracticeTopics(database: PrismaClient = getDatabase())
     select: {
       id: true, title: true, subject: true,
       lessons: { where: { status: "PUBLISHED" }, orderBy: [{ title: "asc" }, { id: "asc" }], select: { title: true, slug: true } },
+      works: { where: { status: "PUBLISHED" }, orderBy: [{ title: "asc" }, { id: "asc" }], select: { title: true, slug: true } },
     },
   });
   const counts = await countPracticeQuestions(database, candidates.map(({ id }) => id));
