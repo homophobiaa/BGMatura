@@ -8,7 +8,7 @@ import { QuestionBesidePassages } from "./passage-panel";
 
 afterEach(cleanup);
 
-const passage: Passage = { id: "x", title: "Тестов текст", attribution: "Тестов източник", content: { version: 1, blocks: [
+const passage: Passage = { id: "x", title: "Тестов текст", attribution: "Тестов източник", image: { id: "i", width: 40, height: 20, alt: "Тестова диаграма", credit: "Тестов автор", licence: "CC0" }, content: { version: 1, blocks: [
   { type: "paragraph", content: [{ type: "text", text: "<b>Не е HTML</b>" }] },
   { type: "table", caption: "Тестова таблица", headers: ["", "Брой"], rows: [["Първи", "3"]] },
 ] } };
@@ -22,6 +22,8 @@ describe("QuestionBesidePassages", () => {
     expect(screen.getByText("<b>Не е HTML</b>")).toBeTruthy();
     expect(screen.getByRole("table", { name: "Тестова таблица" })).toBeTruthy();
     expect(screen.getByRole("columnheader", { name: "Брой" })).toBeTruthy();
+    expect(screen.getByRole("img", { name: "Тестова диаграма" }).getAttribute("width")).toBe("40");
+    expect(screen.getByText("Изображение: Тестов автор · CC0")).toBeTruthy();
     expect(screen.getByText("Източник: Тестов източник")).toBeTruthy();
   });
 

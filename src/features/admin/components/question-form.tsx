@@ -6,6 +6,7 @@ import { allowedAssessmentModes, buildQuestionDraft, defaultAssessmentMode, empt
 import { assessmentModeLabels, questionTypeLabels, questionTypes } from "../question-list-filters";
 import { EditorFrame } from "./editor-frame";
 import { SelectField, TextAreaField, TextField } from "./form-fields";
+import { ImageField } from "./image-field";
 import { ProvenanceFields, type ImportedFrom } from "./provenance-fields";
 import { AcceptedAnswersEditor, MultipleChoiceEditor, WrittenGuidanceEditor } from "./question-answer-editors";
 import { useEditorialEditor } from "./use-editorial-editor";
@@ -20,7 +21,7 @@ type TopicChoice = Choice & { subject: SubjectValue };
 export const emptyQuestionState: QuestionEditorState = {
   subject: "BULGARIAN_LANGUAGE", type: "MULTIPLE_CHOICE", assessmentMode: "OBJECTIVE", prompt: "", maximumPoints: "1",
   explanation: "", acceptedAnswersText: "", caseSensitive: false, options: [], correctOptionKey: null, referenceGuidance: "", rubric: [],
-  topicIds: [], workIds: [], passageIds: [],
+  topicIds: [], workIds: [], passageIds: [], image: null,
   provenance: emptyProvenance,
 };
 
@@ -65,6 +66,9 @@ export function QuestionForm({ record, topics, works, passages }: { record?: Que
     </SelectField>
     <TextAreaField id="question-prompt" label="Условие" rows={4} maxLength={20000} required value={state.prompt} errors={errors("prompt")}
       onChange={(event) => update({ prompt: event.target.value })} />
+
+    <ImageField idPrefix="question-image" legend="Изображение към въпроса (по желание)" image={state.image} errors={errors("imageId")} onChange={(image) => update({ image })}
+      altHint="Чете се на глас вместо изображението, още преди отговора, затова не бива да го издава. Авторът и източникът се показват след отговора." />
 
     {objective && <TextField id="question-points" label="Точки" inputMode="decimal" value={state.maximumPoints} errors={errors("maximumPoints")}
       hint="До два знака след десетичната запетая, например 1,5." onChange={(event) => update({ maximumPoints: event.target.value })} />}

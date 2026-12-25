@@ -5,6 +5,8 @@ import { createHash } from "node:crypto";
 import { z } from "zod";
 
 import type { Prisma } from "@/generated/prisma/client";
+import { contentImageSchema, type ContentImage } from "@/features/images/image";
+import { publicImageColumns } from "@/features/images/server/content-images";
 import { passageSchema, type Passage } from "@/features/passages/passage";
 import { publicPassageLinks, toPublicPassages } from "@/features/passages/server/public-passages";
 import { getDatabase } from "@/server/database";
@@ -22,8 +24,9 @@ type QuestionSnapshotDatabase = Pick<Prisma.TransactionClient, "question" | "que
  *
  * Version 2 (#274) added `caseSensitive` to objective short responses.
  * Version 3 (#273) added `passages`, the reading texts shown with the question.
+ * Version 4 (#275) added `image` to the question and to each passage.
  */
-const SNAPSHOT_FORMAT_VERSION = 3;
+const SNAPSHOT_FORMAT_VERSION = 4;
 
 /** What a snapshot remembers about a question, read back for grading and answer review. */
 export interface QuestionSnapshotView {
@@ -34,6 +37,8 @@ export interface QuestionSnapshotView {
   readonly source: PublicQuestionSource | null;
   /** The texts the question refers to, in reading order. Empty for older snapshots, which had none. */
   readonly passages: readonly Passage[];
+  /** The question's own picture with its credit, which a student may see only after answering. */
+  readonly image: ContentImage | null;
 }
 
 /**
@@ -54,7 +59,7 @@ export async function captureQuestionSnapshots(questionIds: readonly string[], d
   if (!questionIds.length) return [];
   const questions = await database.question.findMany({
     where: { id: { in: [...questionIds] } },
-    include: { options: true, provenance: { select: { origin: true, attribution: true } }, passages: publicPassageLinks },
+    include: { options: true, provenance: { select: { origin: true, attribution: true } }, passages: publicPassageLinks, image: { select: publicImageColumns } },
   });
   const byId = new Map(questions.map((question) => [question.id, question]));
   const data = questionIds.map((questionId) => {
@@ -66,7 +71,7 @@ export async function captureQuestionSnapshots(questionIds: readonly string[], d
     if (question.passages.some(({ passage }) => passage.status !== "PUBLISHED")) {
       throw new InvalidQuestionDefinitionError(`Question ${questionId} refers to an unpublished passage, so it cannot be captured.`);
     }
-    return snapshotData(question, toPublicPassages(question.passages));
+    return snapshotData(question, toPublicPassages(question.passages), question.image);
   });
   const keys = data.map(({ questionId, contentHash }) => ({ questionId, contentHash }));
   // Use a consistent insertion order when simultaneous attempts share bank questions.
@@ -83,7 +88,7 @@ export async function captureQuestionSnapshots(questionIds: readonly string[], d
   });
 }
 
-function snapshotData(question: QuestionRecord & { provenance: PublicQuestionSource | null }, passages: Passage[]) {
+function snapshotData(question: QuestionRecord & { provenance: PublicQuestionSource | null }, passages: Passage[], image: ContentImage | null) {
 
   // Key order is fixed by the code below and by toQuestionDefinition, so equal questions
   // always produce equal text and therefore equal hashes.
@@ -93,6 +98,7 @@ function snapshotData(question: QuestionRecord & { provenance: PublicQuestionSou
     definition: toQuestionDefinition(question),
     source: question.provenance,
     passages,
+    image: image && contentImageSchema.parse(image),
   });
   return {
     questionId: question.id,
@@ -166,18 +172,25 @@ const createContentSchema = (
   source: z.strictObject({ origin: z.enum(["ORIGINAL", "ADAPTED", "OFFICIAL"]), attribution: z.string().nullable() }).nullable(),
 });
 
-/** Versions 1 and 2 predate passages, when no question had one. */
+/** Versions 1 and 2 predate passages and images, when no question had either. */
 function withoutPassages<Content extends object>(content: Content) {
-  return { ...content, passages: [] as Passage[] };
+  return { ...content, passages: [] as Passage[], image: null };
 }
 
-const contentSchemaV3 = createContentSchema(3, shortResponseAssessmentV2).extend({ passages: z.array(passageSchema) });
+/** Version 3 predates images. */
+const passageSchemaV3 = passageSchema.omit({ image: true }).transform((passage): Passage => ({ ...passage, image: null }));
+const contentSchemaV3 = createContentSchema(3, shortResponseAssessmentV2).extend({ passages: z.array(passageSchemaV3) })
+  .transform((content) => ({ ...content, image: null }));
+
+const contentSchemaV4 = createContentSchema(4, shortResponseAssessmentV2)
+  .extend({ passages: z.array(passageSchema), image: contentImageSchema.nullable() });
 
 /** Every layout that stored snapshots may have. Older ones are read into today's definitions. */
-const contentSchemasByVersion = new Map<number, z.ZodType<z.infer<typeof contentSchemaV3>>>([
+const contentSchemasByVersion = new Map<number, z.ZodType<z.infer<typeof contentSchemaV4>>>([
   [1, createContentSchema(1, shortResponseAssessmentV1).transform(withoutPassages)],
   [2, createContentSchema(2, shortResponseAssessmentV2).transform(withoutPassages)],
-  [SNAPSHOT_FORMAT_VERSION, contentSchemaV3],
+  [3, contentSchemaV3],
+  [SNAPSHOT_FORMAT_VERSION, contentSchemaV4],
 ]);
 
 type ParsedDefinition = z.infer<ReturnType<typeof createDefinitionSchema>>;
@@ -202,18 +215,19 @@ export function readQuestionSnapshot(snapshot: { formatVersion: number; content:
     throw new InvalidQuestionDefinitionError("A stored question snapshot does not match its declared format.");
   }
 
-  const { subject, definition, source, passages } = parsed.data;
+  const { subject, definition, source, passages, image } = parsed.data;
 
   switch (definition.type) {
     case "multiple-choice":
     case "short-response":
-      return { subject, source, passages, definition: toDefinition(definition) };
+      return { subject, source, passages, image, definition: toDefinition(definition) };
     case "extended-response":
     case "argumentative-writing":
       return {
         subject,
         source,
         passages,
+        image,
         definition: { ...definition, assessment: toWrittenAssessment(definition.id, definition.assessment) },
       };
   }

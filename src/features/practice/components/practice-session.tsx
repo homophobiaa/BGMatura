@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { CircleCheck, Flag, Lock, Send, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Feedback } from "@/components/ui/feedback";
+import { ContentImageFigure } from "@/features/images/components/content-image";
 import { QuestionBesidePassages } from "@/features/passages/components/passage-panel";
 import { choiceFromDraft, isAnswered, useAnswerDrafts } from "@/features/questions/answer-drafts";
 import { MultipleChoiceAnswer } from "@/features/questions/components/MultipleChoiceAnswer";
@@ -170,6 +171,7 @@ export function PracticeSession({ attemptId, topicId, lessons }: { attemptId: st
                 <Lock aria-hidden="true" className="size-4 text-primary" />Отговорът е изпратен
               </span>}
             </div>
+            {current.image && <ContentImageFigure key={current.image.id} image={current.image} />}
             {current.answer
               ? <div className="space-y-4"><AnsweredQuestion item={current} /></div>
               : <div className="space-y-4">

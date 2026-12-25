@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { questionImageSchema } from "@/features/images/image";
 import { passageSchema } from "@/features/passages/passage";
 import { evaluationSchema } from "@/features/questions/evaluation";
 
@@ -33,6 +34,8 @@ export const attemptQuestionViewSchema = z.object({
   question: publicQuestionSchema,
   /** Which of the attempt's `passages` the question refers to, in reading order. */
   passageIds: z.array(z.string()),
+  /** Its credit is present only together with the feedback. */
+  image: questionImageSchema.nullable(),
   position: z.number().int().nonnegative(),
   answer: submittedAnswerSchema.nullable(),
   revision: z.number().int().nonnegative(),

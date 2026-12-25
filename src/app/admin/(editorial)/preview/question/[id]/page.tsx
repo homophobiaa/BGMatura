@@ -35,6 +35,7 @@ export default async function QuestionPreviewPage({ params }: { params: Promise<
   const data: QuestionPreviewData = {
     question: presentation(question),
     passages: toPublicPassages(question.passages),
+    image: question.image,
     assessmentMode: question.assessmentMode,
     maximumPoints: question.maximumPoints?.toNumber() ?? null,
     correctOptionId: question.correctOptionId,

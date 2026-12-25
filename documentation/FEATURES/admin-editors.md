@@ -62,6 +62,9 @@ save*Draft service → Prisma transaction → { record } or { error, message, fi
   by `src/features/admin/inline-text.ts`; whitespace between two links is attached to
   the first link because stored text parts may not be blank.
 
+- Images are uploaded inside the question and passage forms (`image-field.tsx`) and linked when the form is saved;
+  see [content-images.md](content-images.md).
+
 ## Not here yet
 
 There is no autosave and no rich-text editor. The curated exam editor is described in

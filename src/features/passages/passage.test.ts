@@ -3,7 +3,7 @@ import { groupByPassages, passageGroup, passagesOf, passageSchema, startsPassage
 
 const question = (id: string, ...passageIds: string[]) => ({ id, passageIds });
 const ids = (questions: readonly { id: string }[]) => questions.map(({ id }) => id);
-const passage = (id: string): Passage => ({ id, title: id, attribution: null, content: { version: 1, blocks: [] } });
+const passage = (id: string): Passage => ({ id, title: id, attribution: null, image: null, content: { version: 1, blocks: [] } });
 
 describe("passage groups", () => {
   const questions = [question("a"), question("b", "x"), question("c", "x"), question("d", "x", "y"), question("e"), question("f")];

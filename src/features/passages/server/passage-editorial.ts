@@ -3,12 +3,13 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import type { PrismaClient } from "@/generated/prisma/client";
 import { learningContentSchema } from "@/features/learning/content";
+import { requireImage } from "@/features/images/server/content-images";
 import { checkDraftVersion, draftIdentity, EditorialError, editorialId, editorialMutation, editorialTitle, parseEditorialInput } from "@/server/editorial";
 import { provenanceSchema, reviewedProvenance } from "@/server/editorial-provenance";
 
 export const passageDraftSchema = z.strictObject({
   ...draftIdentity, title: editorialTitle, subject: z.enum(["BULGARIAN_LANGUAGE", "LITERATURE"]),
-  content: learningContentSchema, provenance: provenanceSchema,
+  content: learningContentSchema, imageId: editorialId.nullable().default(null), provenance: provenanceSchema,
 });
 
 const saved = { id: true, status: true, updatedAt: true } as const;
@@ -16,6 +17,7 @@ const saved = { id: true, status: true, updatedAt: true } as const;
 export function savePassageDraft(input: unknown, requestHeaders: Headers, database?: PrismaClient) {
   return editorialMutation(requestHeaders, async (transaction, admin) => {
     const { id, expectedUpdatedAt, provenance, ...fields } = parseEditorialInput(passageDraftSchema, input);
+    await requireImage(transaction, fields.imageId);
     const data = { ...fields, ...reviewedProvenance(provenance, admin.id) };
     if (!id) return transaction.passage.create({ data: { id: randomUUID(), ...data }, select: saved });
     const previous = await transaction.passage.findUniqueOrThrow({ where: { id }, include: { _count: { select: { questions: true } } } });

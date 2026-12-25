@@ -5,6 +5,7 @@ import { useState } from "react";
 import { BookOpen, CircleCheck, CircleMinus, CircleX, Clock, Lightbulb, ListFilter, PenLine } from "lucide-react";
 
 import type { AttemptQuestionView } from "@/features/attempts/attempt-view";
+import { ContentImageFigure } from "@/features/images/components/content-image";
 import { PassagePanel, passageLabel } from "@/features/passages/components/passage-panel";
 import { passagesOf, startsPassageGroup, type Passage } from "@/features/passages/passage";
 import { WrittenSelfReview } from "@/features/questions/components/WrittenSelfReview";
@@ -91,6 +92,8 @@ function ReviewItem({ item, index, outcome, passages, passagesLabel }: { item: A
       </div>
 
       {passages.length > 0 && <PassagePanel defaultOpen={false} passages={passages} label={passagesLabel} />}
+
+      {item.image && <ContentImageFigure image={item.image} />}
 
       {question.type === "multiple-choice" ? (
         <div className="space-y-3">

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import type { ContentImage } from "@/features/images/image";
 import type { LearningContent } from "@/features/learning/content";
 import { fieldMessages, translateEditorialMessage } from "../editorial-messages";
 import { blocksFromContent, contentFromBlocks, type EditableBlock } from "../lesson-blocks";
@@ -8,12 +9,13 @@ import { buildProvenance, emptyProvenance, type ProvenanceState, type SubjectVal
 import { BlockEditor, blockLinkHint } from "./block-editor";
 import { EditorFrame } from "./editor-frame";
 import { SelectField, TextField } from "./form-fields";
+import { ImageField } from "./image-field";
 import { ProvenanceFields, type ImportedFrom } from "./provenance-fields";
 import { useEditorialEditor } from "./use-editorial-editor";
 
 export type PassageFormRecord = {
   id: string; status: "DRAFT" | "PUBLISHED"; updatedAt: string; title: string; subject: SubjectValue;
-  content: LearningContent; provenance: ProvenanceState; importedFrom: ImportedFrom | null;
+  content: LearningContent; image: ContentImage | null; provenance: ProvenanceState; importedFrom: ImportedFrom | null;
 };
 
 /** Editor of a reading text or table that questions refer to. */
@@ -21,6 +23,7 @@ export function PassageForm({ record }: { record?: PassageFormRecord | undefined
   const editor = useEditorialEditor("passage", record ?? {});
   const [title, setTitle] = useState(record?.title ?? "");
   const [subject, setSubject] = useState<SubjectValue>(record?.subject ?? "BULGARIAN_LANGUAGE");
+  const [image, setImage] = useState(record?.image ?? null);
   const [provenance, setProvenance] = useState(record?.provenance ?? emptyProvenance);
   const [blocks, setBlocks] = useState<EditableBlock[]>(() => {
     let nextSavedKey = 0;
@@ -29,7 +32,7 @@ export function PassageForm({ record }: { record?: PassageFormRecord | undefined
   const errors = (field: string) => fieldMessages(editor.fields, field);
 
   return <EditorFrame editor={editor} label="Данни за текста" onSubmit={() => {
-    void editor.save({ title, subject, content: contentFromBlocks(blocks), provenance: buildProvenance(provenance) });
+    void editor.save({ title, subject, content: contentFromBlocks(blocks), imageId: image?.id ?? null, provenance: buildProvenance(provenance) });
   }}>
     <TextField id="passage-title" label="Заглавие" value={title} maxLength={200} required errors={errors("title")} hint="Показва се на учениците над текста."
       onChange={(event) => setTitle(event.target.value)} />
@@ -38,6 +41,8 @@ export function PassageForm({ record }: { record?: PassageFormRecord | undefined
       <option value="BULGARIAN_LANGUAGE">Български език</option>
       <option value="LITERATURE">Литература</option>
     </SelectField>
+    <ImageField idPrefix="passage-image" legend="Изображение към текста (по желание)" image={image} errors={errors("imageId")} onChange={(value) => { setImage(value); editor.markDirty(); }}
+      altHint="Чете се на глас вместо изображението. За диаграма кажи накратко какво показва и добави данните ѝ като таблица в съдържанието." />
     <section aria-labelledby="passage-content-heading" className="space-y-4">
       <h2 id="passage-content-heading" className="text-title">Съдържание</h2>
       <p className="text-caption text-muted">Ученикът вижда текста, преди да отговори, затова в него не бива да има верни отговори. {blockLinkHint}</p>

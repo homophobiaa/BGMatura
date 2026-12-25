@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Feedback } from "@/components/ui/feedback";
 import { finishAttempt, readAttempt, saveAttemptPosition } from "@/features/attempts/attempt-client";
 import type { AttemptView } from "@/features/attempts/attempt-view";
+import { ContentImageFigure } from "@/features/images/components/content-image";
 import { QuestionBesidePassages } from "@/features/passages/components/passage-panel";
 import { MultipleChoiceAnswer } from "@/features/questions/components/MultipleChoiceAnswer";
 import { QuestionNavigator } from "@/features/questions/components/QuestionNavigator";
@@ -235,6 +236,7 @@ function ActiveExam({ initialView }: { initialView: AttemptView }) {
                     </div>
                     <QuestionTypeBadge type={current.question.type} />
                   </div>
+                  {current.image && <ContentImageFigure image={current.image} />}
                   {current.question.type === "multiple-choice" ? (
                     <MultipleChoiceAnswer question={current.question} selectedOptionId={entry.draft === "" ? null : entry.draft}
                       onSelect={(optionId) => setDraft(current.question.id, optionId)} disabled={closing !== null} />

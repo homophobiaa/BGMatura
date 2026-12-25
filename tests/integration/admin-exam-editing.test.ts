@@ -142,7 +142,7 @@ describe("admin exam reads", () => {
     expect(preview?.readiness).toEqual({});
     expect(preview?.questions[0]).toEqual({
       question: { id: choiceId, type: "multiple-choice", prompt: `${prefix} Избери вярното.`, options: [expect.objectContaining({ text: "грешно" }), expect.objectContaining({ text: "вярно" })] },
-      passages: [], points: 1, assessmentMode: "OBJECTIVE", status: "PUBLISHED", sectionIndex: 0,
+      passages: [], image: null, points: 1, assessmentMode: "OBJECTIVE", status: "PUBLISHED", sectionIndex: 0,
       correctOptionText: "вярно", acceptedAnswers: [], caseSensitive: false, explanation: "PRIVATE_EXPLANATION", referenceGuidance: "",
     });
     expect(Object.keys(preview?.questions[0]?.question ?? {})).toEqual(["id", "type", "prompt", "options"]);

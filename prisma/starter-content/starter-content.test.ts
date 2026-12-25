@@ -95,7 +95,7 @@ function readinessCandidate(question: StarterQuestion) {
     acceptedAnswers: question.kind === "short-response" ? question.acceptedAnswers : [],
     correctOptionId: question.kind === "multiple-choice" ? `option-${question.correctIndex}` : null,
     options,
-    topicLinkCount: question.topicSlugs.length,
+    imageAlt: null, topicLinkCount: question.topicSlugs.length,
     provenance: { origin: "ORIGINAL" as const, attribution: null, editorName: "Чернова (AI)", reviewStatus: "REVIEWED" as const },
   };
 }

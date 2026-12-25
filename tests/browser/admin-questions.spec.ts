@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 import { PrismaPg } from "@prisma/adapter-pg";
+import sharp from "sharp";
 import { assertTestDatabaseUrl } from "../../scripts/database-target";
 import { PrismaClient } from "../../src/generated/prisma/client";
 import { createTestAdmin } from "../fixtures/admin-session";
@@ -26,6 +27,7 @@ test.afterAll(async () => {
   await database.questionSnapshot.deleteMany({ where: { questionId: { in: ids } } });
   await database.question.updateMany({ where: { id: { in: ids } }, data: { status: "DRAFT", correctOptionId: null } });
   await database.question.deleteMany({ where: { id: { in: ids } } });
+  await database.contentImage.deleteMany({ where: { credit: { startsWith: prefix } } });
   await database.topic.delete({ where: { id: topicId } });
   await admin.cleanup();
   await database.$disconnect();
@@ -113,6 +115,47 @@ test("the same published bank record powers anonymous practice with its points a
   } finally {
     await visitor.close();
   }
+});
+
+test("an editor adds an image whose credit stays hidden until the answer", async ({ page, context }) => {
+  await context.addCookies(admin.cookies);
+  await openForm(page, "/admin/questions/new");
+  await page.getByLabel("Вид въпрос").selectOption("SHORT_RESPONSE");
+  await page.getByLabel("Условие").fill(`${prefix} Какво е на картината?`);
+  await page.getByLabel("Приемливи отговори").fill("тест");
+
+  // A file that is not an image is refused next to its field.
+  const file = page.getByLabel("Файл", { exact: true });
+  await file.setInputFiles({ name: "picture.png", mimeType: "image/png", buffer: Buffer.from("not an image") });
+  await page.getByLabel("Описание на изображението").fill("Тестова картина");
+  await page.getByLabel("Автор и източник на изображението").fill(`${prefix} автор`);
+  await page.getByLabel("Лиценз", { exact: true }).fill("CC0");
+  await page.getByRole("button", { name: "Качи изображението" }).click();
+  await expect(page.getByText("Използвай изображение във формат PNG, JPEG или WebP.")).toBeVisible();
+
+  const picture = await sharp({ create: { width: 800, height: 400, channels: 3, background: "#884422" } }).png().toBuffer();
+  await file.setInputFiles({ name: "picture.png", mimeType: "image/png", buffer: picture });
+  await page.getByRole("button", { name: "Качи изображението" }).click();
+  await expect(page.getByRole("button", { name: "Премахни изображението" })).toBeVisible();
+  await page.getByRole("button", { name: "Създай чернова" }).click();
+  await expect(page.getByText("Черновата е създадена.")).toBeVisible();
+
+  const { id } = await database.question.findFirstOrThrow({ where: { prompt: `${prefix} Какво е на картината?` } });
+  await openForm(page, `/admin/preview/question/${id}`);
+  const image = page.getByRole("img", { name: "Тестова картина" });
+  await expect(image).toBeVisible();
+  await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBe(800);
+  await expect(page.getByText(`${prefix} автор`)).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+  await page.getByRole("button", { name: "Увеличи" }).click();
+  const enlarged = page.getByRole("dialog", { name: "Увеличено изображение" });
+  await expect(enlarged.getByRole("img", { name: "Тестова картина" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(enlarged).toBeHidden();
+
+  await page.getByRole("button", { name: "Покажи обратната връзка" }).click();
+  await expect(page.getByText(`Изображение: ${prefix} автор · CC0`)).toBeVisible();
 });
 
 test("an editor creates short-answer and self-review questions with the right controls", async ({ page, context }) => {

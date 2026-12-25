@@ -190,6 +190,9 @@ model Question {
   topics            QuestionTopic[]
   works             QuestionWork[]
   passages          QuestionPassage[]
+  /// Shown with the question before it is answered, so its description must not give the answer away.
+  imageId           String?             @db.Uuid
+  image             ContentImage?       @relation(fields: [imageId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   provenance        QuestionProvenance?
   exams             ExamQuestion[]
   /// Set only on imported records: the package, the record's ID in it, and the package version it came from.
@@ -205,6 +208,7 @@ model Question {
   @@unique([id, subject])
   @@unique([sourceKey, externalId])
   @@index([subject, status, createdAt, id])
+  @@index([imageId])
 }
 
 model QuestionOption {
@@ -307,6 +311,25 @@ model QuestionTopic {
 }
 
 /// Optionally links a literature question to a relevant work. Works only exist for literature.
+/// An uploaded picture. Rows never change: snapshots refer to one by id, so another picture is another row.
+model ContentImage {
+  id          String     @id @default(uuid()) @db.Uuid
+  /// Re-encoded WebP without the original file's name or metadata, either of which could name its subject.
+  data        Bytes
+  width       Int
+  height      Int
+  /// Read out instead of the picture.
+  alt         String
+  /// Who made the picture and where it comes from.
+  credit      String
+  licence     String
+  /// Private: how we know we may use it.
+  sourceNote  String?
+  createdAt   DateTime   @default(now()) @db.Timestamptz(3)
+  questions   Question[]
+  passages    Passage[]
+}
+
 /// A reading text or table that one or more questions refer to.
 model Passage {
   id              String            @id @default(uuid()) @db.Uuid
@@ -317,6 +340,9 @@ model Passage {
   origin          QuestionOrigin    @default(ORIGINAL)
   /// Shown to students under the text.
   attribution     String?
+  /// For example a diagram whose data the content also gives as a table.
+  imageId         String?           @db.Uuid
+  image           ContentImage?     @relation(fields: [imageId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   /// Private, as in QuestionProvenance.
   editorName      String?
   sourceReference String?
@@ -337,6 +363,7 @@ model Passage {
   @@unique([id, subject])
   @@unique([sourceKey, externalId])
   @@index([status, title, id])
+  @@index([imageId])
 }
 
 /// The passages of a question, in the order the student reads them.

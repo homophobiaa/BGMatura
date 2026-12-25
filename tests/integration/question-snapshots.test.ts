@@ -69,7 +69,7 @@ describe("capturing a question snapshot", () => {
       const snapshot = await captureQuestionSnapshot(question.id, database);
       const view = readQuestionSnapshot(snapshot);
 
-      expect(snapshot.formatVersion).toBe(3);
+      expect(snapshot.formatVersion).toBe(4);
       expect(snapshot.contentHash).toMatch(/^[0-9a-f]{64}$/);
       expect(view.subject).toBe("LITERATURE");
       expect(view.source).toEqual({ origin: "ADAPTED", attribution: "По изпитен материал на МОН" });
@@ -369,10 +369,10 @@ describe("snapshot database constraints", () => {
     await withDatabaseFixture(async (database) => {
       const questionId = randomUUID();
       const stored = await database.questionSnapshot.create({
-        data: snapshotData(questionId, { formatVersion: 4, content: { formatVersion: 4, definition: { id: questionId } } }),
+        data: snapshotData(questionId, { formatVersion: 5, content: { formatVersion: 5, definition: { id: questionId } } }),
       });
 
-      expect(() => readQuestionSnapshot(stored)).toThrow("format version 4 is not supported");
+      expect(() => readQuestionSnapshot(stored)).toThrow("format version 5 is not supported");
     });
   });
 });

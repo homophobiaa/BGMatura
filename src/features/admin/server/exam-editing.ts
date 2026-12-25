@@ -3,6 +3,7 @@ import type { Prisma, PrismaClient } from "@/generated/prisma/client";
 import { checkExamAvailability, examWithQuestions } from "@/features/exams/server/availability";
 import { blueprintTotals, parseExamConfiguration } from "@/features/exams/server/configuration";
 import { publishedTopicIds } from "@/features/topics/server/visibility";
+import type { ContentImage } from "@/features/images/image";
 import type { Passage } from "@/features/passages/passage";
 import { publicPassageLinks, toPublicPassages } from "@/features/passages/server/public-passages";
 import type { Question } from "@/features/questions/types";
@@ -154,6 +155,7 @@ export async function readExamForEditor(id: string, requestHeaders: Headers, dat
 export type ExamPreviewQuestion = {
   question: Question;
   passages: Passage[];
+  image: ContentImage | null;
   points: number;
   assessmentMode: ExamQuestionSummary["assessmentMode"];
   status: ExamQuestionSummary["status"];
@@ -206,6 +208,7 @@ export async function readExamForPreview(id: string, requestHeaders: Headers, da
     questions: exam.questions.map(({ question, points }, index) => ({
       question: presentation(question),
       passages: toPublicPassages(question.passages),
+      image: question.image,
       points: points.toNumber(),
       assessmentMode: question.assessmentMode,
       status: question.status,

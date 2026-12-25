@@ -7,6 +7,8 @@ import { MultipleChoiceAnswer } from "@/features/questions/components/MultipleCh
 import { QuestionNavigator } from "@/features/questions/components/QuestionNavigator";
 import { WrittenAnswer } from "@/features/questions/components/WrittenAnswer";
 import { formatPoints, type AssessmentModeValue, type PublicationStatusValue } from "../exam-draft";
+import { ContentImageFigure } from "@/features/images/components/content-image";
+import { toQuestionImage, type ContentImage } from "@/features/images/image";
 import { QuestionBesidePassages } from "@/features/passages/components/passage-panel";
 import type { Passage } from "@/features/passages/passage";
 import type { Question } from "@/features/questions/types";
@@ -15,6 +17,7 @@ import type { Question } from "@/features/questions/types";
 export type ExamPreviewItem = {
   question: Question;
   passages: Passage[];
+  image: ContentImage | null;
   points: number;
   assessmentMode: AssessmentModeValue;
   status: PublicationStatusValue;
@@ -76,6 +79,7 @@ export function ExamPreview({ items, durationMinutes }: { items: ExamPreviewItem
         </div>
         {item.status === "DRAFT" && <p className="text-caption text-warning">Този въпрос е чернова в банката и няма да се покаже на учениците.</p>}
 
+        {item.image && <ContentImageFigure key={item.image.id} image={toQuestionImage(item.image, showKey)} />}
         {question.type === "multiple-choice"
           ? <MultipleChoiceAnswer question={question} selectedOptionId={answer || null} onSelect={setAnswer} />
           : <WrittenAnswer question={question} value={answer} onChange={setAnswer} />}
