@@ -16,6 +16,7 @@ published once, and shown beside every question that uses it.
 ## Rules
 
 - The content is [structured learning content](learning-content.md), never HTML.
+- It can show one [image](content-images.md), above the text. A diagram also needs its data as a table.
 - A question has any number of passages in a fixed order, all of its own subject.
 - Publishing a passage needs text, an editor, credit for adapted or official material, and a confirmed review.
 - A question can be published only after its passages. Unpublishing a passage keeps the links but takes its

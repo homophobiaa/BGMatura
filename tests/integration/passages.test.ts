@@ -176,7 +176,7 @@ describe("passages in an attempt", () => {
     const view = await readAttempt(attempt, database);
     expect(view.questions.map(({ question, passageIds }) => [question.id, passageIds])).toEqual([[together, [second, first]], [again, [second, first]], [alone, []]]);
     expect(view.passages.map(({ id }) => id)).toEqual([second, first]);
-    expect(view.passages[1]).toEqual({ id: first, title: `${prefix} първи`, content: content("Първоначален текст."), attribution: "Публичен източник" });
+    expect(view.passages[1]).toEqual({ id: first, title: `${prefix} първи`, content: content("Първоначален текст."), attribution: "Публичен източник", image: null });
     expect(JSON.stringify(view)).not.toContain("PRIVATE_");
 
     const saved = await saveAttemptAnswer(attempt, { answer: { questionId: together, type: "short-response", text: "да" }, expectedRevision: 0 }, database);

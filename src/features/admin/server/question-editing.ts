@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { PrismaClient } from "@/generated/prisma/client";
 import type { QuestionFormRecord } from "../components/question-form";
 import type { ProvenanceState, QuestionEditorState } from "../question-draft";
+import { publicImageColumns } from "@/features/images/server/content-images";
 import { publicPassageLinks } from "@/features/passages/server/public-passages";
 import { getDatabase } from "@/server/database";
 import { questionListPageSize, type QuestionListFilters, type QuestionTypeValue } from "../question-list-filters";
@@ -53,6 +54,7 @@ export async function readQuestionForEditor(id: string, requestHeaders: Headers,
       topics: { select: { topicId: true } },
       works: { select: { workId: true } },
       passages: publicPassageLinks,
+      image: { select: publicImageColumns },
       provenance: true,
       source: { select: { title: true } },
     },
@@ -114,6 +116,7 @@ export function toQuestionFormRecord(question: EditorQuestion): QuestionFormReco
     topicIds: question.topics.map(({ topicId }) => topicId),
     workIds: question.works.map(({ workId }) => workId),
     passageIds: question.passages.map(({ passage }) => passage.id),
+    image: question.image,
     provenance: toProvenanceState(question.provenance),
   };
   return { id: question.id, status: question.status, updatedAt: question.updatedAt.toISOString(), state, importedFrom: toImportedFrom(question) };

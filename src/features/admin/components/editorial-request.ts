@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { contentImageSchema, type ContentImage } from "@/features/images/image";
 import { translateEditorialMessage } from "../editorial-messages";
 import { editorialEndpoint, type EditorialKind } from "../learning-kind-labels";
 
@@ -26,14 +27,19 @@ export type SavedRecord = z.infer<typeof savedRecordSchema>;
 
 const networkFailure: EditorialFailure = { ok: false, error: "network", message: "Няма връзка със сървъра. Провери интернета и опитай отново.", fields: {} };
 
-export async function sendEditorialCommand<T>(kind: EditorialKind, command: LearningCommand, recordSchema: z.ZodType<T>): Promise<EditorialResult<T>> {
+export function sendEditorialCommand<T>(kind: EditorialKind, command: LearningCommand, recordSchema: z.ZodType<T>): Promise<EditorialResult<T>> {
+  return sendEditorialRequest(editorialEndpoint(kind), { headers: { "Content-Type": "application/json" }, body: JSON.stringify(command) }, recordSchema);
+}
+
+/** Uploads one image with its description. The browser sets the form's own content type. */
+export function uploadContentImage(form: FormData): Promise<EditorialResult<ContentImage>> {
+  return sendEditorialRequest("/api/admin/images", { body: form }, contentImageSchema);
+}
+
+async function sendEditorialRequest<T>(endpoint: string, request: RequestInit, recordSchema: z.ZodType<T>): Promise<EditorialResult<T>> {
   let response: Response;
   try {
-    response = await fetch(editorialEndpoint(kind), {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(command),
-    });
+    response = await fetch(endpoint, { method: "POST", ...request });
   } catch {
     return networkFailure;
   }

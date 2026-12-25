@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { MultipleChoiceAnswer } from "@/features/questions/components/MultipleChoiceAnswer";
 import { WrittenAnswer } from "@/features/questions/components/WrittenAnswer";
 import { WrittenSelfReview, type SelfReviewCriterion } from "@/features/questions/components/WrittenSelfReview";
+import { ContentImageFigure } from "@/features/images/components/content-image";
+import { toQuestionImage, type ContentImage } from "@/features/images/image";
 import { PassagePanel } from "@/features/passages/components/passage-panel";
 import type { Passage } from "@/features/passages/passage";
 import type { Question } from "@/features/questions/types";
@@ -13,6 +15,7 @@ import type { Question } from "@/features/questions/types";
 export type QuestionPreviewData = {
   question: Question;
   passages: Passage[];
+  image: ContentImage | null;
   assessmentMode: "OBJECTIVE" | "SELF_REVIEW" | "UNGRADED";
   maximumPoints: number | null;
   correctOptionId: string | null;
@@ -37,6 +40,7 @@ export function QuestionPreview({ data }: { data: QuestionPreviewData }) {
     <section aria-labelledby="student-view" className="space-y-4 rounded-lg bg-surface-card p-4 md:p-6">
       <h2 id="student-view" className="text-title">Както го вижда ученикът</h2>
       {data.passages.length > 0 && <PassagePanel passages={data.passages} label={data.passages.length > 1 ? "Текстове към въпроса" : "Текст към въпроса"} />}
+      {data.image && <ContentImageFigure image={toQuestionImage(data.image, revealed)} />}
       {!revealed && <>
         {question.type === "multiple-choice"
           ? <MultipleChoiceAnswer question={question} selectedOptionId={draft || null} onSelect={setDraft} />

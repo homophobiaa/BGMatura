@@ -389,6 +389,16 @@ See [reading-passages.md](FEATURES/reading-passages.md) for the behavior.
 - Both foreign keys of a link include `subject`, so a question and its passage always have the same one.
 - A position is used once per question. Deleting a question removes its links; a passage in use cannot be deleted.
 
+## Images
+
+`ContentImage` holds the pictures of questions and passages (#275), including the file itself. See
+[content-images.md](FEATURES/content-images.md) for the reasons and the behavior.
+
+- `Question.imageId` and `Passage.imageId` are optional. A picture in use cannot be deleted.
+- A trigger refuses every update, because snapshots refer to a picture by id. **Before deleting a row by hand, check
+  `QuestionSnapshot.content` too**: a completed attempt may still show a picture that no question uses any more.
+- The database requires a description, a credit, a licence, positive dimensions and at most 2 MB of data.
+
 ## Question snapshots
 
 `QuestionSnapshot` is an immutable copy of a published question as it was when an

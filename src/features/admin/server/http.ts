@@ -3,7 +3,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { AdminAuthorizationError } from "./authorization";
 import { AdminConfigurationError } from "./environment";
 import { EditorialError } from "@/server/editorial";
-import { InvalidJsonError, privateHeaders, readBoundedJson } from "@/server/http";
+import { InvalidJsonError, privateHeaders, readBoundedBytes, readBoundedJson } from "@/server/http";
 
 export { privateHeaders } from "@/server/http";
 
@@ -13,6 +13,19 @@ export async function readEditorialJson(request: Request): Promise<unknown> {
   } catch (error) {
     if (error instanceof InvalidJsonError) throw new EditorialError("invalid", error.message);
     throw error;
+  }
+}
+
+/** Reads an upload form of a limited size. Authorize the request first: it is held in memory. */
+export async function readEditorialForm(request: Request, maximumLength: number): Promise<FormData> {
+  const contentType = request.headers.get("content-type") ?? "";
+  if (!contentType.startsWith("multipart/form-data") || !request.body) throw new EditorialError("invalid", "Send an upload form.");
+  const bytes = await readBoundedBytes(request.body, maximumLength);
+  if (!bytes) throw new EditorialError("invalid", "Check the highlighted fields.", { file: ["The image is larger than 4 MB."] });
+  try {
+    return await new Response(bytes, { headers: { "Content-Type": contentType } }).formData();
+  } catch {
+    throw new EditorialError("invalid", "Send an upload form.");
   }
 }
 

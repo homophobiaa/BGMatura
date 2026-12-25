@@ -21,6 +21,7 @@ export type PublicationProblemCode =
   | "short-response-needs-accepted-answers"
   | "short-response-blank-accepted-answer"
   | "topic-link-missing"
+  | "image-reveals-answer"
   | "source-missing"
   | "editor-missing"
   | "attribution-missing"
@@ -44,6 +45,8 @@ export interface PublicationCandidate {
   readonly correctOptionId: string | null;
   readonly options: readonly { readonly id: string; readonly text: string }[];
   readonly topicLinkCount: number;
+  /** Description of the question's picture, or null without one. */
+  readonly imageAlt: string | null;
   readonly provenance: {
     readonly origin: QuestionOrigin;
     readonly attribution: string | null;
@@ -111,9 +114,30 @@ export function checkPublicationReadiness(candidate: PublicationCandidate): Publ
     report("topic-link-missing", "Link the question to at least one topic.");
   }
 
+  if (candidate.imageAlt !== null && namesAnswer(candidate.imageAlt, correctAnswers(candidate))) {
+    report("image-reveals-answer", "Describe the picture without giving the answer.");
+  }
+
   checkProvenance(candidate, report);
 
   return problems;
+}
+
+function correctAnswers(candidate: PublicationCandidate): string[] {
+  const correctOption = candidate.options.find((option) => option.id === candidate.correctOptionId);
+  return correctOption ? [correctOption.text] : [...candidate.acceptedAnswers];
+}
+
+const words = (text: string) => normalizeShortResponse(text).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+
+/**
+ * Whether a description contains a correct answer, or one name from it: "Вазов" is enough to answer
+ * "Иван Вазов". Inflected forms are not recognized, so an editor still has to read the description.
+ */
+function namesAnswer(description: string, answers: readonly string[]): boolean {
+  const text = ` ${words(description).join(" ")} `;
+  const names = answers.flatMap((answer) => answer.match(/\p{Lu}[\p{L}]{2,}/gu) ?? []);
+  return [...answers, ...names].some((answer) => words(answer).length > 0 && text.includes(` ${words(answer).join(" ")} `));
 }
 
 type Report = (code: PublicationProblemCode, message: string) => unknown;
@@ -200,6 +224,7 @@ async function loadPublicationCandidate(
       correctOptionId: true,
       options: { select: { id: true, text: true } },
       _count: { select: { topics: true } },
+      image: { select: { alt: true } },
       provenance: { select: { origin: true, attribution: true, editorName: true, reviewStatus: true } },
     },
   });
@@ -208,9 +233,9 @@ async function loadPublicationCandidate(
     throw new InvalidQuestionDefinitionError(`Question ${questionId} does not exist.`);
   }
 
-  const { _count, ...fields } = question;
+  const { _count, image, ...fields } = question;
 
-  return { ...fields, topicLinkCount: _count.topics };
+  return { ...fields, topicLinkCount: _count.topics, imageAlt: image?.alt ?? null };
 }
 
 /** Lists what is still missing before the question can be published, for an editor's checklist. */

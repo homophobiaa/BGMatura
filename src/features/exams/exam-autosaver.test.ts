@@ -15,7 +15,7 @@ function questionView(questionId: string, answer: SubmittedAnswer | null, revisi
   const question = questionId === choiceId
     ? { id: choiceId, type: "multiple-choice" as const, prompt: "?", options: [{ id: optionId, text: "а" }] }
     : { id: essayId, type: "extended-response" as const, prompt: "?" };
-  return { question, passageIds: [], position: 0, answer, revision, savedAt: answer ? "2026-12-15T10:00:00.000Z" : null };
+  return { question, passageIds: [], image: null, position: 0, answer, revision, savedAt: answer ? "2026-12-15T10:00:00.000Z" : null };
 }
 
 function essayAnswer(text: string): SubmittedAnswer {

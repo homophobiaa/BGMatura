@@ -4,7 +4,7 @@ import { buildQuestionDraft, defaultAssessmentMode, parsePoints, type QuestionEd
 const base: QuestionEditorState = {
   subject: "BULGARIAN_LANGUAGE", type: "MULTIPLE_CHOICE", assessmentMode: "OBJECTIVE", prompt: "Въпрос?",
   maximumPoints: "1,5", explanation: "Обяснение", acceptedAnswersText: "", caseSensitive: false, options: [{ key: "a", text: "едно" }, { key: "b", text: "две" }],
-  correctOptionKey: "b", referenceGuidance: "", rubric: [], topicIds: ["t"], workIds: ["w"], passageIds: ["p2", "p1"],
+  correctOptionKey: "b", referenceGuidance: "", rubric: [], topicIds: ["t"], workIds: ["w"], passageIds: ["p2", "p1"], image: null,
   provenance: { origin: "ORIGINAL", editorName: " Редактор ", attribution: "", sourceReference: "", reviewNotes: "", reviewStatus: "UNREVIEWED" },
 };
 

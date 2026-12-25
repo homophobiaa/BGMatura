@@ -4,6 +4,7 @@ import { z } from "zod";
 import { Prisma, type PrismaClient } from "@/generated/prisma/client";
 import { evaluationSchema, type Evaluation } from "@/features/questions/evaluation";
 import { toPublicQuestion } from "@/features/questions/server/public-questions";
+import { toQuestionImage } from "@/features/images/image";
 import type { Passage } from "@/features/passages/passage";
 import { readQuestionSnapshot } from "@/features/questions/server/question-snapshots";
 import { answerSchema, evaluateAnswer, questionFeedback, sameAnswer, validateAnswer } from "./answers";
@@ -18,15 +19,17 @@ const saveSchema = z.strictObject({ answer: answerSchema, expectedRevision: posi
 const navigationSchema = z.strictObject({ position: positionSchema, expectedPosition: positionSchema });
 
 function projectQuestion(question: CapturedQuestion, showFeedback: boolean, revealUnanswered: boolean, related?: RelatedStudy) {
-  const { definition, passages } = readQuestionSnapshot(question.snapshot);
+  const { definition, passages, image } = readQuestionSnapshot(question.snapshot);
+  const disclosed = showFeedback && (question.answer !== null || revealUnanswered);
   return {
     question: toPublicQuestion(definition),
     passageIds: passages.map(({ id }) => id),
+    image: image && toQuestionImage(image, disclosed),
     position: question.position,
     answer: question.answer === null ? null : answerSchema.parse(question.answer),
     revision: question.revision,
     savedAt: question.savedAt,
-    ...(showFeedback && (question.answer !== null || revealUnanswered) ? {
+    ...(disclosed ? {
       evaluation: question.evaluation === null ? null : evaluationSchema.parse(question.evaluation),
       correct: question.correct,
       feedback: questionFeedback(definition),

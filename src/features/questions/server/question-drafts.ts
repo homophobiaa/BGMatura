@@ -2,6 +2,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { Prisma, type PrismaClient } from "@/generated/prisma/client";
+import { requireImage } from "@/features/images/server/content-images";
 import { checkDraftVersion, draftIdentity, EditorialError, editorialId, editorialMutation, parseEditorialInput } from "@/server/editorial";
 import { provenanceSchema, reviewedProvenance } from "@/server/editorial-provenance";
 
@@ -14,6 +15,7 @@ const common = {
   topicIds: identifiers, workIds: identifiers,
   /** In the order the student reads them. */
   passageIds: identifiers,
+  imageId: editorialId.nullable().default(null),
   provenance: provenanceSchema.nullable().default(null),
 };
 const objective = {
@@ -50,6 +52,7 @@ export function saveQuestionDraft(input: unknown, requestHeaders: Headers, datab
     if (await transaction.passage.count({ where: { id: { in: draft.passageIds }, subject: draft.subject } }) !== draft.passageIds.length) {
       throw new EditorialError("invalid", "Choose existing passages of the question's subject.", { passageIds: ["A passage is missing or belongs to another subject."] });
     }
+    await requireImage(transaction, draft.imageId);
     if (draft.id) {
       // Clear the own-option reference before replacing options or changing type/subject.
       await transaction.question.update({ where: { id }, data: { correctOptionId: null } });
@@ -59,7 +62,7 @@ export function saveQuestionDraft(input: unknown, requestHeaders: Headers, datab
       await transaction.questionPassage.deleteMany({ where: { questionId: id } });
     }
     const data = {
-      subject: draft.subject, type: draft.type, prompt: draft.prompt, assessmentMode: draft.assessmentMode,
+      subject: draft.subject, type: draft.type, prompt: draft.prompt, imageId: draft.imageId, assessmentMode: draft.assessmentMode,
       maximumPoints: draft.assessmentMode === "OBJECTIVE" ? draft.maximumPoints : null,
       explanation: draft.assessmentMode === "OBJECTIVE" ? draft.explanation : null,
       referenceGuidance: draft.assessmentMode === "OBJECTIVE" ? null : draft.referenceGuidance,

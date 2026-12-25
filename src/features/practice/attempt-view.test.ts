@@ -4,7 +4,7 @@ import { attemptViewSchema, feedbackAnnouncement, formatPoints, questionOutcome,
 const questionId = "4c6b5a3e-2f1d-4c8b-9a7e-6d5c4b3a2f10";
 const base: AttemptQuestionView = {
   question: { id: questionId, type: "short-response", prompt: "Кой е авторът?" },
-  passageIds: [], position: 0, answer: null, revision: 0,
+  passageIds: [], image: null, position: 0, answer: null, revision: 0,
 };
 
 describe("practice attempt view", () => {

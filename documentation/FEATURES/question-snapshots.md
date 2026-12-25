@@ -15,13 +15,14 @@ One row holds a **versioned JSON document**:
 
 ```json
 {
-  "formatVersion": 3,
+  "formatVersion": 4,
   "subject": "LITERATURE",
   "definition": { "id": "…", "type": "multiple-choice", "prompt": "…", "options": [ … ],
                   "assessment": { "mode": "objective", "maximumPoints": 2,
                                   "explanation": "…", "correctOptionId": "…" } },
   "source": { "origin": "ADAPTED", "attribution": "…" },
-  "passages": [ { "id": "…", "title": "…", "content": { "version": 1, "blocks": [ … ] }, "attribution": null } ]
+  "passages": [ { "id": "…", "title": "…", "content": { "version": 1, "blocks": [ … ] }, "attribution": null, "image": null } ],
+  "image": { "id": "…", "width": 800, "height": 600, "alt": "…", "credit": "…", "licence": "…" }
 }
 ```
 
@@ -32,6 +33,7 @@ One row holds a **versioned JSON document**:
 | `definition` | The server-side `QuestionDefinition` exactly as the graders use it: prompt, options in order, accepted answers and their case setting, or correct option, points, explanation (objective) or reference guidance and rubric (written) |
 | `source` | Public provenance only: origin and attribution, or `null` when unclassified |
 | `passages` | The reading texts of the question in order, each with its title, content and public credit (see [reading-passages.md](reading-passages.md)) |
+| `image` | The question's picture by id, with its size, description and credit, or `null`. The stored picture never changes (see [content-images.md](content-images.md)) |
 
 The table also stores the source `questionId`, the `formatVersion`, and a SHA-256
 `contentHash` of the exact content text. Editor names, source references, review
@@ -96,3 +98,4 @@ stored snapshot.
 | 1 | First layout |
 | 2 | `caseSensitive` on objective short responses (#274). Version 1 is read as `false`, because every short response was then graded ignoring case. |
 | 3 | `passages` (#273). Versions 1 and 2 are read as having none. |
+| 4 | `image` on the question and on each passage (#275). Earlier versions are read as having none. |

@@ -1,6 +1,7 @@
 import { BookOpenText, ChevronDown } from "lucide-react";
 import type { ReactNode } from "react";
 import { LearningContent } from "@/components/learning-content";
+import { ContentImageFigure } from "@/features/images/components/content-image";
 import { passageGroup, passagesOf, type Passage } from "../passage";
 
 /**
@@ -16,6 +17,7 @@ export function PassagePanel({ passages, label, defaultOpen = true }: { passages
         <ChevronDown aria-hidden="true" className="size-5 shrink-0 text-muted transition-transform duration-(--duration-fast) group-open:rotate-180 motion-reduce:transition-none" />
       </summary>
       <div className="space-y-4 border-t border-hairline p-4 [overflow-wrap:anywhere]">
+        {passage.image && <ContentImageFigure image={passage.image} />}
         <LearningContent content={passage.content} />
         {passage.attribution && <p className="text-caption text-muted">Източник: {passage.attribution}</p>}
       </div>

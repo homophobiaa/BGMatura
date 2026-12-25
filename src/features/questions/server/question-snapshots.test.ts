@@ -5,6 +5,8 @@ import { readQuestionSnapshot } from "./question-snapshots";
 
 vi.mock("server-only", () => ({}));
 
+const image = { id: "i", width: 40, height: 20, alt: "Портрет", credit: "Тестов автор", licence: "CC0" };
+
 const choiceDefinition = {
   id: "question-1",
   type: "multiple-choice",
@@ -16,9 +18,9 @@ const choiceDefinition = {
   assessment: { mode: "objective", maximumPoints: 2, explanation: "Иван Вазов.", correctOptionId: "a" },
 };
 
-function snapshotWith(content: Record<string, unknown>, formatVersion = 3) {
-  const passages = formatVersion >= 3 ? { passages: [] } : {};
-  return { formatVersion, content: { formatVersion, subject: "LITERATURE", source: null, ...passages, ...content } };
+function snapshotWith(content: Record<string, unknown>, formatVersion = 4) {
+  const added = { ...(formatVersion >= 3 ? { passages: [] } : {}), ...(formatVersion >= 4 ? { image: null } : {}) };
+  return { formatVersion, content: { formatVersion, subject: "LITERATURE", source: null, ...added, ...content } };
 }
 
 describe("readQuestionSnapshot", () => {
@@ -49,16 +51,24 @@ describe("readQuestionSnapshot", () => {
   });
 
   it("returns the captured passages, and none for the versions that predate them", () => {
-    const passage = { id: "p", title: "Тестов текст", attribution: null,
+    const stored = { id: "p", title: "Тестов текст", attribution: null,
       content: { version: 1, blocks: [{ type: "paragraph", content: [{ type: "text", text: "Синтетичен текст." }] }] } };
 
-    expect(readQuestionSnapshot(snapshotWith({ definition: choiceDefinition, passages: [passage] })).passages).toEqual([passage]);
+    expect(readQuestionSnapshot(snapshotWith({ definition: choiceDefinition, passages: [{ ...stored, image }] })).passages).toEqual([{ ...stored, image }]);
+    expect(readQuestionSnapshot(snapshotWith({ definition: choiceDefinition, passages: [stored] }, 3)).passages).toEqual([{ ...stored, image: null }]);
     expect(readQuestionSnapshot(snapshotWith({ definition: choiceDefinition }, 1)).passages).toEqual([]);
     expect(readQuestionSnapshot(snapshotWith({ definition: choiceDefinition }, 2)).passages).toEqual([]);
   });
 
+  it("returns the captured image, and none for the versions that predate images", () => {
+    expect(readQuestionSnapshot(snapshotWith({ definition: choiceDefinition, image })).image).toEqual(image);
+    for (const version of [1, 2, 3]) expect(readQuestionSnapshot(snapshotWith({ definition: choiceDefinition }, version)).image).toBeNull();
+    expect(() => readQuestionSnapshot(snapshotWith({ definition: choiceDefinition, image: null }, 3))).toThrow(InvalidQuestionDefinitionError);
+    expect(() => readQuestionSnapshot(snapshotWith({ definition: choiceDefinition, image: { ...image, sourceNote: "частно" } }))).toThrow(InvalidQuestionDefinitionError);
+  });
+
   it("refuses passages that do not fit the version or carry extra data", () => {
-    const passage = { id: "p", title: "Тестов текст", attribution: null, content: { version: 1, blocks: [] }, answers: ["а"] };
+    const passage = { id: "p", title: "Тестов текст", attribution: null, image: null, content: { version: 1, blocks: [] }, answers: ["а"] };
 
     expect(() => readQuestionSnapshot(snapshotWith({ definition: choiceDefinition, passages: [] }, 2))).toThrow(InvalidQuestionDefinitionError);
     expect(() => readQuestionSnapshot(snapshotWith({ definition: choiceDefinition, passages: undefined }))).toThrow(InvalidQuestionDefinitionError);
@@ -108,8 +118,8 @@ describe("readQuestionSnapshot", () => {
   });
 
   it("refuses a layout version it does not know", () => {
-    expect(() => readQuestionSnapshot(snapshotWith({ definition: choiceDefinition }, 4))).toThrow(
-      "format version 4 is not supported",
+    expect(() => readQuestionSnapshot(snapshotWith({ definition: choiceDefinition }, 5))).toThrow(
+      "format version 5 is not supported",
     );
   });
 

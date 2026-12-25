@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { contentImageSchema } from "@/features/images/image";
 import { learningContentSchema } from "@/features/learning/content";
 
 /**
@@ -11,6 +12,7 @@ export const passageSchema = z.strictObject({
   content: learningContentSchema,
   /** Public credit of the source; null when there is nothing to credit. */
   attribution: z.string().nullable(),
+  image: contentImageSchema.nullable(),
 });
 
 export type Passage = z.infer<typeof passageSchema>;

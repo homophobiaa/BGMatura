@@ -29,6 +29,7 @@ const completeChoice: PublicationCandidate = {
     { id: "b", text: "Пейо Яворов" },
   ],
   topicLinkCount: 1,
+  imageAlt: null,
   provenance: reviewedOriginal,
 };
 
@@ -171,6 +172,19 @@ describe("checkPublicationReadiness", () => {
       "topic-link-missing",
       "source-missing",
     ]);
+  });
+
+  it.each([
+    ["the full answer", "Портрет на Иван Вазов"],
+    ["one name from the answer", "ВАЗОВ в младостта си"],
+  ])("refuses an image description with %s", (_case, imageAlt) => {
+    expect(codes({ ...completeChoice, imageAlt })).toEqual(["image-reveals-answer"]);
+    expect(codes({ ...completeShortResponse, imageAlt })).toEqual(["image-reveals-answer"]);
+  });
+
+  it("allows an image description that only names a wrong option or nothing", () => {
+    expect(codes({ ...completeChoice, imageAlt: "Портрет на мъж с мустаци" })).toEqual([]);
+    expect(codes({ ...completeChoice, imageAlt: "Книга от Пейо Яворов" })).toEqual([]);
   });
 
   it("gives every problem an actionable message", () => {

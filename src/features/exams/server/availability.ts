@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { Prisma } from "@/generated/prisma/client";
+import { publicImageColumns } from "@/features/images/server/content-images";
 import { checkPublicationReadiness } from "@/features/questions/server/question-publication";
 import { blueprintTotals, parseExamConfiguration, pointUnits } from "./configuration";
 
@@ -12,6 +13,7 @@ export const examWithQuestions = {
       options: true,
       topics: { select: { topicId: true } },
       works: { select: { work: { select: { status: true, author: { select: { status: true } } } } } },
+      image: { select: publicImageColumns },
       passages: { select: { passage: { select: { status: true } } } },
       provenance: { select: { origin: true, attribution: true, editorName: true, reviewStatus: true } },
     } } },
@@ -62,7 +64,7 @@ export function checkExamAvailability(exam: ExamWithQuestions, visibleTopics: Re
     if (exam.classification === "OFFICIAL" && question.provenance?.origin !== "OFFICIAL") {
       report(field, "An official past paper requires official questions.");
     }
-    for (const problem of checkPublicationReadiness({ ...question, topicLinkCount: question.topics.length })) {
+    for (const problem of checkPublicationReadiness({ ...question, topicLinkCount: question.topics.length, imageAlt: question.image?.alt ?? null })) {
       report(field, problem.message);
     }
     if (question.assessmentMode === "OBJECTIVE") objectivePointUnits += pointUnits(points.toNumber());

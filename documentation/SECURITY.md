@@ -13,6 +13,7 @@ feature documents linked below; this page is the map.
 | Answer keys | Never in an active attempt's response; graded on the server; snapshots preserve completed attempts | `tests/integration/assessment-attempts.test.ts` asserts the private fixtures stay out |
 | Input | Zod validation on every server entry point | feature `server/` modules |
 | Rendering | Structured content blocks, no raw HTML | [learning-content.md](FEATURES/learning-content.md) |
+| Uploaded images | Editors only, size limit while reading, type from the bytes, re-encoded without metadata; served with `nosniff` and a sandboxing policy | [content-images.md](FEATURES/content-images.md) |
 | Student data | Name and verified email only; deletion; retention of sessions, inactive accounts and expired anonymous attempts | [student-privacy.md](FEATURES/student-privacy.md) |
 | Response headers | `X-Frame-Options: DENY`, `nosniff`, `strict-origin-when-cross-origin` referrer, restrictive `Permissions-Policy`, HSTS (effective on HTTPS), no `X-Powered-By`; admin is also `no-store` and `noindex` | `next.config.ts`, `tests/browser/security-headers.spec.ts` |
 

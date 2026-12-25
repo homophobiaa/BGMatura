@@ -1,3 +1,4 @@
+import type { ContentImage } from "@/features/images/image";
 import type { QuestionTypeValue } from "./question-list-filters";
 
 /**
@@ -35,6 +36,7 @@ export type QuestionEditorState = {
   workIds: string[];
   /** In the order the student reads them. */
   passageIds: string[];
+  image: ContentImage | null;
   provenance: ProvenanceState;
 };
 
@@ -79,6 +81,7 @@ export function buildQuestionDraft(state: QuestionEditorState): Record<string, u
     topicIds: state.topicIds,
     workIds: state.subject === "LITERATURE" ? state.workIds : [],
     passageIds: state.passageIds,
+    imageId: state.image?.id ?? null,
     provenance: buildProvenance(state.provenance),
   };
   const mode = defaultAssessmentMode(state.type, state.assessmentMode);
@@ -114,6 +117,7 @@ export const questionFieldKeys: Record<string, readonly string[]> = {
   topicIds: ["topicIds", "topic-link-missing"],
   workIds: ["workIds"],
   passageIds: ["passageIds"],
+  imageId: ["imageId", "image-reveals-answer"],
   reviewNotes: ["reviewNotes"],
   provenance: ["provenance", "source-missing", "editor-missing", "attribution-missing", "review-missing"],
 };

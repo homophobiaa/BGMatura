@@ -6,6 +6,7 @@ import { BookOpen, CircleCheck, CircleMinus, CircleX, Clock, PenLine, type Lucid
 import { CelebrationSparks } from "@/components/celebration-sparks";
 import { CountUp } from "@/components/count-up";
 import { ProgressRing } from "@/components/progress-ring";
+import { ContentImageFigure } from "@/features/images/components/content-image";
 import { PassagePanel, passageLabel } from "@/features/passages/components/passage-panel";
 import { passagesOf, startsPassageGroup } from "@/features/passages/passage";
 import { formatPoints, questionOutcome, type AttemptResultView, type AttemptView } from "../attempt-view";
@@ -78,6 +79,7 @@ export function PracticeSummary({ view, topicId, lessons }: { view: AttemptView;
             <span aria-hidden="true" className="number-badge">{index + 1}</span>
             <p className="text-label">Въпрос {index + 1}</p>
           </div>
+          {item.image && <ContentImageFigure image={item.image} />}
           {item.answer
             ? <AnsweredQuestion item={item} />
             : <><p className="max-w-reading font-serif text-body-lg text-ink">{item.question.prompt}</p><OutcomeLine item={item} /></>}

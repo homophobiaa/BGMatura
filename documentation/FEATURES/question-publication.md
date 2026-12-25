@@ -20,6 +20,7 @@ reviewed by an editor. This page records the rules for issue #73. The code is
 | --- | --- | --- |
 | Every question | Prompt is not blank | `prompt-missing` |
 | Every question | At least one topic link | `topic-link-missing` |
+| A question with an image | A description that does not contain the answer | `image-reveals-answer` |
 | Every question | A provenance record exists | `source-missing` |
 | Every question | An editor is recorded | `editor-missing` |
 | Adapted or official | An attribution is recorded | `attribution-missing` |

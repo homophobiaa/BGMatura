@@ -21,6 +21,6 @@ export default async function PassagePreviewPage({ params }: { params: Promise<{
     <h1>Преглед на текст</h1>
     <Feedback tone="warning">Редакторски преглед · {publicationStatusLabels[passage.status]}. Това не е публична страница.</Feedback>
     <PassagePanel label="Както го вижда ученикът до въпроса"
-      passages={[{ id, title: passage.title, content: passage.content, attribution: passage.provenance.attribution || null }]} />
+      passages={[{ id, title: passage.title, content: passage.content, attribution: passage.provenance.attribution || null, image: passage.image }]} />
   </article>;
 }

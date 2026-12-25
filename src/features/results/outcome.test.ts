@@ -5,7 +5,7 @@ import { formatElapsed, matchesFilter, questionOutcome } from "./outcome";
 
 const base = {
   question: { id: "00000000-0000-4000-8000-000000000001", type: "short-response" as const, prompt: "?" },
-  passageIds: [], position: 0, revision: 1, savedAt: null,
+  passageIds: [], image: null, position: 0, revision: 1, savedAt: null,
   answer: { questionId: "00000000-0000-4000-8000-000000000001", type: "short-response" as const, text: "а" },
 } satisfies AttemptQuestionView;
 

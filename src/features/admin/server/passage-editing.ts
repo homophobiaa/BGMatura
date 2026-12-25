@@ -1,6 +1,7 @@
 import "server-only";
 import type { PrismaClient } from "@/generated/prisma/client";
 import { learningContentSchema } from "@/features/learning/content";
+import { publicImageColumns } from "@/features/images/server/content-images";
 import { getDatabase } from "@/server/database";
 import type { PassageFormRecord } from "../components/passage-form";
 import type { TopicOption } from "./learning-lists";
@@ -35,10 +36,10 @@ export async function listPassageOptions(requestHeaders: Headers, database?: Pri
 
 export async function readPassageForEditor(id: string, requestHeaders: Headers, database?: PrismaClient): Promise<PassageFormRecord | null> {
   await requireAdmin(requestHeaders);
-  const passage = await (database ?? getDatabase()).passage.findUnique({ where: { id }, include: { source: { select: { title: true } } } });
+  const passage = await (database ?? getDatabase()).passage.findUnique({ where: { id }, include: { source: { select: { title: true } }, image: { select: publicImageColumns } } });
   if (!passage) return null;
   return {
-    id: passage.id, status: passage.status, updatedAt: passage.updatedAt.toISOString(), title: passage.title, subject: passage.subject,
+    id: passage.id, status: passage.status, updatedAt: passage.updatedAt.toISOString(), title: passage.title, subject: passage.subject, image: passage.image,
     content: learningContentSchema.parse(passage.content), provenance: toProvenanceState(passage), importedFrom: toImportedFrom(passage),
   };
 }
