@@ -20,6 +20,8 @@ The rules for motion (tiers, tokens, choreography, reduced motion, budget) are i
 | `src/components/count-up.tsx` | `CountUp`: a whole number that counts up; its text is always the real number. |
 | `src/app/micro-interactions.css` | Focus rings, button press/ripple/sheen, arrow and icon nudges, link underlines, the contents marker, back to top, the result celebration, and admin page entrances (#256). |
 | `src/components/pointer-effects.tsx` | `PointerEffects`, mounted once in the root layout. It plays the button ripple. |
+| `src/features/scenes/motion/` | The moving pictures of the works: wind, movers and the player (#294). See [work scenes](FEATURES/work-scenes.md). |
+| `src/components/ambient-motion-toggle.tsx` | The button that stops the pictures on every page, remembered between visits. |
 | `src/components/back-to-top.tsx`, `src/components/celebration-sparks.tsx` | The back-to-top button, and the sparks of a good result. |
 
 Use the tokens in Tailwind classes with arbitrary values, for example
@@ -270,7 +272,7 @@ amend DESIGN.md, which agents do not edit.
 
 9. **§10.3 rule 6:** replace "Hover never moves layout; it may only change colour or a decorative
    underline" with the following. "Hover never moves layout. It may change colour, draw a
-   decorative underline, nudge an icon by `xs`.
+   decorative underline, nudge an icon by `xs`."
 10. Removed with #295: card tilt.
 11. **§10.1 Focus tier:** move "result review" out of the focus tier into a new **Celebration** row:
    - the score ring may fill over 1.2s;

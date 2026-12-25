@@ -2,6 +2,7 @@ import "server-only";
 
 import type { Prisma } from "@/generated/prisma/client";
 import type { CatalogFilters } from "@/features/literature/catalog-filters";
+import { sceneForWork } from "@/features/scenes/scene-names";
 import { publishedTopicIds } from "@/features/topics/server/visibility";
 import { getDatabase } from "@/server/database";
 
@@ -10,6 +11,7 @@ type CatalogDatabase = Pick<Prisma.TransactionClient, "work" | "author" | "topic
 const workPreview = {
   title: true, slug: true, genre: true, summary: true,
   author: { select: { name: true, slug: true, status: true } },
+  topic: { select: { slug: true, status: true } },
 } satisfies Prisma.WorkSelect;
 
 export async function getLiteratureCatalog(filters: CatalogFilters, database: CatalogDatabase = getDatabase()) {
@@ -40,8 +42,10 @@ export async function getLiteratureCatalog(filters: CatalogFilters, database: Ca
   // The portable local cluster uses C collation, whose ILIKE does not fold Cyrillic.
   // Fold the small public MVP catalog explicitly so search works across hosts.
   const searchText = filters.query.normalize("NFC").toLocaleLowerCase("bg");
-  const publicWorks = works.map(({ author, ...work }) => ({
-    ...work, author: author?.status === "PUBLISHED" ? { name: author.name, slug: author.slug } : null,
+  const publicWorks = works.map(({ author, topic, ...work }) => ({
+    ...work,
+    scene: sceneForWork(work.slug, topic?.status === "PUBLISHED" ? topic.slug : null),
+    author: author?.status === "PUBLISHED" ? { name: author.name, slug: author.slug } : null,
   }));
   return {
     works: publicWorks.filter((work) => [work.title, work.author?.name ?? ""].some((value) => value.normalize("NFC").toLocaleLowerCase("bg").includes(searchText))),
@@ -51,10 +55,11 @@ export async function getLiteratureCatalog(filters: CatalogFilters, database: Ca
   };
 }
 
-export function listPublishedAuthorWorks(authorSlug: string, database: CatalogDatabase = getDatabase()) {
-  return database.work.findMany({
+export async function listPublishedAuthorWorks(authorSlug: string, database: CatalogDatabase = getDatabase()) {
+  const works = await database.work.findMany({
     where: { status: "PUBLISHED", author: { slug: authorSlug, status: "PUBLISHED" } },
-    select: { title: true, slug: true, genre: true, year: true },
+    select: { title: true, slug: true, genre: true, year: true, topic: { select: { slug: true, status: true } } },
     orderBy: [{ title: "asc" }, { id: "asc" }],
   });
+  return works.map(({ topic, ...work }) => ({ ...work, scene: sceneForWork(work.slug, topic?.status === "PUBLISHED" ? topic.slug : null) }));
 }

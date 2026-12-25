@@ -129,6 +129,25 @@
     }
   }
 
+  /* A work's picture on a card rises a little under the pointer, and the scene comes closer. */
+  .scene-card-picture {
+    transition: translate var(--duration-slow) var(--ease-enter);
+  }
+
+  .scene-card-picture > * {
+    transition: scale var(--duration-deliberate) var(--ease-enter);
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .scene-card:hover .scene-card-picture {
+      translate: 0 calc(-1 * var(--motion-distance-sm));
+    }
+
+    .scene-card:hover .scene-card-picture > * {
+      scale: 1.05;
+    }
+  }
+
   /* The icon that leads a card. */
   .icon-badge {
     display: inline-grid;

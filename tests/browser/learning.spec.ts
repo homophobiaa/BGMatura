@@ -68,7 +68,7 @@ test("literature filters survive the URL and link public work and author details
   await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
   for (const section of ["Накратко", "Теми", "Важни идеи", "Насоки за прочит"]) await expect(page.getByRole("heading", { name: section, exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Герои", exact: true })).toHaveCount(0);
-  await expect(page.locator("main img")).toHaveCount(0);
+  await expect(page.locator('main img:not([src^="/scenes/"])')).toHaveCount(0);
   await expect(page.getByText(attack, { exact: false })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Път до страницата" })).toContainText(title);
   await expect(page).toHaveTitle(`${title} — BG Matura`);

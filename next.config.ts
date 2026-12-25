@@ -26,6 +26,8 @@ const nextConfig: NextConfig = {
   headers() {
     return Promise.resolve([
       { source: "/:path*", headers: [...securityHeaders, ...indexingHeaders] },
+      // The pictures of the works change only with a release; a day in the cache saves a request per card.
+      { source: "/scenes/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
       { source: "/admin/:path*", headers: [
         { key: "Cache-Control", value: "private, no-store" },
         { key: "X-Robots-Tag", value: "noindex, nofollow" },

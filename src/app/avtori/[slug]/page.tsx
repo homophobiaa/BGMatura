@@ -10,10 +10,11 @@ import { Feedback } from "@/components/ui/feedback";
 import { countPhrase } from "@/features/learning/catalog-text";
 import { DetailHeader, detailHeadingId } from "@/features/learning/components/detail-header";
 import { formatLifespan } from "@/features/literature/years";
-import { LearningCard } from "@/features/learning/components/learning-card";
+import { SceneCard, sceneGridClass } from "@/features/learning/components/learning-card";
 import { readPublicAuthor } from "@/features/learning/server/page-reading";
 import { learningPageMetadata, missingLearningMetadata, studyDescription } from "@/features/learning/server/page-metadata";
 import { listPublishedAuthorWorks } from "@/features/literature/server/catalog";
+import { sceneForAuthor } from "@/features/scenes/scene-names";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   await connection();
@@ -36,7 +37,8 @@ export default async function AuthorPage({ params }: { params: Promise<{ slug: s
         <ArrowLeft aria-hidden="true" className="size-4" />Всички автори
       </Link>
     </div>
-    <DetailHeader kind="author" slug={author.slug} eyebrow={lifespan ? <>Автор · <span className="tabular-nums text-ink">{lifespan}</span></> : "Автор"} title={author.name}>
+    <DetailHeader kind="author" slug={author.slug} eyebrow={lifespan ? <>Автор · <span className="tabular-nums text-ink">{lifespan}</span></> : "Автор"} title={author.name}
+      scene={sceneForAuthor(author.slug, works)}>
       <p className="text-caption text-muted">{works.length > 0 ? countPhrase(works.length, "публикувано произведение", "публикувани произведения") : "Все още без публикувани произведения"}</p>
     </DetailHeader>
     <div className="learning-reveal space-y-12">
@@ -47,9 +49,9 @@ export default async function AuthorPage({ params }: { params: Promise<{ slug: s
       <section aria-labelledby="author-works" className="space-y-4">
         <h2 id="author-works" className="section-heading">Произведения</h2>
         {works.length > 0
-          ? <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">{works.map((work) => <li key={work.slug} className="min-w-0">
-            <LearningCard kind="work" slug={work.slug} href={`/literatura/${encodeURIComponent(work.slug)}`} title={work.title} titleLevel="h3"
-              eyebrow={[work.year, work.genre].filter(Boolean).join(" · ") || undefined} actionLabel="Към произведението" />
+          ? <ul className={sceneGridClass}>{works.map((work) => <li key={work.slug} className="min-w-0">
+            <SceneCard kind="work" slug={work.slug} href={`/literatura/${encodeURIComponent(work.slug)}`} title={work.title} titleLevel="h3" scene={work.scene}
+              detail={[work.year, work.genre].filter(Boolean).join(" · ") || undefined} />
           </li>)}</ul>
           : <Feedback>Все още няма публикувани произведения от този автор.</Feedback>}
       </section>

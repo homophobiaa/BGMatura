@@ -61,7 +61,7 @@ export function AmbientMotionToggle() {
 
   const label = paused ? "Пусни анимацията на рисунката" : "Спри анимацията на рисунката";
   return <button type="button" onClick={toggle} aria-label={label} title={label}
-    className="hero-ambient-toggle inline-flex size-11 items-center justify-center rounded-pill border border-hairline bg-canvas/85 text-muted shadow-sm transition-colors hover:text-ink focus-visible:text-ink">
+    className="motion-reduce:hidden inline-flex size-11 shrink-0 items-center justify-center rounded-pill border border-hairline bg-canvas/85 text-muted shadow-sm transition-colors hover:text-ink focus-visible:text-ink">
     {paused ? <Play aria-hidden="true" className="size-4" /> : <Pause aria-hidden="true" className="size-4" />}
   </button>;
 }

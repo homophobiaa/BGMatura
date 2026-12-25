@@ -21,6 +21,10 @@ in [`public/fonts/licenses/`](../public/fonts/licenses/).
 The logo, the icons made from it and the share image (`src/app/icon.svg`, `src/app/apple-icon.png`,
 `src/app/opengraph-image.png`, `public/icon-*.png`) are original drawings made for this project.
 
+The pictures of the works and themes (`public/scenes/`) are original too, drawn by the code in
+`src/features/scenes/drawing/`. No photographs, stock pictures or portraits are used. What each one is based on is
+listed in [work scenes](FEATURES/work-scenes.md).
+
 ## Runtime dependencies
 
 The packages in `dependencies` (`package.json`), as installed on 2026-12-16. Development-only tools (testing,

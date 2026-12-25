@@ -10,6 +10,7 @@ import { ReadingLayout } from "@/features/learning/components/reading-layout";
 import { readPublicWork } from "@/features/learning/server/page-reading";
 import { learningPageMetadata, missingLearningMetadata, studyDescription } from "@/features/learning/server/page-metadata";
 import { StartPracticeButton } from "@/features/practice/components/start-practice-button";
+import { sceneForWork } from "@/features/scenes/scene-names";
 import { listPracticeTopicsForWork } from "@/features/practice/server/practice-topics";
 
 const readingArticleId = "work-article";
@@ -55,7 +56,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
         <ArrowLeft aria-hidden="true" className="size-4" />Към всички произведения
       </Link>
     </div>
-    <DetailHeader kind="work" slug={work.slug} title={work.title}
+    <DetailHeader kind="work" slug={work.slug} title={work.title} scene={sceneForWork(work.slug, work.topic?.slug)}
       eyebrow={<>Произведение{work.genre && <> · <span className="text-ink">{work.genre}</span></>}{work.year !== null && <> · <time dateTime={String(work.year)} className="tabular-nums text-ink">{work.year}</time></>}</>}>
       {work.author && <p><Link href={`/avtori/${encodeURIComponent(work.author.slug)}`} prefetch={true} className="inline-flex min-h-11 items-center text-body-lg text-primary underline underline-offset-4">{work.author.name}</Link></p>}
       {work.topic && <p>Тема: <Link href={`/literatura?topic=${encodeURIComponent(work.topic.slug)}`} className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">{work.topic.title}</Link></p>}
