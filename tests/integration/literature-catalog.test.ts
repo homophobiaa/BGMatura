@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { expect, it } from "vitest";
 
-import { getLiteratureCatalog, listPublishedAuthorWorks } from "@/features/literature/server/catalog";
+import { getLiteratureCatalog, listPublishedAuthorWorks, listRelatedWorks } from "@/features/literature/server/catalog";
 import { findPublishedAuthorBySlug, listAuthorWorkConnections, listPublishedAuthors } from "@/features/literature/server/authors";
 import { findPublishedWorkBySlug } from "@/features/literature/server/works";
 import { withDatabaseFixture } from "./fixtures";
@@ -29,6 +29,26 @@ it("searches Bulgarian titles and authors, combines facets, and hides draft rela
     expect((await getLiteratureCatalog({ query: suffix, author: author.slug, genre: "Няма", topic: "" }, database)).works).toEqual([]);
     expect(catalog.works[0]).not.toHaveProperty("status");
     expect(catalog.works[0]).not.toHaveProperty("questions");
+  });
+});
+
+it("offers the same author's works first, then the same theme's, and never a draft", async () => {
+  await withDatabaseFixture(async (database) => {
+    const suffix = randomUUID();
+    const topic = await database.topic.create({ data: { title: `Тема ${suffix}`, slug: `fixture-${suffix}`, subject: "LITERATURE", status: "PUBLISHED" } });
+    const createAuthor = (name: string) => database.author.create({ data: { name: `${name} ${suffix}`, slug: `fixture-${randomUUID()}`, context: "Само тестови данни", status: "PUBLISHED" } });
+    const [author, other] = [await createAuthor("Йовков"), await createAuthor("Вазов")];
+    const createWork = (title: string, authorId: string, topicId: string | null, status: "PUBLISHED" | "DRAFT" = "PUBLISHED") =>
+      database.work.create({ data: { title: `${title} ${suffix}`, slug: `fixture-${randomUUID()}`, authorId, topicId, summary: "Само тестови данни", genre: "Разказ", status } });
+    const work = await createWork("Шибил", author.id, topic.id);
+    const sameTheme = await createWork("А", other.id, topic.id);
+    const sameAuthor = await createWork("Я", author.id, null);
+    await createWork("Чернова", author.id, topic.id, "DRAFT");
+    await createWork("Чуждо", other.id, null);
+
+    const related = await listRelatedWorks({ id: work.id, author, topic }, database);
+    expect(related.map(({ slug }) => slug)).toEqual([sameAuthor.slug, sameTheme.slug]);
+    expect(await listRelatedWorks({ id: work.id, author: null, topic: null }, database)).toEqual([]);
   });
 });
 

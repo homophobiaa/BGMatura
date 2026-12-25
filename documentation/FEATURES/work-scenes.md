@@ -25,6 +25,14 @@ request fails, the finished picture stays. Drawing code never reaches the browse
 
 Authors are shown through one of their works, so no photographs with unknown rights are needed (#272, #275).
 
+## The landscape at the head of a page
+
+`panorama.ts` continues a work's scene to the left, so that the same picture can cross the whole window at the head of the
+work's or author's page (#298). It is made from the scene's own drawing: hills roll on from the height and slope they have at
+the frame, floors, walls and water go straight on, stars and clouds are repeated, and rain and snow fall over the full width.
+Objects are never repeated. The file is `panorama-<scene>.svg`, and `panoramaOf(scene)` gives its name. After changing a
+scene, look at its panorama too.
+
 ## Landscapes of pages
 
 `wide-scenes.ts` holds landscapes that cross a whole page, such as `wide-practice` above the questions. They are not tied to

@@ -65,6 +65,6 @@ test.describe("without JavaScript", () => {
   test("the picture is still there", async ({ page }) => {
     await page.goto(path);
     await expect(scene(page).locator("img")).toBeVisible();
-    expect(await scene(page).locator("img").evaluate((image: HTMLImageElement) => image.getAttribute("src"))).toMatch(/^\/scenes\/theme-.*\.svg$/);
+    expect(await scene(page).locator("img").evaluate((image: HTMLImageElement) => image.getAttribute("src"))).toMatch(/^\/scenes\/panorama-theme-.*\.svg$/);
   });
 });

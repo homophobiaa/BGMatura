@@ -326,12 +326,15 @@ function scrollLinkedAnimationNames() {
 }
 
 test.describe("scroll reveals and hero motion (#255)", () => {
-  test("reading pages reveal their sections with the scroll and leave the heading and the lede still", async ({ page }, testInfo) => {
+  test("the text of a work stays still while it is read, and so do the heading and the lede of a catalog", async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== "desktop-chromium", "The same CSS runs at every width.");
     await open(page, `/literatura/${content.slugs.work}`);
     await scrollThrough(page);
-    const names = await page.evaluate(scrollLinkedAnimationNames);
-    for (const expected of ["reveal-rise", "site-header-condense-surface"]) expect(names, expected).toContain(expected);
+    const movingReading = await page.evaluate(() => document.getAnimations()
+      .filter((animation) => animation.effect instanceof KeyframeEffect && animation.effect.target instanceof Element && animation.effect.target.closest(".study-text-column"))
+      .length);
+    expect(movingReading).toBe(0);
+    expect(await page.evaluate(scrollLinkedAnimationNames)).toContain("site-header-condense-surface");
 
     await open(page, "/literatura");
     // The heading and the lede never move with the scroll.

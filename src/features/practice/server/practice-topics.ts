@@ -53,10 +53,3 @@ export async function findPracticeTopic(topicId: string, database: PrismaClient 
   const { topics } = await readPracticeCatalog(database);
   return topics.find((topic) => topic.id === topicId) ?? null;
 }
-
-/** Practice topics whose questions are about this work, for the work page. */
-export async function listPracticeTopicsForWork(workId: string, database: PrismaClient = getDatabase()): Promise<PracticeCatalogTopic[]> {
-  const { topics, groups } = await readPracticeCatalog(database);
-  const linked = new Set(groups.filter(({ workIds }) => workIds.includes(workId)).flatMap(({ topicIds }) => topicIds));
-  return topics.filter(({ id }) => linked.has(id));
-}

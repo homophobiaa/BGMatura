@@ -199,6 +199,13 @@ A question sits on one sheet: `canvas` paper with a faint square grid (28px, `hi
 
 The grid stays faint enough that text over it keeps its contrast. In an exam the same sheet is used without feedback until the exam is submitted.
 
+### The head of a work or an author
+
+- The work's own landscape crosses the whole window, directly under the site header. A dark hill in front of it carries the title in very large cream serif, with the author, genre and year on one line. The hill is as tall as its text, so a title never runs over the picture. On a phone the hill lies under the picture.
+- Below it: the text on the left; beside it the contents, one handwritten note at most, and the dark practice card. On a phone the practice card follows the text.
+- The parts take the room they need: short names stand side by side, sentences go one under another on hairlines, and an empty part is left out. No panels around text.
+- The text being read never moves.
+
 ### Study text
 
 At most two highlighted phrases in a paragraph, chosen by an editor, never by code. Margin notes are short facts from the reviewed notes, never invented remarks.

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { getDatabase } from "@/server/database";
-import { findPracticeTopic, listPracticeTopicsForWork, readPracticeCatalog } from "@/features/practice/server/practice-topics";
+import { findPracticeTopic, readPracticeCatalog } from "@/features/practice/server/practice-topics";
 
 const database = getDatabase();
 const prefix = `practice-topics-${randomUUID()}`;
@@ -78,10 +78,6 @@ describe("practice topics", () => {
     expect(await findPracticeTopic(draftTopic)).toBeNull();
     expect(await findPracticeTopic(draftChildTopic)).toBeNull();
     expect(await findPracticeTopic(emptyTopic)).toBeNull();
-  });
-
-  it("link a work to the topics of its questions", async () => {
-    expect((await listPracticeTopicsForWork(workId)).map((item) => item.id)).toEqual([literatureTopic]);
   });
 
   it("count questions by the topics and works they share", async () => {
