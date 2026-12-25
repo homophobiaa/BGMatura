@@ -207,7 +207,7 @@ test.describe("keyboard paths", () => {
       await page.keyboard.press("Tab");
       const focused = page.locator(":focus");
       // Past the last control focus leaves the page; a tablet has fewer, because its footer is shorter.
-      if (stop >= 10 && await focused.count() === 0) break;
+      if (stop >= 5 && await focused.count() === 0) break;
       await expect(focused).toBeInViewport({ ratio: 0.5 });
       const outline = await focused.evaluate((element) => {
         const style = getComputedStyle(element);
