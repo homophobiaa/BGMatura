@@ -9,22 +9,21 @@
 
 | File | Owns |
 | --- | --- |
-| `src/app/assessment-surfaces.css` | `.assessment-panel`, `.progress-ring-arc`, `.timer-chip`, `.navigator-tile`, `.navigator-check`, the exam desk (`.exam-*`) and the result (`.result-*`, `.study-next`, `.topic-results`). In the `components` layer, imported by `globals.css`. |
-| `src/components/progress-ring.tsx` | `ProgressRing`: a decorative ring picturing a share, with readable text in the middle. |
+| `src/app/assessment-surfaces.css` | `.timer-chip`, `.navigator-tile`, `.navigator-check`, the exam desk (`.exam-*`) and the result (`.result-*`, `.study-next`, `.topic-results`). In the `components` layer, imported by `globals.css`. |
 | `src/features/exams/components/exam-workspace.tsx` | The exam desk since #303: see [exam-pages.md](exam-pages.md#the-active-exam). |
 | `src/features/exams/components/ExamCountdown.tsx` | The time inside a `.timer-chip`; in the last five minutes its edge turns `warning`. |
 | `src/features/exams/components/SubmissionReview.tsx` | Counts, boxes of the unanswered and the marked tasks, the "final" notice. |
 | `src/features/questions/components/QuestionNavigator.tsx` | Only the admin preview of an exam uses it since #303. |
 | `src/features/practice/components/*` | The notebook sheet on a landscape since #301: see [practice.md](practice.md#layout-and-feedback-motion-187-301). |
 | `src/features/results/components/*` | The result on the exam paper since #303: see [exam-pages.md](exam-pages.md#the-result). |
-| `src/app/profil/page.tsx`, `src/app/istoriya/page.tsx`, `src/app/istoriya/[id]/page.tsx`, `src/features/account/components/history-list.tsx` | `PageHero`, cards with `.icon-badge`, `EmptyState` for an empty history, a ring per history entry with automatic points. |
+| `src/app/profil/page.tsx`, `src/app/istoriya/page.tsx`, `src/app/istoriya/[id]/page.tsx`, `src/features/account/components/history-list.tsx` | Rows, history by month, `EmptyState` for an empty history (#304). |
 
 ## Motion tiers
 
 - **Exam, practice, result review** are the focus tier (DESIGN.md §10.1). Nothing moves while a task is read or
   answered; the only movement is the essential feedback of an answer or a save.
-- **Profile and history** are the content tier (not listed in §10.1): `PageHero`, `.enter-stagger` for the history
-  cards, `.card-lift` on history entries (whole card is one link), the history ring fills within `moderate`.
+- **Profile and history** are the content tier (not listed in §10.1): nothing moves there;
+  a whole history entry is one link.
 - **Finished exam results celebrate** (#256, the owner's request; a proposed DESIGN.md change, see
   [MOTION.md](../MOTION.md#proposed-designmd-changes)). Taking the exam and answering in practice stay in the focus tier.
   - The sun behind the paper climbs for 2.4s to the share of points (`SunriseLandscape`).

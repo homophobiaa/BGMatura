@@ -1,141 +1,13 @@
 /*
- * Scroll-driven reveals and hero motion of the public pages (#255). Rules: .claude/DESIGN.md
- * section 10 and the amendments proposed in documentation/MOTION.md.
- *
- * Every reveal here is a CSS scroll-driven animation (`animation-timeline: view()` or `scroll()`): it
- * costs no JavaScript, runs off the main thread for transform and opacity, follows the scroll one to
- * one, and plays backwards when the reader scrolls back. All of it sits inside
- * `@supports (animation-timeline: view())` and `prefers-reduced-motion: no-preference`, so without
- * support, without JavaScript, for crawlers, and with reduced motion the markup is the finished,
- * readable page. Only transform, opacity, filter, and clip-path change; nothing changes layout.
- *
- * Reveals finish while the block is still in the lower part of the viewport (`entry` ranges), so text
- * is in place and still before anyone reads it.
+ * The score of a finished result counts up (CountUp, src/components/count-up.tsx). Rules: .claude/DESIGN.md section 10.
  */
-
-/* ---------- Keyframes ---------- */
-
-@keyframes reveal-rise {
-  from {
-    opacity: 0;
-    translate: 0 var(--motion-distance-lg);
-  }
-}
-
-@keyframes reveal-from-left {
-  from {
-    opacity: 0;
-    translate: calc(-1 * var(--motion-distance-lg)) 0;
-  }
-}
-
-@keyframes reveal-from-right {
-  from {
-    opacity: 0;
-    translate: var(--motion-distance-lg) 0;
-  }
-}
-
-@keyframes reveal-zoom {
-  from {
-    opacity: 0;
-    scale: 0.94;
-  }
-}
-
-/* A soft focus-pull for quotes and examples. */
-@keyframes reveal-focus {
-  from {
-    opacity: 0;
-    filter: blur(6px);
-    translate: 0 var(--motion-distance-md);
-  }
-}
-
-/* Decoration that springs into place: dots, pills, small marks. The overshoot is in the keyframes
-   because a scrubbed timeline is linear. */
-@keyframes reveal-pop {
-  from {
-    opacity: 0;
-    scale: 0;
-  }
-
-  70% {
-    opacity: 1;
-    scale: 1.25;
-  }
-
-  to {
-    scale: 1;
-  }
-}
-
-@keyframes reveal-draw-x {
-  from { transform: scaleX(0); }
-}
-
-@keyframes reveal-wipe-down {
-  from { clip-path: inset(0 0 100% 0); }
-}
-
-/* ---------- Reveal utilities ---------- */
-
-/*
- * .reveal-rise, .reveal-left, .reveal-right, .reveal-zoom, .reveal-focus, .reveal-pop, .reveal-line:
- * put one on a block and it arrives as it enters the viewport. `--reveal-end` shortens or lengthens
- * the range for one use. Only on public pages (`data-motion-tier`, PageTransition): a shared
- * component that also appears on a focus screen stays still there.
- */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    [data-motion-tier="public"] :is(.reveal-rise, .reveal-left, .reveal-right, .reveal-zoom, .reveal-focus, .reveal-pop, .reveal-line) {
-      animation-duration: auto;
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-      animation-timeline: view();
-      animation-range: entry 0% entry var(--reveal-end, 80%);
-    }
-
-    .reveal-rise { animation-name: reveal-rise; }
-    .reveal-left { animation-name: reveal-from-left; }
-    .reveal-right { animation-name: reveal-from-right; }
-    .reveal-zoom { animation-name: reveal-zoom; }
-    .reveal-focus { animation-name: reveal-focus; }
-    .reveal-pop { animation-name: reveal-pop; }
-    /* A rule or divider drawn from the left. */
-    .reveal-line { animation-name: reveal-draw-x; transform-origin: left center; }
-  }
-}
-
-/* ---------- Section headings: a rose rule that draws itself ---------- */
-
-/*
- * The rule is part of the finished design (a short rose line under the heading). It is absolutely
- * placed below the text, so it takes no space, and with motion it draws from the left as the heading
- * enters the viewport.
- */
-.section-heading {
-  position: relative;
-}
-
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    [data-motion-tier="public"] .section-heading {
-      view-timeline-name: --section-heading;
-      animation: reveal-from-left linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 90%;
-    }
-  }
-}
 
 /* ---------- Count-up numbers (CountUp, src/components/count-up.tsx) ---------- */
 
 /*
  * The real number is always the element's text: screen readers, crawlers, copy, and pages without
  * support read it. With motion, that text is painted transparent and a generated counter on top of
- * it counts from `--count-from` to `--count-to`, either once when the page opens or scrubbed by the
- * scroll. Digits are tabular, so the counter never changes the element's width; it is right-aligned,
+ * it counts from `--count-from` to `--count-to`, once when the page opens. Digits are tabular, so the counter never changes the element's width; it is right-aligned,
  * so the last digit stays in place. The generated text has empty alternative text (`/ ""`), so it is
  * never read twice. Forced-colours mode keeps the plain number.
  */
@@ -172,31 +44,6 @@
       -webkit-text-fill-color: currentColor;
       animation: count-up var(--duration-deliberate) var(--ease-enter) both;
       animation-delay: var(--count-delay, 200ms);
-    }
-
-    .count-up[data-trigger="scroll"] {
-      view-timeline-name: --count-up;
-    }
-
-    .count-up[data-trigger="scroll"]::after {
-      animation-duration: auto;
-      animation-timing-function: var(--ease-enter);
-      animation-delay: 0s;
-      animation-timeline: --count-up;
-      animation-range: entry 20% cover 45%;
-    }
-  }
-}
-
-/* ---------- Literature timeline (LiteratureTimeline) ---------- */
-
-/* Decades slide in from the spine's side. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .timeline-decade-label {
-      animation: reveal-from-left linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 90%;
     }
   }
 }

@@ -16,10 +16,10 @@ The rules for motion (tiers, tokens, choreography, reduced motion, budget) are i
 | `src/lib/route-motion.ts` | `isFocusRoute()` (exam attempts, practice sessions, admin) and `pageTransitionKey()`: which routes get the sticky header and when a navigation animates. |
 | `src/app/site-motion.css` | The site chrome: page transitions, the sticky condensing header, the sliding active-link indicator, and the bottom bar of a phone (#254, #305). |
 | `src/components/page-transition.tsx` | The keyed `<ViewTransition>` around every page in the root layout. Its `data-motion-tier` (`public` or `focus`) scopes scroll reveals to public pages. |
-| `src/app/scroll-motion.css` | Scroll-driven reveal utilities, reading-block reveals, count-up numbers, the timeline's decades, and the practice question meters (#255). |
+| `src/app/scroll-motion.css` | The counting score of a result (#255). |
+| `src/app/learning-motion.css` | What a card carries to the page it opens, the entrance of catalogue cards, the timeline, the author map and the reading progress. |
 | `src/components/count-up.tsx` | `CountUp`: a whole number that counts up; its text is always the real number. |
-| `src/app/micro-interactions.css` | Focus rings, button press/ripple/sheen, arrow and icon nudges, link underlines, the contents marker, back to top, the result celebration, and admin page entrances (#256). |
-| `src/components/pointer-effects.tsx` | `PointerEffects`, mounted once in the root layout. It plays the button ripple. |
+| `src/app/micro-interactions.css` | Focus rings, the press of a button, arrow nudges, link underlines, the contents marker, back to top, the result celebration, and admin page entrances (#256). |
 | `src/features/scenes/motion/` | The moving pictures of the works: wind, movers and the player (#294). See [work scenes](FEATURES/work-scenes.md). |
 | `src/app/practice-feedback-motion.css`, `src/app/notebook.css` | Answer feedback, the pen loop, the rising sun and the stamp in practice (#187, #301). |
 | `src/components/ambient-motion-toggle.tsx` | The button that stops the pictures on every page, remembered between visits. |
@@ -40,11 +40,12 @@ When the key changes the old page exits and the new page enters:
 
 | Part | Animation | Reduced motion |
 | --- | --- | --- |
-| Old page (`.page-exit`) | `base` 200ms, `ease-exit`: fades out, rises by `sm`, blurs 2px | `base` crossfade |
-| New page (`.page-enter`) | `slow` 480ms, `ease-enter`, after two thirds of `base`: fades in from `lg` below with a 4px blur | `base` crossfade |
+| Old page (`.page-exit`) | Two thirds of `base`, `ease-exit`: fades out and rises by `sm`. It is gone when the new page starts, so two texts never cross | A fade of the same length |
+| New page (`.page-enter`) | `slow` 480ms, `ease-enter`, after two thirds of `base`: fades in from `lg` below | `base` crossfade |
 | Header (`site-header`) | None: it is the anchor, and its old snapshot is hidden | None |
 | Active-link indicator (`site-nav-indicator`) | Morphs from the old link to the new one on the expressive spring | Jumps |
-| Catalog card → detail header (`.learning-morph`) | Unchanged (#184) | Unchanged |
+| Card of a work or an author → its page (`.learning-picture`) | The arch opens into the landscape within `slow` (#306). The landscape is the card's drawing continued to the left, so it stands in the arch from the first frame and nothing crossfades. The hill and the pause button (`.scene-head-front`) rise in front of it. On the way back the arch closes, or, when the card is not on the screen, the picture leaves with its page | `base` crossfade |
+| Title of a card → heading (`.learning-title`) | Grows into place within `moderate`; also lessons and mock exams | `base` crossfade |
 
 `default="none"` means nothing else animates. Server actions, `router.refresh()`, and
 query-string changes keep the same key, so the exam and practice screens never get a page
@@ -58,7 +59,7 @@ only when motion is welcome.
 - **Sticky** on every page except `isFocusRoute()` pages. Exam and practice screens pin their own
   timer bar, and admin editors pin their own panels.
 - **Keeping clear of the header.** `--site-header-height` (4.5rem) is the height of the header's
-  layout box. Sticky panels (the reading table of contents, the about index)
+  layout box. Sticky panels (the reading table of contents)
   sit below it, and `scroll-padding-top` keeps anchors and focused controls clear of it
   (WCAG 2.4.11).
 - **Condensing** is a scrub on the root scroll timeline over the first 96px of scrolling:
@@ -73,39 +74,45 @@ only when motion is welcome.
 - **Bottom bar (#305).** Below 1024px the sections stand in a bar at the bottom. It keeps its place during a page
   transition, and the same active-link indicator slides along it.
 
-## Scroll reveals and hero motion (#255)
+## Scroll reveals (#255)
 
-Everything here is a CSS scroll-driven animation inside `@supports (animation-timeline: view())`
-and `prefers-reduced-motion: no-preference`. Reveals use `entry` ranges, so a block is in place
-while it is still in the lower part of the viewport, before anyone reads it. Scrolling back plays
-them backwards. Reveals are scoped to `[data-motion-tier="public"]`: the same component on a focus
-screen, such as the editors' lesson preview, stays still.
+These are CSS scroll-driven animations inside `@supports (animation-timeline: view())` and
+`prefers-reduced-motion: no-preference`. Scrolling back plays them backwards.
 
 | Class or element | What it does |
 | --- | --- |
-| `.reveal-rise`, `.reveal-left`, `.reveal-right`, `.reveal-zoom`, `.reveal-focus`, `.reveal-pop`, `.reveal-line` | Utilities: rise by `lg`, slide in from either side by `lg`, zoom from 0.94, come into focus (6px blur), spring in (decoration only), or draw a divider from the left. `--reveal-end` adjusts the range. |
-| `.section-heading` | A short rose rule under a section heading (finished design). With motion the heading slides in and the rule draws. |
+| `.learning-scroll-reveal` | A card or an entry of a catalogue slides in as it enters the screen. |
+| `.literature-timeline-spine`, `.author-map-lines` | The line of the timeline and the lines of the author map are drawn. |
+| `.reading-progress-bar` | How far a lesson has been read. |
 | `.learning-content` blocks | Nothing moves: a lesson is there to be read (#299). |
-| `.count-up` (`CountUp`) | The real number is the text. With motion the text is painted transparent and a generated `counter()` (alternative text `""`) counts from `--count-from` to `--count-to` over a registered `@property --count`. Tabular digits keep the width. It counts once on load (hero facts and result counts) or scrubs with the scroll (`data-trigger="scroll"`). The counter animates a custom property on the main thread, so use it for a handful of numbers, never for every item of a long list. Timeline years stopped counting in #256 for this reason. Forced colours and reduced motion show the plain number. |
-| Literature timeline | Decade labels slide in. The existing spine draw and entry reveal are unchanged. |
 | `/testove` | The theme pictures that are part of the chosen practice move; the others rest. |
-| Author index | Letter headings slide in and their divider draws. |
 
-## Micro-interactions and reading aids (#256)
+`CountUp` counts the points of a result once. The real number is the text: with motion it is painted transparent and
+a generated `counter()` (alternative text `""`) counts up to it. Forced colours and reduced motion show the plain number.
 
-| Where | Interaction | Reduced motion |
+## Responses (#256, #306)
+
+One kind of thing answers in one way everywhere:
+
+| What | Response | Reduced motion |
 | --- | --- | --- |
 | Every control | The focus ring appears at once and settles from a 6px to a 2px offset (`base`, calm spring). Only `outline-offset` transitions, which repaints the ring alone. | Ring appears in place |
-| `Button` | Settles to 0.97 while pressed. A ripple grows from the pressed point (`PointerEffects` plays the `::after` with the Web Animations API). The primary variant gets a sheen sweep on hover. Ripple and sheen are skipped on focus screens. | Colour only |
-| Links and buttons with arrows on public pages and in the header | A trailing arrow or chevron nudges forward by `xs`, and a leading back arrow nudges back. The search icon turns. | None |
-| Text links on public pages and in the footer | The underline turns rose. Single-line (`inline-flex`) links also draw a rose bar from the left. | Colour only |
-| Reading contents | One marker slides to the current chapter by `translateY` / `scaleY`. | Jumps |
-| `BackToTop` | Fades, rises by `md` and scales in from 0.8 on the expressive spring; leaves the same way. It is `inert` while hidden. | Fade only |
-| Results and the practice summary | Slow ring fill, counted points and outcome counts, tiles rising in, a growing bar, and sparks at 80% or more. | Final state |
+| `Button` | Changes colour on hover and settles to 0.97 while pressed. | Colour only |
+| A picture of a work or an author | Rises on hover while the scene comes closer; settles to 0.97 while pressed. | None |
+| Text links | The underline gets thicker. | The same |
+| Links and buttons with arrows | The arrow nudges forward, or back, by `xs`. | None |
+| Menus, sheets and dialogs | Open with a fade and a short way from where they belong (`panel-open` in `public-surfaces.css`, `base`): down from the header, or up from the bottom edge. They close at once, so nothing stands in the way. | A fade |
+| Reading contents | One marker slides to the current chapter. | Jumps |
+| `BackToTop` | Fades, rises and scales in; leaves the same way. It is `inert` while hidden. | Fade only |
+| A result | The points count up, the sun rises, and 80% or more sends out sparks. | Final state |
 | Admin pages | Each page fades and rises by `sm` once, within `base`. | Fade of `base` |
 
-The exam workspace and the practice question screen get none of the decorative hover motion. The
-ripple, nudges, and link bars are scoped to `[data-motion-tier="public"]` or the header.
+The exam and practice screens get none of the decorative hover motion.
+
+**Removed in #306, because nobody would miss them:** the ripple and the sheen of buttons, the tilting search icon, the
+second line under links, the blur of page transitions, sliding decade labels, and utilities that no page used any more.
+
+**Pause.** Every page with living pictures shows `AmbientMotionToggle`; `tests/browser/motion.spec.ts` checks it on each.
 
 ## Tooling decision (2026-11-03)
 

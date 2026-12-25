@@ -15,6 +15,7 @@ export function createMotionContent() {
   const long = "Тестов текст за проверка на движението при четене. ".repeat(120);
 
   return {
+    suffix,
     slugs,
     async create() {
       const author = await database.author.create({ data: { name: `Автор ${suffix}`, slug: slugs.author, context: long, status: "PUBLISHED", birthYear: 1850, deathYear: 1921 } });

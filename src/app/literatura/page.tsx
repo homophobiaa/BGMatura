@@ -5,9 +5,8 @@ import { BackToTop } from "@/components/back-to-top";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { EmptyState } from "@/components/empty-state";
 import { countPhrase } from "@/features/learning/catalog-text";
-import { catalogHeadingId } from "@/features/learning/components/catalog-intro";
 import { SceneCard, smallSceneGridClass } from "@/features/learning/components/learning-card";
-import { SceneHead } from "@/features/learning/components/scene-head";
+import { detailHeadingId, SceneHead } from "@/features/learning/components/scene-head";
 import { learningPageMetadata } from "@/features/learning/server/page-metadata";
 import { catalogAddress, noCatalogFilters, readCatalogFilters } from "@/features/literature/catalog-filters";
 import { LiteratureFilters } from "@/features/literature/components/catalog-filters";
@@ -52,11 +51,11 @@ export default async function LiteraturePage({ searchParams }: {
   const withoutTheme = works.filter(({ topicSlug }) => topicSlug === null);
 
   return <div className="study-page space-y-8 md:space-y-10">
-    <SceneHead headingId={catalogHeadingId} title="Литература" scene={topic ? sceneForTheme(topic.slug) : catalogueScenes[filters.schoolYear ?? "all"]}
+    <SceneHead title="Литература" scene={topic ? sceneForTheme(topic.slug) : catalogueScenes[filters.schoolYear ?? "all"]}
       breadcrumbs={<Breadcrumbs items={[{ label: "Учи", href: "/uchi" }, { label: "Литература" }]} />}>
       <p className="mt-2">{topic ? <>Тема: {topic.title}</> : "Произведенията за матурата, подредени по теми."}</p>
     </SceneHead>
-    <BackToTop headingId={catalogHeadingId} />
+    <BackToTop headingId={detailHeadingId} />
     <LiteratureViews current="works" />
     <LiteratureFilters filters={filters} authors={authors} genres={genres} topics={topics} />
 

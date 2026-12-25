@@ -102,7 +102,7 @@ Bulgarian count phrases are in `src/features/learning/catalog-text.ts`.
   genre in a sheet from the bottom (a native popover, so it needs no JavaScript); from 768px they stand on the page.
 - The map and the timeline show each work's picture as a still image: dozens of living ones would be too many.
 
-**Shared-element transitions (#184).** A card's surface and title morph into the detail
+**Shared-element transitions (#184, #306).** A card's picture and title grow into the detail
 header through React's `<ViewTransition>` (`SharedElement`), which Next.js runs for `<Link>`
 navigations. Names come from `learningTransitionName(kind, slug, part)`, so each is unique on a
 page: `/literatura` names only works (an author can appear on several cards), `/avtori` names
@@ -117,15 +117,14 @@ reverse the morph. With reduced motion the morph becomes a crossfade of `base` i
 
 After a client navigation, `FocusHeadingOnNavigation` moves focus to the new page's `<h1>`
 (Next.js already announces the new title); on the first page the browser loads, focus is left
-alone so the skip link stays first. On detail pages, the blocks after the header rise into
-place in a short sequence (`.learning-reveal`, search results only); catalog cards use a scroll-scrubbed entry
-(`.learning-scroll-reveal`). Both live in `src/app/learning-motion.css`, animate only
-`opacity` and `translate`, and leave the finished markup without JavaScript, without support,
+alone so the skip link stays first. Catalog cards use a scroll-scrubbed entry
+(`.learning-scroll-reveal` in `src/app/learning-motion.css`), which animates only
+`opacity` and `translate`, and leaves the finished markup without JavaScript, without support,
 or with reduced motion. These routes deliberately have no segment `loading.tsx`: a segment
 boundary streams the page behind a fallback that only JavaScript can swap out, so without
 JavaScript the reader saw the skeleton instead of the text. The root loading message applies.
 
-Verified with Playwright Chromium against a production build: the surface and title groups
+Verified with Playwright Chromium against a production build: the picture and title groups
 pair on catalog → detail and on the back links, focus lands on the heading, reduced motion
 removes the group animation, 0 layout shift, and about 0.7 KB of added route JavaScript.
 

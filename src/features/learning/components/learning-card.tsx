@@ -34,7 +34,7 @@ export function SceneCard({ kind, slug, href, title, titleLevel = "h2", scene, d
 }) {
   const Heading = titleLevel;
   return <div className="scene-card group relative min-w-0">
-    <SharedElement kind={kind} slug={slug} part="surface">
+    <SharedElement kind={kind} slug={slug} part="picture" share="learning-picture learning-picture-close">
       <WorkScene name={scene} className={`scene-card-picture ${sceneArchClass}`} />
     </SharedElement>
     <SharedElement kind={kind} slug={slug} part="title">

@@ -31,37 +31,9 @@
 
 /* Everything below is in the components layer, so a utility class on the same element still wins. */
 @layer components {
-  /* ---------- Buttons: press, ripple, and a sheen on the primary action ---------- */
+  /* ---------- Buttons ---------- */
 
-  /*
-   * `Button` (src/components/ui/button.tsx) settles to 0.97 while pressed. A ripple grows from the
-   * point that was pressed (PointerEffects sets --ripple-x/--ripple-y and plays the ::after keyframes);
-   * the primary variant also has a light sheen that sweeps across on hover. Both are decoration
-   * inside the button's own box (`overflow: clip`), so the layout never moves; the focus outline is
-   * outside the box and is not clipped.
-   */
-  [data-slot="button"] {
-    position: relative;
-    isolation: isolate;
-    overflow: clip;
-  }
-
-  [data-slot="button"]::after {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    top: var(--ripple-y, 50%);
-    left: var(--ripple-x, 50%);
-    width: 240%;
-    aspect-ratio: 1;
-    border-radius: 9999px;
-    background: radial-gradient(circle, color-mix(in srgb, currentColor 22%, transparent) 0 40%, transparent 70%);
-    opacity: 0;
-    pointer-events: none;
-    translate: -50% -50%;
-    scale: 0;
-  }
-
+  /* Every `Button` (src/components/ui/button.tsx) settles to 0.97 while pressed. */
   @media (prefers-reduced-motion: no-preference) {
     [data-slot="button"] {
       transition-property: color, background-color, border-color, scale;
@@ -87,95 +59,13 @@
     :where(.site-header, [data-motion-tier="public"]) :is(a, button) > svg:is(.lucide-arrow-right, .lucide-chevron-right, .lucide-move-right, .lucide-arrow-left, .lucide-chevron-left) {
       transition: translate var(--duration-fast) var(--ease-standard);
     }
-
-    /* Icons that are the whole control (search, menu) turn a little on hover. */
-    :where(.site-header, [data-motion-tier="public"]) :is(a, button):hover > svg.lucide-search:only-child {
-      rotate: -12deg;
-      scale: 1.1;
-    }
-
-    :where(.site-header, [data-motion-tier="public"]) :is(a, button) > svg.lucide-search:only-child {
-      transition: rotate var(--duration-moderate) var(--ease-spring-expressive), scale var(--duration-moderate) var(--ease-spring-expressive);
-    }
-  }
-
-  @keyframes button-ripple {
-    from {
-      opacity: 1;
-      scale: 0;
-    }
-
-    to {
-      opacity: 0;
-      scale: 1;
-    }
-  }
-
-  /* The primary button's sheen. */
-  @keyframes button-sheen {
-    from { transform: translateX(-160%) skewX(-20deg); }
-    to { transform: translateX(260%) skewX(-20deg); }
-  }
-
-  [data-slot="button"].bg-primary::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset-block: 0;
-    left: 0;
-    width: 40%;
-    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--on-primary) 28%, transparent), transparent);
-    transform: translateX(-160%) skewX(-20deg);
-    pointer-events: none;
-  }
-
-  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
-    :where(.site-header, [data-motion-tier="public"]) [data-slot="button"].bg-primary:hover:not(:disabled)::before {
-      animation: button-sheen 700ms var(--ease-standard);
-    }
   }
 
   /* ---------- Text links: an underline that answers ---------- */
 
-  /*
-   * Every text link is underlined at rest (DESIGN.md 7). On hover the underline turns rose and a
-   * second, thicker rose bar draws in from the left beneath single-line links (the `inline-flex`
-   * links of calls to action and lists). Links that already use their ::after (card stretch links,
-   * navigation bars) are left alone.
-   */
-  :where([data-motion-tier="public"], .site-footer) a.underline {
-    transition: text-decoration-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
-  }
-
+  /* Every text link is underlined at rest (DESIGN.md 7). Pointed at, the line gets thicker, as under the titles of cards. */
   :where([data-motion-tier="public"], .site-footer) a.underline:hover {
-    text-decoration-color: var(--rose-decorative);
-  }
-
-  :where([data-motion-tier="public"], .site-footer) a.underline.inline-flex:not([class*="after:"]) {
-    position: relative;
-  }
-
-  :where([data-motion-tier="public"], .site-footer) a.underline.inline-flex:not([class*="after:"])::after {
-    content: "";
-    position: absolute;
-    inset-inline: 0;
-    bottom: calc(50% - 0.95em);
-    height: 2px;
-    border-radius: 9999px;
-    background: var(--rose-decorative);
-    transform: scaleX(0);
-    transform-origin: left center;
-    pointer-events: none;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    :where([data-motion-tier="public"], .site-footer) a.underline.inline-flex:not([class*="after:"])::after {
-      transition: transform var(--duration-moderate) var(--ease-enter);
-    }
-
-    :where([data-motion-tier="public"], .site-footer) a.underline.inline-flex:not([class*="after:"]):hover::after {
-      transform: scaleX(1);
-    }
+    text-decoration-thickness: 3px;
   }
 
   /* ---------- Reading pages: the table of contents marker ---------- */

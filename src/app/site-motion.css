@@ -21,7 +21,6 @@
   to {
     opacity: 0;
     translate: 0 calc(-1 * var(--motion-distance-sm));
-    filter: blur(2px);
   }
 }
 
@@ -29,17 +28,16 @@
   from {
     opacity: 0;
     translate: 0 var(--motion-distance-lg);
-    filter: blur(4px);
   }
 }
 
 /* Exit before enter (DESIGN 10.3 rule 2): the old page leaves fast, the new one rises in after it. */
 ::view-transition-old(.page-exit) {
-  animation: page-exit var(--duration-base) var(--ease-exit, cubic-bezier(0.7, 0, 0.84, 0)) both;
+  animation: page-exit calc(var(--duration-base) * 2 / 3) var(--ease-exit) both;
 }
 
 ::view-transition-new(.page-enter) {
-  animation: page-enter var(--duration-slow) var(--ease-enter, cubic-bezier(0.16, 1, 0.3, 1)) both;
+  animation: page-enter var(--duration-slow) var(--ease-enter) both;
   animation-delay: calc(var(--duration-base) * 2 / 3);
 }
 
@@ -83,7 +81,7 @@
   animation-duration: var(--duration-base);
 }
 
-/* Reduced motion: no travel, no blur. The page swap becomes a crossfade of `base`, the indicator jumps. */
+/* Reduced motion: no travel. The page swap becomes a crossfade of `base`, the indicator jumps. */
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(.page-exit) {
     animation: page-fade-out var(--duration-base) linear both;
