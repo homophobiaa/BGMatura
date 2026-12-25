@@ -121,7 +121,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await database.attempt.deleteMany({ where: { OR: [{ examId: { in: examIds } }, { topicId: { in: topicIds } }] } });
+  await database.attempt.deleteMany({ where: { OR: [{ examId: { in: examIds } }, { topicId: { in: topicIds } }, { questions: { some: { questionId: { in: questionIds } } } }] } });
   await database.exam.deleteMany({ where: { id: { in: examIds } } });
   await database.examConfiguration.deleteMany({ where: { id: { in: configurationIds } } });
   await database.questionSnapshot.deleteMany({ where: { questionId: { in: questionIds } } });
@@ -181,15 +181,15 @@ describe("owned practice", () => {
   it("rejects unpublished ancestry and reports an empty topic without creating an attempt", async () => {
     const hiddenParent = await createTopic("DRAFT");
     const hiddenChild = await createTopic("PUBLISHED", hiddenParent);
-    await expect(startPractice({ topicId: hiddenChild }, database)).rejects.toMatchObject({ code: "not-found" });
+    await expect(startPractice({ topicIds: [hiddenChild] }, database)).rejects.toMatchObject({ code: "not-found" });
     const empty = await createTopic();
-    await expect(startPractice({ topicId: empty }, database)).rejects.toMatchObject({ code: "no-questions" });
+    await expect(startPractice({ topicIds: [empty] }, database)).rejects.toMatchObject({ code: "no-questions" });
     expect(await database.attempt.count({ where: { topicId: { in: [empty, hiddenChild] } } })).toBe(0);
   });
 
   it("binds ownership, validates answers, restores position and finishes with honest persisted scores", async () => {
-    const first = await startPractice({ topicId }, database);
-    const second = await startPractice({ topicId }, database);
+    const first = await startPractice({ topicIds: [topicId] }, database);
+    const second = await startPractice({ topicIds: [topicId] }, database);
     await expect(readAttempt({ id: first.id }, database)).rejects.toMatchObject({ code: "not-found" });
     await expect(saveAttemptAnswer({ id: first.id, token: second.token }, short(), database)).rejects.toMatchObject({ code: "not-found" });
     const active = await readAttempt(first, database);
@@ -211,8 +211,43 @@ describe("owned practice", () => {
     expect((await finishAttempt(first, database)).result).toEqual(complete.result);
   });
 
+  it("mixes topics and works, never repeats a question, and asks no more than requested", async () => {
+    const author = await database.author.create({ data: { name: "Тестов автор", slug: randomUUID(), status: "PUBLISHED", context: "Тест." } });
+    const { id: workId } = await database.work.create({ data: {
+      title: "Тестова творба", slug: randomUUID(), authorId: author.id, status: "PUBLISHED", genre: "Тест", summary: "Тест",
+      questions: { create: { questionId: shortId, subject: "LITERATURE" } },
+    } });
+    const both = await readAttempt(await startPractice({ topicIds: [topicId, topicId], workIds: [workId] }, database), database);
+    const asked = both.questions.map(({ question }) => question.id);
+    expect(new Set(asked).size).toBe(asked.length);
+    expect(asked).toEqual(expect.arrayContaining([shortId, writtenId]));
+    expect(both).toMatchObject({ topicId: null, title: "1 тема и 1 произведение" });
+
+    const onlyWork = await readAttempt(await startPractice({ workIds: [workId] }, database), database);
+    expect(onlyWork).toMatchObject({ topicId: null, title: "Тестова творба", questions: [{ question: { id: shortId } }] });
+    await database.questionWork.deleteMany({ where: { workId } });
+    await database.work.delete({ where: { id: workId } });
+    await database.author.delete({ where: { id: author.id } });
+    await expect(startPractice({ workIds: [workId] }, database)).rejects.toMatchObject({ code: "not-found" });
+
+    const one = await readAttempt(await startPractice({ topicIds: [topicId], size: 1 }, database), database);
+    expect(one.questions).toHaveLength(1);
+    expect(one).toMatchObject({ topicId });
+
+    // It may use another test file's questions, so it is removed at once.
+    const everything = await readAttempt(await startPractice({}, database), database);
+    await database.attempt.delete({ where: { id: everything.id } });
+    expect(everything).toMatchObject({ topicId: null, title: "Всички теми" });
+    expect(everything.questions.length).toBeLessThanOrEqual(10);
+
+    for (const input of [{ topicIds: ["x"] }, { size: 0 }, { size: 41 }, { size: 1.5 }, { topicIds: [topicId], extra: 1 }]) {
+      expect(() => startPractice(input, database)).toThrow();
+    }
+    await expect(startPractice({ topicIds: [topicId, randomUUID()] }, database)).rejects.toMatchObject({ code: "not-found" });
+  });
+
   it("starts a new practice with only the mistakes of the student's own finished one", async () => {
-    const attempt = await startPractice({ topicId }, database);
+    const attempt = await startPractice({ topicIds: [topicId] }, database);
     await saveAttemptAnswer(attempt, short("друго"), database);
     await saveAttemptAnswer(attempt, written(), database);
     await expect(retryPracticeMistakes(attempt, database)).rejects.toMatchObject({ code: "invalid" });
@@ -231,7 +266,7 @@ describe("owned practice", () => {
   });
 
   it("expires credentials independently of the attempt state", async () => {
-    const attempt = await startPractice({ topicId }, database);
+    const attempt = await startPractice({ topicIds: [topicId] }, database);
     await database.$executeRaw`
       UPDATE "Attempt" SET "startedAt" = clock_timestamp() - INTERVAL '2 days',
         "accessUntil" = clock_timestamp() - INTERVAL '1 day' WHERE "id" = ${attempt.id}::uuid
@@ -342,7 +377,7 @@ it("enforces cookie ownership and same-origin writes at the actual Next.js handl
   const origin = "https://bgmatura.example.test";
   vi.stubEnv("SITE_URL", origin);
   const headers = { origin, "content-type": "application/json" };
-  const body = JSON.stringify({ mode: "practice", topicId });
+  const body = JSON.stringify({ mode: "practice", topicIds: [topicId] });
   expect((await startRoute(new NextRequest(`${origin}/api/attempts`, { method: "POST", headers: { ...headers, origin: "https://example.test" }, body }))).status).toBe(403);
   const started = await startRoute(new NextRequest(`${origin}/api/attempts`, { method: "POST", headers, body }));
   expect(started.status).toBe(201);

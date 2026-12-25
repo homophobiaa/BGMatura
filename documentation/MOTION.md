@@ -92,7 +92,7 @@ screen, such as the editors' lesson preview, stays still.
 | `.learning-content` blocks | Paragraphs rise, list items slide in one by one, example boxes zoom, and quotes come into focus while a rose rule grows down their side. `h2` gets the drawn rule. |
 | `.count-up` (`CountUp`) | The real number is the text. With motion the text is painted transparent and a generated `counter()` (alternative text `""`) counts from `--count-from` to `--count-to` over a registered `@property --count`. Tabular digits keep the width. It counts once on load (hero facts and result counts) or scrubs with the scroll (`data-trigger="scroll"`). The counter animates a custom property on the main thread, so use it for a handful of numbers, never for every item of a long list. Timeline years stopped counting in #256 for this reason. Forced colours and reduced motion show the plain number. |
 | Literature timeline | Decade labels slide in, and each entry's dot springs onto the spine. The existing spine draw and entry reveal are unchanged. |
-| `/testove` | Subject headings draw their rule, the topic-count pill springs in, and each question meter fills segment by segment. |
+| `/testove` | The theme pictures that are part of the chosen practice move; the others rest. |
 | Author index | Letter headings slide in and their divider draws. |
 
 ## Micro-interactions and reading aids (#256)

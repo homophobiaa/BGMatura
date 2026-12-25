@@ -8,7 +8,9 @@ import { PassagePanel, passageLabel } from "@/features/passages/components/passa
 import { passagesOf, startsPassageGroup } from "@/features/passages/passage";
 import { PenSign } from "@/features/questions/components/pen-sign";
 
-import { formatPoints, type AttemptResultView, type AttemptView } from "../attempt-view";
+import { Button } from "@/components/ui/button";
+
+import { formatPoints, type AttemptQuestionView, type AttemptResultView, type AttemptView } from "../attempt-view";
 import { AnsweredQuestion, OutcomeLine } from "./question-feedback";
 import { StartPracticeButton } from "./start-practice-button";
 
@@ -22,6 +24,17 @@ function advice(result: AttemptResultView, gradedCount: number): string {
   return "Довърши въпросите без отговор в ново упражнение.";
 }
 
+/** Lessons and works behind the questions, those behind the mistakes first, at most five. */
+function furtherStudy(questions: readonly AttemptQuestionView[]): { href: string; title: string }[] {
+  const mistakesFirst = [...questions].sort((a, b) => Number(b.correct === false) - Number(a.correct === false));
+  const links = new Map<string, string>();
+  for (const { related } of mistakesFirst) {
+    for (const lesson of related?.lessons ?? []) links.set(`/balgarski-ezik/${encodeURIComponent(lesson.slug)}`, lesson.title);
+    for (const work of related?.works ?? []) links.set(`/literatura/${encodeURIComponent(work.slug)}`, work.title);
+  }
+  return [...links].slice(0, 5).map(([href, title]) => ({ href, title }));
+}
+
 /** The stamp a teacher puts on faultless work. The sentence beside it says the same. */
 function Stamp() {
   return <svg aria-hidden="true" viewBox="0 0 130 130" className="pen-sign practice-stamp text-primary">
@@ -33,10 +46,11 @@ function Stamp() {
  * The finished practice session, on the same sheet as the questions. Points cover only automatically scored
  * questions; written and ungraded answers are counted separately and never get a number.
  */
-export function PracticeSummary({ view, topicId, lessons }: { view: AttemptView; topicId: string; lessons: { title: string; slug: string }[] }) {
+export function PracticeSummary({ view }: { view: AttemptView }) {
   const result = view.result;
   const gradedCount = view.questions.filter(({ question }) => isGraded(question.type)).length;
   const faultless = result !== null && gradedCount > 0 && result.correct === gradedCount;
+  const study = furtherStudy(view.questions);
   const hasMistakes = result !== null && result.incorrect > 0;
 
   return <div className="mx-auto mt-3 max-w-[46rem] space-y-12 md:mt-4">
@@ -61,8 +75,10 @@ export function PracticeSummary({ view, topicId, lessons }: { view: AttemptView;
       </>}
 
       <div className="flex flex-wrap items-start gap-3">
-        {hasMistakes && <StartPracticeButton topicId={topicId} mistakesOf={view.id} label="Повтори само сгрешените" />}
-        <StartPracticeButton topicId={topicId} label="Ново упражнение по темата" variant={hasMistakes ? "secondary" : "default"} />
+        {hasMistakes && <StartPracticeButton from={{ mistakesOf: view.id }} label="Повтори само сгрешените" />}
+        {view.topicId
+          ? <StartPracticeButton from={{ topicIds: [view.topicId] }} label="Ново упражнение по темата" variant={hasMistakes ? "secondary" : "default"} />
+          : <Button asChild variant={hasMistakes ? "secondary" : "default"}><Link href="/testove">Избери ново упражнение</Link></Button>}
       </div>
       {faultless && <Stamp />}
     </section>
@@ -70,12 +86,12 @@ export function PracticeSummary({ view, topicId, lessons }: { view: AttemptView;
     <section aria-labelledby="next-heading" className="space-y-4">
       <h2 id="next-heading" className="text-display-md">Какво следва</h2>
       <ul className="border-t border-hairline">
-        {lessons.map((lesson) => <li key={lesson.slug} className="border-b border-hairline">
-          <Link href={`/balgarski-ezik/${encodeURIComponent(lesson.slug)}`} className="flex min-h-14 items-center gap-3 py-2 text-body-lg text-primary underline underline-offset-4">
-            <BookOpen aria-hidden="true" className="size-5 shrink-0" />{lesson.title}
+        {study.map(({ href, title }) => <li key={href} className="border-b border-hairline">
+          <Link href={href} className="flex min-h-14 items-center gap-3 py-2 text-body-lg text-primary underline underline-offset-4">
+            <BookOpen aria-hidden="true" className="size-5 shrink-0" />{title}
           </Link>
         </li>)}
-        <li className="border-b border-hairline"><Link href="/testove" className="flex min-h-14 items-center py-2 text-body-lg text-primary underline underline-offset-4">Към всички теми</Link></li>
+        <li className="border-b border-hairline"><Link href="/testove" className="flex min-h-14 items-center py-2 text-body-lg text-primary underline underline-offset-4">Избери какво да упражниш</Link></li>
       </ul>
       <p className="text-caption text-muted">Този резултат остава достъпен на това устройство чрез адреса на страницата.</p>
     </section>

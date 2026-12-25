@@ -156,7 +156,7 @@ describe("a question with an image", () => {
     expect(updatedAt).toBeInstanceOf(Date);
     await setQuestionPublication({ id: saved.id, publish: true }, admin.headers);
 
-    const attempt = await startPractice({ topicId: topic.id }, database);
+    const attempt = await startPractice({ topicIds: [topic.id] }, database);
     const before = await readAttempt(attempt, database);
     expect(before.questions[0]?.image).toEqual({ id: first.id, width: 60, height: 30, alt: "Портрет на мъж" });
     expect(JSON.stringify(before)).not.toContain("PRIVATE_");

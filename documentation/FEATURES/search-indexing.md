@@ -28,7 +28,7 @@ sitemap is empty, rather than guessing a host from the request.
 ## Robots and noindex
 
 `src/app/robots.ts` asks crawlers to skip `/admin`, `/api/`, `/matura/opit/`, `/rezultati/`,
-`/istoriya`, `/profil`, `/vhod`, `/registraciya` and practice sessions (`/testove/{topic}/{attempt}`).
+`/istoriya`, `/profil`, `/vhod`, `/registraciya` and practice sessions (`/testove/uprazhnenie/{attempt}`).
 When `SITE_URL` is set it also points to the sitemap.
 
 That file is a request, not protection. Every private page also sends `robots: noindex` in its own

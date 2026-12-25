@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { getDatabase } from "@/server/database";
-import { findPracticeTopic, listPracticeTopics, listPracticeTopicsForWork, listTopicLessons } from "@/features/practice/server/practice-topics";
+import { findPracticeTopic, listPracticeTopicsForWork, readPracticeCatalog } from "@/features/practice/server/practice-topics";
 
 const database = getDatabase();
 const prefix = `practice-topics-${randomUUID()}`;
@@ -69,10 +69,9 @@ afterAll(async () => {
 
 describe("practice topics", () => {
   it("list only visible topics with usable published questions", async () => {
-    const mine = (await listPracticeTopics()).filter((item) => topicIds.includes(item.id));
+    const mine = (await readPracticeCatalog()).topics.filter((item) => topicIds.includes(item.id));
     expect(mine.map((item) => item.id).sort()).toEqual([languageTopic, literatureTopic].sort());
-    expect(mine.find((item) => item.id === languageTopic)).toMatchObject({ questionCount: 2, subject: "BULGARIAN_LANGUAGE", lessons: [{ slug: `${prefix}-lesson` }], works: [] });
-    expect(mine.find((item) => item.id === literatureTopic)?.works).toEqual([{ title: `${prefix} произведение`, slug: `${prefix}-work` }]);
+    expect(mine.find((item) => item.id === languageTopic)).toMatchObject({ questionCount: 2, subject: "BULGARIAN_LANGUAGE" });
   });
 
   it("hide drafts, children of drafts, and topics without published questions", async () => {
@@ -85,8 +84,9 @@ describe("practice topics", () => {
     expect((await listPracticeTopicsForWork(workId)).map((item) => item.id)).toEqual([literatureTopic]);
   });
 
-  it("list only published lessons of a visible topic", async () => {
-    expect(await listTopicLessons(languageTopic)).toEqual([{ title: `${prefix} урок`, slug: `${prefix}-lesson` }]);
-    expect(await listTopicLessons(draftChildTopic)).toEqual([]);
+  it("count questions by the topics and works they share", async () => {
+    const { works, groups } = await readPracticeCatalog();
+    expect(works.find(({ id }) => id === workId)).toMatchObject({ title: `${prefix} произведение`, questionCount: 1 });
+    expect(groups.filter(({ workIds }) => workIds.includes(workId))).toEqual([{ topicIds: [literatureTopic], workIds: [workId], count: 1 }]);
   });
 });

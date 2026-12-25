@@ -8,6 +8,7 @@ import { seriousAxeViolations } from "./support/axe";
 const database = new PrismaClient({ adapter: new PrismaPg({ connectionString: assertTestDatabaseUrl(process.env.DATABASE_URL ?? "") }) });
 const prefix = `browser-practice-${randomUUID()}`;
 const topicTitle = `Тестова тема ${prefix}`;
+const sessionPath = /\/testove\/uprazhnenie\/[0-9a-f-]{36}$/;
 let topicId: string;
 const questionIds: string[] = [];
 let passageId: string;
@@ -66,11 +67,11 @@ test("a visitor practices a topic, gets feedback, resumes after refresh, and see
 
   await page.goto("/testove");
   await waitForPage(page);
-  const card = page.locator(`#tema-${topicId}`);
-  await expect(card.getByRole("heading", { name: topicTitle })).toBeVisible();
-  await expect(card.getByText("3 въпроса в упражнението")).toBeVisible();
-  await card.getByRole("button", { name: "Започни упражнение" }).click();
-  await expect(page).toHaveURL(new RegExp(`/testove/${topicId}/[0-9a-f-]{36}$`));
+  await expect(page.getByRole("button", { name: /^Започни \d+ въпроса? по всички теми$/ })).toBeVisible();
+  await page.getByRole("checkbox", { name: topicTitle }).check();
+  await expect(page.getByText("Налични: 3 въпроса")).toBeVisible();
+  await page.getByRole("button", { name: `Започни 3 въпроса по „${topicTitle}“` }).click();
+  await expect(page).toHaveURL(sessionPath);
   const sessionUrl = page.url();
   await expect(page.getByText("Въпрос 1 от 3")).toBeVisible();
   // The practice screen is in the focus tier: no sticky site header, no scroll reveals, no scroll-linked motion.
@@ -156,8 +157,9 @@ test("a visitor practices a topic, gets feedback, resumes after refresh, and see
 test("a session link does not work in another browser", async ({ browser, page }) => {
   await page.goto("/testove");
   await waitForPage(page);
-  await page.locator(`#tema-${topicId}`).getByRole("button", { name: "Започни упражнение" }).click();
-  await expect(page).toHaveURL(new RegExp(`/testove/${topicId}/[0-9a-f-]{36}$`), { timeout: 15000 });
+  await page.getByRole("checkbox", { name: topicTitle }).check();
+  await page.getByRole("button", { name: "Започни 3 въпроса" }).click();
+  await expect(page).toHaveURL(sessionPath, { timeout: 15000 });
   await expect(page.getByText("Въпрос 1 от 3")).toBeVisible();
   const other = await browser.newContext();
   const stranger = await other.newPage();

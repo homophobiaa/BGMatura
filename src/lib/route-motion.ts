@@ -12,7 +12,7 @@ export function isFocusRoute(pathname: string): boolean {
   if (pathname === "/admin" || pathname.startsWith("/admin/")) return true;
   // An exam attempt: /matura/opit/<attemptId>.
   if (pathname.startsWith("/matura/opit/")) return true;
-  // A practice session: /testove/<topicId>/<attemptId>. The catalog /testove itself is a content page.
+  // A practice session: /testove/uprazhnenie/<attemptId>. The catalog /testove itself is a content page.
   const practiceSegments = pathname.split("/").filter(Boolean);
   return practiceSegments[0] === "testove" && practiceSegments.length >= 3;
 }

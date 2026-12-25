@@ -42,6 +42,9 @@ export function sceneForWork(slug: string, topicSlug?: string | null): SceneName
   return anywhere[sum % anywhere.length] ?? anywhere[0];
 }
 
+/** The picture of a theme of the programme. */
+export const sceneForTheme = (topicSlug: string): SceneName => sceneForWork("", topicSlug);
+
 /** An author is shown through one of their works: the first with a scene of its own. Never a photograph or a drawn face. */
 export function sceneForAuthor(slug: string, works: readonly { readonly slug: string; readonly scene: SceneName }[]): SceneName {
   const work = works.find((candidate) => candidate.scene === candidate.slug) ?? works[0];

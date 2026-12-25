@@ -180,7 +180,7 @@ test("anonymous navigation supports keyboard, current location, and mobile menu"
   }
   const navigation = page.getByRole("navigation", { name: await mobileMenu.isVisible() ? "Мобилна навигация" : "Основна навигация" });
   await navigation.getByRole("link", { name: "Тестове", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Тестове", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Какво ще упражниш?" })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Основна навигация", includeHidden: true }).getByRole("link", { name: "Тестове", exact: true, includeHidden: true })).toHaveAttribute("aria-current", "page");
   if (await mobileMenu.isVisible()) await mobileMenu.click();
   await expect(navigation.getByRole("link", { name: "Тестове", exact: true })).toHaveAttribute("aria-current", "page");

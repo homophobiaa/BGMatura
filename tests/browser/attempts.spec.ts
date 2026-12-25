@@ -23,7 +23,7 @@ test("practice resumes through a browser cookie and a visitor with the link cann
   });
 
   try {
-    const start = await context.request.post("/api/attempts", { headers: { Origin: baseURL }, data: { mode: "practice", topicId: fixture.topicId } });
+    const start = await context.request.post("/api/attempts", { headers: { Origin: baseURL }, data: { mode: "practice", topicIds: [fixture.topicId] } });
     expect(start.status(), await start.text()).toBe(201);
     const { id } = z.strictObject({ id: z.uuid() }).parse(await start.json());
     const attemptPath = `/api/attempts/${id}`;

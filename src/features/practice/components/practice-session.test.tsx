@@ -34,7 +34,7 @@ const choice: AttemptQuestionView = {
   passageIds: [], image: null, position: 0, answer: null, revision: 0,
 };
 const written: AttemptQuestionView = { question: { id: ids.second, type: "short-response", prompt: "Напиши „тест“." }, passageIds: [], image: null, position: 1, answer: null, revision: 0 };
-const view: AttemptView = { id: ids.attempt, title: "Тестова тема", mode: "PRACTICE", state: "ACTIVE", position: 0, passages: [], questions: [choice, written], result: null };
+const view: AttemptView = { id: ids.attempt, title: "Тестова тема", topicId: ids.topic, mode: "PRACTICE", state: "ACTIVE", position: 0, passages: [], questions: [choice, written], result: null };
 
 afterEach(() => {
   cleanup();
@@ -52,7 +52,7 @@ describe("PracticeSession answer feedback (#187)", () => {
       feedback: { explanation: "Обяснение.", correctOptionId: ids.right },
     } });
     const user = userEvent.setup();
-    const { container } = render(<PracticeSession attemptId={ids.attempt} topicId={ids.topic} lessons={[]} />);
+    const { container } = render(<PracticeSession attemptId={ids.attempt} />);
     const session = () => container.querySelector(".practice-session");
 
     await user.click(await screen.findByLabelText("бягам"));
@@ -80,7 +80,7 @@ describe("PracticeSession answer feedback (#187)", () => {
       return Promise.resolve({ ok: true, value: { position } });
     });
     const user = userEvent.setup();
-    render(<PracticeSession attemptId={ids.attempt} topicId={ids.topic} lessons={[]} />);
+    render(<PracticeSession attemptId={ids.attempt} />);
     await screen.findByLabelText("бягам");
     await user.click(screen.getByRole("button", { name: "Пропусни засега" }));
     await user.click(screen.getByRole("button", { name: "Предишен въпрос" }));
@@ -100,7 +100,7 @@ describe("PracticeSession answer feedback (#187)", () => {
       return new Promise(() => undefined);
     });
     const user = userEvent.setup();
-    render(<PracticeSession attemptId={ids.attempt} topicId={ids.topic} lessons={[]} />);
+    render(<PracticeSession attemptId={ids.attempt} />);
     await screen.findByLabelText("бягам");
     await user.click(screen.getByRole("button", { name: "Пропусни засега" }));
     await user.type(screen.getByLabelText("Напиши „тест“."), "тест");
@@ -124,7 +124,7 @@ describe("PracticeSession on the keyboard (#301)", () => {
     api.savePracticePosition.mockImplementation((_attempt: string, position: number) => Promise.resolve({ ok: true, value: { position } }));
     api.submitPracticeAnswer.mockResolvedValue({ ok: true, value: graded(true) });
     const user = userEvent.setup();
-    render(<PracticeSession attemptId={ids.attempt} topicId={ids.topic} lessons={[]} />);
+    render(<PracticeSession attemptId={ids.attempt} />);
     const first = await screen.findByRole<HTMLInputElement>("radio", { name: "бягам" });
     // The question has the focus from the start, so the keys work at once.
     expect(document.activeElement?.id).toBe("current-question");
@@ -145,7 +145,7 @@ describe("PracticeSession on the keyboard (#301)", () => {
   it("types letters into a written answer instead of treating them as shortcuts", async () => {
     api.readPracticeAttempt.mockResolvedValue({ ok: true, value: { ...view, position: 1 } });
     const user = userEvent.setup();
-    render(<PracticeSession attemptId={ids.attempt} topicId={ids.topic} lessons={[]} />);
+    render(<PracticeSession attemptId={ids.attempt} />);
     const field = await screen.findByLabelText<HTMLInputElement>("Напиши „тест“.");
     await user.type(field, "аб1");
     expect(field.value).toBe("аб1");
@@ -158,14 +158,14 @@ describe("PracticeSession on the keyboard (#301)", () => {
     api.retryPracticeMistakes.mockResolvedValue({ ok: false, message: "Проба." });
     api.readPracticeAttempt.mockResolvedValue({ ok: true, value: finished(false) });
     const user = userEvent.setup();
-    render(<PracticeSession attemptId={ids.attempt} topicId={ids.topic} lessons={[]} />);
+    render(<PracticeSession attemptId={ids.attempt} />);
     expect(await screen.findByRole("heading", { name: "0 от 1 верни" })).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Повтори само сгрешените" }));
     expect(api.retryPracticeMistakes).toHaveBeenCalledWith(ids.attempt);
 
     cleanup();
     api.readPracticeAttempt.mockResolvedValue({ ok: true, value: finished(true) });
-    render(<PracticeSession attemptId={ids.attempt} topicId={ids.topic} lessons={[]} />);
+    render(<PracticeSession attemptId={ids.attempt} />);
     expect(await screen.findByRole("heading", { name: "1 от 1 верни" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Повтори само сгрешените" })).toBeNull();
   });
