@@ -70,6 +70,10 @@ test.afterAll(async () => {
 test("a visitor takes a timed exam, keeps answers across a refresh, submits and reviews an honest result", async ({ page }) => {
   await page.goto(`/matura/${examId}`);
   await expect(page.getByRole("heading", { level: 1, name: examTitle })).toBeVisible();
+  // Time, tasks, points and the start fit on the first screen; an exam with fewer than three parts says so (#302).
+  for (const fact of ["20 мин", "Задачи", "Точки"]) await expect(page.getByText(fact, { exact: true })).toBeInViewport();
+  await expect(page.getByText("само част от матурата")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Започни матурата" })).toBeInViewport();
   await page.getByRole("button", { name: "Започни матурата" }).click();
   await page.getByRole("button", { name: "Да, започни сега" }).click();
   await expect(page).toHaveURL(/\/matura\/opit\/[0-9a-f-]{36}$/);

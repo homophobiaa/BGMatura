@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { Hourglass } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Feedback } from "@/components/ui/feedback";
@@ -43,11 +42,9 @@ export function StartExamPanel({ examId, durationMinutes }: { examId: string; du
       {phase === "idle" ? (
         <Button type="button" className="w-full sm:w-auto" onClick={() => setPhase("confirming")}>Започни матурата</Button>
       ) : (
-        <div role="group" aria-labelledby="start-confirm" className="space-y-4 rounded-lg bg-canvas p-4 transition-opacity duration-(--duration-base) ease-standard starting:opacity-0 md:p-6">
-          <p id="start-confirm" className="flex items-start gap-3 text-ink">
-            <Hourglass aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-primary" />
-            <span>Часовникът тръгва веднага и спира чак след {formatDuration(durationMinutes)}, дори да затвориш страницата. Готов ли си?</span>
-          </p>
+        <div role="group" aria-labelledby="start-confirm" className="space-y-4 border-t-2 border-ink pt-4 transition-opacity duration-(--duration-base) ease-standard starting:opacity-0">
+          <p className="font-hand text-[1.625rem] leading-tight text-pen">Приготви се. Поеми си дъх.</p>
+          <p id="start-confirm">Часовникът тръгва веднага и спира чак след {formatDuration(durationMinutes)}, дори да затвориш страницата. Готов ли си?</p>
           <div className="flex flex-wrap gap-3">
             <Button type="button" busy={phase === "starting"} onClick={() => { void start(); }}>Да, започни сега</Button>
             <Button type="button" variant="secondary" disabled={phase === "starting"} onClick={() => { setPhase("idle"); setError(null); }}>Не още</Button>

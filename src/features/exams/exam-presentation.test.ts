@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { starterExamConfiguration } from "../../../prisma/starter-content/exams";
 
-import { countPoints, countTasks, formatCheckedOn, formatDuration, formatPoints, sourceName } from "./exam-presentation";
+import { countTasks, formatCheckedOn, formatDuration, formatPoints, sourceName } from "./exam-presentation";
 
 describe("exam presentation", () => {
   it("writes durations in hours and minutes", () => {
@@ -20,8 +20,6 @@ describe("exam presentation", () => {
   it("agrees nouns with their count", () => {
     expect(countTasks(1)).toBe("1 задача");
     expect(countTasks(6)).toBe("6 задачи");
-    expect(countPoints(1)).toBe("1 точка");
-    expect(countPoints(1.5)).toBe("1,5 точки");
   });
 
   it("names every source of the starter exams, and tells unknown sources of one site apart", () => {

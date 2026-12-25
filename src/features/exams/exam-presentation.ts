@@ -70,10 +70,6 @@ export function countTasks(count: number): string {
   return count === 1 ? "1 задача" : `${count} задачи`;
 }
 
-export function countPoints(points: number): string {
-  return points === 1 ? "1 точка" : `${formatPoints(points)} точки`;
-}
-
 const dateFormat = new Intl.DateTimeFormat("bg-BG", { dateStyle: "long", timeZone: "Europe/Sofia" });
 
 /** An ISO date (YYYY-MM-DD) as "15 декември 2026 г.". */
