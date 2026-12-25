@@ -10,6 +10,7 @@ const prefix = `browser-practice-${randomUUID()}`;
 const topicTitle = `Тестова тема ${prefix}`;
 let topicId: string;
 const questionIds: string[] = [];
+let passageId: string;
 
 test.beforeAll(async () => {
   // A reused worker runs beforeAll again after afterAll deleted the last fixtures: start from an empty list.
@@ -36,6 +37,11 @@ test.beforeAll(async () => {
     referenceGuidance: "Тестови насоки за самооценка.", createdAt: new Date(3),
   } });
   questionIds.push(choice.id, short.id, written.id);
+  const passage = await database.passage.create({ data: { title: `Тестов текст ${prefix}`, subject: "BULGARIAN_LANGUAGE", status: "PUBLISHED", attribution: "Тестов източник",
+    content: { version: 1, blocks: [{ type: "paragraph", content: [{ type: "text", text: "Синтетичен текст за четене." }] },
+      { type: "table", caption: "Тестова таблица", headers: ["Дума", "Брой"], rows: [["маса", "1"]] }] } } });
+  passageId = passage.id;
+  await database.questionPassage.createMany({ data: [choice.id, short.id].map((questionId) => ({ questionId, passageId, subject: "BULGARIAN_LANGUAGE", position: 0 })) });
   await database.questionTopic.createMany({ data: questionIds.map((questionId) => ({ questionId, topicId, subject: "BULGARIAN_LANGUAGE" })) });
 });
 
@@ -44,6 +50,7 @@ test.afterAll(async () => {
   await database.questionSnapshot.deleteMany({ where: { questionId: { in: questionIds } } });
   await database.question.updateMany({ where: { id: { in: questionIds } }, data: { status: "DRAFT", correctOptionId: null } });
   await database.question.deleteMany({ where: { id: { in: questionIds } } });
+  await database.passage.deleteMany({ where: { id: passageId } });
   await database.lesson.deleteMany({ where: { slug: { startsWith: prefix } } });
   await database.topic.delete({ where: { id: topicId } });
   await database.$disconnect();
@@ -77,6 +84,13 @@ test("a visitor practices a topic, gets feedback, resumes after refresh, and see
   const beforeAnswer = await page.content();
   for (const secret of ["Тестово обяснение", "Тестови насоки", "correctOptionId", "acceptedAnswers"]) expect(beforeAnswer).not.toContain(secret);
 
+  // The first two questions share a text. It stays as the student leaves it, and the third question has none.
+  const text = page.getByRole("region", { name: "Текст към въпроси 1–2" });
+  await expect(text.getByText("Синтетичен текст за четене.")).toBeVisible();
+  await expect(text.getByRole("table", { name: "Тестова таблица" })).toBeVisible();
+  await text.getByText(`Тестов текст ${prefix}`).click();
+  await expect(text.getByText("Синтетичен текст за четене.")).toBeHidden();
+
   // A wrong choice is marked only after the server accepts it.
   await expect(page.getByRole("button", { name: "Провери отговора" })).toBeDisabled();
   await page.getByLabel("бягам").check();
@@ -87,6 +101,9 @@ test("a visitor practices a topic, gets feedback, resumes after refresh, and see
 
   // Typed text survives moving away and back.
   await page.getByRole("button", { name: "Напред" }).click();
+  await expect(text.getByText("Синтетичен текст за четене.")).toBeHidden();
+  await text.getByText(`Тестов текст ${prefix}`).click();
+  await expect(text.getByText("Синтетичен текст за четене.")).toBeVisible();
   await page.getByLabel("Напиши думата „тест“.").fill("тест");
   await page.getByRole("button", { name: "Назад" }).click();
   await page.getByRole("button", { name: "Напред" }).click();
@@ -105,6 +122,7 @@ test("a visitor practices a topic, gets feedback, resumes after refresh, and see
   await expect(page.getByText("Един въпрос е без отговор.")).toBeVisible();
   await page.getByRole("button", { name: "Продължи упражнението" }).click();
   await page.getByRole("button", { name: "Напред" }).click();
+  await expect(text).toHaveCount(0);
   await page.getByLabel("Опиши тестовата тема.").fill("Моят тестов отговор.");
   await page.getByRole("button", { name: "Изпрати отговора" }).click();
   await expect(page.getByText("Тестови насоки за самооценка.")).toBeVisible();
@@ -113,6 +131,7 @@ test("a visitor practices a topic, gets feedback, resumes after refresh, and see
   // Written answers are counted apart and never scored.
   await expect(page.getByText("Упражнението е завършено")).toBeVisible();
   await expect(page.getByText("Точки от автоматично оценените въпроси: 2 от 3")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Текст към въпроси 1–2" })).toHaveCount(1);
   await expect(page.getByText("Писмените отговори не получават точки от системата.")).toBeVisible();
   await expect(page.getByRole("link", { name: `Тестов урок ${prefix}` })).toBeVisible();
   expect(await seriousAxeViolations(page)).toEqual([]);

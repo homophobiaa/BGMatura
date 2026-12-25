@@ -18,17 +18,19 @@ export function learningEditPath(kind: LearningKind, id: string) {
   return `/admin/learning/${kind}/${id}`;
 }
 
-/** Everything an editor page can save: learning records, bank questions and curated exams. */
-export type EditorialKind = LearningKind | "question" | "exam";
+/** Everything an editor page can save: learning records, bank questions, their passages and curated exams. */
+export type EditorialKind = LearningKind | "question" | "passage" | "exam";
 
 export function editorialEndpoint(kind: EditorialKind) {
   if (kind === "question") return "/api/admin/questions";
+  if (kind === "passage") return "/api/admin/passages";
   if (kind === "exam") return "/api/admin/exams";
   return `/api/admin/learning/${kind}`;
 }
 
 export function editorialEditPath(kind: EditorialKind, id: string) {
   if (kind === "question") return `/admin/questions/${id}`;
+  if (kind === "passage") return `/admin/passages/${id}`;
   if (kind === "exam") return `/admin/exams/${id}`;
   return learningEditPath(kind, id);
 }

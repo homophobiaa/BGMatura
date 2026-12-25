@@ -4,7 +4,7 @@ import { buildQuestionDraft, defaultAssessmentMode, parsePoints, type QuestionEd
 const base: QuestionEditorState = {
   subject: "BULGARIAN_LANGUAGE", type: "MULTIPLE_CHOICE", assessmentMode: "OBJECTIVE", prompt: "Въпрос?",
   maximumPoints: "1,5", explanation: "Обяснение", acceptedAnswersText: "", caseSensitive: false, options: [{ key: "a", text: "едно" }, { key: "b", text: "две" }],
-  correctOptionKey: "b", referenceGuidance: "", rubric: [], topicIds: ["t"], workIds: ["w"],
+  correctOptionKey: "b", referenceGuidance: "", rubric: [], topicIds: ["t"], workIds: ["w"], passageIds: ["p2", "p1"],
   provenance: { origin: "ORIGINAL", editorName: " Редактор ", attribution: "", sourceReference: "", reviewNotes: "", reviewStatus: "UNREVIEWED" },
 };
 
@@ -20,6 +20,10 @@ describe("question draft payload", () => {
 
   it("drops work links outside literature and trims provenance", () => {
     expect(buildQuestionDraft(base)).toMatchObject({ workIds: [], provenance: { editorName: "Редактор", attribution: null } });
+  });
+
+  it("sends passages in the order they were chosen", () => {
+    expect(buildQuestionDraft(base)).toMatchObject({ passageIds: ["p2", "p1"] });
   });
 
   it("turns accepted answers into one item per line", () => {

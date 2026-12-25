@@ -3,6 +3,7 @@ import "server-only";
 import { z } from "zod";
 import type { Prisma, PrismaClient } from "@/generated/prisma/client";
 import { checkExamAvailability, examWithQuestions } from "@/features/exams/server/availability";
+import { groupByPassages } from "@/features/passages/passage";
 import { captureQuestionSnapshots, readQuestionSnapshot } from "@/features/questions/server/question-snapshots";
 import { publishedTopicIds } from "@/features/topics/server/visibility";
 import { getDatabase } from "@/server/database";
@@ -15,13 +16,14 @@ const examStartSchema = z.strictObject({ examId: z.uuid() });
 
 /**
  * Questions a practice session on this topic may use: published, linked directly to the
- * topic, and not tied to unpublished literature. The practice catalog counts the same set.
+ * topic, and not tied to unpublished literature or an unpublished passage. The practice catalog counts the same set.
  */
 export function practiceQuestionWhere(topicId: string) {
   return {
     status: "PUBLISHED",
     topics: { some: { topicId } },
     works: { none: { work: { OR: [{ status: "DRAFT" }, { author: { status: "DRAFT" } }] } } },
+    passages: { none: { passage: { status: "DRAFT" } } },
   } satisfies Prisma.QuestionWhereInput;
 }
 
@@ -47,10 +49,12 @@ export function startPractice(input: unknown, database: PrismaClient = getDataba
       where: practiceQuestionWhere(topicId),
       orderBy: [{ createdAt: "asc" }, { id: "asc" }],
       take: practiceQuestionLimit,
-      select: { id: true },
+      select: { id: true, passages: { orderBy: { position: "asc" }, select: { passageId: true } } },
     });
     if (questions.length === 0) throw new AttemptError("no-questions");
-    const captured = await captureOrderedQuestions(transaction, questions.map(({ id }) => ({ questionId: id })));
+    const captured = await captureOrderedQuestions(transaction, groupByPassages(questions.map(({ id, passages }) => ({
+      questionId: id, passageIds: passages.map(({ passageId }) => passageId),
+    }))));
     const startedAt = await databaseClock(transaction);
     const accessUntil = new Date(startedAt.getTime() + accessLifetimeSeconds * 1000);
     const attempt = await transaction.attempt.create({

@@ -16,8 +16,9 @@ const choiceDefinition = {
   assessment: { mode: "objective", maximumPoints: 2, explanation: "Иван Вазов.", correctOptionId: "a" },
 };
 
-function snapshotWith(content: Record<string, unknown>, formatVersion = 2) {
-  return { formatVersion, content: { formatVersion, subject: "LITERATURE", source: null, ...content } };
+function snapshotWith(content: Record<string, unknown>, formatVersion = 3) {
+  const passages = formatVersion >= 3 ? { passages: [] } : {};
+  return { formatVersion, content: { formatVersion, subject: "LITERATURE", source: null, ...passages, ...content } };
 }
 
 describe("readQuestionSnapshot", () => {
@@ -45,6 +46,23 @@ describe("readQuestionSnapshot", () => {
 
     expect(readQuestionSnapshot(snapshotWith({ definition: objective })).definition).toEqual(objective);
     expect(readQuestionSnapshot(snapshotWith({ definition: written })).definition).toEqual(written);
+  });
+
+  it("returns the captured passages, and none for the versions that predate them", () => {
+    const passage = { id: "p", title: "Тестов текст", attribution: null,
+      content: { version: 1, blocks: [{ type: "paragraph", content: [{ type: "text", text: "Синтетичен текст." }] }] } };
+
+    expect(readQuestionSnapshot(snapshotWith({ definition: choiceDefinition, passages: [passage] })).passages).toEqual([passage]);
+    expect(readQuestionSnapshot(snapshotWith({ definition: choiceDefinition }, 1)).passages).toEqual([]);
+    expect(readQuestionSnapshot(snapshotWith({ definition: choiceDefinition }, 2)).passages).toEqual([]);
+  });
+
+  it("refuses passages that do not fit the version or carry extra data", () => {
+    const passage = { id: "p", title: "Тестов текст", attribution: null, content: { version: 1, blocks: [] }, answers: ["а"] };
+
+    expect(() => readQuestionSnapshot(snapshotWith({ definition: choiceDefinition, passages: [] }, 2))).toThrow(InvalidQuestionDefinitionError);
+    expect(() => readQuestionSnapshot(snapshotWith({ definition: choiceDefinition, passages: undefined }))).toThrow(InvalidQuestionDefinitionError);
+    expect(() => readQuestionSnapshot(snapshotWith({ definition: choiceDefinition, passages: [passage] }))).toThrow(InvalidQuestionDefinitionError);
   });
 
   it("reads version 1 snapshots, whose short responses were graded ignoring case", () => {
@@ -90,8 +108,8 @@ describe("readQuestionSnapshot", () => {
   });
 
   it("refuses a layout version it does not know", () => {
-    expect(() => readQuestionSnapshot(snapshotWith({ definition: choiceDefinition }, 3))).toThrow(
-      "format version 3 is not supported",
+    expect(() => readQuestionSnapshot(snapshotWith({ definition: choiceDefinition }, 4))).toThrow(
+      "format version 4 is not supported",
     );
   });
 

@@ -4,6 +4,7 @@ import { z } from "zod";
 import { Prisma, type PrismaClient } from "@/generated/prisma/client";
 import { evaluationSchema, type Evaluation } from "@/features/questions/evaluation";
 import { toPublicQuestion } from "@/features/questions/server/public-questions";
+import type { Passage } from "@/features/passages/passage";
 import { readQuestionSnapshot } from "@/features/questions/server/question-snapshots";
 import { answerSchema, evaluateAnswer, questionFeedback, sameAnswer, validateAnswer } from "./answers";
 import { hasExpired, remainingSeconds } from "./deadline";
@@ -17,9 +18,10 @@ const saveSchema = z.strictObject({ answer: answerSchema, expectedRevision: posi
 const navigationSchema = z.strictObject({ position: positionSchema, expectedPosition: positionSchema });
 
 function projectQuestion(question: CapturedQuestion, showFeedback: boolean, revealUnanswered: boolean, related?: RelatedStudy) {
-  const { definition } = readQuestionSnapshot(question.snapshot);
+  const { definition, passages } = readQuestionSnapshot(question.snapshot);
   return {
     question: toPublicQuestion(definition),
+    passageIds: passages.map(({ id }) => id),
     position: question.position,
     answer: question.answer === null ? null : answerSchema.parse(question.answer),
     revision: question.revision,
@@ -31,6 +33,18 @@ function projectQuestion(question: CapturedQuestion, showFeedback: boolean, reve
     } : {}),
     ...(related ? { related } : {}),
   };
+}
+
+/**
+ * Every text the attempt's questions refer to, once each: up to eight questions share one long text.
+ * All snapshots of an attempt are captured in one transaction, so a passage has the same content in each.
+ */
+function projectPassages(attempt: CapturedAttempt): Passage[] {
+  const passages = new Map<string, Passage>();
+  for (const { snapshot } of attempt.questions) {
+    for (const passage of readQuestionSnapshot(snapshot).passages) passages.set(passage.id, passage);
+  }
+  return [...passages.values()];
 }
 
 function projectAttempt(attempt: CapturedAttempt, now: Date, related: Readonly<Record<string, RelatedStudy>> = {}) {
@@ -49,6 +63,7 @@ function projectAttempt(attempt: CapturedAttempt, now: Date, related: Readonly<R
     remainingSeconds: final && attempt.deadline !== null ? 0 : remainingSeconds(attempt.deadline, now),
     position: attempt.position,
     configuration: attempt.configuration,
+    passages: projectPassages(attempt),
     questions: attempt.questions.map((question) =>
       projectQuestion(question, attempt.mode === "PRACTICE" || final, final && attempt.mode === "EXAM", final ? related[question.questionId] : undefined)),
     result: attempt.result === null ? null : attemptResultSchema.parse(attempt.result),

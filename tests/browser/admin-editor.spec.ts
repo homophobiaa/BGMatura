@@ -18,6 +18,7 @@ test.afterAll(async () => {
   await database.work.deleteMany({ where: { slug: { startsWith: prefix } } });
   await database.topic.deleteMany({ where: { slug: { startsWith: prefix } } });
   await database.author.deleteMany({ where: { slug: { startsWith: prefix } } });
+  await database.passage.deleteMany({ where: { title: { endsWith: prefix } } });
   await admin.cleanup();
   await database.$disconnect();
 });
@@ -141,4 +142,36 @@ test("an editor builds and publishes a lesson from blocks", async ({ page, conte
   await page.goto(`/balgarski-ezik/${prefix}-lesson`);
   await expect(page.getByRole("heading", { name: "Тестов урок" })).toBeVisible();
   await expect(page.getByRole("link", { name: "връзка" })).toBeVisible();
+});
+
+test("an editor writes, reviews and publishes a reading passage with a table", async ({ page, context }) => {
+  const title = `Тестов текст ${prefix}`;
+  await context.addCookies(admin.cookies);
+  await openForm(page, "/admin/passages/new");
+  await page.getByLabel("Заглавие", { exact: true }).fill(title);
+  await page.getByRole("button", { name: "+ Таблица" }).click();
+  await page.getByLabel("Заглавие на таблицата").fill("Тестова таблица");
+  await page.getByLabel("Колони").fill("Дума | Брой");
+  await page.getByLabel("Редове").fill("маса | 1\nстол");
+  await page.getByRole("button", { name: "Създай чернова" }).click();
+  await expect(page.getByText("Всеки ред трябва да има по една клетка за всяка колона.")).toBeVisible();
+  await page.getByLabel("Редове").fill("маса | 1\nстол |");
+  await page.getByRole("button", { name: "Създай чернова" }).click();
+  await expect(page.getByText("Черновата е създадена.")).toBeVisible();
+
+  await page.getByRole("button", { name: "Публикувай" }).click();
+  await expect(page.getByText("Прегледай текста и потвърди прегледа, преди да го публикуваш.")).toBeVisible();
+  await page.getByLabel("Редактор", { exact: true }).fill("Тестов редактор");
+  await page.getByLabel("Преглед", { exact: true }).selectOption("REVIEWED");
+  await page.getByRole("button", { name: "Запази промените" }).click();
+  await expect(page.getByText("Промените са запазени.")).toBeVisible();
+  await page.getByRole("button", { name: "Публикувай" }).click();
+  await expect(page.getByText("Материалът е публикуван")).toBeVisible();
+
+  const passage = await database.passage.findFirstOrThrow({ where: { title } });
+  expect(passage.content).toEqual({ version: 1, blocks: [{ type: "table", caption: "Тестова таблица", headers: ["Дума", "Брой"], rows: [["маса", "1"], ["стол", ""]] }] });
+  await page.goto(`/admin/preview/passage/${passage.id}`);
+  await expect(page.getByRole("table", { name: "Тестова таблица" })).toBeVisible();
+  await openForm(page, "/admin/questions/new");
+  await expect(page.getByLabel(title)).toBeVisible();
 });

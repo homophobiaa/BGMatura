@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { passageSchema } from "@/features/passages/passage";
 import { evaluationSchema } from "@/features/questions/evaluation";
 
 /**
@@ -30,6 +31,8 @@ const feedbackSchema = z.union([
 
 export const attemptQuestionSchema = z.object({
   question: questionSchema,
+  /** Which of the attempt's `passages` the question refers to, in reading order. */
+  passageIds: z.array(z.string()),
   position: z.number().int().nonnegative(),
   answer: submittedAnswerSchema.nullable(),
   revision: z.number().int().nonnegative(),
@@ -49,6 +52,7 @@ export const attemptViewSchema = z.object({
   mode: z.enum(["PRACTICE", "EXAM"]),
   state: z.enum(["ACTIVE", "SUBMITTED", "EXPIRED"]),
   position: z.number().int().nonnegative(),
+  passages: z.array(passageSchema),
   questions: z.array(attemptQuestionSchema),
   result: attemptResultSchema.nullable(),
 });

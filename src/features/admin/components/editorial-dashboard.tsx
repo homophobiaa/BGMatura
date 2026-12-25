@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BookOpen, ClipboardList, FileQuestion, FolderTree, GraduationCap, Plus, UserRound, type LucideIcon } from "lucide-react";
+import { BookOpen, BookOpenText, ClipboardList, FileQuestion, FolderTree, GraduationCap, Plus, UserRound, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { editorialEditPath, learningKindLabels, learningListPath, type EditorialKind } from "@/features/admin/learning-kind-labels";
 import type { EditorialOverview } from "@/features/admin/server/overview";
@@ -22,6 +22,10 @@ const presentation: Record<EditorialKind, KindPresentation> = {
   question: {
     plural: "Въпроси", singular: "Въпрос", create: "Нов въпрос", description: "Банка с въпроси за упражнения и пробни матури.",
     icon: FileQuestion, listPath: "/admin/questions", createPath: "/admin/questions/new",
+  },
+  passage: {
+    plural: "Текстове", singular: "Текст", create: "Нов текст", description: "Текстове и таблици, по които се отговаря на въпроси.",
+    icon: BookOpenText, listPath: "/admin/passages", createPath: "/admin/passages/new",
   },
   exam: {
     plural: "Пробни матури", singular: "Пробна матура", create: "Нова пробна матура", description: "Подредени въпроси с точки, преглед и публикуване.",

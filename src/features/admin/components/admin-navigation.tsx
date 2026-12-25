@@ -9,6 +9,7 @@ const destinations = [
   { href: "/admin", label: "Начало" },
   ...learningKinds.map((kind) => ({ href: learningListPath(kind), label: learningKindLabels[kind].plural })),
   { href: "/admin/questions", label: "Въпроси" },
+  { href: "/admin/passages", label: "Текстове" },
   { href: "/admin/exams", label: "Пробни матури" },
 ];
 

@@ -59,6 +59,19 @@ export function LearningContent({ content, headingIdPrefix }: { content: unknown
               <blockquote className="whitespace-pre-wrap"><InlineText content={block.content} /></blockquote>
               {block.attribution && <figcaption className="mt-2 font-sans text-caption text-muted">{block.attribution}</figcaption>}
             </figure>;
+          case "table":
+            // A wide table scrolls inside its own focusable region, so the page never scrolls sideways.
+            return <div key={index} role="region" aria-label={block.caption} tabIndex={0} className="overflow-x-auto rounded-md border border-hairline">
+              <table className="w-full border-collapse text-left font-sans text-body">
+                <caption className="p-3 text-left text-label text-ink">{block.caption}</caption>
+                <thead className="bg-surface-soft"><tr>{block.headers.map((header, column) => header
+                  ? <th key={column} scope="col" className="border-t border-hairline px-3 py-2 align-bottom text-label text-ink">{header}</th>
+                  : <td key={column} className="border-t border-hairline px-3 py-2" />)}</tr></thead>
+                <tbody>{block.rows.map((row, rowIndex) => <tr key={rowIndex}>
+                  {row.map((value, column) => <td key={column} className="border-t border-hairline px-3 py-2 align-top">{value}</td>)}
+                </tr>)}</tbody>
+              </table>
+            </div>;
         }
       })}
     </div>

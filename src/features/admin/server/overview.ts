@@ -44,21 +44,23 @@ export async function readEditorialOverview(database: PrismaClient = getDatabase
   const recentQuery = { orderBy: { updatedAt: "desc" as const }, take: recentPerKind };
   const since = new Date(now.getTime() - activityDays * 24 * 60 * 60 * 1000);
 
-  const [authors, works, topics, lessons, questions, exams] = await Promise.all([
+  const [authors, works, topics, lessons, questions, passages, exams] = await Promise.all([
     countByStatus((status) => database.author.count({ where: { status } })),
     countByStatus((status) => database.work.count({ where: { status } })),
     countByStatus((status) => database.topic.count({ where: { status } })),
     countByStatus((status) => database.lesson.count({ where: { status } })),
     countByStatus((status) => database.question.count({ where: { status } })),
+    countByStatus((status) => database.passage.count({ where: { status } })),
     countByStatus((status) => database.exam.count({ where: { status } })),
   ]);
 
-  const [recentAuthors, recentWorks, recentTopics, recentLessons, recentQuestions, recentExams] = await Promise.all([
+  const [recentAuthors, recentWorks, recentTopics, recentLessons, recentQuestions, recentPassages, recentExams] = await Promise.all([
     database.author.findMany({ ...recentQuery, select: { id: true, name: true, status: true, updatedAt: true } }),
     database.work.findMany({ ...recentQuery, select: { id: true, title: true, status: true, updatedAt: true } }),
     database.topic.findMany({ ...recentQuery, select: { id: true, title: true, status: true, updatedAt: true } }),
     database.lesson.findMany({ ...recentQuery, select: { id: true, title: true, status: true, updatedAt: true } }),
     database.question.findMany({ ...recentQuery, select: { id: true, prompt: true, status: true, updatedAt: true } }),
+    database.passage.findMany({ ...recentQuery, select: { id: true, title: true, status: true, updatedAt: true } }),
     database.exam.findMany({ ...recentQuery, select: { id: true, title: true, status: true, updatedAt: true } }),
   ]);
 
@@ -68,6 +70,7 @@ export async function readEditorialOverview(database: PrismaClient = getDatabase
     ...toEdits("topic", recentTopics.map(({ title, ...row }) => ({ ...row, label: title }))),
     ...toEdits("lesson", recentLessons.map(({ title, ...row }) => ({ ...row, label: title }))),
     ...toEdits("question", recentQuestions.map(({ prompt, ...row }) => ({ ...row, label: prompt }))),
+    ...toEdits("passage", recentPassages.map(({ title, ...row }) => ({ ...row, label: title }))),
     ...toEdits("exam", recentExams.map(({ title, ...row }) => ({ ...row, label: title }))),
   ].toSorted((first, second) => second.updatedAt.getTime() - first.updatedAt.getTime()).slice(0, recentShown);
 
@@ -80,7 +83,7 @@ export async function readEditorialOverview(database: PrismaClient = getDatabase
   return {
     counts: [
       { kind: "author", ...authors }, { kind: "work", ...works }, { kind: "topic", ...topics },
-      { kind: "lesson", ...lessons }, { kind: "question", ...questions }, { kind: "exam", ...exams },
+      { kind: "lesson", ...lessons }, { kind: "question", ...questions }, { kind: "passage", ...passages }, { kind: "exam", ...exams },
     ],
     recent,
     activity: { practiceStarted, examsStarted, completed },

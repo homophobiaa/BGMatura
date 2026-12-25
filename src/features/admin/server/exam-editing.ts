@@ -3,6 +3,8 @@ import type { Prisma, PrismaClient } from "@/generated/prisma/client";
 import { checkExamAvailability, examWithQuestions } from "@/features/exams/server/availability";
 import { blueprintTotals, parseExamConfiguration } from "@/features/exams/server/configuration";
 import { publishedTopicIds } from "@/features/topics/server/visibility";
+import type { Passage } from "@/features/passages/passage";
+import { publicPassageLinks, toPublicPassages } from "@/features/passages/server/public-passages";
 import type { Question } from "@/features/questions/types";
 import { getDatabase } from "@/server/database";
 import type { BlueprintSlot, ExamClassification, ExamConfigurationChoice, ExamFormRecord, ExamProblems, ExamQuestionSummary, ExamVerification } from "../exam-draft";
@@ -106,6 +108,7 @@ const editorInclude = {
     include: { question: { include: {
       ...examWithQuestions.questions.include.question.include,
       topics: { select: { topicId: true, topic: { select: { title: true } } } },
+      passages: publicPassageLinks,
     } } },
   },
 } satisfies Prisma.ExamInclude;
@@ -150,6 +153,7 @@ export async function readExamForEditor(id: string, requestHeaders: Headers, dat
 /** One exam question for the protected preview, including the key that only editors see. */
 export type ExamPreviewQuestion = {
   question: Question;
+  passages: Passage[];
   points: number;
   assessmentMode: ExamQuestionSummary["assessmentMode"];
   status: ExamQuestionSummary["status"];
@@ -201,6 +205,7 @@ export async function readExamForPreview(id: string, requestHeaders: Headers, da
     objectiveMaximumPoints: availability.objectiveMaximumPoints, writtenCount: availability.writtenCount,
     questions: exam.questions.map(({ question, points }, index) => ({
       question: presentation(question),
+      passages: toPublicPassages(question.passages),
       points: points.toNumber(),
       assessmentMode: question.assessmentMode,
       status: question.status,

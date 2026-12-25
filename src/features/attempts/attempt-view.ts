@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { passageSchema } from "@/features/passages/passage";
 import { evaluationSchema } from "@/features/questions/evaluation";
 
 /**
@@ -30,6 +31,8 @@ const feedbackSchema = z.union([
 
 export const attemptQuestionViewSchema = z.object({
   question: publicQuestionSchema,
+  /** Which of the attempt's `passages` the question refers to, in reading order. */
+  passageIds: z.array(z.string()),
   position: z.number().int().nonnegative(),
   answer: submittedAnswerSchema.nullable(),
   revision: z.number().int().nonnegative(),
@@ -62,6 +65,7 @@ export const attemptViewSchema = z.object({
   serverNow: z.string(),
   position: z.number().int().nonnegative(),
   configuration: z.object({ targetYear: z.number(), session: z.string(), version: z.number(), verification: z.string() }).nullable(),
+  passages: z.array(passageSchema),
   questions: z.array(attemptQuestionViewSchema),
   result: attemptResultViewSchema.nullable(),
 });

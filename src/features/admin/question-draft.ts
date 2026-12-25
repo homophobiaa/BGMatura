@@ -10,6 +10,11 @@ export type SubjectValue = "BULGARIAN_LANGUAGE" | "LITERATURE";
 export type QuestionOrigin = "ORIGINAL" | "ADAPTED" | "OFFICIAL";
 export type ReviewStatusValue = "UNREVIEWED" | "NEEDS_REVISION" | "REVIEWED";
 
+/** Editing shape of the origin and review of a question or a passage. */
+export type ProvenanceState = { origin: QuestionOrigin; editorName: string; attribution: string; sourceReference: string; reviewNotes: string; reviewStatus: ReviewStatusValue };
+
+export const emptyProvenance: ProvenanceState = { origin: "ORIGINAL", editorName: "", attribution: "", sourceReference: "", reviewNotes: "", reviewStatus: "UNREVIEWED" };
+
 export type EditableOption = { key: string; text: string };
 export type EditableCriterion = { key: string; id: string; description: string; indicativePoints: string };
 
@@ -28,7 +33,9 @@ export type QuestionEditorState = {
   rubric: EditableCriterion[];
   topicIds: string[];
   workIds: string[];
-  provenance: { origin: QuestionOrigin; editorName: string; attribution: string; sourceReference: string; reviewNotes: string; reviewStatus: ReviewStatusValue };
+  /** In the order the student reads them. */
+  passageIds: string[];
+  provenance: ProvenanceState;
 };
 
 /** Which assessment modes each type allows. Multiple choice is always objective; long writing never is. */
@@ -53,6 +60,17 @@ export function parsePoints(value: string): number {
   return normalized === "" ? Number.NaN : Number(normalized);
 }
 
+export function buildProvenance(provenance: ProvenanceState) {
+  return {
+    origin: provenance.origin,
+    editorName: nullableText(provenance.editorName),
+    attribution: nullableText(provenance.attribution),
+    sourceReference: nullableText(provenance.sourceReference),
+    reviewNotes: nullableText(provenance.reviewNotes),
+    reviewStatus: provenance.reviewStatus,
+  };
+}
+
 export function buildQuestionDraft(state: QuestionEditorState): Record<string, unknown> {
   const common = {
     subject: state.subject,
@@ -60,14 +78,8 @@ export function buildQuestionDraft(state: QuestionEditorState): Record<string, u
     prompt: state.prompt,
     topicIds: state.topicIds,
     workIds: state.subject === "LITERATURE" ? state.workIds : [],
-    provenance: {
-      origin: state.provenance.origin,
-      editorName: nullableText(state.provenance.editorName),
-      attribution: nullableText(state.provenance.attribution),
-      sourceReference: nullableText(state.provenance.sourceReference),
-      reviewNotes: nullableText(state.provenance.reviewNotes),
-      reviewStatus: state.provenance.reviewStatus,
-    },
+    passageIds: state.passageIds,
+    provenance: buildProvenance(state.provenance),
   };
   const mode = defaultAssessmentMode(state.type, state.assessmentMode);
   if (mode === "OBJECTIVE") {
@@ -101,6 +113,7 @@ export const questionFieldKeys: Record<string, readonly string[]> = {
   rubric: ["rubric", "rubric-malformed"],
   topicIds: ["topicIds", "topic-link-missing"],
   workIds: ["workIds"],
+  passageIds: ["passageIds"],
   reviewNotes: ["reviewNotes"],
   provenance: ["provenance", "source-missing", "editor-missing", "attribution-missing", "review-missing"],
 };

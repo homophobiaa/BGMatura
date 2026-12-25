@@ -4,7 +4,7 @@ import { attemptViewSchema, feedbackAnnouncement, formatPoints, questionOutcome,
 const questionId = "4c6b5a3e-2f1d-4c8b-9a7e-6d5c4b3a2f10";
 const base: AttemptQuestionView = {
   question: { id: questionId, type: "short-response", prompt: "Кой е авторът?" },
-  position: 0, answer: null, revision: 0,
+  passageIds: [], position: 0, answer: null, revision: 0,
 };
 
 describe("practice attempt view", () => {
@@ -27,7 +27,7 @@ describe("practice attempt view", () => {
   it("accepts the server's practice response and ignores extra clock fields", () => {
     const parsed = attemptViewSchema.safeParse({
       id: questionId, title: "Тема", mode: "PRACTICE", state: "ACTIVE", position: 0,
-      startedAt: "2026-11-10T07:00:00.000Z", deadline: null, questions: [base], result: null,
+      startedAt: "2026-11-10T07:00:00.000Z", deadline: null, passages: [], questions: [base], result: null,
     });
     expect(parsed.success).toBe(true);
   });

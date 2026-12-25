@@ -102,7 +102,7 @@ export function ExamResult({ attemptId }: { attemptId: string }) {
 
       <SaveProgressPrompt attemptId={view.id} returnTo={examResultPath(view.id)} />
 
-      <ResultReview questions={view.questions} />
+      <ResultReview questions={view.questions} passages={view.passages} />
 
       {view.mode === "EXAM" && view.examId ? <RetryExam examId={view.examId} /> : (
         <div className="flex flex-wrap gap-3">

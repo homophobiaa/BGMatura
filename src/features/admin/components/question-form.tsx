@@ -2,16 +2,17 @@
 
 import { useRef, useState } from "react";
 import { fieldMessages } from "../editorial-messages";
-import { allowedAssessmentModes, buildQuestionDraft, defaultAssessmentMode, questionFieldKeys, type QuestionEditorState, type ReviewStatusValue, type SubjectValue } from "../question-draft";
+import { allowedAssessmentModes, buildQuestionDraft, defaultAssessmentMode, emptyProvenance, questionFieldKeys, type QuestionEditorState, type SubjectValue } from "../question-draft";
 import { assessmentModeLabels, questionTypeLabels, questionTypes } from "../question-list-filters";
 import { EditorFrame } from "./editor-frame";
 import { SelectField, TextAreaField, TextField } from "./form-fields";
+import { ProvenanceFields, type ImportedFrom } from "./provenance-fields";
 import { AcceptedAnswersEditor, MultipleChoiceEditor, WrittenGuidanceEditor } from "./question-answer-editors";
 import { useEditorialEditor } from "./use-editorial-editor";
 
 export type QuestionFormRecord = { id: string; status: "DRAFT" | "PUBLISHED"; updatedAt: string; state: QuestionEditorState;
   /** The supplied package an imported question came from; null for questions written here. */
-  importedFrom: { title: string; externalId: string; version: string } | null;
+  importedFrom: ImportedFrom | null;
 };
 type Choice = { id: string; title: string; status: "DRAFT" | "PUBLISHED" };
 type TopicChoice = Choice & { subject: SubjectValue };
@@ -19,17 +20,9 @@ type TopicChoice = Choice & { subject: SubjectValue };
 export const emptyQuestionState: QuestionEditorState = {
   subject: "BULGARIAN_LANGUAGE", type: "MULTIPLE_CHOICE", assessmentMode: "OBJECTIVE", prompt: "", maximumPoints: "1",
   explanation: "", acceptedAnswersText: "", caseSensitive: false, options: [], correctOptionKey: null, referenceGuidance: "", rubric: [],
-  topicIds: [], workIds: [],
-  provenance: { origin: "ORIGINAL", editorName: "", attribution: "", sourceReference: "", reviewNotes: "", reviewStatus: "UNREVIEWED" },
+  topicIds: [], workIds: [], passageIds: [],
+  provenance: emptyProvenance,
 };
-
-const originLabels = { ORIGINAL: "Авторски въпрос", ADAPTED: "Адаптиран от източник", OFFICIAL: "Официален материал" } as const;
-const reviewStatusLabels: Record<ReviewStatusValue, string> = {
-  UNREVIEWED: "Още не е прегледан",
-  NEEDS_REVISION: "Има нужда от преработка",
-  REVIEWED: "Прегледах въпроса и потвърждавам, че е верен",
-};
-const reviewStatuses = ["UNREVIEWED", "NEEDS_REVISION", "REVIEWED"] as const;
 
 function toggle(values: readonly string[], value: string, on: boolean) {
   return on ? [...values, value] : values.filter((existing) => existing !== value);
@@ -39,7 +32,7 @@ function toggle(values: readonly string[], value: string, on: boolean) {
  * The question editor. Shared fields live here; answer-specific controls are delegated
  * to one editor per question type, so each variant sends only its own fields.
  */
-export function QuestionForm({ record, topics, works }: { record?: QuestionFormRecord | undefined; topics: TopicChoice[]; works: Choice[] }) {
+export function QuestionForm({ record, topics, works, passages }: { record?: QuestionFormRecord | undefined; topics: TopicChoice[]; works: Choice[]; passages: TopicChoice[] }) {
   const editor = useEditorialEditor("question", record ?? {});
   const [state, setState] = useState<QuestionEditorState>(record?.state ?? emptyQuestionState);
   const nextKey = useRef(0);
@@ -48,12 +41,13 @@ export function QuestionForm({ record, topics, works }: { record?: QuestionFormR
   const update = (changes: Partial<QuestionEditorState>) => { setState((current) => ({ ...current, ...changes })); editor.markDirty(); };
   const mode = defaultAssessmentMode(state.type, state.assessmentMode);
   const objective = mode === "OBJECTIVE";
+  const subjectPassages = passages.filter((passage) => passage.subject === state.subject);
   const subjectTopics = topics.filter((topic) => topic.subject === state.subject);
 
   return <EditorFrame editor={editor} label="Данни за въпроса" onSubmit={() => { void editor.save(buildQuestionDraft(state)); }}>
     <div className="grid gap-4 md:grid-cols-2">
       <SelectField id="question-subject" label="Предмет" value={state.subject}
-        onChange={(event) => update({ subject: event.target.value === "LITERATURE" ? "LITERATURE" : "BULGARIAN_LANGUAGE", topicIds: [], workIds: [] })}>
+        onChange={(event) => update({ subject: event.target.value === "LITERATURE" ? "LITERATURE" : "BULGARIAN_LANGUAGE", topicIds: [], workIds: [], passageIds: [] })}>
         <option value="BULGARIAN_LANGUAGE">Български език</option>
         <option value="LITERATURE">Литература</option>
       </SelectField>
@@ -104,28 +98,20 @@ export function QuestionForm({ record, topics, works }: { record?: QuestionFormR
       {errors("workIds").map((message) => <p key={message} className="text-caption text-error">{message}</p>)}
     </fieldset>}
 
-    <fieldset className="space-y-4 rounded-lg bg-surface-soft p-4">
-      <legend className="text-label">Произход и преглед</legend>
-      {record?.importedFrom && <p className="text-caption text-muted">Внесен от „{record.importedFrom.title}“, номер {record.importedFrom.externalId}, версия {record.importedFrom.version}.</p>}
-      <SelectField id="question-origin" label="Произход" value={state.provenance.origin}
-        onChange={(event) => update({ provenance: { ...state.provenance, origin: event.target.value === "ADAPTED" ? "ADAPTED" : event.target.value === "OFFICIAL" ? "OFFICIAL" : "ORIGINAL" } })}>
-        {Object.entries(originLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-      </SelectField>
-      <TextField id="question-editor-name" label="Редактор" value={state.provenance.editorName} hint="Кой е написал или адаптирал въпроса. Не се показва на учениците."
-        onChange={(event) => update({ provenance: { ...state.provenance, editorName: event.target.value } })} />
-      <TextField id="question-attribution" label="Посочване на източника" value={state.provenance.attribution} hint="Показва се на учениците. Задължително за адаптирани и официални материали."
-        onChange={(event) => update({ provenance: { ...state.provenance, attribution: event.target.value } })} />
-      <TextField id="question-source" label="Точен източник" value={state.provenance.sourceReference} hint="Документ, страница или адрес. Не се показва на учениците."
-        onChange={(event) => update({ provenance: { ...state.provenance, sourceReference: event.target.value } })} />
-      <TextAreaField id="question-review-notes" label="Бележки от прегледа" rows={3} value={state.provenance.reviewNotes} errors={errors("reviewNotes")}
-        onChange={(event) => update({ provenance: { ...state.provenance, reviewNotes: event.target.value } })} />
-      <SelectField id="question-review-status" label="Преглед" value={state.provenance.reviewStatus}
-        hint="Само прегледан въпрос може да се публикува. При преработка опиши в бележките какво да се промени."
-        onChange={(event) => update({ provenance: { ...state.provenance, reviewStatus: reviewStatuses.find((value) => value === event.target.value) ?? "UNREVIEWED" } })}>
-        {reviewStatuses.map((value) => <option key={value} value={value}>{reviewStatusLabels[value]}</option>)}
-      </SelectField>
-      {errors("provenance").map((message) => <p key={message} className="text-caption text-error">{message}</p>)}
-    </fieldset>
+    {subjectPassages.length > 0 && <fieldset className="space-y-3">
+      <legend className="text-label">Текстове към въпроса (по желание)</legend>
+      <p className="text-caption text-muted">Ученикът ги вижда до въпроса, в реда, в който ги отбележиш. За публикуване трябва да са публикувани.</p>
+      <div className="grid gap-1 md:grid-cols-2">{subjectPassages.map((passage) => {
+        const position = state.passageIds.indexOf(passage.id);
+        return <label key={passage.id} className="flex min-h-11 items-center gap-3">
+          <input type="checkbox" className="size-5 accent-primary" checked={position !== -1} onChange={(event) => update({ passageIds: toggle(state.passageIds, passage.id, event.target.checked) })} />
+          {passage.title}{passage.status === "DRAFT" ? " (чернова)" : ""}{position !== -1 && state.passageIds.length > 1 ? ` · ${position + 1}` : ""}
+        </label>;
+      })}</div>
+      {errors("passageIds").map((message) => <p key={message} className="text-caption text-error">{message}</p>)}
+    </fieldset>}
+
+    <ProvenanceFields kind="question" value={state.provenance} importedFrom={record?.importedFrom ?? null} errors={errors} onChange={(provenance) => update({ provenance })} />
   </EditorFrame>;
 }
 

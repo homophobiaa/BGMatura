@@ -28,7 +28,7 @@ stop the group's other pages from redirecting, so only the start page explains a
 ## Start page (#233)
 
 `/admin` shows `EditorialDashboard` with data from `readEditorialOverview` (`src/features/admin/server/overview.ts`):
-published and draft totals for authors, works, topics, lessons, questions and exams, each card opening its list with a
+published and draft totals for authors, works, topics, lessons, questions, passages and exams, each card opening its list with a
 create action; the eight latest edits across all kinds; and the number of practice and exam attempts started and
 completed in the last 7 days. Activity is counts only, never who made an attempt.
 
@@ -57,8 +57,8 @@ save*Draft service → Prisma transaction → { record } or { error, message, fi
 - Slugs: „Предложи от заглавието“ uses the official Bulgarian transliteration
   (`src/features/admin/slug.ts`). Editors can always type their own.
 - Work themes, characters and important ideas: one item per line.
-- Lessons are a list of blocks (paragraph, heading, list, example, quotation) that can
-  be added, moved and removed. Inline links are written `[текст](/адрес)` and converted
+- Lessons and reading passages are a list of blocks (paragraph, heading, list, example, quotation, table)
+  that can be added, moved and removed (`block-editor.tsx`). A table row is one line with cells separated by `|`. Inline links are written `[текст](/адрес)` and converted
   by `src/features/admin/inline-text.ts`; whitespace between two links is attached to
   the first link because stored text parts may not be blank.
 

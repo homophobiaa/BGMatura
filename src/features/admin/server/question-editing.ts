@@ -2,7 +2,8 @@ import "server-only";
 import { z } from "zod";
 import type { PrismaClient } from "@/generated/prisma/client";
 import type { QuestionFormRecord } from "../components/question-form";
-import type { QuestionEditorState } from "../question-draft";
+import type { ProvenanceState, QuestionEditorState } from "../question-draft";
+import { publicPassageLinks } from "@/features/passages/server/public-passages";
 import { getDatabase } from "@/server/database";
 import { questionListPageSize, type QuestionListFilters, type QuestionTypeValue } from "../question-list-filters";
 import { requireAdmin } from "./authorization";
@@ -51,6 +52,7 @@ export async function readQuestionForEditor(id: string, requestHeaders: Headers,
       options: { orderBy: { position: "asc" } },
       topics: { select: { topicId: true } },
       works: { select: { workId: true } },
+      passages: publicPassageLinks,
       provenance: true,
       source: { select: { title: true } },
     },
@@ -62,6 +64,27 @@ export type WorkOption = { id: string; title: string; status: "DRAFT" | "PUBLISH
 export async function listWorkOptions(requestHeaders: Headers, database?: PrismaClient): Promise<WorkOption[]> {
   await requireAdmin(requestHeaders);
   return (database ?? getDatabase()).work.findMany({ orderBy: [{ title: "asc" }, { id: "asc" }], select: { id: true, title: true, status: true } });
+}
+
+type StoredProvenance = { [Field in keyof ProvenanceState]: ProvenanceState[Field] | null };
+
+/** The stored origin and review as plain form text. A record without them starts as unreviewed original work. */
+export function toProvenanceState(provenance: StoredProvenance | null): ProvenanceState {
+  return {
+    origin: provenance?.origin ?? "ORIGINAL",
+    editorName: provenance?.editorName ?? "",
+    attribution: provenance?.attribution ?? "",
+    sourceReference: provenance?.sourceReference ?? "",
+    reviewNotes: provenance?.reviewNotes ?? "",
+    reviewStatus: provenance?.reviewStatus ?? "UNREVIEWED",
+  };
+}
+
+/** Which package an imported record came from; null for records written here. */
+export function toImportedFrom(record: { source: { title: string } | null; externalId: string | null; sourceVersion: string | null }) {
+  return record.source && record.externalId && record.sourceVersion
+    ? { title: record.source.title, externalId: record.externalId, version: record.sourceVersion }
+    : null;
 }
 
 type EditorQuestion = NonNullable<Awaited<ReturnType<typeof readQuestionForEditor>>>;
@@ -90,17 +113,8 @@ export function toQuestionFormRecord(question: EditorQuestion): QuestionFormReco
     })),
     topicIds: question.topics.map(({ topicId }) => topicId),
     workIds: question.works.map(({ workId }) => workId),
-    provenance: {
-      origin: question.provenance?.origin ?? "ORIGINAL",
-      editorName: question.provenance?.editorName ?? "",
-      attribution: question.provenance?.attribution ?? "",
-      sourceReference: question.provenance?.sourceReference ?? "",
-      reviewNotes: question.provenance?.reviewNotes ?? "",
-      reviewStatus: question.provenance?.reviewStatus ?? "UNREVIEWED",
-    },
+    passageIds: question.passages.map(({ passage }) => passage.id),
+    provenance: toProvenanceState(question.provenance),
   };
-  const importedFrom = question.source && question.externalId && question.sourceVersion
-    ? { title: question.source.title, externalId: question.externalId, version: question.sourceVersion }
-    : null;
-  return { id: question.id, status: question.status, updatedAt: question.updatedAt.toISOString(), state, importedFrom };
+  return { id: question.id, status: question.status, updatedAt: question.updatedAt.toISOString(), state, importedFrom: toImportedFrom(question) };
 }

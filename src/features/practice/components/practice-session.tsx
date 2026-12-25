@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { CircleCheck, Flag, Lock, Send, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Feedback } from "@/components/ui/feedback";
+import { QuestionBesidePassages } from "@/features/passages/components/passage-panel";
 import { choiceFromDraft, isAnswered, useAnswerDrafts } from "@/features/questions/answer-drafts";
 import { MultipleChoiceAnswer } from "@/features/questions/components/MultipleChoiceAnswer";
 import { QuestionNavigator } from "@/features/questions/components/QuestionNavigator";
@@ -158,33 +159,35 @@ export function PracticeSession({ attemptId, topicId, lessons }: { attemptId: st
       </div>
 
       <div className="min-w-0 space-y-8">
-        <section aria-labelledby="current-question" className="assessment-panel space-y-6 p-4 md:p-8">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-4">
-              <span aria-hidden="true" className="number-badge">{position + 1}</span>
-              <h2 id="current-question" ref={questionHeading} tabIndex={-1} className="text-display-md">Въпрос {position + 1}</h2>
-            </div>
-            {current.answer && <span className="inline-flex items-center gap-2 rounded-pill border border-hairline bg-canvas px-3 py-1 text-label text-ink">
-              <Lock aria-hidden="true" className="size-4 text-primary" />Отговорът е изпратен
-            </span>}
-          </div>
-          {current.answer
-            ? <div className="space-y-4"><AnsweredQuestion item={current} /></div>
-            : <div className="space-y-4">
-              {current.question.type === "multiple-choice"
-                ? <MultipleChoiceAnswer question={current.question} selectedOptionId={choiceFromDraft(draft)} disabled={busy}
-                  onSelect={(optionId) => setDraft(current.question.id, optionId)} />
-                : <WrittenAnswer question={current.question} value={draft} disabled={busy} onChange={(value) => setDraft(current.question.id, value)} />}
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-hairline pt-4">
-                <Button type="button" busy={busy} disabled={!isAnswered(current.question, draft)} onClick={() => submitAnswer(current)}>
-                  {written ? <Send aria-hidden="true" /> : <CircleCheck aria-hidden="true" />}
-                  {written ? "Изпрати отговора" : "Провери отговора"}
-                </Button>
-                <p className="text-caption text-muted">След като изпратиш отговора, той не може да се промени.</p>
+        <QuestionBesidePassages questions={view.questions} index={position} passages={view.passages} nouns={{ one: "въпрос", many: "въпроси" }}>
+          <section aria-labelledby="current-question" className="assessment-panel space-y-6 p-4 md:p-8">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-4">
+                <span aria-hidden="true" className="number-badge">{position + 1}</span>
+                <h2 id="current-question" ref={questionHeading} tabIndex={-1} className="text-display-md">Въпрос {position + 1}</h2>
               </div>
-            </div>}
-          {actionError && <Feedback tone="error">{actionError}</Feedback>}
-        </section>
+              {current.answer && <span className="inline-flex items-center gap-2 rounded-pill border border-hairline bg-canvas px-3 py-1 text-label text-ink">
+                <Lock aria-hidden="true" className="size-4 text-primary" />Отговорът е изпратен
+              </span>}
+            </div>
+            {current.answer
+              ? <div className="space-y-4"><AnsweredQuestion item={current} /></div>
+              : <div className="space-y-4">
+                {current.question.type === "multiple-choice"
+                  ? <MultipleChoiceAnswer question={current.question} selectedOptionId={choiceFromDraft(draft)} disabled={busy}
+                    onSelect={(optionId) => setDraft(current.question.id, optionId)} />
+                  : <WrittenAnswer question={current.question} value={draft} disabled={busy} onChange={(value) => setDraft(current.question.id, value)} />}
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-hairline pt-4">
+                  <Button type="button" busy={busy} disabled={!isAnswered(current.question, draft)} onClick={() => submitAnswer(current)}>
+                    {written ? <Send aria-hidden="true" /> : <CircleCheck aria-hidden="true" />}
+                    {written ? "Изпрати отговора" : "Провери отговора"}
+                  </Button>
+                  <p className="text-caption text-muted">След като изпратиш отговора, той не може да се промени.</p>
+                </div>
+              </div>}
+            {actionError && <Feedback tone="error">{actionError}</Feedback>}
+          </section>
+        </QuestionBesidePassages>
 
         <section aria-labelledby="finish-heading" className="space-y-3 border-t border-hairline pt-6">
           <h2 id="finish-heading" className="sr-only">Приключване</h2>

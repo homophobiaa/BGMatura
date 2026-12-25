@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Feedback } from "@/components/ui/feedback";
 import { finishAttempt, readAttempt, saveAttemptPosition } from "@/features/attempts/attempt-client";
 import type { AttemptView } from "@/features/attempts/attempt-view";
+import { QuestionBesidePassages } from "@/features/passages/components/passage-panel";
 import { MultipleChoiceAnswer } from "@/features/questions/components/MultipleChoiceAnswer";
 import { QuestionNavigator } from "@/features/questions/components/QuestionNavigator";
 import { WrittenAnswer } from "@/features/questions/components/WrittenAnswer";
@@ -220,43 +221,45 @@ function ActiveExam({ initialView }: { initialView: AttemptView }) {
                 onConfirm={() => { void confirmSubmission(); }} onGoToQuestion={navigate} />
             </section>
           ) : current && entry ? (
-            <section aria-labelledby="question-heading" className="assessment-panel p-4 md:p-8">
-              {/* Keyed by question: a calm entrance of at most `base` and `sm` in the direction of travel (DESIGN.md §10.1 focus tier). */}
-              <div key={current.question.id} className={`space-y-6 transition-[opacity,translate] duration-(--duration-base) ease-enter starting:opacity-0 ${direction === "next" ? "starting:translate-x-(--motion-distance-sm)" : "starting:-translate-x-(--motion-distance-sm)"}`}>
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-4">
-                    <span aria-hidden="true" className="number-badge">{position + 1}</span>
-                    <div>
-                      <h2 id="question-heading" ref={questionHeading} tabIndex={-1} className="text-display-md">Задача {position + 1}</h2>
-                      <p className="text-caption text-muted">от {questions.length} в матурата</p>
+            <QuestionBesidePassages questions={questions} index={position} passages={initialView.passages} nouns={{ one: "задача", many: "задачи" }}>
+              <section aria-labelledby="question-heading" className="assessment-panel p-4 md:p-8">
+                {/* Keyed by question: a calm entrance of at most `base` and `sm` in the direction of travel (DESIGN.md §10.1 focus tier). */}
+                <div key={current.question.id} className={`space-y-6 transition-[opacity,translate] duration-(--duration-base) ease-enter starting:opacity-0 ${direction === "next" ? "starting:translate-x-(--motion-distance-sm)" : "starting:-translate-x-(--motion-distance-sm)"}`}>
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-4">
+                      <span aria-hidden="true" className="number-badge">{position + 1}</span>
+                      <div>
+                        <h2 id="question-heading" ref={questionHeading} tabIndex={-1} className="text-display-md">Задача {position + 1}</h2>
+                        <p className="text-caption text-muted">от {questions.length} в матурата</p>
+                      </div>
                     </div>
+                    <QuestionTypeBadge type={current.question.type} />
                   </div>
-                  <QuestionTypeBadge type={current.question.type} />
-                </div>
-                {current.question.type === "multiple-choice" ? (
-                  <MultipleChoiceAnswer question={current.question} selectedOptionId={entry.draft === "" ? null : entry.draft}
-                    onSelect={(optionId) => setDraft(current.question.id, optionId)} disabled={closing !== null} />
-                ) : (
-                  <WrittenAnswer question={current.question} value={entry.draft}
-                    onChange={(value) => setDraft(current.question.id, value)} disabled={closing !== null} />
-                )}
-                <div className="flex min-h-15 flex-wrap items-center justify-between gap-3 border-t border-hairline pt-4">
-                  <AnswerSaveState status={entry.status} savedAt={entry.savedAt} error={entry.error} onRetry={() => { void retry(current.question.id); }} />
-                  {current.question.type === "multiple-choice" && entry.draft !== "" && closing === null && (
-                    <button type="button" onClick={() => setDraft(current.question.id, "")} className="inline-flex min-h-11 items-center text-label text-primary underline underline-offset-4">Изчисти избора</button>
+                  {current.question.type === "multiple-choice" ? (
+                    <MultipleChoiceAnswer question={current.question} selectedOptionId={entry.draft === "" ? null : entry.draft}
+                      onSelect={(optionId) => setDraft(current.question.id, optionId)} disabled={closing !== null} />
+                  ) : (
+                    <WrittenAnswer question={current.question} value={entry.draft}
+                      onChange={(value) => setDraft(current.question.id, value)} disabled={closing !== null} />
                   )}
+                  <div className="flex min-h-15 flex-wrap items-center justify-between gap-3 border-t border-hairline pt-4">
+                    <AnswerSaveState status={entry.status} savedAt={entry.savedAt} error={entry.error} onRetry={() => { void retry(current.question.id); }} />
+                    {current.question.type === "multiple-choice" && entry.draft !== "" && closing === null && (
+                      <button type="button" onClick={() => setDraft(current.question.id, "")} className="inline-flex min-h-11 items-center text-label text-primary underline underline-offset-4">Изчисти избора</button>
+                    )}
+                  </div>
+                  {/* On a phone the navigator sits below the task; these keep the next step under the thumb. */}
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    {position > 0
+                      ? <Button type="button" variant="secondary" onClick={() => navigate(position - 1)}><ChevronLeft aria-hidden="true" />Предишна задача</Button>
+                      : <span />}
+                    {position < questions.length - 1
+                      ? <Button type="button" variant="secondary" onClick={() => navigate(position + 1)}>Следваща задача<ChevronRight aria-hidden="true" /></Button>
+                      : <Button type="button" disabled={closing !== null} onClick={openSubmission}><Send aria-hidden="true" />Към предаването</Button>}
+                  </div>
                 </div>
-                {/* On a phone the navigator sits below the task; these keep the next step under the thumb. */}
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  {position > 0
-                    ? <Button type="button" variant="secondary" onClick={() => navigate(position - 1)}><ChevronLeft aria-hidden="true" />Предишна задача</Button>
-                    : <span />}
-                  {position < questions.length - 1
-                    ? <Button type="button" variant="secondary" onClick={() => navigate(position + 1)}>Следваща задача<ChevronRight aria-hidden="true" /></Button>
-                    : <Button type="button" disabled={closing !== null} onClick={openSubmission}><Send aria-hidden="true" />Към предаването</Button>}
-                </div>
-              </div>
-            </section>
+              </section>
+            </QuestionBesidePassages>
           ) : (
             <Feedback tone="error">Матурата няма задачи.</Feedback>
           )}

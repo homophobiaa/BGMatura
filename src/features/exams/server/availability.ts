@@ -12,6 +12,7 @@ export const examWithQuestions = {
       options: true,
       topics: { select: { topicId: true } },
       works: { select: { work: { select: { status: true, author: { select: { status: true } } } } } },
+      passages: { select: { passage: { select: { status: true } } } },
       provenance: { select: { origin: true, attribution: true, editorName: true, reviewStatus: true } },
     } } },
   },
@@ -57,6 +58,7 @@ export function checkExamAvailability(exam: ExamWithQuestions, visibleTopics: Re
     if (question.works.some(({ work }) => work.status !== "PUBLISHED" || work.author.status !== "PUBLISHED")) {
       report(field, "A linked work or author is unpublished.");
     }
+    if (question.passages.some(({ passage }) => passage.status !== "PUBLISHED")) report(field, "A linked passage is unpublished.");
     if (exam.classification === "OFFICIAL" && question.provenance?.origin !== "OFFICIAL") {
       report(field, "An official past paper requires official questions.");
     }

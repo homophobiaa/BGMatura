@@ -5,11 +5,14 @@ import { Button } from "@/components/ui/button";
 import { MultipleChoiceAnswer } from "@/features/questions/components/MultipleChoiceAnswer";
 import { WrittenAnswer } from "@/features/questions/components/WrittenAnswer";
 import { WrittenSelfReview, type SelfReviewCriterion } from "@/features/questions/components/WrittenSelfReview";
+import { PassagePanel } from "@/features/passages/components/passage-panel";
+import type { Passage } from "@/features/passages/passage";
 import type { Question } from "@/features/questions/types";
 
 /** Everything a protected preview shows, including the key. Built on the server for admins only. */
 export type QuestionPreviewData = {
   question: Question;
+  passages: Passage[];
   assessmentMode: "OBJECTIVE" | "SELF_REVIEW" | "UNGRADED";
   maximumPoints: number | null;
   correctOptionId: string | null;
@@ -33,6 +36,7 @@ export function QuestionPreview({ data }: { data: QuestionPreviewData }) {
   return <div className="space-y-8">
     <section aria-labelledby="student-view" className="space-y-4 rounded-lg bg-surface-card p-4 md:p-6">
       <h2 id="student-view" className="text-title">Както го вижда ученикът</h2>
+      {data.passages.length > 0 && <PassagePanel passages={data.passages} label={data.passages.length > 1 ? "Текстове към въпроса" : "Текст към въпроса"} />}
       {!revealed && <>
         {question.type === "multiple-choice"
           ? <MultipleChoiceAnswer question={question} selectedOptionId={draft || null} onSelect={setDraft} />
