@@ -54,7 +54,7 @@ export default async function ExamCatalogPage({ searchParams }: { searchParams: 
 
     <section aria-labelledby="scoring-note" className="max-w-reading">
       <h2 id="scoring-note" className="text-[2rem]">Как се оценява</h2>
-      <p className="mt-3 text-body-lg">Задачите с избор и с кратък отговор се проверяват веднага и носят точки. Писмените сравняваш сам с насоки и критерии, затова резултатът тук не е официална оценка и не предсказва успеха на изпита.</p>
+      <p className="mt-3 text-body-lg">Задачите с избор и с кратък отговор се проверяват веднага и носят точки. Писмените сравняваш сам с насоки, затова резултатът тук не е официална оценка и не предсказва успеха на изпита.</p>
     </section>
   </div>;
 }
