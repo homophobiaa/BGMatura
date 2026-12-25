@@ -167,6 +167,8 @@ Prisma load the appropriate environment files; they must never be committed.
 | `TEST_DATABASE_URL` | Optional isolated test override. Only the documented local test role/database/port is accepted; ordinary `DATABASE_URL` is never a test fallback. |
 | `PG_BIN_DIR` | Optional absolute directory containing a complete PostgreSQL 18 `bin` toolset. Otherwise use the project-local portable cache or PATH. |
 | `SITE_URL` | Application origin for canonical URLs and assessment request checks. Use the actual HTTPS origin for deployments. Use the explicit loopback origin when testing assessment APIs in a local production build. |
+| `SITE_INDEXING` | `allowed` lets search engines list the site; anything else asks them not to. Read when the site is built. |
+| `CRON_SECRET` | Hosted site only: random, at least 32 letters and digits, sent by the host's scheduler to run the daily data clean-up. |
 | `BETTER_AUTH_URL` | Exact application origin; HTTPS outside loopback development. Google callback is `/api/auth/callback/google`. |
 | `BETTER_AUTH_SECRET` | Server-only random signing/encryption secret, at least 32 characters; different per environment. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Optional server-only OAuth client credentials from Google Cloud Console. Without them there is no Google sign-in (students cannot sign in; administrators use passwords). |

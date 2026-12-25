@@ -1,9 +1,8 @@
 # Managed hosting decision
 
-Decision for #5, checked **2026-11-03**: use **Vercel** for the Next.js application
-and **Neon PostgreSQL** for the database. This selects providers and operating
-boundaries; no account, subscription, database, deployment, or paid resource is
-provisioned by this change.
+Decision for #5: use **Vercel** for the Next.js application and **Neon PostgreSQL** for the database.
+The code is ready for them (#148). **Nothing is online yet**: the accounts, the production database and any payment
+wait for the project owner. The steps are in [Going online](#going-online).
 
 Vercel fits the existing App Router/Node.js deployment without a second backend.
 Neon provides managed PostgreSQL and isolated database branches. Keep the current
@@ -16,14 +15,13 @@ for this app's existing data/auth boundaries.
 
 - Run the app in a Node.js 24 runtime, with the agreed npm lockfile workflow.
   Confirm provider support and matching PostgreSQL 18 before provisioning.
-- Choose nearby European app/database regions; verify actual region availability
-  in both accounts and record the selected region at deployment time.
+- App and database run in Frankfurt: Vercel `fra1` (`vercel.json`) and Neon AWS
+  `eu-central-1`.
 - App functions use a **pooled**, TLS-required Neon URL as server-only
   `DATABASE_URL`. Keep the existing small Prisma/pg connection pool; monitor
   total concurrent connections across function instances before raising it.
-- Migration jobs use the **direct** TLS-required URL. The current Prisma config
-  reads `DATABASE_URL`, so supply the direct URL as that variable only in the
-  migration process; no new public variable or committed credential is needed.
+- Migrations use the **direct** TLS-required URL. `npm run db:deploy` takes it from
+  `DIRECT_URL`, on the release operator's computer only.
   Neon's [Prisma connection guidance](https://neon.com/docs/guides/prisma)
   distinguishes pooled app connections and direct CLI connections.
 - Build with `npm ci` and `npm run build`. Never add schema migrations or demo
@@ -36,7 +34,7 @@ for this app's existing data/auth boundaries.
 | --- | --- | --- |
 | Local development | Existing `npm run dev` | Existing loopback PostgreSQL dev cluster; synthetic/editor-created drafts only |
 | Automated tests | GitHub Actions/local test runner | Throwaway guarded test database; no production credentials |
-| PR preview | Vercel preview deployment | Dedicated disposable Neon branch from a **sanitized non-production baseline**; separate role/URL |
+| PR preview | Vercel preview deployment | None for now. If one is ever needed: a disposable Neon branch from a **sanitized non-production baseline**, with its own role and URL |
 | Production | Vercel production deployment | Separate Neon production project and credentials; reviewed educational content and live attempts |
 
 Do not branch production student data into public previews. Fork PRs and
@@ -45,25 +43,118 @@ static or disabled until a maintainer creates its isolated database. Protect
 preview access/indexing before exposing editor screens or non-public content.
 Never point tests, previews, seeds, or local helpers at the production URL.
 
-## Cost assumptions
+## Going online
 
-Prices are planning inputs in USD, not spending authorization or a fixed quote.
-Re-check plans, team-seat charges, taxes, regions, quotas, and usage at purchase.
+These steps were rehearsed on 2026-12-25 against a new, empty local database: migrations, administrator password,
+production build, `deploy:check`, administrator sign-in and the clean-up all worked. Nothing has been tried on Vercel yet.
 
-- [Vercel pricing](https://vercel.com/pricing) lists Hobby at $0 and Pro starting
-  at $20/month. The [Hobby policy](https://vercel.com/docs/plans/hobby) limits that
-  tier to eligible personal/non-commercial use. Use it only if the account owner
-  confirms eligibility; budget Pro for a shared production team otherwise.
-- [Neon pricing](https://neon.com/pricing) currently lists Free at $0 with 100
-  CU-hours/month and 1 GB per project. Treat this as a prototype option whose
-  quotas and recovery limits must be checked, not a production availability
-  promise. Launch is metered: $0.106/CU-hour and $0.35/GB-month, with other charges
-  such as history, extra branches, and network usage where applicable.
-- Illustrative paid baseline: 100 CU-hours + 1 GB storage is $10.95 for those
-  two Neon meters; adding Vercel's $20 starting price gives **$30.95/month before
-  taxes, seats, and other usage**. Traffic is unknown, so this is not a forecast.
-  The hosting-account owner sets an approved monthly budget and available spend
-  limits/alerts before enabling paid resources; review usage during the pilot.
+One person, the **release operator** (the project owner unless they name someone), does this. Until step 6 the site is
+visible only to people signed in to the Vercel account or given a share link.
+
+1. **Database.** In Neon, create a new project for production, PostgreSQL 18, region AWS `eu-central-1` (Frankfurt),
+   the region of the development project. Do not use the development project or a branch of it. Copy the pooled and
+   the direct address, both with `sslmode=verify-full`.
+2. **Tables.** On your own computer, on an up-to-date `main`, set the two addresses for one terminal and run the
+   migrations. They are applied from here, never by Vercel's build, so that two builds cannot race.
+
+   ```powershell
+   $env:DATABASE_URL = "<pooled address>"; $env:DIRECT_URL = "<direct address>"
+   npm run db:deploy
+   ```
+
+   The command prints the database it is about to change. Close the terminal afterwards.
+3. **Application.** In Vercel, import the GitHub repository. `vercel.json` already sets the framework, the build, the
+   region (`fra1`, Frankfurt, next to the database) and the daily clean-up. Set the variables below for **Production**
+   only, then deploy.
+4. **Keep it closed.** In the project's Deployment Protection settings choose Vercel Authentication for **all
+   deployments**, including the production address. It is included in every plan.
+5. **Administrator.** In a terminal set up as in step 2, with `ADMIN_EMAILS` also set to the same list as in Vercel,
+   run `npm run admin:password -- <email>` and store the password it prints once.
+6. **Check it.** Protection stops the check at Vercel's own sign-in, so turn it off for the production address, then:
+
+   ```powershell
+   npm run deploy:check -- https://<address>
+   ```
+
+   All checks must pass. Also sign in at `/admin/sign-in`, and confirm that a student account sees the refusal at
+   `/admin`. If anything is wrong, turn protection on again while it is fixed. Search engines are still kept away.
+7. **Content.** See [What goes into the production database](#what-goes-into-the-production-database).
+8. **Launch.** When #150 is done, set `SITE_INDEXING=allowed`, redeploy, and run the check with `--expect-indexing`.
+
+| Variable (Production) | Value |
+| --- | --- |
+| `DATABASE_URL` | The pooled address |
+| `SITE_URL`, `BETTER_AUTH_URL` | The exact public address, such as `https://example.com`. Both must match it, or practice and sign-in refuse to work. |
+| `BETTER_AUTH_SECRET`, `CRON_SECRET` | Two different new random values. Make each with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`. |
+| `ADMIN_EMAILS` | The administrators' addresses, separated by commas |
+| `CLIENT_IP_HEADER` | `x-forwarded-for`. Vercel overwrites it with the visitor's address. |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Optional, for student sign-in (#203) |
+| `SITE_INDEXING` | Leave out until launch |
+
+Do not give Vercel `DIRECT_URL`; the application never uses it. Mark the secrets as sensitive. Give pull request
+previews no database: without `DATABASE_URL` their static pages open and nothing else can be reached.
+
+### What goes into the production database
+
+- Never `db:seed:demo` or `db:seed:starter`. They cannot reach it: both only ever write to the local database.
+- Reviewed content is written once, in the shared development database, and then copied. The exact way (importing again
+  and publishing there, or copying the content tables) is decided when there is reviewed content to move, because it
+  depends on how much was edited by hand after the import.
+- For a first look by the teacher and a class, the site can go online with whatever is reviewed by then. An empty
+  catalogue says so honestly.
+
+### Every later release
+
+1. Merge to `main` with green CI. Vercel builds and publishes `main` by itself.
+2. If the change contains a migration, apply it **before** merging the code that needs it: `npm run db:backup`, then
+   `npm run db:deploy`, both pointed at production as in step 2. The command refuses migrations that are not on `main`,
+   so such a change is merged in two pull requests, the migration first. Migrations only add things the running
+   version can ignore ([BACKUP_RECOVERY.md](BACKUP_RECOVERY.md#migrations-and-rollback)).
+3. Run `npm run deploy:check -- https://<address>`.
+
+### When something goes wrong
+
+| What you see | What to do |
+| --- | --- |
+| The new version is broken | In Vercel, promote the previous deployment (Instant Rollback). This does not undo a migration, and does not need to while migrations only add. |
+| A migration fails | Nothing is published yet. Keep the running version, and write a corrected migration. Do not edit the failed one. |
+| `/api/health` answers 503 | The site is up but cannot reach the database. Check Neon's status and whether the free allowance is used up, then `DATABASE_URL`. |
+| Data was damaged or deleted | [BACKUP_RECOVERY.md](BACKUP_RECOVERY.md#restoring) |
+| A secret leaked | Replace it where it was issued, update Vercel, redeploy. A new `BETTER_AUTH_SECRET` signs everyone out. |
+
+### Watching it without following students
+
+- **Is it up?** Point any uptime monitor at `/api/health`. It answers `200` when the database answers, `503` when not,
+  and nothing more. Check every 5 minutes at most on Neon's free plan: each check wakes the database, and its monthly
+  compute allowance is limited.
+- **Errors:** Vercel's runtime logs, kept for one hour on Hobby and one day on Pro. The application logs what failed,
+  never answers, names, addresses or tokens.
+- **The clean-up:** each run logs how many records it removed. Vercel does not retry a failed run; the next day's run
+  does the same work.
+- No analytics or tracking script is installed. Adding one is a privacy decision for the owner
+  ([student-privacy.md](FEATURES/student-privacy.md)).
+
+## Costs and decisions for the owner
+
+Prices in USD, read on 2026-12-25 from [Vercel](https://vercel.com/pricing) and [Neon](https://neon.com/pricing).
+Check them again when signing up.
+
+| | Free | Paid |
+| --- | --- | --- |
+| Vercel | Hobby, $0: personal, non-commercial use, one developer, logs for 1 hour | Pro, $20 a month for each developer, logs for 1 day |
+| Neon | Free, $0: 1 GB and 100 compute hours a month for each project. The database is suspended when they run out. Restore window 6 hours. | Launch: $0.106 per compute hour and $0.35 per GB a month, no minimum. Restore window up to 7 days. |
+
+- **For a class trial** both free plans are enough, if the site is eligible for Hobby: free for students, no payments
+  or advertising. The owner confirms that with Vercel's [terms](https://vercel.com/docs/plans/hobby).
+- **Before a public launch** move Neon to Launch: six hours is too short a time to notice lost data. At 100 compute hours
+  and 1 GB that is about $11 a month. With Vercel Pro as well, about $31.
+
+The owner decides:
+
+1. Which accounts own the Vercel and Neon projects.
+2. Free plans for the trial, and a monthly budget for the launch.
+3. The address: a free `*.vercel.app` one, or a domain, which costs extra each year.
+4. When the first deployment happens, and who may see it.
 
 ## Deployment and migration responsibility
 
@@ -74,15 +165,5 @@ to the hosting accounts and production secrets. That role is responsible for:
    environment-specific secrets before provisioning or granting team access.
 2. Checking CI and reviewing migrations; testing them on an isolated preview
    first. Run only committed migrations with `npm run db:deploy`.
-3. Backing up/checking recovery before a production schema change, then running
-   the direct-connection migration **once in a serialized release job**. Do not
-   let multiple preview/build jobs race production migrations.
-4. Promoting the compatible app revision only after migration success, then
-   verifying app/database/auth health. A failed migration blocks promotion.
-   App rollback does not undo a database migration; use a reviewed forward fix
-   or an explicit restore plan instead of an automatic destructive rollback.
-5. Removing expired preview branches and credentials and reviewing usage.
-
-Provisioning/preview implementation belongs to #148, backup/recovery to #147 ([BACKUP_RECOVERY.md](BACKUP_RECOVERY.md)),
-and production deployment automation to #148. This decision does not assert
-those operational checks have been performed.
+3. Following [Going online](#going-online) and [Every later release](#every-later-release).
+4. Removing expired preview branches and credentials and reviewing usage.

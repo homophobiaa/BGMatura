@@ -15,6 +15,7 @@ feature documents linked below; this page is the map.
 | Rendering | Structured content blocks, no raw HTML | [learning-content.md](FEATURES/learning-content.md) |
 | Uploaded images | Editors only, size limit while reading, type from the bytes, re-encoded without metadata; served with `nosniff` and a sandboxing policy | [content-images.md](FEATURES/content-images.md) |
 | Student data | Name and verified email only; deletion; retention of sessions, inactive accounts and expired anonymous attempts | [student-privacy.md](FEATURES/student-privacy.md) |
+| Scheduled clean-up | `GET /api/maintenance/retention` answers only a request carrying `CRON_SECRET` (32 characters or more); without the secret set it is closed | `src/features/maintenance/server/cron-access.ts` |
 | Response headers | `X-Frame-Options: DENY`, `nosniff`, `strict-origin-when-cross-origin` referrer, restrictive `Permissions-Policy`, HSTS (effective on HTTPS), no `X-Powered-By`; admin is also `no-store` and `noindex` | `next.config.ts`, `tests/browser/security-headers.spec.ts` |
 
 ## Verified in the audit

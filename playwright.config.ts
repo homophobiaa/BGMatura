@@ -7,7 +7,7 @@ const baseURL = "http://127.0.0.1:3102";
 
 // Access rules, headers and indexing are decided by the server, so one screen size is enough. A spec that checks
 // anything visible belongs at all three sizes, and must not be listed here.
-const sizeIndependentSpecs = ["admin", "admin-password", "attempts", "indexing", "security-headers", "student-access"]
+const sizeIndependentSpecs = ["admin", "admin-password", "attempts", "deployment-check", "indexing", "security-headers", "student-access"]
   .map((spec) => `**/${spec}.spec.ts`);
 
 export default defineConfig({

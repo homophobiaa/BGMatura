@@ -2,6 +2,13 @@
 
 What search engines may list, and how private pages stay out of the index. Issue #144.
 
+## Off until someone allows it
+
+Every response carries `X-Robots-Tag: noindex, nofollow` unless the site was **built** with `SITE_INDEXING=allowed`
+(`next.config.ts`). A preview, or a public site whose content is still being reviewed, therefore stays out of search
+without anyone having to remember it. Set the variable on the production site when it is ready, and redeploy.
+`npm run deploy:check` reports which of the two a live site does.
+
 ## Sitemap
 
 `src/app/sitemap.ts` serves `/sitemap.xml`. It is built on every request (`connection()`), so
