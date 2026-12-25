@@ -1,7 +1,11 @@
+import { z } from "zod";
+
+export const historyModeSchema = z.enum(["PRACTICE", "EXAM"]);
+
 /** One finished attempt in a student's history. Shared by the server query and the list component. */
 export interface HistoryItem {
   readonly id: string;
-  readonly mode: "PRACTICE" | "EXAM";
+  readonly mode: z.infer<typeof historyModeSchema>;
   readonly title: string;
   readonly completedAt: string;
   readonly totalQuestions: number;

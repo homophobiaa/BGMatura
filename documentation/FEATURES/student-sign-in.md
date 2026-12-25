@@ -4,7 +4,7 @@ Signing in is optional. Learning, practice and mock exams work without an accoun
 
 ## Pages
 
-- `/vhod` — "Вход и регистрация": one button, "Вход или регистрация с Google". With Google the first sign-in creates the account, so signing in and registering are the same step. The page says plainly that no password is kept, that only the name and the verified email are stored, and that learning needs no account.
+- `/vhod` — "Вход и регистрация": one sheet on the school landscape (`PaperScene`) with one button, "Вход или регистрация с Google". With Google the first sign-in creates the account, so signing in and registering are the same step. One small paragraph says what is kept, that there is no password, the age of 14, and links to the privacy notice.
 - `/registraciya` — redirects to `/vhod`, keeping a safe `next` path.
 - Header — an anonymous visitor sees "Вход". From 1024px wide a signed-in student sees a button with their name that opens a small menu: "Профил", "Моята история", "Администрация" (admins only) and "Изход"; Escape, a press outside, or moving to another page closes it. Below that width the same links sit in the "Меню" panel under the destinations. The account area keeps room for "Вход" while `/api/account/me` loads, so a visitor sees no layout shift; a signed-in name is wider (truncated at 12rem) and moves the navigation slightly once, about 0.002 CLS.
 
@@ -17,9 +17,9 @@ Signing in is optional. Learning, practice and mock exams work without an accoun
 
 ## History (Моята история)
 
-- `/istoriya` lists the signed-in student's finished attempts, newest first, ten at a time ("Покажи още"). Each entry shows the mode, date, how many questions were answered, and points only from automatically graded questions. Written work is shown as self-review and never adds to the points.
-- `/istoriya/{id}` is the full review: the question as captured with the attempt (not the live content), the student's answer, an outcome in words and a symbol, and the explanation. Empty, loading-failure and not-found states are in Bulgarian.
-- `GET /api/account/attempts?cursor=` serves the pages. The account id comes only from the verified session; a cursor cannot widen it.
+- `/istoriya` lists the signed-in student's finished attempts under their month, newest first, twenty at a time ("Покажи още"). Each row shows the day, the title, the kind and time, and points only from automatically graded questions. Written work is shown as self-review and never adds to the points. A student with both practices and mock exams can show one kind (`?vid=uprazhneniya`, `?vid=maturi`).
+- `/istoriya/{id}` is the same result page as after the exam (`FinishedResult`, see [exam-pages.md](exam-pages.md)), also for a practice, read through the account: the questions as captured with the attempt, not the live content. An unfinished attempt answers like a missing one.
+- `GET /api/account/attempts?cursor=&mode=` serves the pages. The account id comes only from the verified session; a cursor cannot widen it.
 - An attempt linked to an account opens through the account from any device, without the browser token, and does not expire with the 30-day token (`AttemptAccess.userId`, set only by server code). Writes still need the token.
 
 ## Save-progress prompt

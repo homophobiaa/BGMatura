@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { ExternalLink } from "lucide-react";
 
-import { AmbientMotionToggle } from "@/components/ambient-motion-toggle";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { ExamFacts, ExamParts, isPartOfMatura } from "@/features/exams/components/exam-facts";
 import { StartExamPanel } from "@/features/exams/components/start-exam-panel";
@@ -13,7 +12,7 @@ import {
 } from "@/features/exams/exam-presentation";
 import { findPublicExam } from "@/features/exams/server/catalog";
 import { FocusHeadingOnNavigation } from "@/features/learning/components/focus-heading-on-navigation";
-import { WorkScene } from "@/features/scenes/components/work-scene";
+import { PaperScene } from "@/features/scenes/components/paper-scene";
 import { getSiteOrigin } from "@/server/site-origin";
 
 type Params = { params: Promise<{ examId: string }> };
@@ -57,22 +56,16 @@ export default async function ExamStartPage({ params }: Params) {
   const verification = verificationLabels[exam.verification];
 
   return <div className="study-page space-y-10 md:space-y-14">
-    <div className="exam-start full-bleed">
-      <WorkScene name="wide-exam" className="exam-start-picture" />
-      <div className="page-frame">
-        <div className="exam-paper">
-          <Breadcrumbs items={[{ label: "Пробна матура", href: examCatalogPath }, { label: exam.title }]} />
-          <h1 id={headingId} tabIndex={-1}>{exam.title}</h1>
-          <p className="text-muted">{classification.label} · {verification.label.toLocaleLowerCase("bg")} {exam.targetYear}{isPartOfMatura(exam) && <> · <strong className="text-ink">само част от матурата</strong></>}</p>
-          <ExamFacts exam={exam} />
-          <ExamParts parts={exam.parts} />
-          <p>Точките са от задачите с автоматична проверка.{exam.writtenCount > 0 && ` ${countTasks(exam.writtenCount)} ${exam.writtenCount === 1 ? "е писмена и я" : "са писмени и ги"} преценяваш сам по критерии.`}</p>
-          <StartExamPanel examId={exam.id} durationMinutes={exam.durationMinutes} />
-        </div>
-      </div>
-      <div className="exam-start-pause"><AmbientMotionToggle /></div>
+    <PaperScene scene="wide-exam">
+      <Breadcrumbs items={[{ label: "Пробна матура", href: examCatalogPath }, { label: exam.title }]} />
+      <h1 id={headingId} tabIndex={-1}>{exam.title}</h1>
+      <p className="text-muted">{classification.label} · {verification.label.toLocaleLowerCase("bg")} {exam.targetYear}{isPartOfMatura(exam) && <> · <strong className="text-ink">само част от матурата</strong></>}</p>
+      <ExamFacts exam={exam} />
+      <ExamParts parts={exam.parts} />
+      <p>Точките са от задачите с автоматична проверка.{exam.writtenCount > 0 && ` ${countTasks(exam.writtenCount)} ${exam.writtenCount === 1 ? "е писмена и я" : "са писмени и ги"} преценяваш сам по критерии.`}</p>
+      <StartExamPanel examId={exam.id} durationMinutes={exam.durationMinutes} />
       <FocusHeadingOnNavigation headingId={headingId} />
-    </div>
+    </PaperScene>
 
     <div className="exam-notes">
       <details>

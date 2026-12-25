@@ -1,4 +1,4 @@
-import { backdrop, birds, circle, cloud, dayHouse, falling, fence, flower, grass, line, moving, oak, person, pine, place, poplar, repeat, revivalHouse, scatter, shape, type HouseColours } from "./kit.ts";
+import { backdrop, bareTree, birds, circle, cloud, dayHouse, falling, fence, flower, grass, line, moving, oak, person, pine, place, poplar, repeat, revivalHouse, scatter, shape, type HouseColours } from "./kit.ts";
 import type { SceneDrawing } from "./scenes.ts";
 
 /** A village church with a bell tower, 150 wide and 200 high; its doorstep is at (x, y). */
@@ -100,6 +100,11 @@ const clockTower = (x: number, y: number, scale: number, colours: HouseColours):
   ${moving("sway", "0 -234 24 3.6", shape("M-7-217C-3-219-5-230 0-231C5-230 3-219 7-217Z", "#d99b36") + circle(0, -215, 2, "#a86f1f"))}
   ${shape("M-37-232C-20-240-12-262 0-290C12-262 20-240 37-232Z", colours.roof)}${shape("M0-290C12-262 20-240 37-232H12C10-250 6-270 0-290Z", colours.shade, 0.16)}${line("M0-288V-308", colours.beam, 2.2)}${moving("sway", "0 -300 14 4.4", shape("M0-306L20-301L0-296Z", "#d99b36"))}`);
 
+/** A crossroads sign: two empty boards that point apart. */
+const signpost = (x: number, y: number, scale: number): string => place(x, y, scale, `${shape("M-6 0L-4-150H5L7 0Z", "#4a2f3a")}${shape("M1 0V-150H5L7 0Z", "#2f1d2b", 0.5)}
+  ${moving("sway", "0 -124 40 2.2", `${shape("M-4-140H78L98-124L78-108H-4Z", "#c98a56")}${shape("M-4-114H71L78-108H-4Z", "#8f5a3c", 0.6)}${line("M8-130H60M14-120H70", "#8f5a3c", 2, 0.55)}`)}
+  ${moving("sway", "0 -84 40 2.8", `${shape("M4-100H-70L-90-84L-70-68H4Z", "#b57647")}${shape("M4-74H-63L-70-68H4Z", "#7c4a34", 0.6)}${line("M-8-90H-56M-14-80H-62", "#7c4a34", 2, 0.55)}`)}`);
+
 /**
  * Wide landscapes for whole pages. They show the right end when there is little room, so what matters stands there.
  * Parts with the classes `scene-sun` and `scene-warmth` answer to the page (src/app/notebook.css).
@@ -140,6 +145,21 @@ export const wideScenes: Readonly<Record<string, SceneDrawing>> = {
     ${person(1016, 382, 0.74, "#2b47b8", "#f3c9a5", "#3c2526", shape("M9-44H17V-24H9Z", "#d2483f"))}${person(1044, 386, 0.74, "#b02e50", "#f3c9a5", "#6b3f2a", shape("M-17-44H-9V-24H-17Z", "#e8a13c"))}${person(1196, 378, 0.72, "#33766c", "#f3c9a5", "#2c1d1d", shape("M9-44H17V-24H9Z", "#2b47b8"))}
     ${birds("1150 96 1500 40 0.9", "#6b4a62", 4)}
     ${falling(9, "640 1460 180 400", 18, 1, () => shape("M-4 0C-3-4 3-4 4 0C2 3-2 3-4 0Z", "#fdeef0"))}` },
+
+  // A page that is not there: a crossroads in the evening, where every path fades out.
+  "wide-lost": { wind: 0.8, size: [1440, 430], draw: () => `${backdrop(1440, 430, "#2c3566", "#6f5b8f", "#e39a86")}
+    ${repeat(34, (index) => circle((index * 211) % 1430, 14 + ((index * 67) % 150), 1 + (index % 3) * 0.5, "#fff3dc", 0.45 + (index % 4) * 0.12))}
+    ${circle(1180, 96, 60, "#fff3dc", 0.12)}${circle(1180, 96, 34, "#fff3dc")}${circle(1170, 88, 6, "#e6d3bb", 0.7)}${circle(1190, 104, 4, "#e6d3bb", 0.7)}
+    ${cloud(420, 110, 1, "#8a77a8", "#5f5488", 0.7, 1900)}${cloud(1000, 150, 0.8, "#a98bab", "#6f5b8f", 0.7, 1900)}
+    ${shape("M0 262C160 214 300 250 440 226C610 196 720 250 880 234C1060 214 1230 250 1440 208V430H0Z", "#5a4d7d")}
+    ${shape("M0 306C240 262 460 312 700 288C960 262 1200 308 1440 272V430H0Z", "#3f4370")}
+    ${repeat(20, (index) => pine(30 + index * 73 + ((index * 37) % 30), Math.round(302 - 10 * Math.sin(index / 2.6)), Number((0.3 + (index % 3) * 0.08).toFixed(2)), "#2f3560", "#3d4675"))}
+    ${shape("M0 346C300 306 620 352 900 326C1120 306 1290 338 1440 322V430H0Z", "#24495a")}
+    ${shape("M930 430C960 396 1010 374 1070 360C1130 346 1180 340 1250 326L1262 331C1200 350 1150 362 1112 380C1082 394 1066 410 1058 430Z", "#c79a86", 0.85)}${shape("M1016 388C960 372 900 352 800 334L812 330C910 344 990 358 1070 372Z", "#c79a86", 0.7)}
+    ${bareTree(740, 344, 1.3, "#1c2f45")}${oak(1352, 352, 1.2, "#16394a", "#1f4c5c")}${oak(610, 352, 0.8, "#16394a", "#1f4c5c")}
+    ${signpost(1060, 368, 1.15)}
+    ${line("M860 404q3-14 10-20M872 404q-1-12-6-22M1180 402q3-14 10-20M1192 402q-1-12-6-22M1290 396q3-14 10-20", "#3d7a78", 2.6)}
+    ${falling(8, "640 1460 180 400", 16, 1, () => shape("M-5 0C-3-4 3-4 5 0C2 3-2 3-5 0Z", "#d9835f"))}` },
 
   // Above the questions: a valley before sunrise. The sun climbs with every right answer.
   "wide-practice": { wind: 0.8, size: [1440, 250], draw: () => `${backdrop(1440, 250, "#cbb8dc", "#f0b3a6")}<g class="scene-warmth" opacity="0">${shape("M0 0H1440V250H0Z", "#ffdc9c")}</g>

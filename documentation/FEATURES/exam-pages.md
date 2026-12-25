@@ -83,3 +83,10 @@ the exam, and one this browser cannot reach explains where results are kept (thi
   current public content, so nothing unpublished is linked.
 - **Again** (`retry-exam.tsx`): the same variant as a new attempt if it is still published; this result stays.
   The save-progress prompt offers a visitor to keep the result in an account.
+
+## Shared pieces
+
+- `FinishedResult` (`src/features/results/components/finished-result.tsx`) is the whole result page. `ExamResult` loads it after
+  an exam; `/istoriya/[id]` shows it again from the student's account with `saved`, without the offer to sign in.
+- `PaperScene` (`src/features/scenes/components/paper-scene.tsx`) is a landscape with one sheet on it: the start of an exam,
+  `/vhod`, the not-found and error pages (`wide-lost`, a crossroads at night), and a result that cannot be opened.
