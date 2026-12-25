@@ -8,7 +8,7 @@ import { StartPracticeButton } from "@/features/practice/components/start-practi
 import { MultipleChoiceAnswer } from "@/features/questions/components/MultipleChoiceAnswer";
 import type { MultipleChoiceQuestion } from "@/features/questions/types";
 
-import { checkTrialAnswer, type TrialVerdict } from "../server/check-trial-answer";
+import { checkTrialAnswer, type TrialVerdict } from "../check-trial-answer";
 
 const failureMessage = "Отговорът не можа да се провери. Опитай пак.";
 

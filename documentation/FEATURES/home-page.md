@@ -11,7 +11,7 @@ mock exam.
 | `src/features/home/components/home-page.tsx` | The page: hero, works, question, mock exam |
 | `src/features/home/components/trial-question.tsx` | The question on its notebook sheet; the only client code besides the scenes |
 | `src/features/home/server/trial-question.ts` | Picks the question and grades the answer |
-| `src/features/home/server/check-trial-answer.ts` | The Server Action the browser calls |
+| `src/features/home/check-trial-answer.ts` | The Server Action the browser calls |
 | `listHomeWorks` in `src/features/literature/server/catalog.ts` | Four works, from a short list of preferred ones, filled up with other public works |
 | `wide-home`, `wide-home-phone` in `src/features/scenes/drawing/wide-scenes.ts` | The landscape. A phone shows the right end of a wide drawing, so it has its own composition. Only the visible one is loaded. |
 | `src/app/home.css` | Layout and the scroll moment |

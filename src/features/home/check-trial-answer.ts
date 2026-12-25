@@ -1,6 +1,6 @@
 "use server";
 
-import { gradeTrialAnswer } from "./trial-question";
+import { gradeTrialAnswer } from "./server/trial-question";
 
 export interface TrialVerdict {
   correct: boolean;

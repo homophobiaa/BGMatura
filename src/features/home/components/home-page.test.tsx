@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { HomePage } from "./home-page";
 
 const checkTrialAnswer = vi.hoisted(() => vi.fn());
-vi.mock("../server/check-trial-answer", () => ({ checkTrialAnswer }));
+vi.mock("../check-trial-answer", () => ({ checkTrialAnswer }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/" }));
 
 const work = { slug: "gradushka", title: "Градушка", author: "Пейо Яворов", scene: "gradushka" } as const;
