@@ -12,7 +12,10 @@ export type EditableBlock =
   | { key: string; type: "list"; ordered: boolean; itemsText: string }
   | { key: string; type: "example"; title: string; text: string }
   | { key: string; type: "quotation"; text: string; attribution: string }
-  | { key: string; type: "table"; caption: string; headersText: string; rowsText: string };
+  | { key: string; type: "table"; caption: string; headersText: string; rowsText: string }
+  | { key: string; type: "rule"; title: string; casesText: string }
+  | { key: string; type: "comparison"; title: string; pairsText: string }
+  | { key: string; type: "choice"; question: string; optionsText: string; correct: number; explanation: string };
 
 export type EditableBlockType = EditableBlock["type"];
 
@@ -23,6 +26,9 @@ export const blockTypeLabels: Record<EditableBlockType, string> = {
   example: "Пример",
   quotation: "Цитат",
   table: "Таблица",
+  rule: "Правило",
+  comparison: "Грешно и правилно",
+  choice: "Упражнение",
 };
 
 export function emptyBlock(type: EditableBlockType, key: string): EditableBlock {
@@ -33,6 +39,9 @@ export function emptyBlock(type: EditableBlockType, key: string): EditableBlock 
     case "example": return { key, type, title: "", text: "" };
     case "quotation": return { key, type, text: "", attribution: "" };
     case "table": return { key, type, caption: "", headersText: "", rowsText: "" };
+    case "rule": return { key, type, title: "", casesText: "" };
+    case "comparison": return { key, type, title: "", pairsText: "" };
+    case "choice": return { key, type, question: "", optionsText: "", correct: 0, explanation: "" };
   }
 }
 
@@ -50,6 +59,14 @@ export function tableRowFromText(line: string): string[] {
   return cells.map((cell) => cell.trim());
 }
 
+/** Lines of up to three parts. The last part may be left out, and keeps any further separators. */
+function threePartLines(text: string): [string, string, string][] {
+  return listItemsFromText(text).map((line) => {
+    const [first = "", second = "", ...rest] = tableRowFromText(line);
+    return [first, second, rest.join(" | ")];
+  });
+}
+
 export function blocksFromContent(content: LearningContent, createKey: () => string): EditableBlock[] {
   return content.blocks.map((block): EditableBlock => {
     const key = createKey();
@@ -60,6 +77,9 @@ export function blocksFromContent(content: LearningContent, createKey: () => str
       case "example": return { key, type: "example", title: block.title, text: inlinesToText(block.content) };
       case "quotation": return { key, type: "quotation", text: inlinesToText(block.content), attribution: block.attribution };
       case "table": return { key, type: "table", caption: block.caption, headersText: tableRowToText(block.headers), rowsText: block.rows.map(tableRowToText).join("\n") };
+      case "rule": return { key, type: "rule", title: block.title, casesText: block.cases.map(({ when, write, example }) => tableRowToText([when, write, example])).join("\n") };
+      case "comparison": return { key, type: "comparison", title: block.title, pairsText: block.pairs.map(({ wrong, right, why }) => tableRowToText([wrong, right, why])).join("\n") };
+      case "choice": return { key, type: "choice", question: block.question, optionsText: block.options.join("\n"), correct: block.correct, explanation: block.explanation };
     }
   });
 }
@@ -80,6 +100,9 @@ export function contentFromBlocks(blocks: readonly EditableBlock[]): LearningCon
         case "example": return { type: "example", title: block.title, content: textToInlines(block.text) };
         case "quotation": return { type: "quotation", content: textToInlines(block.text), attribution: block.attribution };
         case "table": return { type: "table", caption: block.caption, headers: tableRowFromText(block.headersText), rows: block.rowsText.split("\n").filter((line) => line.trim()).map(tableRowFromText) };
+        case "rule": return { type: "rule", title: block.title, cases: threePartLines(block.casesText).map(([when, write, example]) => ({ when, write, example })) };
+        case "comparison": return { type: "comparison", title: block.title, pairs: threePartLines(block.pairsText).map(([wrong, right, why]) => ({ wrong, right, why })) };
+        case "choice": return { type: "choice", question: block.question, options: listItemsFromText(block.optionsText), correct: block.correct, explanation: block.explanation };
       }
     }),
   };

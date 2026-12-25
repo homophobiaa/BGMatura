@@ -88,8 +88,8 @@ screen, such as the editors' lesson preview, stays still.
 | Class or element | What it does |
 | --- | --- |
 | `.reveal-rise`, `.reveal-left`, `.reveal-right`, `.reveal-zoom`, `.reveal-focus`, `.reveal-pop`, `.reveal-line` | Utilities: rise by `lg`, slide in from either side by `lg`, zoom from 0.94, come into focus (6px blur), spring in (decoration only), or draw a divider from the left. `--reveal-end` adjusts the range. |
-| `.section-heading` | A short rose rule under a section heading (finished design). With motion the heading slides in and the rule draws. In a reading body only the rule draws, because the heading keeps its line wipe (#186). |
-| `.learning-content` blocks | Paragraphs rise, list items slide in one by one, example boxes zoom, and quotes come into focus while a rose rule grows down their side. `h2` gets the drawn rule. |
+| `.section-heading` | A short rose rule under a section heading (finished design). With motion the heading slides in and the rule draws. |
+| `.learning-content` blocks | Nothing moves: a lesson is there to be read (#299). |
 | `.count-up` (`CountUp`) | The real number is the text. With motion the text is painted transparent and a generated `counter()` (alternative text `""`) counts from `--count-from` to `--count-to` over a registered `@property --count`. Tabular digits keep the width. It counts once on load (hero facts and result counts) or scrubs with the scroll (`data-trigger="scroll"`). The counter animates a custom property on the main thread, so use it for a handful of numbers, never for every item of a long list. Timeline years stopped counting in #256 for this reason. Forced colours and reduced motion show the plain number. |
 | Literature timeline | Decade labels slide in. The existing spine draw and entry reveal are unchanged. |
 | `/testove` | The theme pictures that are part of the chosen practice move; the others rest. |

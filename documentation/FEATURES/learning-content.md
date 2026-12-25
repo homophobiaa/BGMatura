@@ -21,6 +21,12 @@ The chosen block form needs no upload system or general-purpose CMS.
 - `quotation`: inline `content` and mandatory plain `attribution`.
 - `table`: plain `caption`, `headers` and `rows` of one-line plain-text cells. Every row has one
   cell for each column, and a cell may be empty.
+- `rule`: a `title` and 1 to 8 `cases` of `when`, `write` and an `example` that may be empty; shown as squared paper.
+- `comparison`: a `title` and 1 to 20 `pairs` of `wrong`, `right` and `why`, which may be empty; shown side by side.
+- `choice`: a small exercise: `question`, 2 to 4 `options`, the place of the `correct` one from 0, and an `explanation`.
+  It is part of the explanation: nothing is graded or kept, and **its answer reaches the browser with the lesson**. Never
+  copy a question of the bank into it.
+- These three teach, so reading texts of the exam (`Passage`) refuse them: `readingTextSchema`.
 - Inline text is `{ type: "text", text: "..." }`; a link is
   `{ type: "link", text: "...", href: "..." }`. No nested links or markup.
 
@@ -61,5 +67,5 @@ Synthetic unverified illustration, not study material and not seeded/published:
 
 Publication completeness, editorial review, UI forms, and the public renderer
 remain their own issues. Adding a block type keeps v1, because no stored
-document changes its meaning (`table` was added this way in #273). Changing the structure of an
+document changes its meaning (`table` was added this way in #273, `rule`, `comparison` and `choice` in #299). Changing the structure of an
 existing block requires a new version plus a deliberate reader/migration strategy, rather than changing the meaning of v1.

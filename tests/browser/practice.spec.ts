@@ -63,7 +63,7 @@ async function waitForPage(page: Page) {
 
 test("a visitor practices a topic, gets feedback, resumes after refresh, and sees an honest summary", async ({ page }) => {
   await page.goto(`/balgarski-ezik/${prefix}-lesson`);
-  await expect(page.getByRole("heading", { name: "Упражни темата" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Провери се" }).filter({ visible: true })).toBeVisible();
 
   await page.goto("/testove");
   await waitForPage(page);

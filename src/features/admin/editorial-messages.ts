@@ -73,6 +73,8 @@ const translations: Record<string, string> = {
   "The image no longer exists.": "Изображението вече не съществува. Качи го отново.",
   "Describe the picture without giving the answer.": "Описанието на изображението издава отговора. Качи го отново с друго описание.",
   "A table cell is a single line.": "Клетката в таблицата е само на един ред.",
+  "Choose one of the options as the right one.": "Посочи за верен някой от написаните отговори.",
+  "A reading text cannot hold rules, comparisons or exercises.": "Текстът за четене не може да съдържа правила, сравнения и упражнения.",
   "Every row needs one cell for each column.": "Всеки ред трябва да има по една клетка за всяка колона.",
   "Choose existing passages of the question's subject.": "Избери съществуващи текстове от предмета на въпроса.",
   "A passage is missing or belongs to another subject.": "Текст липсва или е от друг предмет.",

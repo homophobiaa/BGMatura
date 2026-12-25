@@ -1,4 +1,4 @@
-import { backdrop, birds, circle, cloud, dayHouse, falling, fence, flower, grass, line, moving, oak, pine, place, poplar, repeat, revivalHouse, scatter, shape, type HouseColours } from "./kit.ts";
+import { backdrop, birds, circle, cloud, dayHouse, falling, fence, flower, grass, line, moving, oak, person, pine, place, poplar, repeat, revivalHouse, scatter, shape, type HouseColours } from "./kit.ts";
 import type { SceneDrawing } from "./scenes.ts";
 
 /** A village church with a bell tower, 150 wide and 200 high; its doorstep is at (x, y). */
@@ -63,6 +63,34 @@ function village(phone: boolean): string {
     ${birds(phone ? "1130 395 1560 250 1" : "812 322 1560 96 1", "#6b3a4a", 4)}`;
 }
 
+/** A village school, 220 wide and 150 high: two rows of windows, a bell over the door and a flag. */
+const school = (x: number, y: number, scale: number, colours: HouseColours): string => {
+  const window = (left: number, top: number) => shape(`M${left - 2} ${top - 2}h20v28h-20Z`, colours.beam) + shape(`M${left} ${top}h16v24h-16Z`, colours.glass) + line(`M${left + 8} ${top}v24M${left} ${top + 10}h16`, colours.beam, 1.4);
+  return place(x, y, scale, `${shape("M0 0V-92H220V0Z", colours.wall)}${shape("M0 0V-12H220V0Z", colours.stone)}${shape("M176-92H220V0H176Z", colours.shade, 0.13)}
+    ${shape("M-12-88L18-122H202L232-88Z", colours.roof)}${line("M14-116H206M7-108H213M0-99H220", colours.beam, 1.4, 0.55)}
+    ${shape("M78 0V-112L110-138L142-112V0Z", colours.wall)}${shape("M70-108L110-143L150-108L145-103L110-133L75-103Z", colours.roof)}${shape("M101-107a9 9 0 0118 0v10h-18Z", colours.beam)}
+    ${moving("sway", "110 -112 26 4", shape("M104-100C107-102 106-109 110-110C114-109 113-102 116-100Z", "#f2c14e") + circle(110, -99, 1.9, "#f2c14e"))}
+    ${[10, 34, 58, 146, 170, 194].map((left) => window(left - 4, -82) + window(left - 4, -44)).join("")}${window(102, -82)}
+    ${shape("M96-8V-36a14 14 0 0128 0V-8Z", colours.beam)}${line("M110-49V-8", colours.wall, 1.4, 0.6)}${shape("M88-8H132V-4H88ZM84-4H136V0H84Z", "#d9c4b0")}
+    ${line("M150-108V-166", colours.beam, 2.4)}${moving("sway", "150 -164 7 5", shape("M150-166C158-169 166-162 176-165V-158C166-155 158-162 150-159Z", "#ffffff") + shape("M150-159C158-162 166-155 176-158V-151C166-148 158-155 150-152Z", "#3f8f5f") + shape("M150-152C158-155 166-148 176-151V-144C166-141 158-148 150-145Z", "#d2483f"))}`);
+};
+
+/** Letters drawn with a pen, 24 high around (0, 0), so that no font is needed. */
+const penLetters = { "А": "M-9 12L0-12L9 12M-5.5 4H5.5", "Ъ": "M-11-12H-4V12H3A6.5 6.5 0 003-1H-4", "Я": "M8 12V-12H1A6.5 6.5 0 001 1H8M1 1L-8 12" } as const;
+
+/** A child in a meadow flying a kite with a letter. The kite, its string and its tail all answer the same wind. */
+function kite(letter: keyof typeof penLetters, childX: number, childY: number, x: number, y: number, size: number, colours: readonly [string, string], coat: string): string {
+  const [handX, handY] = [childX + 15, childY - 42];
+  const half = 34 * size;
+  const tail = (from: number) => `M0 ${from}C${10 * size} ${from + 14 * size} ${-12 * size} ${from + 28 * size} ${2 * size} ${from + 44 * size}`;
+  const bow = (left: number, top: number) => shape(`M${left} ${top}L${left - 7 * size} ${top - 4 * size}V${top + 4 * size}ZM${left} ${top}L${left + 7 * size} ${top - 4 * size}V${top + 4 * size}Z`, colours[1]);
+  return `${person(childX, childY, 0.72, coat, "#f3c9a5", "#4a2c2a", line("M8-40L20-56", coat, 6))}
+    ${moving("sway", `${handX} ${handY} 9 1.5`, `${line(`M${handX} ${handY}Q${(handX * 0.35 + x * 0.65).toFixed(0)} ${(handY * 0.62 + y * 0.38).toFixed(0)} ${x} ${y}`, "#fff8ec", 1.5, 0.9)}
+      ${moving("sway", `${x} ${y} 22 2.6`, `<g transform="translate(${x} ${y}) rotate(12)">${moving("sway", `0 ${(half * 1.25).toFixed(0)} 38 3.4`, line(tail(half * 1.25), "#fff8ec", 2) + bow(1.5 * size, half * 1.25 + 14 * size) + bow(-2 * size, half * 1.25 + 28 * size) + bow(2 * size, half * 1.25 + 44 * size))}
+        ${shape(`M0 ${-half}L${half * 0.8} 0L0 ${half * 1.25}L${-half * 0.8} 0Z`, colours[0])}${shape(`M0 ${-half}L${half * 0.8} 0L0 ${half * 1.25}Z`, colours[1], 0.45)}${line(`M0 ${-half}V${half * 1.25}M${-half * 0.8} 0H${half * 0.8}`, "#fff8ec", 1.2, 0.45)}
+        <g transform="translate(0 ${half * 0.05}) scale(${size * 0.95})">${line(penLetters[letter], "#fff8ec", 5.5)}</g></g>`)}`)}`;
+}
+
 /**
  * Wide landscapes for whole pages. They show the right end when there is little room, so what matters stands there.
  * Parts with the classes `scene-sun` and `scene-warmth` answer to the page (src/app/notebook.css).
@@ -70,6 +98,22 @@ function village(phone: boolean): string {
 export const wideScenes: Readonly<Record<string, SceneDrawing>> = {
   "wide-home": { wind: 1, size: [1440, 820], draw: () => village(false) },
   "wide-home-phone": { wind: 1, size: [1440, 820], draw: () => village(true) },
+
+  // Bulgarian language: children behind the school fly kites with the letters that are most often written wrong.
+  "wide-language": { wind: 1.1, size: [1440, 430], draw: () => `${backdrop(1440, 430, "#7fb9d6", "#b9dcdc", "#fbe3bd")}
+    ${circle(560, 96, 110, "#fff6dc", 0.2)}${circle(560, 96, 76, "#fff6dc", 0.3)}${circle(560, 96, 46, "#fff8e4")}
+    ${cloud(120, 96, 1.1, "#ffffff", "#cfe3e6", 0.9, 1900)}${cloud(720, 64, 0.8, "#ffffff", "#cfe3e6", 0.85, 1900)}${cloud(1080, 176, 0.95, "#fffaf0", "#e4dcc8", 0.8, 1900)}
+    ${shape("M0 236C140 190 240 226 360 196C480 168 560 222 690 206C830 188 900 156 1040 184C1160 208 1260 172 1440 190V430H0Z", "#8fb3b4")}${shape("M360 196C480 168 560 222 690 206C640 236 520 240 430 262C410 236 380 214 360 196ZM1040 184C1160 208 1260 172 1440 190V214C1300 206 1200 240 1100 232C1074 214 1060 198 1040 184Z", "#a9c7c1", 0.7)}
+    ${shape("M0 282C200 226 380 292 600 262C840 230 1100 282 1440 226V430H0Z", "#6d9f86")}${line("M700 262C860 250 1000 270 1140 262M1180 254C1280 248 1360 238 1430 232", "#8ab79a", 3, 0.8)}
+    ${repeat(24, (index) => pine(16 + index * 61 + ((index * 29) % 30), Math.round(274 - 14 * Math.sin(index / 2.6) - (index > 18 ? 18 : 0)), Number((0.24 + (index % 3) * 0.05).toFixed(2)), "#4d7f72", "#5f9382"))}
+    ${shape("M0 330C240 270 480 330 760 300C1020 274 1240 320 1440 286V430H0Z", "#4f9467")}${shape("M640 312C860 284 1060 300 1240 306C1080 318 860 316 700 336Z", "#6aac74", 0.7)}
+    ${poplar(772, 304, 0.95, "#2f6e56", "#458c68")}${poplar(806, 302, 1.15, "#2f6e56", "#458c68")}${school(838, 306, 0.86, dayHouse("#fff0d6", "#c2493f"))}${oak(1062, 306, 1.05, "#2f6e56", "#458c68")}
+    ${revivalHouse(560, 312, 0.7, dayHouse("#fbdccb", "#a03744"), true)}${revivalHouse(650, 308, 0.62, dayHouse("#fff1dd", "#b2434a"))}${revivalHouse(1372, 296, 0.6, dayHouse("#f3d6b8", "#a03744"), true)}
+    ${fence(12, 846, 318, 17, "#fff3dd", 14)}
+    ${shape("M0 372C260 322 560 372 820 346C1080 322 1260 362 1440 334V430H0Z", "#2f7a5a")}${line("M1000 352C1020 336 990 326 960 312", "#e9d3a4", 6, 0.75)}
+    ${kite("А", 1104, 356, 1176, 116, 0.92, ["#e4573d", "#f2a14e"], "#2b47b8")}${kite("Ъ", 1236, 352, 1330, 78, 1.12, ["#2b47b8", "#5f7ee0"], "#d2483f")}${kite("Я", 1010, 362, 1040, 74, 0.8, ["#8a3f7d", "#c878ae"], "#e8a13c")}
+    ${birds("900 210 1440 60 0.8", "#4f6d7a", 3)}
+    ${grass(130, 0, 1440, (x) => 366 - x / 65, "#4c9c6c", 17, 18)}` },
 
   // Above the questions: a valley before sunrise. The sun climbs with every right answer.
   "wide-practice": { wind: 0.8, size: [1440, 250], draw: () => `${backdrop(1440, 250, "#cbb8dc", "#f0b3a6")}<g class="scene-warmth" opacity="0">${shape("M0 0H1440V250H0Z", "#ffdc9c")}</g>

@@ -47,7 +47,7 @@ export function PassageForm({ record }: { record?: PassageFormRecord | undefined
       <h2 id="passage-content-heading" className="text-title">Съдържание</h2>
       <p className="text-caption text-muted">Ученикът вижда текста, преди да отговори, затова в него не бива да има верни отговори. {blockLinkHint}</p>
       {(editor.fields.content ?? []).map(translateEditorialMessage).map((message) => <p key={message} className="text-caption text-error">{message}</p>)}
-      <BlockEditor idPrefix="passage" blocks={blocks} fields={editor.fields} emptyText="Текстът още няма съдържание. Добави първия блок отдолу."
+      <BlockEditor readingText idPrefix="passage" blocks={blocks} fields={editor.fields} emptyText="Текстът още няма съдържание. Добави първия блок отдолу."
         onChange={(change) => { setBlocks(change); editor.markDirty(); }} />
     </section>
     <ProvenanceFields kind="passage" value={provenance} importedFrom={record?.importedFrom ?? null} errors={errors}

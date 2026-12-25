@@ -123,7 +123,7 @@ test("admin endpoints isolate drafts, preview safely, publish fresh pages and re
     await expect(reader.getByText("Само тестови данни.", { exact: true })).toBeVisible();
     // The injected markup is shown as text, never as an element.
     await expect(reader.getByText(attack, { exact: false })).toBeVisible();
-    await expect(reader.locator("article img")).toHaveCount(0);
+    await expect(reader.locator("article .learning-content img")).toHaveCount(0);
     expect(await reader.evaluate(() => "__unsafe" in window)).toBe(false);
   });
   await saved(await mutate(request, "topic", { operation: "unpublish", id: topic.id }));

@@ -16,6 +16,9 @@ const content: LearningContent = {
     { type: "example", title: "Пример", content: [{ type: "text", text: "Детето чете." }] },
     { type: "quotation", content: [{ type: "text", text: "Тестов цитат." }], attribution: "Тестов източник" },
     { type: "table", caption: "Тестова таблица", headers: ["", "Първа | втора"], rows: [["Ред \\ едно", ""], ["", "2"]] },
+    { type: "rule", title: "Правило", cases: [{ when: "Подлог | лице", write: "-ът", example: "" }, { when: "Друго", write: "-а", example: "на стола" }] },
+    { type: "comparison", title: "Сравни", pairs: [{ wrong: "незнам", right: "не знам", why: "Пише се отделно." }] },
+    { type: "choice", question: "Кое е вярно?", options: ["първо", "второ"], correct: 1, explanation: "Защото е второ." },
   ],
 };
 
@@ -39,6 +42,11 @@ describe("lesson blocks", () => {
     const paragraph = { ...emptyBlock("paragraph", createKey()), text: "Обяснение." };
     const example = { ...emptyBlock("example", createKey()), title: "Пример", text: "Изречение." };
     expect(learningContentSchema.safeParse(contentFromBlocks([paragraph, example])).success).toBe(true);
+  });
+
+  it("reads the third part of a line as optional and keeps separators in it", () => {
+    const comparison = { ...emptyBlock("comparison", "a"), title: "Сравни", pairsText: "грешно | вярно\nа | б | едно | две" };
+    expect(contentFromBlocks([comparison]).blocks[0]).toMatchObject({ pairs: [{ why: "" }, { why: "едно | две" }] });
   });
 
   it("leaves empty blocks for the server to reject", () => {

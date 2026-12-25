@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { BackToTop } from "@/components/back-to-top";
 import type { ContentChapter } from "@/components/learning-content";
 
-import { detailHeadingId } from "./detail-header";
+import { detailHeadingId } from "./scene-head";
 import { ReadingProgress } from "./reading-progress";
 
 /**

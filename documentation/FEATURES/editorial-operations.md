@@ -64,7 +64,7 @@ Publication is explicit and validates inside the same transaction:
 | Author | Nonblank name/context |
 | Work | Title, genre, summary, interpretation, theme and important idea; published author |
 | Topic | Published complete ancestry |
-| Lesson | Valid blocks with explanation paragraph and illustrative example; published complete topic ancestry |
+| Lesson | Valid blocks with explanation paragraph and illustrative example or comparison; published complete topic ancestry |
 
 Status and `updatedAt` change together. Unpublishing preserves relations rather than
 deleting other content. Public author links are removed when the author is

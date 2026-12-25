@@ -30,6 +30,9 @@ export function createMotionContent() {
           { type: "heading", level: 2, text: "Втора част" },
           { type: "example", title: "Пример", content: [{ type: "text", text: long }] },
           { type: "heading", level: 2, text: "Трета част" },
+          { type: "rule", title: "Тестово правило", cases: [{ when: "Първи случай", write: "-а", example: "Пример" }, { when: "Втори случай", write: "-б", example: "" }] },
+          { type: "comparison", title: "Тестово сравнение", pairs: [{ wrong: "Грешен пример", right: "Верен пример", why: "Причина" }] },
+          { type: "choice", question: "Тестово упражнение", options: ["първо", "второ"], correct: 1, explanation: "Обяснение" },
           { type: "paragraph", content: [{ type: "text", text: long }] },
         ],
       } } });

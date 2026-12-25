@@ -26,6 +26,30 @@ const tableBlockSchema = z.strictObject({
   headers: z.array(cell).min(1).max(12), rows: z.array(z.array(cell)).min(1).max(100),
 }).refine(({ headers, rows }) => rows.every((row) => row.length === headers.length), { path: ["rows"], message: "Every row needs one cell for each column." });
 
+/** One line that must say something. */
+const line = cell.refine((value) => value.trim().length > 0, "Text must not be blank.");
+
+/** A rule at a glance: in which case, what is written, and an example. */
+const ruleBlockSchema = z.strictObject({
+  type: z.literal("rule"), title: line,
+  cases: z.array(z.strictObject({ when: line, write: line, example: cell })).min(1).max(8),
+});
+
+/** Wrong beside right, with an optional reason. */
+const comparisonBlockSchema = z.strictObject({
+  type: z.literal("comparison"), title: line,
+  pairs: z.array(z.strictObject({ wrong: line, right: line, why: cell })).min(1).max(20),
+});
+
+/**
+ * A small exercise inside a lesson, to try the rule at once. It is part of the explanation, so its answer is public.
+ * Never put a question of the bank here: those are graded on the server.
+ */
+const choiceBlockSchema = z.strictObject({
+  type: z.literal("choice"), question: text,
+  options: z.array(line).min(2).max(4), correct: z.int().min(0), explanation: text,
+}).refine(({ options, correct }) => correct < options.length, { path: ["correct"], message: "Choose one of the options as the right one." });
+
 /** Versioned, deliberately small structured editor format. Empty blocks are valid drafts. */
 export const learningContentSchema = z.strictObject({
   version: z.literal(1),
@@ -36,7 +60,19 @@ export const learningContentSchema = z.strictObject({
     z.strictObject({ type: z.literal("example"), title: text, content: inlines }),
     z.strictObject({ type: z.literal("quotation"), content: inlines, attribution: text }),
     tableBlockSchema,
+    ruleBlockSchema,
+    comparisonBlockSchema,
+    choiceBlockSchema,
   ])).max(500),
 });
 
 export type LearningContent = z.infer<typeof learningContentSchema>;
+type LearningBlock = LearningContent["blocks"][number];
+
+/** Blocks that teach. A reading text of the exam is quoted as it is, so it has none of them. */
+export const teachingBlockTypes = ["rule", "comparison", "choice"] as const satisfies readonly LearningBlock["type"][];
+
+export const readingTextSchema = learningContentSchema.refine(
+  ({ blocks }) => !blocks.some(({ type }) => teachingBlockTypes.some((teaching) => teaching === type)),
+  { path: ["blocks"], message: "A reading text cannot hold rules, comparisons or exercises." },
+);

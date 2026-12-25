@@ -112,7 +112,7 @@ reverse the morph. With reduced motion the morph becomes a crossfade of `base` i
 After a client navigation, `FocusHeadingOnNavigation` moves focus to the new page's `<h1>`
 (Next.js already announces the new title); on the first page the browser loads, focus is left
 alone so the skip link stays first. On detail pages, the blocks after the header rise into
-place in a short sequence (`.learning-reveal`); catalog cards use a scroll-scrubbed entry
+place in a short sequence (`.learning-reveal`, search results only); catalog cards use a scroll-scrubbed entry
 (`.learning-scroll-reveal`). Both live in `src/app/learning-motion.css`, animate only
 `opacity` and `translate`, and leave the finished markup without JavaScript, without support,
 or with reduced motion. These routes deliberately have no segment `loading.tsx`: a segment
@@ -123,7 +123,7 @@ Verified with Playwright Chromium against a production build: the surface and ti
 pair on catalog → detail and on the back links, focus lands on the heading, reduced motion
 removes the group animation, 0 layout shift, and about 0.7 KB of added route JavaScript.
 
-## Reading pages: progress and kinetic typography (#186)
+## Reading pages: progress (#186)
 
 ### Pages of works and authors (#298)
 
@@ -138,9 +138,16 @@ removes the group animation, 0 layout shift, and about 0.7 KB of added route Jav
 The practice card is rendered twice and one copy is hidden by CSS: beside the text on wide screens, after it on phones. The
 text has no scroll animation. Contents, progress bar and back to top are the shared ones below.
 
-### Lessons
+### Bulgarian language: topics and lessons (#299)
 
-Lesson pages put their body in `ReadingLayout` (`src/features/learning/components/reading-layout.tsx`):
+`/balgarski-ezik` shows every main topic as a page of a notebook with its lessons as lines (`TopicSheets`). A subtopic is
+named only when its single lesson does not already contain its name (`lessonNamesTopic` in
+`src/features/language/lesson-order.ts`), and every topic keeps its `#tema-…` anchor. A lesson has the same parts as the
+page of a work: `SceneHead` with the `wide-language` landscape, `StudyLayout` and the practice card, and ends with the
+next lesson in reading order. Its text never moves. Rules, comparisons and small exercises are blocks of the content
+format ([learning-content.md](learning-content.md)).
+
+### Contents and progress
 
 - **Table of contents** (`ReadingProgress`): one link per chapter (lesson level-2 headings, whose
   ids `razdel-<block index>` come from `LearningContent`'s `headingIdPrefix` and
@@ -157,19 +164,7 @@ Lesson pages put their body in `ReadingLayout` (`src/features/learning/component
   animation on the article's view timeline (`contain` range), with a tick where each chapter
   begins (measured by the script, re-measured on resize). It is decorative (`aria-hidden`) and
   is not shown without scroll-timeline support or with reduced motion.
-- **Kinetic typography** (`RevealOnApproach`): headings that start below the first screen wipe
-  in top to bottom (`clip-path` and an `sm` rise, `moderate`), which reveals a wrapped heading
-  line by line, and example labels get a highlight that sweeps across them. Each plays once, as
-  the element enters at the bottom edge, so it has finished before the reader gets there. Nothing
-  visible at first paint is touched, jumping to an anchor shows everything at once, and without
-  JavaScript or with reduced motion the finished markup is all there is. No per-letter elements.
-
-The content format has no inline emphasis (only text and links), so the highlight is applied to
-the structural emphasis that exists: example block labels. Inline emphasis would be a content
-format change (version 2) and an editorial decision.
-
-Verified with Playwright Chromium on a production build (390×420 viewport so content starts
-below the fold): pending elements clear as they enter, the bar fills 0→1 across the article, the
+Verified with Playwright Chromium on a production build (390×420 viewport): the bar fills 0→1 across the article, the
 current chapter follows the scroll, CLS 0, and frame times median 16.6ms / max 18.6ms without
 CPU throttling (headless). All learning client components share one 4.0 KB gzip chunk.
 

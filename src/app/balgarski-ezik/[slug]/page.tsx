@@ -1,12 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { ArrowLeft } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { LearningContent, learningContentChapters } from "@/components/learning-content";
-import { DetailHeader } from "@/features/learning/components/detail-header";
-import { ReadingLayout } from "@/features/learning/components/reading-layout";
+import { lessonNamesTopic, lessonsInReadingOrder, topicAnchor } from "@/features/language/lesson-order";
+import { getLanguageCatalog } from "@/features/language/server/published-lessons";
+import { countPhrase } from "@/features/learning/catalog-text";
+import { SceneHead } from "@/features/learning/components/scene-head";
+import { PracticeCard, StudyLayout } from "@/features/learning/components/study-layout";
 import { readPublicLesson } from "@/features/learning/server/page-reading";
 import { learningPageMetadata, missingLearningMetadata } from "@/features/learning/server/page-metadata";
 import { StartPracticeButton } from "@/features/practice/components/start-practice-button";
@@ -28,27 +31,26 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
   const { slug } = await params;
   const lesson = await readPublicLesson(slug);
   if (!lesson) notFound();
-  const practice = await findPracticeTopic(lesson.topic.id);
-  const topicHref = `/balgarski-ezik#tema-${encodeURIComponent(lesson.topic.slug)}`;
-  const chapters = learningContentChapters(lesson.content, headingIdPrefix);
-  if (practice) chapters.push({ id: "practice-heading", title: "Упражни темата" });
-  return <article id={readingArticleId} className="reading-article space-y-8 md:space-y-12">
-    <Breadcrumbs items={[{ label: "Български език", href: "/balgarski-ezik" }, { label: lesson.topic.title, href: topicHref }, { label: lesson.title }]} />
-    <DetailHeader kind="lesson" slug={lesson.slug} title={lesson.title} eyebrow={<>Урок · <span className="text-ink">{lesson.topic.title}</span></>}>
-      <nav aria-label="Навигация на урока" className="flex flex-wrap gap-x-6">
-        <Link href="/balgarski-ezik" prefetch={true} className="inline-flex min-h-11 items-center gap-2 text-label text-primary underline underline-offset-4">
-          <ArrowLeft aria-hidden="true" className="size-4" />Всички теми
-        </Link>
-        <Link href={topicHref} prefetch={true} className="inline-flex min-h-11 items-center text-label text-primary underline underline-offset-4">{lesson.topic.title}</Link>
-      </nav>
-    </DetailHeader>
-    <ReadingLayout articleId={readingArticleId} chapters={chapters}>
+  const [practice, catalog] = await Promise.all([findPracticeTopic(lesson.topic.id), getLanguageCatalog()]);
+  const ordered = lessonsInReadingOrder(catalog.topics, catalog.lessons);
+  const next = ordered[ordered.findIndex((candidate) => candidate.slug === lesson.slug) + 1];
+  const topicHref = `/balgarski-ezik#${encodeURIComponent(topicAnchor(lesson.topic))}`;
+  const topicCrumb = lessonNamesTopic(lesson, lesson.topic) ? [] : [{ label: lesson.topic.title, href: topicHref }];
+  return <article id={readingArticleId} className="reading-article study-page space-y-10 md:space-y-14">
+    <SceneHead record={{ kind: "lesson", slug: lesson.slug }} title={lesson.title} scene="wide-language"
+      breadcrumbs={<Breadcrumbs items={[{ label: "Български език", href: "/balgarski-ezik" }, ...topicCrumb, { label: lesson.title }]} />} />
+    <StudyLayout articleId={readingArticleId} chapters={learningContentChapters(lesson.content, headingIdPrefix)} beside={practice &&
+      <PracticeCard title="Провери се" text={`${countPhrase(practice.questionCount, "въпрос", "въпроса")} по „${practice.title}“, с обяснение след всеки отговор.`}>
+        <StartPracticeButton from={{ topicIds: [practice.id] }} label="Упражни темата" />
+      </PracticeCard>}>
       <LearningContent content={lesson.content} headingIdPrefix={headingIdPrefix} />
-      {practice && <section aria-labelledby="practice-heading" className="reveal-zoom max-w-reading space-y-4 rounded-lg border border-hairline bg-surface-soft p-4 md:p-6">
-        <h2 id="practice-heading" className="section-heading">Упражни темата</h2>
-        <p>Провери знанията си с въпроси по „{practice.title}“. След всеки отговор ще видиш дали е верен и защо.</p>
-        <StartPracticeButton from={{ topicIds: [practice.id] }} />
-      </section>}
-    </ReadingLayout>
+    </StudyLayout>
+    <nav aria-label="Навигация на урока" className="border-t border-hairline pt-6">
+      {next && <p className="mb-2">
+        <span className="block text-muted">Следващ урок</span>
+        <Link href={`/balgarski-ezik/${encodeURIComponent(next.slug)}`} prefetch={true} className="inline-flex min-h-11 items-center gap-3 font-serif text-[1.5rem] font-bold leading-tight underline underline-offset-4">{next.title}<ArrowRight aria-hidden="true" className="size-6 shrink-0" /></Link>
+      </p>}
+      <Link href={topicHref} prefetch={true} className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">{topicCrumb.length > 0 ? lesson.topic.title : "Всички уроци"}</Link>
+    </nav>
   </article>;
 }
