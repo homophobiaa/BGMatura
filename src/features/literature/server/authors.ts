@@ -4,6 +4,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { getDatabase } from "@/server/database";
 import { textExcerpt } from "@/features/learning/catalog-text";
 import type { TimelineWork } from "@/features/literature/timeline";
+import { sceneForAuthor, sceneForWork, type SceneName } from "@/features/scenes/scene-names";
 
 type AuthorDatabase = Pick<Prisma.TransactionClient, "author">;
 
@@ -26,6 +27,8 @@ export type PublishedAuthorPreview = {
   slug: string;
   contextPreview: string | null;
   publishedWorkCount: number;
+  /** The picture of one of their published works: no photograph is needed, and none is invented. */
+  scene: SceneName;
 };
 
 /**
@@ -37,16 +40,17 @@ export async function listPublishedAuthors(database: AuthorDatabase = getDatabas
     where: { status: "PUBLISHED" },
     select: {
       name: true, slug: true, context: true,
-      _count: { select: { works: { where: { status: "PUBLISHED" } } } },
+      works: { where: { status: "PUBLISHED" }, select: { slug: true, topic: { select: { slug: true, status: true } } }, orderBy: [{ title: "asc" }, { id: "asc" }] },
     },
     orderBy: [{ name: "asc" }, { id: "asc" }],
   });
   authors.sort((left, right) => bulgarianOrder.compare(left.name, right.name));
-  return authors.map(({ name, slug, context, _count }) => ({
+  return authors.map(({ name, slug, context, works }) => ({
     name,
     slug,
     contextPreview: textExcerpt(context, authorContextPreviewLength),
-    publishedWorkCount: _count.works,
+    publishedWorkCount: works.length,
+    scene: sceneForAuthor(slug, works.map((work) => ({ slug: work.slug, scene: sceneForWork(work.slug, work.topic?.status === "PUBLISHED" ? work.topic.slug : null) }))),
   }));
 }
 

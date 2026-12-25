@@ -337,9 +337,9 @@ What makes drawn movement look artificial is everything swaying in one rhythm, o
 - **Drawn from the text.** A work's scene shows what the text describes: its place, season, hour, weather, objects and creatures. What moves in it moves because of the text (the hail in „Градушка“, the still water of „Спи езерото“). Nothing is added because it looks nice. Read the text or a reliable source first, and record the source and the details used in `documentation/FEATURES/work-scenes.md`.
 - **When the text gives no place,** as in many poems, use its central image or object, not a generic landscape.
 - **Style:** flat shapes, two or three tones per object, thin detail lines, no outlines around everything, no gradients except skies and smoke. Light has one source per scene. Bulgarian buildings, plants and clothes of the right period.
-- **People** appear only small or from behind, and never as an invented portrait of a real person.
+- **People** are small, turned away or in shadow. A character may be shown closer when the work is about them (Бай Ганьо, the child in „Молитва“). Never an invented portrait of a real person.
 - **Fallback:** a work without its own scene gets a scene for its theme, so new works still look intentional.
-- **Format:** original SVG made for this project, drawn by code, about 10 KB gzip for all shared drawing code. No stock photos. Origins are recorded in `documentation/ATTRIBUTION.md`.
+- **Format:** original SVG made for this project, drawn by code into files of at most about 10 KB gzip each; the drawing code never reaches the browser. No stock photos. Origins are recorded in `documentation/ATTRIBUTION.md`.
 - Scenes are decorative: hidden from screen readers, and never the only place where a fact appears.
 
 ## 12. Open items

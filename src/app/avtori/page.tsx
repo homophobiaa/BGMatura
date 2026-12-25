@@ -3,12 +3,13 @@ import { connection } from "next/server";
 
 import { ArrowRight } from "lucide-react";
 
+import { AmbientMotionToggle } from "@/components/ambient-motion-toggle";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { heroLinkClass } from "@/components/page-hero";
 import { EmptyState } from "@/components/empty-state";
 import { countFact, countPhrase, groupByInitial } from "@/features/learning/catalog-text";
 import { CatalogIntro } from "@/features/learning/components/catalog-intro";
-import { LearningCard } from "@/features/learning/components/learning-card";
+import { LearningCard, sceneGridClass } from "@/features/learning/components/learning-card";
 import { learningPageMetadata } from "@/features/learning/server/page-metadata";
 import { AuthorWorkMap } from "@/features/literature/components/author-work-map";
 import { LiteratureTimeline } from "@/features/literature/components/literature-timeline";
@@ -83,7 +84,7 @@ export default async function AuthorsPage({ searchParams }: { searchParams: Prom
         <AuthorWorkMap authors={await listAuthorWorkConnections()} />
       </section>
       : <>
-        <ViewSwitch view={view} />
+        <div className="flex items-center justify-between gap-4"><ViewSwitch view={view} /><AmbientMotionToggle /></div>
         {groups.length > 1 && <nav aria-label="Автори по буква">
           <ol className="flex flex-wrap gap-2">{groups.map(({ initial }) => <li key={initial}>
             <a href={`#${letterAnchor(initial)}`} className="inline-flex size-11 items-center justify-center rounded-md border border-border-control bg-canvas text-label text-ink hover:bg-surface-soft">{initial}</a>
@@ -94,12 +95,12 @@ export default async function AuthorsPage({ searchParams }: { searchParams: Prom
             <h2 id={`${letterAnchor(initial)}-heading`} className="flex items-center gap-4 text-display-md">
               <span className="reveal-left">{initial}</span><span aria-hidden="true" className="reveal-line h-px flex-1 bg-hairline" />
             </h2>
-            <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <ul className={sceneGridClass}>
               {items.map((author) => <li key={author.slug} className="learning-scroll-reveal min-w-0">
-                <LearningCard kind="author" slug={author.slug} href={`/avtori/${encodeURIComponent(author.slug)}`} title={author.name}
+                <LearningCard kind="author" slug={author.slug} href={`/avtori/${encodeURIComponent(author.slug)}`} title={author.name} scene={author.scene}
                   titleLevel="h3" eyebrow={author.publishedWorkCount > 0 ? countPhrase(author.publishedWorkCount, "произведение", "произведения") : "Все още без публикувани произведения"}
                   actionLabel="Към автора">
-                  {author.contextPreview && <p className="line-clamp-3 [overflow-wrap:anywhere]">{author.contextPreview}</p>}
+                  {author.contextPreview && <p className="line-clamp-3 max-md:hidden [overflow-wrap:anywhere]">{author.contextPreview}</p>}
                 </LearningCard>
               </li>)}
             </ul>
