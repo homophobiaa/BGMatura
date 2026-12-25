@@ -39,7 +39,7 @@ export async function databaseClock(transaction: Prisma.TransactionClient): Prom
 
 export const attemptWithQuestions = {
   questions: { orderBy: { position: "asc" }, include: { snapshot: true } },
-  configuration: { select: { targetYear: true, session: true, version: true, verification: true } },
+  configuration: { select: { targetYear: true, session: true, version: true, verification: true, blueprint: true } },
 } satisfies Prisma.AttemptInclude;
 
 export type CapturedAttempt = Prisma.AttemptGetPayload<{ include: typeof attemptWithQuestions }>;

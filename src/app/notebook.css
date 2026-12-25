@@ -320,33 +320,33 @@
 
   /* ---------- The landscape above the questions ---------- */
 
-  .practice-landscape {
+  .sunrise-landscape {
     height: 9rem;
     margin-top: -1.5rem;
   }
 
   @media (width >= 48rem) {
-    .practice-landscape {
+    .sunrise-landscape {
       height: 15.5rem;
       margin-top: -2.5rem;
     }
   }
 
-  .practice-landscape .scene-sun {
+  .sunrise-landscape .scene-sun {
     transform: translateY(calc(var(--sunrise, 0) * -110px));
   }
 
-  .practice-landscape .scene-warmth {
+  .sunrise-landscape .scene-warmth {
     opacity: calc(var(--sunrise, 0) * 0.85);
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .practice-landscape .scene-sun {
-      transition: transform 1.1s var(--ease-enter);
+    .sunrise-landscape .scene-sun {
+      transition: transform var(--sunrise-time, 1.1s) var(--ease-enter);
     }
 
-    .practice-landscape .scene-warmth {
-      transition: opacity 1.1s;
+    .sunrise-landscape .scene-warmth {
+      transition: opacity var(--sunrise-time, 1.1s);
     }
   }
 }

@@ -4,6 +4,8 @@ import type { Prisma } from "@/generated/prisma/client";
 import { publishedTopicIds } from "@/features/topics/server/visibility";
 
 export interface RelatedStudy {
+  /** The question's visible topics, each with its own published lessons, so a result can be read topic by topic. */
+  readonly topics: readonly { readonly id: string; readonly title: string; readonly lessons: readonly { readonly slug: string; readonly title: string }[] }[];
   /** Published works (with a published author) the question is about. */
   readonly works: readonly { readonly slug: string; readonly title: string }[];
   /** Published lessons under the question's visible topics, at most three per topic. */
@@ -24,7 +26,7 @@ export async function findRelatedStudy(database: StudyDatabase, questionIds: rea
     select: {
       id: true,
       works: { select: { work: { select: { slug: true, title: true, status: true, author: { select: { status: true } } } } } },
-      topics: { select: { topicId: true, topic: { select: {
+      topics: { select: { topicId: true, topic: { select: { title: true,
         lessons: { where: { status: "PUBLISHED" }, orderBy: [{ title: "asc" }, { id: "asc" }], take: 3, select: { slug: true, title: true } },
       } } } },
     },
@@ -33,11 +35,9 @@ export async function findRelatedStudy(database: StudyDatabase, questionIds: rea
     const works = question.works
       .filter(({ work }) => work.status === "PUBLISHED" && work.author.status === "PUBLISHED")
       .map(({ work }) => ({ slug: work.slug, title: work.title }));
-    const lessons = new Map<string, { slug: string; title: string }>();
-    for (const link of question.topics) {
-      if (!visibleTopics.has(link.topicId)) continue;
-      for (const lesson of link.topic.lessons) lessons.set(lesson.slug, lesson);
-    }
-    return [question.id, { works, lessons: [...lessons.values()] }];
+    const topics = question.topics.filter(({ topicId }) => visibleTopics.has(topicId))
+      .map(({ topicId, topic }) => ({ id: topicId, title: topic.title, lessons: topic.lessons }));
+    const lessons = new Map(topics.flatMap((topic) => topic.lessons).map((lesson) => [lesson.slug, lesson]));
+    return [question.id, { topics, works, lessons: [...lessons.values()] }];
   }));
 }

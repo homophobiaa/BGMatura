@@ -280,20 +280,10 @@
   /* ---------- Results and the practice summary: a celebration ---------- */
 
   /*
-   * A finished result may celebrate (the owner's request; proposed for DESIGN.md): the ring fills
-   * slowly, the score and the outcome counts count up (CountUp), the outcome bar grows segment by
-   * segment, and a good score (`data-celebrate`, 80% or more) sends a small ring of rose sparks out
-   * from the ring once. All of it runs once, ends within about a second and a half, and is absent with
-   * reduced motion.
+   * A finished result may celebrate (the owner's request; proposed for DESIGN.md): the score counts up (CountUp)
+   * while the sun behind it rises, and a good score (80% or more) sends a small ring of rose sparks out from the
+   * number once. It runs once and is absent with reduced motion.
    */
-  @keyframes result-arc-fill {
-    from { stroke-dasharray: 0 100; }
-  }
-
-  @keyframes result-bar-grow {
-    from { transform: scaleX(0); }
-  }
-
   @keyframes result-spark {
     0% {
       opacity: 0;
@@ -335,16 +325,6 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .result-ring-arc {
-      animation: result-arc-fill 1200ms var(--ease-enter) 150ms backwards;
-    }
-
-    .result-bar > * {
-      transform-origin: left center;
-      animation: result-bar-grow var(--duration-slow) var(--ease-enter) backwards;
-      animation-delay: calc(300ms + var(--bar-index, 0) * var(--stagger-base));
-    }
-
     .result-spark {
       animation: result-spark 900ms var(--ease-enter) 1100ms both;
     }

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -51,6 +51,15 @@ describe("SubmissionReview", () => {
       expect(screen.getByText("Отговори си на всички въпроси.")).toBeTruthy();
       expect(screen.queryByRole("button", { name: /Върни се към въпрос/ })).toBeNull();
       expect(screen.getByText("Без отговор").nextElementSibling?.textContent).toBe("0 от 10");
+    });
+
+    it("offers the marked questions again, apart from the unanswered ones", async () => {
+      const user = userEvent.setup();
+      const { props } = show({ markedIndexes: [7] });
+
+      await user.click(within(screen.getByRole("list", { name: "Отбелязани за по-късно" })).getByRole("button", { name: "Върни се към въпрос 8" }));
+
+      expect(props.onGoToQuestion).toHaveBeenCalledExactlyOnceWith(7);
     });
 
     it("handles an exam where nothing is answered", () => {

@@ -67,6 +67,18 @@ test.afterAll(async () => {
   await database.$disconnect();
 });
 
+/** On a narrow screen the list of tasks is closed until its button is pressed. */
+async function openTaskList(page: Page) {
+  await expect(page.getByRole("heading", { name: /^Задача/ })).toBeVisible();
+  const button = page.getByRole("button", { name: /^Задачи/, expanded: false });
+  if (await button.isVisible()) await button.click();
+}
+
+async function goToTask(page: Page, number: number) {
+  await openTaskList(page);
+  await page.getByRole("button", { name: new RegExp(`^Задача ${number},`) }).click();
+}
+
 test("a visitor takes a timed exam, keeps answers across a refresh, submits and reviews an honest result", async ({ page }) => {
   await page.goto(`/matura/${examId}`);
   await expect(page.getByRole("heading", { level: 1, name: examTitle })).toBeVisible();
@@ -92,16 +104,16 @@ test("a visitor takes a timed exam, keeps answers across a refresh, submits and 
   await page.getByRole("button", { name: "Предишна задача" }).click();
   await expect(page.getByRole("heading", { name: "Задача 1" })).toBeVisible();
 
-  await page.getByRole("button", { name: /^Въпрос 2,/ }).click();
+  await goToTask(page, 2);
   await expect(page.getByRole("heading", { name: "Задача 2" })).toBeVisible();
   await page.getByRole("textbox").fill("тест");
   await expect(page.getByText(/^Запазено в /)).toBeVisible();
 
-  await page.getByRole("button", { name: /^Въпрос 3,/ }).click();
+  await goToTask(page, 3);
   await expect(page.getByRole("heading", { name: "Задача 3" })).toBeVisible();
   await page.getByRole("textbox").fill("Моят писмен отговор.");
   await expect(page.getByText(/^Запазено в /)).toBeVisible();
-  await page.getByRole("button", { name: /^Въпрос 2,/ }).click();
+  await goToTask(page, 2);
 
   // A refresh keeps the saved answer and the position; the server holds both.
   await page.reload();
@@ -113,6 +125,7 @@ test("a visitor takes a timed exam, keeps answers across a refresh, submits and 
   await page.getByRole("link", { name: "Продължи матурата" }).click();
   await expect(page).toHaveURL(attemptUrl);
 
+  await openTaskList(page);
   await page.getByRole("button", { name: "Предай матурата" }).click();
   await expect(page.getByRole("region", { name: "Предаване на матурата" })).toBeVisible();
   expect(await seriousAxeViolations(page)).toEqual([]);
@@ -123,7 +136,11 @@ test("a visitor takes a timed exam, keeps answers across a refresh, submits and 
   const summary = page.getByRole("region", { name: "Точки от автоматично проверените задачи" });
   await expect(summary).toContainText("3");
   await expect(summary).toContainText("/ 3");
+  // The box of a task opens its review below.
+  await page.getByRole("link", { name: "Задача 1, вярно" }).click();
+  await expect(page.getByText("Тестово обяснение за избора.")).toBeInViewport();
   // The written task is never scored; it is offered for self-review.
+  await page.getByRole("link", { name: "Задача 3, за самооценка" }).click();
   await expect(page.getByText("За самооценка").first()).toBeVisible();
   await expect(page.getByText("Тестови насоки за самооценка.")).toBeVisible();
   await expect(page.getByText("Моят писмен отговор.")).toBeVisible();
@@ -131,6 +148,10 @@ test("a visitor takes a timed exam, keeps answers across a refresh, submits and 
   await expect(page.getByRole("list", { name: "За опита" })).toContainText("3 задачи");
   await expect(page).toHaveTitle("Резултат — BG Matura");
   expect(await seriousAxeViolations(page)).toEqual([]);
+
+  // Results by topic count the two checked tasks, and with nothing wrong there is nothing to advise.
+  await expect(page.getByRole("region", { name: "Резултат по теми" })).toContainText("2 от 2 верни");
+  await expect(page.getByRole("heading", { name: "Какво да учиш сега" })).toHaveCount(0);
 
   // Filtering the review shows only the written work.
   await page.getByRole("button", { name: /^Писмени/ }).click();
@@ -152,6 +173,27 @@ async function startAttempt(page: Page) {
   if (!attemptId) throw new Error("Attempt id is missing from the address");
   return attemptId;
 }
+
+test("on a phone the list of tasks opens over the task and leads to the next one without an answer", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await startAttempt(page);
+  await expect(page.getByRole("navigation", { name: "Всички задачи" })).toBeHidden();
+  await page.getByText("маса", { exact: true }).click();
+  await page.getByRole("button", { name: /^Задачи/ }).click();
+  await expect(page.getByRole("button", { name: "Задача 1, с отговор" })).toBeVisible();
+  expect(await seriousAxeViolations(page)).toEqual([]);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("navigation", { name: "Всички задачи" })).toBeHidden();
+  await page.getByRole("button", { name: /^Задачи/ }).click();
+  await page.getByRole("button", { name: "Към следващата без отговор" }).click();
+  await expect(page.getByRole("heading", { name: "Задача 2" })).toBeFocused();
+  await openTaskList(page);
+  await page.getByRole("button", { name: "Предай матурата" }).click();
+  // The heading of the review stands below the sticky bar, not under it.
+  const bar = await page.locator(".exam-bar").boundingBox();
+  await expect.poll(async () => (await page.getByRole("heading", { name: "Преглед преди предаване" }).boundingBox())?.y ?? 0).toBeGreaterThan(bar?.height ?? 0);
+  await expect(page.getByRole("navigation", { name: "Всички задачи" })).toBeHidden();
+});
 
 const secrets = ["Тестово обяснение", "Тестови насоки", "correctOptionId", "acceptedAnswers", "\"evaluation\"", "\"feedback\""];
 
@@ -184,7 +226,7 @@ test("a failed save and a failed submission are retried without losing work, a r
   await page.getByRole("button", { name: "Опитай пак" }).click();
   await expect(page.getByText("Всички отговори са запазени")).toBeVisible();
 
-  await page.getByRole("button", { name: /^Въпрос 2,/ }).click();
+  await goToTask(page, 2);
   await page.getByRole("textbox").fill("тест");
   await expect(page.getByText(/^Запазено в /)).toBeVisible();
 
@@ -197,6 +239,7 @@ test("a failed save and a failed submission are retried without losing work, a r
   expect(activeBodies.length).toBeGreaterThan(0);
 
   // The first submission fails; the answers are kept and a retry submits them.
+  await openTaskList(page);
   await page.getByRole("button", { name: "Предай матурата" }).click();
   const review = page.getByRole("region", { name: "Предаване на матурата" });
   await review.getByRole("button", { name: "Предай окончателно" }).click();
@@ -220,7 +263,7 @@ test("a failed save and a failed submission are retried without losing work, a r
 
 test("an exam left open past its deadline is finished with the saved answers when the student returns", async ({ page }) => {
   const attemptId = await startAttempt(page);
-  await page.getByRole("button", { name: /^Въпрос 2,/ }).click();
+  await goToTask(page, 2);
   await page.getByRole("textbox").fill("тест");
   await expect(page.getByText(/^Запазено в /)).toBeVisible();
   await page.goto("/matura");
