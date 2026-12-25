@@ -39,6 +39,7 @@ describe("the question on the home page", () => {
     fireEvent.click(screen.getByRole("radio", { name: "Първи" }));
     fireEvent.click(check);
     expect(await screen.findByText("Тестово обяснение.")).toBeDefined();
+    expect(document.activeElement?.textContent).toBe("Грешно");
     expect(checkTrialAnswer).toHaveBeenCalledWith({ questionId: "q1", selectedOptionId: "a" });
     expect(within(screen.getByRole("radio", { name: /Втори/ }).closest("label") as HTMLElement).getByText("Вярно")).toBeDefined();
     expect(screen.getByRole("button", { name: "Още въпроси" })).toBeDefined();

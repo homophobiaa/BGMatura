@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Feedback } from "@/components/ui/feedback";
@@ -20,6 +20,11 @@ export function TrialQuestion({ question }: { question: MultipleChoiceQuestion }
   const [checking, startChecking] = useTransition();
   const verdictLine = useRef<HTMLParagraphElement>(null);
 
+  // The pressed button is gone; the verdict takes the focus and is read out.
+  useEffect(() => {
+    if (verdict) verdictLine.current?.focus({ preventScroll: true });
+  }, [verdict]);
+
   function check() {
     if (selectedOptionId === null) return;
     startChecking(async () => {
@@ -28,8 +33,6 @@ export function TrialQuestion({ question }: { question: MultipleChoiceQuestion }
         const answer = await checkTrialAnswer({ questionId: question.id, selectedOptionId });
         setFailed(answer === null);
         setVerdict(answer);
-        // The pressed button is gone; the verdict takes the focus and is read out.
-        requestAnimationFrame(() => verdictLine.current?.focus({ preventScroll: true }));
       } catch {
         // The connection failed: the choice stays, so the visitor can press again.
         setFailed(true);
