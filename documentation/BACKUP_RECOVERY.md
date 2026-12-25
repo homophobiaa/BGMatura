@@ -97,4 +97,6 @@ migration**. Therefore:
   the backup time.
 - `db:backup` and the drill pass credentials to `pg_dump` / `pg_restore` through `PG*` environment variables, never
   on the command line, so they do not appear in process listings or shell history.
+- `db:backup` always checks the server certificate. On Windows it gives `pg_dump` Node's list of trusted roots, because
+  PostgreSQL's Windows tools cannot read the system's own list.
 - Local backups go to `.local/backups/`, which Git ignores. Never commit a backup or attach one to an issue.

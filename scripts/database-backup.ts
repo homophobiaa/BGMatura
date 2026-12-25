@@ -1,10 +1,11 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { postgresExecutable, repositoryRoot } from "./local-database.ts";
 import { resolveSessionDatabaseUrl } from "./database-target.ts";
-import { libpqEnvironment } from "./postgres-connection.ts";
+import { libpqEnvironment, withReadableRootCertificates } from "./postgres-connection.ts";
 
 /**
  * Logical backup of the database at DATABASE_URL (through its DIRECT_URL when set), in pg_dump's custom format (compressed; restorable table by
@@ -27,8 +28,13 @@ const output = outIndex > 0 && process.argv[outIndex + 1]
   : join(repositoryRoot, ".local", "backups", `bgmatura-${stamp}.dump`);
 mkdirSync(join(output, ".."), { recursive: true, mode: 0o700 });
 
-execFileSync(postgresExecutable("pg_dump"), ["--format=custom", "--no-owner", "--no-privileges", "--file", output], {
-  env: { ...process.env, ...libpqEnvironment(connectionString) },
-  stdio: "inherit",
-});
+const certificateFolder = mkdtempSync(join(tmpdir(), "bgmatura-backup-"));
+try {
+  execFileSync(postgresExecutable("pg_dump"), ["--format=custom", "--no-owner", "--no-privileges", "--file", output], {
+    env: { ...process.env, ...withReadableRootCertificates(libpqEnvironment(connectionString), certificateFolder) },
+    stdio: "inherit",
+  });
+} finally {
+  rmSync(certificateFolder, { recursive: true, force: true });
+}
 console.log(`Backup written to ${output}.`);
