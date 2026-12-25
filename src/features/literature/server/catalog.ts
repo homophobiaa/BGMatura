@@ -58,8 +58,35 @@ export async function getLiteratureCatalog(filters: CatalogFilters, database: Ca
 export async function listPublishedAuthorWorks(authorSlug: string, database: CatalogDatabase = getDatabase()) {
   const works = await database.work.findMany({
     where: { status: "PUBLISHED", author: { slug: authorSlug, status: "PUBLISHED" } },
-    select: { title: true, slug: true, genre: true, year: true, topic: { select: { slug: true, status: true } } },
+    select: { id: true, title: true, slug: true, genre: true, year: true, topic: { select: { slug: true, status: true } } },
     orderBy: [{ title: "asc" }, { id: "asc" }],
   });
   return works.map(({ topic, ...work }) => ({ ...work, scene: sceneForWork(work.slug, topic?.status === "PUBLISHED" ? topic.slug : null) }));
+}
+
+/** How many related works a work's page offers: one row of cards on a wide screen. */
+const relatedWorkCount = 4;
+
+/** Other public works to go on with: the same author's first, then the same theme's. */
+export async function listRelatedWorks(work: { id: string; author: { slug: string } | null; topic: { slug: string } | null }, database: CatalogDatabase = getDatabase()) {
+  const authorSlug = work.author?.slug;
+  const topicSlug = work.topic?.slug;
+  if (!authorSlug && !topicSlug) return [];
+  const works = await database.work.findMany({
+    where: {
+      status: "PUBLISHED", id: { not: work.id },
+      OR: [
+        ...(authorSlug ? [{ author: { slug: authorSlug, status: "PUBLISHED" as const } }] : []),
+        ...(topicSlug ? [{ topic: { slug: topicSlug, status: "PUBLISHED" as const } }] : []),
+      ],
+    },
+    select: { title: true, slug: true, author: { select: { name: true, slug: true, status: true } }, topic: { select: { slug: true, status: true } } },
+    orderBy: [{ title: "asc" }, { id: "asc" }],
+  });
+  const bySameAuthor = (candidate: (typeof works)[number]) => candidate.author?.slug === authorSlug ? 0 : 1;
+  return works.toSorted((first, second) => bySameAuthor(first) - bySameAuthor(second)).slice(0, relatedWorkCount).map(({ topic, author, ...related }) => ({
+    ...related,
+    scene: sceneForWork(related.slug, topic?.status === "PUBLISHED" ? topic.slug : null),
+    author: author?.status === "PUBLISHED" ? author.name : null,
+  }));
 }

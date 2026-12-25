@@ -114,8 +114,22 @@ removes the group animation, 0 layout shift, and about 0.7 KB of added route Jav
 
 ## Reading pages: progress and kinetic typography (#186)
 
-Lesson and work pages put their body in `ReadingLayout`
-(`src/features/learning/components/reading-layout.tsx`):
+### Pages of works and authors (#298)
+
+| Part | Where |
+| --- | --- |
+| Head: landscape, hill, title | `src/features/learning/components/scene-head.tsx`; the picture is the work's `panorama-` scene ([work-scenes.md](work-scenes.md)) |
+| Text, contents, practice card, lists | `src/features/learning/components/study-layout.tsx` |
+| Styles | `src/app/study-pages.css` |
+| Related works: the same author's, then the same theme's, four at most | `listRelatedWorks` in `src/features/literature/server/catalog.ts` |
+| Practice on this work, or on all works of an author | `StartPracticeButton` with `workIds`; shown only when `readPracticeCatalog` finds usable questions |
+
+The practice card is rendered twice and one copy is hidden by CSS: beside the text on wide screens, after it on phones. The
+text has no scroll animation. Contents, progress bar and back to top are the shared ones below.
+
+### Lessons
+
+Lesson pages put their body in `ReadingLayout` (`src/features/learning/components/reading-layout.tsx`):
 
 - **Table of contents** (`ReadingProgress`): one link per chapter (lesson level-2 headings, whose
   ids `razdel-<block index>` come from `LearningContent`'s `headingIdPrefix` and
@@ -150,7 +164,7 @@ CPU throttling (headless). All learning client components share one 4.0 KB gzip 
 
 ### Reading blocks (#255)
 
-On public pages the blocks of `LearningContent` are revealed by scroll scrubs that finish in the lower part of the viewport. Paragraphs rise, list items slide in, example boxes zoom, quotes come into focus with a growing coral rule, and `h2` gets a drawn coral rule. On work pages the section headings draw their rule, the list panels slide in from alternating sides, and the practice panel zooms in. The editors' preview uses the same component and stays still (`data-motion-tier="focus"`).
+On public pages the blocks of `LearningContent` are revealed by scroll scrubs that finish in the lower part of the viewport. Paragraphs rise, list items slide in, example boxes zoom, quotes come into focus with a growing coral rule, and `h2` gets a drawn coral rule. The editors' preview uses the same component and stays still (`data-motion-tier="focus"`).
 
 ## Author–work map (#185)
 

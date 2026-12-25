@@ -6,11 +6,11 @@ import { describe, expect, it } from "vitest";
 
 import { sceneNames, sceneSvg } from "./drawing/scenes.ts";
 import { createScene, movers } from "./motion/movers.ts";
-import { allSceneNames, sceneForAuthor, sceneForWork, wideSceneNames } from "./scene-names";
+import { allSceneNames, panoramaOf, sceneForAuthor, sceneForWork, wideSceneNames } from "./scene-names";
 import { stillScene } from "./still-scene.ts";
 
 const folder = "public/scenes";
-const everyName = [...allSceneNames, ...wideSceneNames];
+const everyName = [...allSceneNames, ...wideSceneNames, ...allSceneNames.map(panoramaOf)];
 
 describe("the drawings", () => {
   it("are the same list the pages choose from", () => {

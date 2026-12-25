@@ -1,3 +1,4 @@
+import { panorama, panoramaRoom } from "./panorama.ts";
 import { poemScenes } from "./poem-scenes.ts";
 import { proseScenes } from "./prose-scenes.ts";
 import { sceneHeight, sceneWidth } from "./kit.ts";
@@ -15,14 +16,22 @@ export interface SceneDrawing {
 
 const scenes: Readonly<Record<string, SceneDrawing>> = { ...proseScenes, ...poemScenes, ...themeScenes, ...wideScenes };
 
-export const sceneNames: readonly string[] = Object.keys(scenes);
+/** A scene of a work or a theme continued to the left, for the head of its page, is called `panorama-<name>`. */
+const panoramaPrefix = "panorama-";
+
+export const sceneNames: readonly string[] = [
+  ...Object.keys(scenes),
+  ...Object.keys(scenes).filter((name) => !(name in wideScenes)).map((name) => panoramaPrefix + name),
+];
 
 /** The whole drawing as SVG text, with every moving part where its movement begins. */
 export function sceneSvg(name: string): string {
-  const scene = scenes[name];
+  const isPanorama = name.startsWith(panoramaPrefix);
+  const scene = scenes[isPanorama ? name.slice(panoramaPrefix.length) : name];
   if (!scene) throw new Error(`There is no scene called "${name}".`);
-  const body = scene.draw().replaceAll("§", `${name}-`).replace(/\n\s*/gu, "");
-  const [width, height] = scene.size ?? [sceneWidth, sceneHeight];
+  const frame = scene.draw().replaceAll("§", `${name}-`).replace(/\n\s*/gu, "");
+  const body = isPanorama ? panorama(frame) : frame;
+  const [width, height] = scene.size ?? [isPanorama ? panoramaRoom + sceneWidth : sceneWidth, sceneHeight];
   // A wide landscape keeps its right end and its ground when the space is smaller.
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="${scene.size ? "xMaxYMax" : "xMidYMid"} slice" data-wind="${scene.wind}">${body}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${isPanorama ? -panoramaRoom : 0} 0 ${width} ${height}" preserveAspectRatio="${scene.size || isPanorama ? "xMaxYMax" : "xMidYMid"} slice" data-wind="${scene.wind}">${body}</svg>`;
 }

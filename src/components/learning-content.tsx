@@ -79,6 +79,10 @@ export function LearningContent({ content, headingIdPrefix }: { content: unknown
 }
 
 /** Existing author/work fields are plain text; they share the same safe renderer. */
-export function StudyText({ text }: { text: string }) {
-  return <p className="study-text max-w-reading whitespace-pre-wrap font-serif text-body-lg">{text}</p>;
+export function StudyText({ text, lead = false }: {
+  text: string;
+  /** The opening of a page, set larger than the rest. */
+  lead?: boolean;
+}) {
+  return <p className={`study-text max-w-reading whitespace-pre-wrap font-serif ${lead ? "text-[1.3125rem] leading-normal" : "text-body-lg"}`}>{text}</p>;
 }

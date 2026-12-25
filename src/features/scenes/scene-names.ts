@@ -56,7 +56,10 @@ export const sceneArchClass = "aspect-[300/430] [border-radius:50%_50%_0.875rem_
 
 /** Landscapes that cross a whole page. They belong to a page, never to a work. */
 export const wideSceneNames = ["wide-practice"] as const;
-export type WideSceneName = (typeof wideSceneNames)[number];
-export const isWideScene = (name: SceneName | WideSceneName): name is WideSceneName => name.startsWith("wide-");
+/** A scene continued to the left, for the head of a page about the work. */
+type PanoramaName = `panorama-${SceneName}`;
+export const panoramaOf = (scene: SceneName): PanoramaName => `panorama-${scene}`;
+export type WideSceneName = (typeof wideSceneNames)[number] | PanoramaName;
+export const isWideScene = (name: SceneName | WideSceneName): name is WideSceneName => name.startsWith("wide-") || name.startsWith("panorama-");
 
 export const sceneFile = (name: SceneName | WideSceneName): string => `/scenes/${name}.svg`;

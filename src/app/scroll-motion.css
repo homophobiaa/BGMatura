@@ -194,13 +194,6 @@
       animation-timeline: --reading-quote;
       animation-range: entry 30% cover 50%;
     }
-
-    /* A plain study text (author context) rises as a whole. */
-    [data-motion-tier="public"] .study-text {
-      animation: reveal-rise linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 50%;
-    }
   }
 }
 
