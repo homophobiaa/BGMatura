@@ -95,38 +95,38 @@ test("a visitor practices a topic, gets feedback, resumes after refresh, and see
   await expect(page.getByRole("button", { name: "Провери отговора" })).toBeDisabled();
   await page.getByLabel("бягам").check();
   await page.getByRole("button", { name: "Провери отговора" }).click();
-  await expect(page.getByText("Грешен отговор")).toBeVisible();
+  await expect(page.locator("p[data-feedback-marker]", { hasText: "Грешно" })).toBeVisible();
   await expect(page.getByText("Тестово обяснение за избора.")).toBeVisible();
   expect(await seriousAxeViolations(page)).toEqual([]);
 
   // Typed text survives moving away and back.
-  await page.getByRole("button", { name: "Напред" }).click();
+  await page.getByRole("button", { name: "Следващ въпрос" }).click();
   await expect(text.getByText("Синтетичен текст за четене.")).toBeHidden();
   await text.getByText(`Тестов текст ${prefix}`).click();
   await expect(text.getByText("Синтетичен текст за четене.")).toBeVisible();
   await page.getByLabel("Напиши думата „тест“.").fill("тест");
-  await page.getByRole("button", { name: "Назад" }).click();
-  await page.getByRole("button", { name: "Напред" }).click();
+  await page.getByRole("button", { name: "Предишен въпрос" }).click();
+  await page.getByRole("button", { name: "Следващ въпрос" }).click();
   await expect(page.getByLabel("Напиши думата „тест“.")).toHaveValue("тест");
   await page.getByRole("button", { name: "Провери отговора" }).click();
-  await expect(page.getByText("Верен отговор · 2 от 2 т.")).toBeVisible();
+  await expect(page.getByText("2 от 2 т.", { exact: true })).toBeVisible();
 
   // A refresh restores the server-saved answers and position.
   await page.reload();
   await expect(page.getByText("Въпрос 2 от 3")).toBeVisible();
-  await expect(page.getByText("Верен отговор · 2 от 2 т.")).toBeVisible();
-  await expect(page.getByText("Отговорени: 2 от 3")).toBeVisible();
+  await expect(page.getByText("2 от 2 т.", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Въпрос 2, вярно" })).toBeVisible();
 
   // Finishing with an unanswered question asks first.
   await page.getByRole("button", { name: "Приключи упражнението" }).click();
   await expect(page.getByText("Един въпрос е без отговор.")).toBeVisible();
   await page.getByRole("button", { name: "Продължи упражнението" }).click();
-  await page.getByRole("button", { name: "Напред" }).click();
+  await page.getByRole("button", { name: "Следващ въпрос" }).click();
   await expect(text).toHaveCount(0);
   await page.getByLabel("Опиши тестовата тема.").fill("Моят тестов отговор.");
   await page.getByRole("button", { name: "Изпрати отговора" }).click();
   await expect(page.getByText("Тестови насоки за самооценка.")).toBeVisible();
-  await page.getByRole("button", { name: "Приключи упражнението" }).click();
+  await page.getByRole("button", { name: "Виж резултата" }).click();
 
   // Written answers are counted apart and never scored.
   await expect(page.getByText("Упражнението е завършено")).toBeVisible();
@@ -135,6 +135,14 @@ test("a visitor practices a topic, gets feedback, resumes after refresh, and see
   await expect(page.getByText("Писмените отговори не получават точки от системата.")).toBeVisible();
   await expect(page.getByRole("link", { name: `Тестов урок ${prefix}` })).toBeVisible();
   expect(await seriousAxeViolations(page)).toEqual([]);
+
+  // Only the wrong question comes back.
+  await waitForPage(page);
+  await page.getByRole("button", { name: "Повтори само сгрешените" }).click();
+  await expect(page).not.toHaveURL(sessionUrl);
+  await expect(page.getByText("Въпрос 1 от 1")).toBeVisible();
+  await expect(page.getByLabel("маса")).toBeVisible();
+  await page.goto(sessionUrl);
 
   // A retry is a new attempt; the earlier summary stays readable.
   await waitForPage(page);

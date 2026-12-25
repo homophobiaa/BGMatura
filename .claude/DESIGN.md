@@ -189,6 +189,7 @@ A question sits on one sheet: `canvas` paper with a faint square grid (28px, `hi
 
 | Moment | Look |
 | --- | --- |
+| Answer letters | А, Б, В, Г inside the circles, as in the matura. |
 | Counter | Handwriting in `pen`: „Въпрос 2 от 10“. |
 | Chosen answer | A `pen` loop drawn around its circle, and bolder text. |
 | Correct answer | `highlight-green` behind the text and a tick. |

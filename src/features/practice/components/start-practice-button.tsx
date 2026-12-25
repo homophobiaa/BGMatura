@@ -5,11 +5,14 @@ import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Feedback } from "@/components/ui/feedback";
 import { practiceSessionPath } from "../practice-paths";
-import { startPracticeAttempt } from "./practice-api";
+import { retryPracticeMistakes, startPracticeAttempt } from "./practice-api";
 
 /** Starts a new anonymous practice session. Every press after a finished one starts a fresh attempt. */
-export function StartPracticeButton({ topicId, label = "Започни упражнение", variant = "default" }: {
-  topicId: string; label?: string; variant?: "default" | "secondary";
+export function StartPracticeButton({ topicId, mistakesOf, label = "Започни упражнение", variant = "default" }: {
+  topicId: string;
+  /** A finished attempt: practise only the questions answered wrongly there. */
+  mistakesOf?: string;
+  label?: string; variant?: "default" | "secondary";
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -21,7 +24,7 @@ export function StartPracticeButton({ topicId, label = "Започни упра�
     inFlight.current = true;
     setBusy(true);
     setError(null);
-    const result = await startPracticeAttempt(topicId);
+    const result = await (mistakesOf ? retryPracticeMistakes(mistakesOf) : startPracticeAttempt(topicId));
     if (result.ok) {
       router.push(practiceSessionPath(topicId, result.value.id));
       return;

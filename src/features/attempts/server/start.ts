@@ -8,7 +8,7 @@ import { captureQuestionSnapshots, readQuestionSnapshot } from "@/features/quest
 import { publishedTopicIds } from "@/features/topics/server/visibility";
 import { getDatabase } from "@/server/database";
 import { AttemptError, parseAttemptInput } from "./errors";
-import { accessLifetimeSeconds, createOwnerToken, databaseClock, ownerDigest, startTransaction } from "./persistence";
+import { accessLifetimeSeconds, createOwnerToken, databaseClock, ownerDigest, startTransaction, withOwnedAttempt, type AttemptAccess } from "./persistence";
 
 const practiceQuestionLimit = 10;
 const practiceStartSchema = z.strictObject({ topicId: z.uuid() });
@@ -41,12 +41,32 @@ async function captureOrderedQuestions(transaction: Prisma.TransactionClient, qu
 
 export function startPractice(input: unknown, database: PrismaClient = getDatabase(), userId?: string) {
   const { topicId } = parseAttemptInput(practiceStartSchema, input);
+  return createPractice(topicId, null, database, userId);
+}
+
+/**
+ * A new practice with only the questions answered wrongly in a finished one. The student must own that attempt.
+ * It asks today's published questions, so one that was withdrawn since is left out.
+ */
+export async function retryPracticeMistakes(access: AttemptAccess, database: PrismaClient = getDatabase()) {
+  const { topicId, mistakes } = await withOwnedAttempt(access, (_transaction, attempt) => {
+    if (attempt.mode !== "PRACTICE" || attempt.state === "ACTIVE" || attempt.topicId === null) throw new AttemptError("invalid");
+    return Promise.resolve({
+      topicId: attempt.topicId,
+      mistakes: attempt.questions.filter(({ correct }) => correct === false).map(({ questionId }) => questionId),
+    });
+  }, database);
+  return createPractice(topicId, mistakes, database, access.userId);
+}
+
+/** `onlyQuestions` null means any question of the topic. */
+function createPractice(topicId: string, onlyQuestions: readonly string[] | null, database: PrismaClient, userId?: string) {
   const token = createOwnerToken();
   return startTransaction(database, async (transaction) => {
     if (!(await publishedTopicIds(transaction)).has(topicId)) throw new AttemptError("not-found");
     const topic = await transaction.topic.findUniqueOrThrow({ where: { id: topicId }, select: { title: true } });
     const questions = await transaction.question.findMany({
-      where: practiceQuestionWhere(topicId),
+      where: { ...practiceQuestionWhere(topicId), ...(onlyQuestions ? { id: { in: [...onlyQuestions] } } : {}) },
       orderBy: [{ createdAt: "asc" }, { id: "asc" }],
       take: practiceQuestionLimit,
       select: { id: true, passages: { orderBy: { position: "asc" }, select: { passageId: true } } },

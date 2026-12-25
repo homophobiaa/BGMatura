@@ -14,6 +14,8 @@ export const buttonVariants = cva(
       variant: {
         default: "bg-primary text-on-primary hover:bg-primary-active active:bg-primary-active aria-pressed:bg-primary-active",
         secondary: "border-2 border-ink bg-transparent text-ink hover:bg-surface-card active:bg-surface-strong aria-pressed:bg-surface-strong",
+        // A quiet action beside the main one.
+        ghost: "bg-transparent px-3 text-ink underline decoration-1 underline-offset-4 hover:decoration-2 active:bg-surface-card",
       },
     },
     defaultVariants: { variant: "default" },

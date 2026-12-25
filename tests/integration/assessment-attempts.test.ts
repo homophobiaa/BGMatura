@@ -10,7 +10,7 @@ import { createTestAdmin } from "../fixtures/admin-session";
 import { createExamConfiguration } from "@/features/exams/server/configuration";
 import { saveExamDraft, setExamPublication } from "@/features/exams/server/editorial";
 import { findPublicExam, listPublicExams } from "@/features/exams/server/catalog";
-import { startExam, startPractice } from "@/features/attempts/server/start";
+import { retryPracticeMistakes, startExam, startPractice } from "@/features/attempts/server/start";
 import { finishAttempt, readAttempt, saveAttemptAnswer, saveAttemptPosition } from "@/features/attempts/server/session";
 import { hasExpired, remainingSeconds } from "@/features/attempts/server/deadline";
 
@@ -209,6 +209,25 @@ describe("owned practice", () => {
       answered: 2, correct: 1, incorrect: 0, selfReview: 1, earnedPoints: 1.5, objectiveMaximumPoints: 1.5,
     } });
     expect((await finishAttempt(first, database)).result).toEqual(complete.result);
+  });
+
+  it("starts a new practice with only the mistakes of the student's own finished one", async () => {
+    const attempt = await startPractice({ topicId }, database);
+    await saveAttemptAnswer(attempt, short("друго"), database);
+    await saveAttemptAnswer(attempt, written(), database);
+    await expect(retryPracticeMistakes(attempt, database)).rejects.toMatchObject({ code: "invalid" });
+    await finishAttempt(attempt, database);
+    await expect(retryPracticeMistakes({ id: attempt.id }, database)).rejects.toMatchObject({ code: "not-found" });
+
+    const again = await retryPracticeMistakes(attempt, database);
+    expect(again.id).not.toBe(attempt.id);
+    const retried = await readAttempt(again, database);
+    expect(retried).toMatchObject({ mode: "PRACTICE", state: "ACTIVE", topicId, questions: [{ question: { id: shortId }, answer: null }] });
+    expect(retried.questions).toHaveLength(1);
+
+    await saveAttemptAnswer(again, short(), database);
+    await finishAttempt(again, database);
+    await expect(retryPracticeMistakes(again, database)).rejects.toMatchObject({ code: "no-questions" });
   });
 
   it("expires credentials independently of the attempt state", async () => {

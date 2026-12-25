@@ -104,7 +104,7 @@ test("the same published bank record powers anonymous practice with its points a
     expect(await page.content()).not.toContain("Тестово обяснение.");
     await page.getByLabel("маса").check();
     await page.getByRole("button", { name: "Провери отговора" }).click();
-    await expect(page.getByText("Верен отговор · 1 от 1 т.")).toBeVisible();
+    await expect(page.locator("p[data-feedback-marker]", { hasText: "Вярно" }).getByText("1 от 1 т.")).toBeVisible();
     await expect(page.getByText("Тестово обяснение.")).toBeVisible();
 
     const attemptId = page.url().split("/").pop() ?? "";

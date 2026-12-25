@@ -11,6 +11,19 @@
 
 /* In the components layer, so Tailwind utilities on the same element can still adjust a detail. */
 @layer components {
+  /* ---------- The page frame ---------- */
+
+  /* Content is at most 1200px wide with a 16px edge. The frame itself is as wide as the window, so a band can fill it. */
+  .page-frame {
+    padding-inline: max(1rem, calc((100% - 1200px) / 2 + 1rem));
+  }
+
+  /* A landscape that touches both edges of the window. `.page-frame` clips what a scrollbar would add. */
+  .full-bleed {
+    width: 100vw;
+    margin-inline: calc(50% - 50vw);
+  }
+
   /* ---------- A panel that opens a focused step, such as a result ---------- */
 
   .hero-panel {

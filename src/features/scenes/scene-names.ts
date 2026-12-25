@@ -51,4 +51,9 @@ export function sceneForAuthor(slug: string, works: readonly { readonly slug: st
 /** The window a scene is seen through (DESIGN.md 6): a round-topped arch, as tall as the whole drawing. */
 export const sceneArchClass = "aspect-[300/430] [border-radius:50%_50%_0.875rem_0.875rem/35%_35%_0.875rem_0.875rem]";
 
-export const sceneFile = (name: SceneName): string => `/scenes/${name}.svg`;
+/** Landscapes that cross a whole page. They belong to a page, never to a work. */
+export const wideSceneNames = ["wide-practice"] as const;
+export type WideSceneName = (typeof wideSceneNames)[number];
+export const isWideScene = (name: SceneName | WideSceneName): name is WideSceneName => name.startsWith("wide-");
+
+export const sceneFile = (name: SceneName | WideSceneName): string => `/scenes/${name}.svg`;

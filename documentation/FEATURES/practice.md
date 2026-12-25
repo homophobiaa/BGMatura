@@ -13,7 +13,7 @@ answer is graded by the server, and the pages only show what the server returns.
 | Session page | `src/app/testove/[topicId]/[attemptId]/page.tsx` | Public lesson links only; the attempt is read in the browser |
 | Session | `src/features/practice/components/practice-session.tsx` | Loading, answering, navigation, finishing |
 | Feedback | `src/features/practice/components/question-feedback.tsx` | Locked answer, outcome, reference answer, explanation, self-review guidance |
-| Summary | `src/features/practice/components/practice-summary.tsx` | Objective-only points, counts, review list, retry, related lessons |
+| Summary | `src/features/practice/components/practice-summary.tsx` | Right answers, objective-only points, review list, retry (all or only the mistakes), related lessons |
 | Response shape | `src/features/practice/attempt-view.ts` | Zod schema of the API response and outcome labels |
 | Links in | `src/app/balgarski-ezik/[slug]/page.tsx`, `src/app/literatura/[slug]/page.tsx` | „Упражни темата“ and work practice sections |
 
@@ -73,35 +73,32 @@ answer → POST save (one question, expectedRevision) → server-graded question
 - „Ново упражнение по темата“ starts a new attempt. The earlier attempt keeps its own cookie
   and URL, so its summary stays readable on the same device.
 
-## Layout and feedback motion (#187)
+## Layout and feedback motion (#187, #301)
 
-The topic list explains the three steps of a session and shows each topic as a card with its
-question count, lessons to review first, and the start button. A session shows the title and a
-progress bar of answered questions, the question navigator in a sticky left column from 1024px
-(before the question in the DOM, so visual and reading order match), the question card, and the
-finish controls. While the attempt loads, a static skeleton with a status message holds its place. Panels, the summary ring and
-the outcome tiles are described in [student-flow-surfaces.md](student-flow-surfaces.md) (#245).
+Every state of a practice (loading, answering, finished) shares one frame, `PracticeFrame`: the landscape, the topic's
+title, and a desk in front of it.
 
-Answer feedback follows one fixed sequence that ends by 560ms (practice is the focus tier of
-DESIGN.md section 10, so each step is at most `base` long and `sm` far, without overshoot):
-the chosen option or sent text settles (scale 0.98 → 1), the right/wrong markers and outcome
-line rise in, the explanation, accepted answers, or self-review guidance unfurl (a `clip-path`
-wipe, so the layout is final from the first frame), and the progress bar and the navigator's
-check mark advance. The steps are distinct parts of one change, not a staggered list.
+| Part | Where | What it does |
+| --- | --- | --- |
+| Landscape | `practice-landscape.tsx`, `public/scenes/wide-practice.svg` | Rests while the student reads. After a right answer its sun climbs and it moves for five seconds. |
+| Question boxes | `question-boxes.tsx` | One box per question with a number, then a tick, a cross, or a dash where nothing is graded. They also move between questions. |
+| Sheet | `.notebook-sheet` in `src/app/notebook.css` | The question, the answers in the margin, and the next action right under them. |
+| Verdict | `OutcomeLine` in `question-feedback.tsx` | „Вярно“ or „Грешно“ in handwriting, the points, then the explanation. |
+| Results | `practice-summary.tsx` | Right answers out of the graded questions, what to do next, the review, and a stamp when everything is right. |
 
-- `PracticeSession` sets `data-feedback-reveal` only on the question it has just graded; moving
-  to another question clears it, so returning to an answered question shows the final state.
-- The outcome is announced once through a single `role="status"` message
-  (`feedbackAnnouncement` in `attempt-view.ts`), and focus moves to the question heading because
-  the send button is gone. Navigating clears the message.
-- Shared components only gain data attributes (`data-feedback-marker`, `data-feedback-explanation`,
-  `data-feedback-answer`); their props are unchanged. Styles: `src/app/practice-feedback-motion.css`.
-- With reduced motion the final state appears at once. No added JavaScript beyond state.
+- **The next step is one button.** „Провери отговора“ turns into „Следващ въпрос“, which goes to the next question without an
+  answer, and into „Виж резултата“ when none is left. „Пропусни засега“ goes on without answering.
+- **Keys.** А–Г or 1–4 choose an answer and Enter presses the main button. They work only while the focus is inside the
+  question (WCAG 2.1.4); the question gets the focus when it opens and after each step. Typed answers are never affected.
+- **Only the mistakes.** „Повтори само сгрешените“ sends `retry-mistakes` to `POST /api/attempts/{id}`. `retryPracticeMistakes`
+  (`src/features/attempts/server/start.ts`) needs the student's own finished practice and starts a new attempt with the
+  questions graded as wrong that are still published.
+- **Never colour alone.** A right answer has a highlight and a tick, a wrong one a line through it and a cross; both also
+  carry the words for screen readers.
 
-Position saves are queued so each one names the position the previous save stored; quick
-back-and-forth navigation no longer produces conflicting saves that left a stale position.
-Sending an answer and finishing wait for the queued position saves first, so by the time
-feedback or the summary appears, the position is stored and a refresh restores it.
+The feedback follows one fixed sequence that ends by 560ms (`src/app/practice-feedback-motion.css`): the highlighter runs,
+the signs are drawn and the verdict appears, the explanation unfolds, and the box above gets its sign. It plays once, only
+for an answer that was just graded. With reduced motion everything is simply in place.
 
 ## Which topics appear
 

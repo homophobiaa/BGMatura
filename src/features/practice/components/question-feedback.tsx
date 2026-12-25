@@ -1,9 +1,8 @@
 "use client";
 
-import { Clock, Lightbulb } from "lucide-react";
 import { MultipleChoiceAnswer } from "@/features/questions/components/MultipleChoiceAnswer";
 import { WrittenSelfReview } from "@/features/questions/components/WrittenSelfReview";
-import { CircleCheckIcon, CircleXIcon } from "@/features/questions/components/feedback-icons";
+import { cn } from "@/lib/utils";
 import { formatPoints, isWrittenFeedback, outcomeLabels, questionOutcome, type AttemptQuestionView } from "../attempt-view";
 
 /**
@@ -22,36 +21,36 @@ export function AnsweredQuestion({ item }: { item: AttemptQuestionView }) {
       rubric={feedback.rubric.map(({ id, description, indicativePoints }) => indicativePoints === undefined ? { id, description } : { id, description, indicativePoints })} />;
   }
 
-  return <div className="space-y-4">
+  return <div className="space-y-5">
     {question.type === "multiple-choice" && answer.type === "multiple-choice"
       ? <MultipleChoiceAnswer question={question} selectedOptionId={answer.selectedOptionId} onSelect={() => undefined}
         {...(feedback.correctOptionId ? { feedback: { correctOptionId: feedback.correctOptionId } } : { disabled: true })} />
       : <div data-feedback-answer="" className="space-y-2">
-        <p className="max-w-reading whitespace-pre-line font-serif text-body-lg text-ink">{question.prompt}</p>
+        <p className="max-w-reading whitespace-pre-line font-serif text-display-md text-ink [overflow-wrap:anywhere]">{question.prompt}</p>
         <p className="text-caption text-muted">Твоят отговор</p>
-        <p className="whitespace-pre-wrap rounded-md bg-surface-soft p-3 [overflow-wrap:anywhere]">{"text" in answer ? answer.text : ""}</p>
+        <p className="whitespace-pre-wrap font-hand text-note text-pen [overflow-wrap:anywhere]"><span className={cn(item.correct === true && "marked-right", item.correct === false && "marked-wrong")}>{"text" in answer ? answer.text : ""}</span></p>
       </div>}
-    <OutcomeLine item={item} />
-    {feedback.acceptedAnswers && feedback.acceptedAnswers.length > 0 && <p data-feedback-explanation="">
-      <span className="text-label">{feedback.acceptedAnswers.length === 1 ? "Верен отговор: " : "Приемливи отговори: "}</span>
-      {feedback.acceptedAnswers.join("; ")}
-    </p>}
-    {feedback.explanation.trim() && <div data-feedback-explanation="" className="space-y-2 rounded-lg bg-surface-soft p-4">
-      <p className="inline-flex items-center gap-2 text-label"><Lightbulb aria-hidden="true" className="size-4 text-primary" />Обяснение</p>
-      <p className="whitespace-pre-wrap">{feedback.explanation}</p>
-    </div>}
+    <div className="space-y-2">
+      <OutcomeLine item={item} />
+      {feedback.acceptedAnswers && feedback.acceptedAnswers.length > 0 && <p data-feedback-explanation="" className="text-body-lg text-ink">
+        <span className="font-bold">{feedback.acceptedAnswers.length === 1 ? "Верен отговор: " : "Приемливи отговори: "}</span>
+        {feedback.acceptedAnswers.join("; ")}
+      </p>}
+      {feedback.explanation.trim() && <div data-feedback-explanation="" className="max-w-reading">
+        <p className="sr-only">Обяснение</p>
+        <p className="whitespace-pre-wrap text-body-lg [overflow-wrap:anywhere]">{feedback.explanation}</p>
+      </div>}
+    </div>
   </div>;
 }
 
-const outcomePill = "flex w-fit items-center gap-2 rounded-pill border border-hairline bg-canvas px-3 py-1.5 text-label";
-
-/** Text and icon, never color alone. Points are shown only for server-scored answers. */
+/** The verdict as a teacher writes it under the answer. Points are shown only for server-scored answers. */
 export function OutcomeLine({ item }: { item: AttemptQuestionView }) {
   const outcome = questionOutcome(item);
-  const label = outcomeLabels[outcome];
-  const evaluation = item.evaluation;
-  const points = evaluation?.status === "scored" ? ` · ${formatPoints(evaluation.earnedPoints)} от ${formatPoints(evaluation.maximumPoints)} т.` : "";
-  if (outcome === "correct") return <p data-feedback-marker="" className={`${outcomePill} text-success`}><CircleCheckIcon />{label}{points}</p>;
-  if (outcome === "incorrect") return <p data-feedback-marker="" className={`${outcomePill} text-error`}><CircleXIcon />{label}{points}</p>;
-  return <p data-feedback-marker="" className={`${outcomePill} text-muted`}><Clock aria-hidden="true" className="size-5" />{label}</p>;
+  const { evaluation } = item;
+  if (outcome !== "correct" && outcome !== "incorrect") return <p data-feedback-marker="" className="font-hand text-note text-pen">{outcomeLabels[outcome]}</p>;
+  return <p data-feedback-marker="" className="flex flex-wrap items-baseline gap-x-3">
+    <span className={cn("font-hand text-[1.875rem] font-semibold leading-tight", outcome === "correct" ? "text-success" : "text-primary")}>{outcome === "correct" ? "Вярно" : "Грешно"}</span>
+    {evaluation?.status === "scored" && <span className="text-caption text-muted">{formatPoints(evaluation.earnedPoints)} от {formatPoints(evaluation.maximumPoints)} т.</span>}
+  </p>;
 }

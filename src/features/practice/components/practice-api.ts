@@ -29,6 +29,11 @@ export function startPracticeAttempt(topicId: string) {
   return call("/api/attempts", { method: "POST", body: JSON.stringify({ mode: "practice", topicId }) }, z.object({ id: z.uuid() }));
 }
 
+/** Starts a new practice with only the questions answered wrongly in this finished one. */
+export function retryPracticeMistakes(attemptId: string) {
+  return call(`/api/attempts/${attemptId}`, { method: "POST", body: JSON.stringify({ operation: "retry-mistakes" }) }, z.object({ id: z.uuid() }));
+}
+
 export function readPracticeAttempt(attemptId: string): Promise<ApiResult<AttemptView>> {
   return call(`/api/attempts/${attemptId}`, { method: "GET" }, attemptViewSchema);
 }
