@@ -42,7 +42,7 @@ export function StudentAuthControl({ mode, returnTo }: { mode: "login" | "logout
 
   return (
     <div className="space-y-4">
-      <Button type="button" busy={busy} onClick={() => { void submit(); }}>
+      <Button type="button" variant={mode === "login" ? "default" : "secondary"} busy={busy} onClick={() => { void submit(); }}>
         {mode === "login" ? "Вход или регистрация с Google" : "Изход"}
       </Button>
       {failed ? <Feedback tone="error">Нещо се обърка. Опитай отново.</Feedback> : null}

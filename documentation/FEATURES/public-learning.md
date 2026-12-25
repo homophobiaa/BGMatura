@@ -60,8 +60,14 @@ Site-wide search (`/tarsene`, #237) follows the same approach: `searchPublishedC
 (`src/features/search/server/search.ts`) reads published authors, works (author named only when published)
 and lessons whose topic is published, and `searchDocuments` (`src/features/search/matching.ts`) folds case
 with Bulgarian rules, requires every query word, and ranks title-prefix over title over other fields
-(context, summary, themes, characters). Queries are 2–100 characters. The header has a search button and the
-phone menu a search field; the page is a GET form that works without JavaScript and is `noindex`.
+(context, summary, themes, characters). Queries are 2–100 characters. The search button in the header, on every
+width, and Ctrl+K (Cmd+K) open the same search in a dialog over the current page (#304):
+
+- `search-dialog.tsx` is the button and the dialog. The button is a link to `/tarsene`, so it works without JavaScript.
+- `live-search.tsx` is the field with its results, used by the dialog and by `/tarsene`. It asks `GET /api/search?q=` after a
+  short pause in typing and keeps the last results until new ones arrive. It is also a GET form, so Enter opens an address
+  that can be shared, and the server renders the same results. The page is `noindex`.
+- `search-results.tsx` groups the results by kind and marks the words that were found.
 
 Breadcrumbs never invent draft/missing relations. Work pages link their available
 author and literature catalog; there is no work/topic relation in this schema.

@@ -3,7 +3,7 @@ import { NextRequest } from "next/server";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { GET as historyRoute } from "@/app/api/account/attempts/route";
 import { GET as readRoute } from "@/app/api/attempts/[id]/route";
-import { listStudentHistory } from "@/features/attempts/server/history";
+import { countStudentHistory, listStudentHistory } from "@/features/attempts/server/history";
 import { claimAttempt, finishAttempt, readAttempt, saveAttemptAnswer } from "@/features/attempts/server/session";
 import { startPractice } from "@/features/attempts/server/start";
 import { getDatabase } from "@/server/database";
@@ -55,30 +55,34 @@ describe("a student's history", () => {
     const owner = await student();
     const other = await student();
     const ids: string[] = [];
-    for (let index = 0; index < 12; index++) ids.push((await finished(owner.user.id, 100 - index)).id);
+    for (let index = 0; index < 22; index++) ids.push((await finished(owner.user.id, 100 - index)).id);
     await finished(other.user.id, 1);
     const unfinished = await startPractice({ topicIds: [topicId] }, database);
     await claimAttempt(unfinished, owner.user.id, database);
 
-    const first = await listStudentHistory(owner.user.id, undefined, database);
-    expect(first.items).toHaveLength(10);
+    const first = await listStudentHistory(owner.user.id, {}, database);
+    expect(first.items).toHaveLength(20);
     expect(first.nextCursor).not.toBeNull();
-    expect(first.items.map(({ id }) => id)).toEqual(ids.toReversed().slice(0, 10));
-    const second = await listStudentHistory(owner.user.id, first.nextCursor ?? undefined, database);
-    expect(second.items.map(({ id }) => id)).toEqual(ids.toReversed().slice(10));
+    expect(first.items.map(({ id }) => id)).toEqual(ids.toReversed().slice(0, 20));
+    const second = await listStudentHistory(owner.user.id, { cursor: first.nextCursor ?? undefined }, database);
+    expect(second.items.map(({ id }) => id)).toEqual(ids.toReversed().slice(20));
     expect(second.nextCursor).toBeNull();
 
     const everything = [...first.items, ...second.items];
-    expect(new Set(everything.map(({ id }) => id)).size).toBe(12);
+    expect(new Set(everything.map(({ id }) => id)).size).toBe(22);
     expect(everything.map(({ id }) => id)).not.toContain(unfinished.id);
     expect(first.items[0]).toMatchObject({ mode: "PRACTICE", title: "Тема за история", totalQuestions: 1, answered: 1, selfReview: 0, points: { earned: 1, maximum: 1 } });
-    expect((await listStudentHistory(other.user.id, undefined, database)).items).toHaveLength(1);
+    expect((await listStudentHistory(other.user.id, {}, database)).items).toHaveLength(1);
+
+    expect(await countStudentHistory(owner.user.id, database)).toEqual({ PRACTICE: 22, EXAM: 0 });
+    expect((await listStudentHistory(owner.user.id, { mode: "EXAM" }, database)).items).toEqual([]);
+    expect((await listStudentHistory(owner.user.id, { mode: "PRACTICE" }, database)).items).toHaveLength(20);
   });
 
   it("counts an unanswered graded question as zero of its points, and an unusable cursor starts from the top", async () => {
     const owner = await student();
     await finished(owner.user.id, 5, false);
-    const page = await listStudentHistory(owner.user.id, "not-a-cursor", database);
+    const page = await listStudentHistory(owner.user.id, { cursor: "not-a-cursor" }, database);
     expect(page.items).toHaveLength(1);
     expect(page.items[0]).toMatchObject({ answered: 0, points: { earned: 0, maximum: 1 } });
   });

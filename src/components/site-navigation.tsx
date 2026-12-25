@@ -1,10 +1,11 @@
 "use client";
 
-import { ChevronDown, LayoutDashboard, Menu, Search, X } from "lucide-react";
+import { ChevronDown, LayoutDashboard, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 
+import { SearchDialog } from "@/features/search/components/search-dialog";
 import { brandName } from "@/lib/brand";
 import { isFocusRoute } from "@/lib/route-motion";
 import { cn } from "@/lib/utils";
@@ -155,35 +156,31 @@ export function SiteNavigation() {
     {/* The visible bar: it condenses and gains a shadow as the page scrolls, while the header's own box keeps its height. */}
     <div aria-hidden="true" className="site-header-surface" />
     <a href="#main-content" className="sr-only z-50 rounded-md bg-canvas p-4 text-primary underline focus:not-sr-only focus:absolute focus:left-4 focus:top-4">Към съдържанието</a>
-    <div className="site-header-row mx-auto flex min-h-18 max-w-[1200px] items-center justify-between gap-4 px-4">
+    <div className="site-header-row mx-auto flex min-h-18 max-w-[1200px] items-center gap-3 px-4">
       <Link href="/" aria-label={`${brandName} — начало`}
-        className={cn("site-header-logo brand-link inline-flex min-h-11 items-center gap-2.5 font-serif text-[1.625rem] font-extrabold leading-none text-ink", motion)}>
+        className={cn("site-header-logo brand-link mr-auto inline-flex min-h-11 items-center gap-2.5 font-serif text-[1.625rem] font-extrabold leading-none text-ink", motion)}>
         <BrandMark />{brandName}
       </Link>
 
-      <div className="hidden items-center gap-3 lg:flex">
-        <nav aria-label="Основна навигация" className="flex items-center gap-1">
-          {destinations.map(({ href, label }) => {
-            const current = isCurrent(href, pathname);
-            return <Link key={href} href={href} aria-current={current ? "page" : undefined} className={desktopLinkClass(href)}>
-              {label}{current ? <NavIndicator onPrimary={href === "/matura"} /> : null}
-            </Link>;
-          })}
-        </nav>
-        {/* Holds its place while the account is loading, so the navigation does not shift when it arrives. */}
-        <Link href="/tarsene" aria-label="Търсене" aria-current={isCurrent("/tarsene", pathname) ? "page" : undefined}
-          className={cn("inline-flex size-11 items-center justify-center rounded-md text-ink hover:bg-surface-soft aria-[current=page]:bg-surface-strong", motion)}>
-          <Search aria-hidden="true" className="size-5" />
-        </Link>
-        <div className="flex min-w-24 items-center justify-end gap-2 border-l border-hairline pl-3">
-          {account?.role === "admin" ? <Link href="/admin" aria-current={isCurrent("/admin", pathname) ? "page" : undefined}
-            className={cn("inline-flex min-h-11 items-center gap-2 rounded-md border border-border-control px-3 text-label text-ink hover:bg-surface-soft aria-[current=page]:bg-surface-strong", motion)}>
-            <LayoutDashboard aria-hidden="true" className="size-4" /> Админ панел
-          </Link> : null}
-          {account === null ? <Link href="/vhod" className={desktopLinkClass("/vhod")}>Вход</Link> : null}
-          {account ? <AccountMenu account={account} /> : null}
-          {account === undefined ? <span aria-hidden="true" className="min-h-11" /> : null}
-        </div>
+      <nav aria-label="Основна навигация" className="hidden items-center gap-1 lg:flex">
+        {destinations.map(({ href, label }) => {
+          const current = isCurrent(href, pathname);
+          return <Link key={href} href={href} aria-current={current ? "page" : undefined} className={desktopLinkClass(href)}>
+            {label}{current ? <NavIndicator onPrimary={href === "/matura"} /> : null}
+          </Link>;
+        })}
+      </nav>
+      {/* One search for every width, so Ctrl+K opens it once. */}
+      <SearchDialog current={isCurrent("/tarsene", pathname)} className={motion} />
+      {/* Holds its place while the account is loading, so the navigation does not shift when it arrives. */}
+      <div className="hidden min-w-24 items-center justify-end gap-2 border-l border-hairline pl-3 lg:flex">
+        {account?.role === "admin" ? <Link href="/admin" aria-current={isCurrent("/admin", pathname) ? "page" : undefined}
+          className={cn("inline-flex min-h-11 items-center gap-2 rounded-md border border-border-control px-3 text-label text-ink hover:bg-surface-soft aria-[current=page]:bg-surface-strong", motion)}>
+          <LayoutDashboard aria-hidden="true" className="size-4" /> Админ панел
+        </Link> : null}
+        {account === null ? <Link href="/vhod" className={desktopLinkClass("/vhod")}>Вход</Link> : null}
+        {account ? <AccountMenu account={account} /> : null}
+        {account === undefined ? <span aria-hidden="true" className="min-h-11" /> : null}
       </div>
 
       <button ref={menuButton} type="button" aria-expanded={open} aria-controls="mobile-navigation" onClick={() => setOpenPath(open ? null : pathname)}
@@ -196,12 +193,6 @@ export function SiteNavigation() {
     {open && <div aria-hidden="true" className="site-menu-backdrop lg:hidden" />}
     {open && <div id="mobile-navigation" className="site-menu absolute inset-x-0 top-full border-b border-hairline bg-canvas shadow-[0_12px_24px_-12px_rgba(23,48,47,0.25)] lg:hidden">
       <div className="mx-auto grid max-w-[1200px] gap-4 px-4 pb-6 pt-2">
-        <form role="search" action="/tarsene" onSubmit={closeMenu} className="site-menu-item relative">
-          <label htmlFor="mobile-search" className="sr-only">Търсене</label>
-          <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-muted" />
-          <input id="mobile-search" name="q" type="search" placeholder="Търси автор, творба или урок" maxLength={100}
-            className="min-h-12 w-full rounded-md border border-border-control bg-canvas pl-10 pr-3 text-body text-ink placeholder:text-muted" />
-        </form>
         <nav aria-label="Мобилна навигация" className="grid gap-1">
           {destinations.map(({ href, label }, index) => {
             const current = isCurrent(href, pathname);
