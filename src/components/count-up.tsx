@@ -18,8 +18,3 @@ export function CountUp({ value, from = 0, trigger = "load", className }: {
   const style = { "--count-from": Math.min(from, value), "--count-to": value } as CSSProperties;
   return <span className={className ? `count-up ${className}` : "count-up"} data-trigger={trigger} style={style}>{value}</span>;
 }
-
-/** Facts and counts are often strings such as "12"; this tells whether one can count up. */
-export function isCountableNumber(text: string): boolean {
-  return /^\d{1,6}$/.test(text);
-}

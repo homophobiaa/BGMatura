@@ -14,7 +14,7 @@ The rules for motion (tiers, tokens, choreography, reduced motion, budget) are i
 | `src/lib/reduced-motion.ts` | `usePrefersReducedMotion()`, `prefersReducedMotion()`, `subscribeToReducedMotion()`: the single reduced-motion check for scripts. |
 | `src/test-support/match-media.ts` | A controllable `window.matchMedia` for jsdom component tests. |
 | `src/lib/route-motion.ts` | `isFocusRoute()` (exam attempts, practice sessions, admin) and `pageTransitionKey()`: which routes get the sticky header and when a navigation animates. |
-| `src/app/site-motion.css` | The site chrome: page transitions, the sticky condensing header, the sliding active-link indicator, and the mobile menu (#254). |
+| `src/app/site-motion.css` | The site chrome: page transitions, the sticky condensing header, the sliding active-link indicator, and the bottom bar of a phone (#254, #305). |
 | `src/components/page-transition.tsx` | The keyed `<ViewTransition>` around every page in the root layout. Its `data-motion-tier` (`public` or `focus`) scopes scroll reveals to public pages. |
 | `src/app/scroll-motion.css` | Scroll-driven reveal utilities, reading-block reveals, count-up numbers, the timeline's decades, and the practice question meters (#255). |
 | `src/components/count-up.tsx` | `CountUp`: a whole number that counts up; its text is always the real number. |
@@ -70,12 +70,8 @@ only when motion is welcome.
   uncovered 12px strip pass through to the page (`pointer-events`). Without scroll-driven
   animations the shadow is shown at a fixed opacity. With reduced motion the header simply stays
   full height.
-- **Mobile menu.**
-  - The panel wipes open from the top (`clip-path`) while it fades in.
-  - Its search field and links slide in `tight` apart.
-  - A dimmed backdrop fades in.
-  - The menu and close icons turn into place on the expressive spring.
-  - With reduced motion all of this is a `base` fade.
+- **Bottom bar (#305).** Below 1024px the sections stand in a bar at the bottom. It keeps its place during a page
+  transition, and the same active-link indicator slides along it.
 
 ## Scroll reveals and hero motion (#255)
 

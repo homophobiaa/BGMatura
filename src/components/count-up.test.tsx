@@ -2,7 +2,7 @@
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { CountUp, isCountableNumber } from "./count-up";
+import { CountUp } from "./count-up";
 
 describe("CountUp", () => {
   it("keeps the real number as its text and passes the range to CSS", () => {
@@ -20,11 +20,5 @@ describe("CountUp", () => {
     rerender(<CountUp value={4.5} />);
     expect(container.querySelector(".count-up")).toBeNull();
     expect(container.textContent).toBe("4.5");
-  });
-
-  it("recognises whole numbers written as text", () => {
-    expect(isCountableNumber("12")).toBe(true);
-    expect(isCountableNumber("4,50")).toBe(false);
-    expect(isCountableNumber("1 ч.")).toBe(false);
   });
 });

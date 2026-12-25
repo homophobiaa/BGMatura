@@ -136,6 +136,10 @@ test("a visitor takes a timed exam, keeps answers across a refresh, submits and 
   const summary = page.getByRole("region", { name: "Точки от автоматично проверените задачи" });
   await expect(summary).toContainText("3");
   await expect(summary).toContainText("/ 3");
+  // The score counts up in a drawing over the number: the text itself is the score at once, and is never read twice.
+  const score = summary.locator(".count-up");
+  await expect(score).toHaveText("3");
+  expect(await score.evaluate((element) => getComputedStyle(element, "::after").content)).toContain('/ ""');
   // The box of a task opens its review below.
   await page.getByRole("link", { name: "Задача 1, вярно" }).click();
   await expect(page.getByText("Тестово обяснение за избора.")).toBeInViewport();

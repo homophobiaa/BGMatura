@@ -60,6 +60,7 @@ client component fetches it. Lessons and works to study next come with the finis
 ## Choosing what to practise (#300)
 
 - A choice is any mix of topics and works. **Nothing chosen means everything**, and the page says so.
+  The list of single works is closed at first.
 - The page gets no questions, only counts: `groups` says how many questions share the same topics and works.
   From that `countAvailable` gives the exact number of different questions in any choice.
 - Sizes are 5, 10, 20 and 40 (`practiceSizeLimit`), or all there are when fewer. The last one on offer is remembered as

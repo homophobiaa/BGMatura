@@ -7,15 +7,14 @@
 | File | Owns |
 | --- | --- |
 | `src/app/uchi/page.tsx` | Reads a few published works and language lessons and passes them to the hub. |
-| `src/features/learning/components/LearningHub.tsx` | The hub: the Литература and Български език areas with their starting points, and the path from studying into Тестове and Пробна матура. |
-| `src/features/learning/components/learning-hub.module.css` | Hub layout and its scroll-driven motion. |
+| `src/features/learning/components/LearningHub.tsx` | The hub (#305): a landscape, four works as pictures, four lessons as lines of a notebook, and the way into Тестове and Пробна матура. |
 | `src/app/za-proekta/page.tsx` | Page metadata; renders the about page. |
 | `src/features/about/components/AboutProject.tsx` | The about page: introduction, principles with an index, what the student finds, data handling, and the independence statement. |
 | `src/features/about/components/about.module.css` | About layout and its scroll-driven motion. |
 
 ## Content
 
-- **/uchi** shows up to four published works (with their author) and four published language lessons, using the same public queries as `/literatura` and `/balgarski-ezik` (`getLiteratureCatalog`, `getLanguageCatalog`), so drafts never appear; the hero counts all published works and lessons (#230). With nothing published an area says so instead of showing an empty list, and the hero leaves out a count of 0. The page is rendered per request (`connection()`), like the catalogues.
+- **/uchi** shows up to four published works (with their author) and four published language lessons, using the same public queries as `/literatura` and `/balgarski-ezik` (`getLiteratureCatalog`, `getLanguageCatalog`), so drafts never appear. With nothing published an area says so instead of showing an empty list. The page is rendered per request (`connection()`), like the catalogues.
 - **/za-proekta** states only what `.claude/PROJECT_DIRECTION.md` commits to: free, no registration required, optional sign-in that keeps results, accuracy before volume, explanations after practice answers, no automatic score for written answers, independence from МОН. The privacy paragraph follows [student-privacy.md](student-privacy.md). Change these statements together with the direction.
 
 ## Motion
@@ -24,7 +23,6 @@ Everything is CSS, keyed to view timelines (`animation-timeline: view()`), insid
 
 | Page | What moves while scrolling |
 | --- | --- |
-| /uchi | The hero's drawing draws itself and its counts rise in on load (#230). The two study areas rise in one after the other; the large decorative letters („ and Ъ, pale coral behind the heading only) drift slower than the page; the line joining the three steps after a lesson is drawn and the steps (with an icon each) rise in. Hovering or focusing an area draws a coral rule along its top edge; hovering a starting point nudges its arrow. |
 | /za-proekta | The ruled-paper drawing drifts up and away as the introduction scrolls off and its top sheet settles at an angle; each principle's large numeral rises ahead of its text; from desktop width a sticky index beside the principles marks the one in the middle of the screen; cards and closing sections rise in. |
 
 ## Type scale and `cn()`
@@ -44,7 +42,8 @@ Production build, Playwright Chromium (headless), /uchi and /za-proekta at 320×
 
 `src/components/site-navigation.tsx` (client) and `src/components/site-footer.tsx` (server) frame every public page.
 
-- **Header.** The full navigation shows from 1024px; below that, "Меню" opens a panel under the header with the destinations, then the account links. The current page and hover are marked by a bar under the label that grows from the left; "Пробна матура" stays the primary button. A signed-in student's links (Профил, Моята история, Администрация for admins, Изход) live in a small menu behind their name on desktop. Both popups close on Escape (focus returns to their button), on a press outside, and when the page changes. Popups fade in with CSS `@starting-style`. The header is not sticky; that was decided while the homepage pinned its storyboard stages under the top of the viewport (#183), which it no longer does (#230).
-- **Footer.** A `deep` band with a short description and three link groups (Учи, Упражнявай, Проектът).
+- **Header.** From 1024px it holds the full navigation; below that only the logo, the search and the account, and `BottomBar` (`src/components/bottom-bar.tsx`) holds the five sections within thumb reach (#305). The bar is not shown where questions are answered or in the administration (`isFocusRoute`). Its height is `--bottom-bar`, so whatever else sticks to the bottom stands above it. The current page is marked by one indicator that slides between links; "Пробна матура" stays the primary button on wide screens. A signed-in student's links (Профил, Моята история, Админ панел for admins, Изход) live in a small menu behind their name, or behind an icon below 1024px. It closes on Escape (focus returns to its button), on a press outside, and when the page changes.
+- **Footer.** A `deep` band with a short description and three link groups. Below 1024px the two groups that the bottom bar already covers are left out.
 - **Reduced motion.** Every header and footer transition carries `motion-reduce:transition-none`; nothing in either moves position.
-- **Tests.** `src/components/site-navigation.test.tsx` covers the current page (including an author page under Литература), the visitor's sign-in link, the profile menu and its closing rules, the admin-only link, and the phone menu. `tests/browser/student-sign-in.spec.ts` opens the profile menu on desktop before signing out.
+- **Home screen.** `src/app/manifest.ts` lets a phone install the site: it opens in its own window (`standalone`) with its icon and shortcuts to Тестове and Пробна матура. There is no service worker and no offline mode.
+- **Tests.** `src/components/site-navigation.test.tsx` covers the current page (including an author page under Литература), the visitor's sign-in link, the profile menu and its closing rules, the admin-only link, and the bottom bar. `tests/browser/student-sign-in.spec.ts` opens the profile menu on desktop before signing out.

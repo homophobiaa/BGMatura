@@ -24,9 +24,9 @@ Done on the development database with the full starter content (`npm run db:seed
   interactive targets under 24×24 px (WCAG 2.5.8; inline text links excepted). One bug was found and fixed: the admin
   start page was about 2300 px wide on phones (#250). The only small targets are the homepage demo's radio inputs,
   whose labels make the real target larger.
-- **Keyboard:** Tab order on a catalog page is skip link → logo → menu → navigation, all with a visible focus ring.
-  The skip link moves focus to `#main-content`. The mobile menu opens with Enter, reports `aria-expanded`, closes on
-  Escape and returns focus to its button. Answer controls, the question navigator and the submission review are
+- **Keyboard:** Tab order on a catalog page is skip link → logo → navigation → search → account, all with a visible focus ring.
+  The skip link moves focus to `#main-content`. Below 1024px the sections follow the header, in the bar at the
+  bottom; `scroll-padding-bottom` keeps a focused control above it (`tests/browser/motion.spec.ts`). Answer controls, the question navigator and the submission review are
   covered by the exam and practice specs.
 - **Labels and feedback:** no form control on the public catalog filters lacks a label. Correct, incorrect and
   self-review outcomes use text and icons, not colour alone (`src/features/results/outcome.ts` labels).

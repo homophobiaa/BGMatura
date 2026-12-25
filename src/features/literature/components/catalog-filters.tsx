@@ -1,6 +1,6 @@
 "use client";
 
-import { SlidersHorizontal } from "lucide-react";
+import { SlidersHorizontal, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
@@ -34,7 +34,6 @@ export function LiteratureFilters({ filters, authors, genres, topics }: {
   const [selection, setSelection] = useState(filters);
   const [shown, setShown] = useState(filters);
   const [requested, setRequested] = useState<string | null>(null);
-  const [moreOpen, setMoreOpen] = useState(Boolean(filters.topic || filters.author || filters.genre));
 
   // A link on the page (a theme, "clear") changed the address. An answer to this form's own request is not one:
   // the student may have typed on in the meantime.
@@ -43,6 +42,8 @@ export function LiteratureFilters({ filters, authors, genres, topics }: {
     if (catalogAddress(filters) === requested) setRequested(null);
     else if (!pending) setSelection(filters);
   }
+
+  const chosen = [selection.topic, selection.author, selection.genre].filter(Boolean).length;
 
   useEffect(() => () => clearTimeout(typing.current), []);
 
@@ -79,11 +80,14 @@ export function LiteratureFilters({ filters, authors, genres, topics }: {
           <span>{label}</span>
         </label>)}
       </fieldset>
-      <button type="button" className="catalog-filters-toggle" aria-expanded={moreOpen} aria-controls="literature-more-filters" onClick={() => setMoreOpen(!moreOpen)}>
-        <SlidersHorizontal aria-hidden="true" className="size-5" />Още филтри
+      <button type="button" className="catalog-filters-toggle" popoverTarget="literature-more-filters">
+        <SlidersHorizontal aria-hidden="true" className="size-5" />Още филтри{chosen > 0 && ` (${chosen})`}
       </button>
     </div>
-    <div id="literature-more-filters" className="catalog-filters-more" data-open={moreOpen ? "" : undefined}>
+    {/* A sheet from the bottom of a phone (a popover, so it also opens without JavaScript); from 768px part of the page. */}
+    <div id="literature-more-filters" popover="auto" role="group" aria-label="Още филтри" className="catalog-filters-more">
+      <div className="catalog-filters-sheet-head"><strong className="font-serif text-title text-ink">Още филтри</strong>
+        <button type="button" popoverTarget="literature-more-filters" popoverTargetAction="hide" aria-label="Затвори филтрите" className="grid size-11 place-items-center"><X aria-hidden="true" className="size-6" /></button></div>
       <div><label htmlFor="literature-topic">Тема</label>
         <Select id="literature-topic" name="topic" value={selection.topic} onChange={(event) => change({ topic: event.target.value, schoolYear: null })}>
           <option value="">Всички теми</option>
@@ -102,6 +106,7 @@ export function LiteratureFilters({ filters, authors, genres, topics }: {
           {selection.genre && !genres.includes(selection.genre) && <option value={selection.genre}>Жанрът не е наличен</option>}
           {genres.map((genre) => <option key={genre} value={genre}>{genre}</option>)}
         </Select></div>
+      <Button type="button" popoverTarget="literature-more-filters" popoverTargetAction="hide" className="md:hidden">Покажи произведенията</Button>
     </div>
     <noscript><Button type="submit">Търси</Button></noscript>
     {catalogAddress(selection) !== "/literatura" && <Link href="/literatura" scroll={false} className="inline-flex min-h-11 items-center self-start text-primary underline underline-offset-4">Изчисти филтрите</Link>}

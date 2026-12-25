@@ -106,12 +106,13 @@ export function PracticeChooser({ catalog }: { catalog: PracticeCatalog }) {
           <ChoiceLine key={id} title={title} detail={questionsPhrase(questionCount)} checked={topicIds.has(id)} onChange={(checked) => setTopics([id], checked)} />)}</ul>
       </section>)}
 
-      {catalog.works.length > 0 && <section aria-label="Отделни произведения" className="space-y-3">
-        <h2>Отделни произведения</h2>
+      {/* Closed at first: most practices are by topic, and the works are many. */}
+      {catalog.works.length > 0 && <section aria-label="Отделни произведения" className="folds"><details>
+        <summary><h2>Отделни произведения</h2><span className="ml-auto text-muted">{workIds.size > 0 ? `избрани ${workIds.size} от ${catalog.works.length}` : catalog.works.length}</span></summary>
         <ul className="grid border-t border-hairline md:grid-cols-2 md:gap-x-10">{catalog.works.map(({ id, title, author, questionCount }) =>
           <ChoiceLine key={id} title={title} detail={`${author} · ${questionCount}`} checked={workIds.has(id)}
             onChange={(checked) => setWorkIds((chosen) => withIds(chosen, [id], checked))} />)}</ul>
-      </section>}
+      </details></section>}
     </div>
 
     <section aria-label="Твоето упражнение" className="practice-order">

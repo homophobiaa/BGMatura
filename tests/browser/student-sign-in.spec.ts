@@ -7,25 +7,8 @@ import { createTestStudent } from "../fixtures/admin-session";
 
 const database = new PrismaClient({ adapter: new PrismaPg({ connectionString: assertTestDatabaseUrl(process.env.DATABASE_URL ?? "") }) });
 
-/**
- * On a phone the account controls sit inside the menu, which is closed until the button is pressed. The press is
- * repeated until the menu is open, because a press before the page has hydrated does nothing.
- */
-async function openMenuIfCollapsed(page: Page) {
-  const menu = page.getByRole("button", { name: "Меню" });
-  if (!(await menu.isVisible())) return;
-  await expect(async () => {
-    if ((await menu.getAttribute("aria-expanded")) !== "true") await menu.click();
-    await expect(menu).toHaveAttribute("aria-expanded", "true", { timeout: 1000 });
-  }).toPass({ timeout: 15_000 });
-}
-
-/**
- * A signed-in student's links sit in the phone menu or, on wider screens, in the profile menu next to the
- * navigation. Either is opened, waiting for the header to learn about the account first.
- */
+/** Opens the menu behind the student's name, waiting for the header to learn about the account first. */
 async function openAccountControls(page: Page) {
-  if (await page.getByRole("button", { name: "Меню" }).isVisible()) return openMenuIfCollapsed(page);
   const profile = page.locator('button[aria-controls="account-menu"]');
   await expect(async () => {
     if ((await profile.getAttribute("aria-expanded")) !== "true") await profile.click();
@@ -47,7 +30,6 @@ test("the sign-in page explains the account honestly and offers Google, and regi
 
 test("a header link leads anonymous visitors to sign in", async ({ page }) => {
   await page.goto("/");
-  await openMenuIfCollapsed(page);
   await expect(page.getByRole("link", { name: "Вход", exact: true }).first()).toBeVisible();
 });
 
@@ -68,11 +50,7 @@ test("a signed-in student sees their name and can sign out from the header", asy
     await expect(page.getByRole("link", { name: /Админ панел/ })).toHaveCount(0);
 
     await signOut.click();
-    // Signing out reloads the page, which closes the phone menu, so the menu is opened again on the new page.
-    await expect(async () => {
-      await openMenuIfCollapsed(page);
-      await expect(page.getByRole("link", { name: "Вход", exact: true }).first()).toBeVisible({ timeout: 1000 });
-    }).toPass({ timeout: 15_000 });
+    await expect(page.getByRole("link", { name: "Вход", exact: true })).toBeVisible();
   } finally {
     await student.cleanup();
   }

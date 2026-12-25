@@ -227,7 +227,7 @@
   /* What will start: a bar at the bottom of a phone, a sheet beside the choices on a wide screen. */
   .practice-order {
     position: sticky;
-    bottom: 0;
+    bottom: var(--bottom-bar);
     z-index: 10;
     align-self: start;
     margin-inline: calc(-1 * var(--page-gutter, 1rem));

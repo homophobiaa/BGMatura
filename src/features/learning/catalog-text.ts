@@ -19,8 +19,3 @@ export function textExcerpt(text: string | null | undefined, maximumLength: numb
 export function countPhrase(count: number, singular: string, plural: string): string {
   return `${count.toLocaleString("bg-BG")} ${count === 1 ? singular : plural}`;
 }
-
-/** A count split for a hero fact chip: value „3“, label „произведения“. */
-export function countFact(count: number, singular: string, plural: string): { value: string; label: string } {
-  return { value: count.toLocaleString("bg-BG"), label: count === 1 ? singular : plural };
-}

@@ -297,12 +297,33 @@
   }
 
   .catalog-filters-more {
-    display: none;
-    gap: 0.75rem;
+    inset: auto 0 0;
+    gap: 1rem;
+    width: 100%;
+    max-width: none;
+    max-height: 85dvh;
+    margin: 0;
+    overflow-y: auto;
+    border: 0;
+    border-top: 2px solid var(--ink);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    padding: 0.5rem 1rem calc(1rem + env(safe-area-inset-bottom));
+    background: var(--canvas);
+    color: inherit;
   }
 
-  .catalog-filters-more[data-open] {
+  .catalog-filters-more:popover-open {
     display: grid;
+  }
+
+  .catalog-filters-more::backdrop {
+    background: rgb(23 48 47 / 55%);
+  }
+
+  .catalog-filters-sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
   }
 
   .catalog-filters-more label {
@@ -366,16 +387,6 @@
     opacity: 0.6;
   }
 
-  @media (scripting: none) {
-    .catalog-filters-toggle {
-      display: none;
-    }
-
-    .catalog-filters-more {
-      display: grid;
-    }
-  }
-
   @media (width >= 48rem) {
     .scene-head[data-low] .scene-head-picture {
       height: clamp(19rem, 25vw, 26rem);
@@ -389,13 +400,20 @@
       font-size: 1.375rem;
     }
 
-    .catalog-filters-toggle {
+    .catalog-filters-toggle,
+    .catalog-filters-sheet-head {
       display: none;
     }
 
-    .catalog-filters-more {
+    .catalog-filters-more,
+    .catalog-filters-more:popover-open {
+      position: static;
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.75rem;
+      overflow: visible;
+      border: 0;
+      padding: 0;
     }
 
     .catalog-school-year {
@@ -740,15 +758,15 @@
     line-height: 1.35;
   }
 
-  .exam-notes details {
+  .folds details {
     border-top: 1px solid var(--hairline);
   }
 
-  .exam-notes details:last-child {
+  .folds details:last-child {
     border-bottom: 1px solid var(--hairline);
   }
 
-  .exam-notes summary {
+  .folds summary {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -758,26 +776,26 @@
     list-style: none;
   }
 
-  .exam-notes summary::-webkit-details-marker {
+  .folds summary::-webkit-details-marker {
     display: none;
   }
 
-  .exam-notes summary::after {
+  .folds summary::after {
     content: "+";
     color: var(--pen);
     font-size: 2rem;
     line-height: 1;
   }
 
-  .exam-notes [open] > summary::after {
+  .folds [open] > summary::after {
     content: "−";
   }
 
-  .exam-notes h2 {
+  .folds h2 {
     font-size: 1.375rem;
   }
 
-  .exam-notes [open] > :last-child {
+  .folds [open] > :last-child {
     padding-block: 0.5rem 2rem;
   }
 

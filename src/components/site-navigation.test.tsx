@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import "@/test-support/dom";
 
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -71,22 +71,16 @@ describe("SiteNavigation", () => {
     expect(links.every((link) => link.getAttribute("href") === "/admin")).toBe(true);
   });
 
-  it("opens the phone menu with every destination and the account, and closes it with Escape", async () => {
-    respondWith({ name: "Мария", role: "student" });
-    const user = userEvent.setup();
-    render(<SiteNavigation />);
-    await waitFor(() => expect(screen.getByRole("button", { name: "Мария" })).toBeDefined());
+  it("has a bar with every section for a phone, except where questions are answered", () => {
+    respondWith(null);
+    const { rerender } = render(<SiteNavigation />);
+    const bar = screen.getByRole("navigation", { name: "Основни раздели" });
+    expect(Array.from(bar.querySelectorAll("a"), (link) => link.getAttribute("href"))).toEqual(["/uchi", "/literatura", "/balgarski-ezik", "/testove", "/matura"]);
+    expect(bar.querySelector('[aria-current="page"]')?.textContent).toBe("Тестове");
 
-    const menu = screen.getByRole("button", { name: "Меню" });
-    await user.click(menu);
-    expect(menu.getAttribute("aria-expanded")).toBe("true");
-    const mobile = screen.getByRole("navigation", { name: "Мобилна навигация" });
-    expect(Array.from(mobile.querySelectorAll("a"), (link) => link.textContent)).toEqual(["Учи", "Литература", "Български език", "Тестове", "Пробна матура"]);
-    expect(screen.getAllByRole("button", { name: "Изход" })).toHaveLength(1);
-
-    await user.keyboard("{Escape}");
-    expect(menu.getAttribute("aria-expanded")).toBe("false");
-    expect(document.activeElement).toBe(menu);
+    pathname = "/matura/opit/attempt-1";
+    rerender(<SiteNavigation />);
+    expect(screen.queryByRole("navigation", { name: "Основни раздели" })).toBeNull();
   });
 
   it("is sticky on public pages but not on the exam, practice, and admin screens, which pin their own bar", () => {

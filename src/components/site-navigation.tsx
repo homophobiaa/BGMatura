@@ -1,15 +1,16 @@
 "use client";
 
-import { ChevronDown, LayoutDashboard, Menu, X } from "lucide-react";
+import { ChevronDown, LayoutDashboard, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 
 import { SearchDialog } from "@/features/search/components/search-dialog";
 import { brandName } from "@/lib/brand";
 import { isFocusRoute } from "@/lib/route-motion";
 import { cn } from "@/lib/utils";
 
+import { BottomBar } from "./bottom-bar";
 import { BrandMark } from "./brand-mark";
 
 type Account = { name: string; role: "admin" | "student" } | null;
@@ -105,7 +106,8 @@ function AccountMenu({ account }: { account: NonNullable<Account> }) {
   }}>
     <button ref={button} type="button" aria-expanded={open} aria-controls="account-menu" onClick={() => setOpenPath(open ? null : pathname)}
       className={cn("inline-flex min-h-11 max-w-48 items-center gap-2 rounded-md border border-border-control px-3 text-label text-ink hover:bg-surface-soft aria-expanded:bg-surface-soft", motion)}>
-      <span className="truncate">{account.name}</span>
+      <UserRound aria-hidden="true" className="size-5 lg:hidden" />
+      <span className="truncate max-lg:sr-only">{account.name}</span>
       <ChevronDown aria-hidden="true" className={cn("size-4 shrink-0 transition-transform duration-(--duration-base) ease-standard motion-reduce:transition-none", open && "rotate-180")} />
     </button>
     {open && <div id="account-menu"
@@ -113,6 +115,7 @@ function AccountMenu({ account }: { account: NonNullable<Account> }) {
         "absolute right-0 top-full z-30 mt-2 grid w-60 gap-1 rounded-lg border border-hairline bg-canvas p-2 shadow-[0_1px_3px_rgba(23,48,47,0.12)]",
         "origin-top-right transition-[opacity,scale] duration-(--duration-base) ease-enter starting:scale-96 starting:opacity-0 motion-reduce:transition-none",
       )}>
+      <p className="truncate px-3 pt-2 text-caption text-muted lg:hidden">{account.name}</p>
       <Link href="/profil" className={itemClass} onClick={() => setOpenPath(null)}>Профил</Link>
       <Link href="/istoriya" className={itemClass} onClick={() => setOpenPath(null)}>Моята история</Link>
       {account.role === "admin" ? <Link href="/admin" className={itemClass} onClick={() => setOpenPath(null)}>Админ панел</Link> : null}
@@ -124,41 +127,19 @@ function AccountMenu({ account }: { account: NonNullable<Account> }) {
 
 export function SiteNavigation() {
   const pathname = usePathname();
-  const [openPath, setOpenPath] = useState<string | null>(null);
-  const open = openPath === pathname;
-  const header = useRef<HTMLElement>(null);
-  const menuButton = useRef<HTMLButtonElement>(null);
   const account = useAccount();
-  useCloseOnOutsidePress(open, header, () => setOpenPath(null));
-
-  function closeMenu() { setOpenPath(null); }
-
-  function mobileAccountLinks() {
-    if (account === undefined) return null;
-    const linkClass = cn("flex min-h-12 items-center rounded-md px-3 text-body text-ink hover:bg-surface-soft", motion);
-    if (account === null) return <Link href="/vhod" className={linkClass} onClick={closeMenu}>Вход</Link>;
-    return <>
-      <p className="px-3 pb-1 text-caption text-muted">Влязъл си като <span className="text-ink">{account.name}</span></p>
-      <Link href="/profil" className={linkClass} onClick={closeMenu}>Профил</Link>
-      <Link href="/istoriya" className={linkClass} onClick={closeMenu}>Моята история</Link>
-      {account.role === "admin" ? <Link href="/admin" className={linkClass} onClick={closeMenu}>Админ панел</Link> : null}
-      <button type="button" className={cn(linkClass, "w-full text-left")} onClick={() => { void signOut(); }}>Изход</button>
-    </>;
-  }
 
   // Sticky everywhere except the focus screens, which pin their own bar (src/lib/route-motion.ts).
   const sticky = !isFocusRoute(pathname);
 
   // Styles and the scroll-linked condensing: `.site-header` in src/app/site-motion.css.
-  return <header ref={header} data-sticky={sticky ? "" : undefined} className="site-header" onKeyDown={(event) => {
-    if (event.key === "Escape" && open) { closeMenu(); menuButton.current?.focus(); }
-  }}>
+  return <><header data-sticky={sticky ? "" : undefined} className="site-header">
     {/* The visible bar: it condenses and gains a shadow as the page scrolls, while the header's own box keeps its height. */}
     <div aria-hidden="true" className="site-header-surface" />
     <a href="#main-content" className="sr-only z-50 rounded-md bg-canvas p-4 text-primary underline focus:not-sr-only focus:absolute focus:left-4 focus:top-4">Към съдържанието</a>
     <div className="site-header-row mx-auto flex min-h-18 max-w-[1200px] items-center gap-3 px-4">
       <Link href="/" aria-label={`${brandName} — начало`}
-        className={cn("site-header-logo brand-link mr-auto inline-flex min-h-11 items-center gap-2.5 font-serif text-[1.625rem] font-extrabold leading-none text-ink", motion)}>
+        className={cn("site-header-logo brand-link mr-auto inline-flex min-h-11 items-center gap-2.5 whitespace-nowrap font-serif text-[1.625rem] font-extrabold leading-none text-ink max-[22rem]:gap-2 max-[22rem]:text-[1.25rem]", motion)}>
         <BrandMark />{brandName}
       </Link>
 
@@ -173,44 +154,16 @@ export function SiteNavigation() {
       {/* One search for every width, so Ctrl+K opens it once. */}
       <SearchDialog current={isCurrent("/tarsene", pathname)} className={motion} />
       {/* Holds its place while the account is loading, so the navigation does not shift when it arrives. */}
-      <div className="hidden min-w-24 items-center justify-end gap-2 border-l border-hairline pl-3 lg:flex">
+      <div className="flex min-w-16 items-center justify-end gap-2 lg:min-w-24 lg:border-l lg:border-hairline lg:pl-3">
         {account?.role === "admin" ? <Link href="/admin" aria-current={isCurrent("/admin", pathname) ? "page" : undefined}
-          className={cn("inline-flex min-h-11 items-center gap-2 rounded-md border border-border-control px-3 text-label text-ink hover:bg-surface-soft aria-[current=page]:bg-surface-strong", motion)}>
+          className={cn("hidden min-h-11 items-center gap-2 rounded-md border border-border-control px-3 text-label text-ink hover:bg-surface-soft aria-[current=page]:bg-surface-strong lg:inline-flex", motion)}>
           <LayoutDashboard aria-hidden="true" className="size-4" /> Админ панел
         </Link> : null}
         {account === null ? <Link href="/vhod" className={desktopLinkClass("/vhod")}>Вход</Link> : null}
         {account ? <AccountMenu account={account} /> : null}
         {account === undefined ? <span aria-hidden="true" className="min-h-11" /> : null}
       </div>
-
-      <button ref={menuButton} type="button" aria-expanded={open} aria-controls="mobile-navigation" onClick={() => setOpenPath(open ? null : pathname)}
-        className={cn("inline-flex min-h-11 items-center gap-2 rounded-pill border-2 border-ink bg-canvas px-4 text-label text-ink hover:bg-surface-soft aria-expanded:bg-surface-strong lg:hidden", motion)}>
-        {open ? <X key="close" aria-hidden="true" className="site-menu-icon size-5" /> : <Menu key="open" aria-hidden="true" className="site-menu-icon size-5" />} Меню
-      </button>
     </div>
-
-    {/* A dimmed backdrop under the open menu: a press on it closes the menu (useCloseOnOutsidePress). */}
-    {open && <div aria-hidden="true" className="site-menu-backdrop lg:hidden" />}
-    {open && <div id="mobile-navigation" className="site-menu absolute inset-x-0 top-full border-b border-hairline bg-canvas shadow-[0_12px_24px_-12px_rgba(23,48,47,0.25)] lg:hidden">
-      <div className="mx-auto grid max-w-[1200px] gap-4 px-4 pb-6 pt-2">
-        <nav aria-label="Мобилна навигация" className="grid gap-1">
-          {destinations.map(({ href, label }, index) => {
-            const current = isCurrent(href, pathname);
-            return <Link key={href} href={href} aria-current={current ? "page" : undefined} onClick={closeMenu}
-              style={{ "--menu-index": index + 1 } as CSSProperties}
-              className={cn(
-                "site-menu-item flex min-h-12 items-center justify-between rounded-md px-3 text-body",
-                motion,
-                href === "/matura" ? "mt-2 bg-primary font-medium text-on-primary hover:bg-primary-active" : "text-ink hover:bg-surface-soft",
-                current && href !== "/matura" && "bg-surface-card font-medium",
-              )}>
-              {label}
-              {current ? <span aria-hidden="true" className={cn("size-2 rounded-pill", href === "/matura" ? "bg-on-primary" : "bg-primary")} /> : null}
-            </Link>;
-          })}
-        </nav>
-        {account !== undefined ? <div className="grid gap-1 border-t border-hairline pt-3">{mobileAccountLinks()}</div> : null}
-      </div>
-    </div>}
-  </header>;
+  </header>
+  {sticky && <BottomBar isCurrent={(href) => isCurrent(href, pathname)} />}</>;
 }

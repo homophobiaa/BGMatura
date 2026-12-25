@@ -152,7 +152,7 @@ Display headings are heavy, with slight negative tracking (-0.01em) and balanced
 
 | Breakpoint | Width | Behaviour |
 | --- | --- | --- |
-| Mobile | < 768px | Navigation collapses into a menu button; cards in one column. |
+| Mobile | < 768px | The main sections stand in a bar at the bottom, also on tablets below 1024px; cards in one column. |
 | Tablet | 768–1024px | Two-column card grids. |
 | Desktop | ≥ 1024px | Full horizontal navigation; exam layout shows the question navigator beside the question. |
 
