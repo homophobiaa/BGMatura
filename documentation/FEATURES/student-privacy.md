@@ -22,7 +22,7 @@ Profiles are optional (see `.claude/PROJECT_DIRECTION.md` §4.8). This page reco
 
 - `/profil` (signed-in only) offers sign-out and **Изтрий профила и данните ми** with a two-step confirmation.
 - `POST /api/account/delete` needs this site's origin, a signed-in student and `{ "confirm": true }`. It deletes the data and clears the session cookies.
-- `removeStaleAccountData` (`src/features/account/data-removal.ts`) and `removeExpiredAnonymousAttempts` are the retention job. Run it on a schedule with `npm run maintenance:retention` (daily is enough). Scheduling depends on the hosting decision (#5).
+- `removeStaleAccountData` (`src/features/account/data-removal.ts`) and `removeExpiredAnonymousAttempts` are the retention job. Both run through `removeExpiredData` (`src/features/maintenance/retention.ts`). The hosted site does it daily: `vercel.json` schedules `GET /api/maintenance/retention`, which answers only a request carrying `CRON_SECRET`. `npm run maintenance:retention` runs it by hand.
 - The privacy notice is linked from the footer, the sign-in page and the profile page.
 
 ## Tests

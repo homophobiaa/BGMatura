@@ -15,11 +15,17 @@ const securityHeaders = [
   { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
 ];
 
+/**
+ * Search engines may list the site only when SITE_INDEXING is "allowed", so a preview or a site whose content is still
+ * being reviewed stays out of search unless someone decides otherwise. Read when the site is built.
+ */
+const indexingHeaders = process.env.SITE_INDEXING === "allowed" ? [] : [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   headers() {
     return Promise.resolve([
-      { source: "/:path*", headers: securityHeaders },
+      { source: "/:path*", headers: [...securityHeaders, ...indexingHeaders] },
       { source: "/admin/:path*", headers: [
         { key: "Cache-Control", value: "private, no-store" },
         { key: "X-Robots-Tag", value: "noindex, nofollow" },
