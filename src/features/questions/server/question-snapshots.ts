@@ -5,6 +5,8 @@ import { createHash } from "node:crypto";
 import { z } from "zod";
 
 import type { Prisma } from "@/generated/prisma/client";
+import { passageSchema, type Passage } from "@/features/passages/passage";
+import { publicPassageLinks, toPublicPassages } from "@/features/passages/server/public-passages";
 import { getDatabase } from "@/server/database";
 
 import type { QuestionDefinition, ShortResponseDefinition } from "./contracts";
@@ -19,8 +21,9 @@ type QuestionSnapshotDatabase = Pick<Prisma.TransactionClient, "question" | "que
  * versions, whenever the layout changes: stored snapshots are never rewritten.
  *
  * Version 2 (#274) added `caseSensitive` to objective short responses.
+ * Version 3 (#273) added `passages`, the reading texts shown with the question.
  */
-const SNAPSHOT_FORMAT_VERSION = 2;
+const SNAPSHOT_FORMAT_VERSION = 3;
 
 /** What a snapshot remembers about a question, read back for grading and answer review. */
 export interface QuestionSnapshotView {
@@ -29,6 +32,8 @@ export interface QuestionSnapshotView {
   readonly definition: QuestionDefinition;
   /** Public provenance only; editor names, source references, and review details are never captured. */
   readonly source: PublicQuestionSource | null;
+  /** The texts the question refers to, in reading order. Empty for older snapshots, which had none. */
+  readonly passages: readonly Passage[];
 }
 
 /**
@@ -49,7 +54,7 @@ export async function captureQuestionSnapshots(questionIds: readonly string[], d
   if (!questionIds.length) return [];
   const questions = await database.question.findMany({
     where: { id: { in: [...questionIds] } },
-    include: { options: true, provenance: { select: { origin: true, attribution: true } } },
+    include: { options: true, provenance: { select: { origin: true, attribution: true } }, passages: publicPassageLinks },
   });
   const byId = new Map(questions.map((question) => [question.id, question]));
   const data = questionIds.map((questionId) => {
@@ -58,7 +63,10 @@ export async function captureQuestionSnapshots(questionIds: readonly string[], d
     if (question.status !== "PUBLISHED") {
       throw new InvalidQuestionDefinitionError(`Question ${questionId} must be published before an attempt can capture it.`);
     }
-    return snapshotData(question);
+    if (question.passages.some(({ passage }) => passage.status !== "PUBLISHED")) {
+      throw new InvalidQuestionDefinitionError(`Question ${questionId} refers to an unpublished passage, so it cannot be captured.`);
+    }
+    return snapshotData(question, toPublicPassages(question.passages));
   });
   const keys = data.map(({ questionId, contentHash }) => ({ questionId, contentHash }));
   // Use a consistent insertion order when simultaneous attempts share bank questions.
@@ -75,7 +83,7 @@ export async function captureQuestionSnapshots(questionIds: readonly string[], d
   });
 }
 
-function snapshotData(question: QuestionRecord & { provenance: PublicQuestionSource | null }) {
+function snapshotData(question: QuestionRecord & { provenance: PublicQuestionSource | null }, passages: Passage[]) {
 
   // Key order is fixed by the code below and by toQuestionDefinition, so equal questions
   // always produce equal text and therefore equal hashes.
@@ -84,6 +92,7 @@ function snapshotData(question: QuestionRecord & { provenance: PublicQuestionSou
     subject: question.subject,
     definition: toQuestionDefinition(question),
     source: question.provenance,
+    passages,
   });
   return {
     questionId: question.id,
@@ -157,10 +166,18 @@ const createContentSchema = (
   source: z.strictObject({ origin: z.enum(["ORIGINAL", "ADAPTED", "OFFICIAL"]), attribution: z.string().nullable() }).nullable(),
 });
 
+/** Versions 1 and 2 predate passages, when no question had one. */
+function withoutPassages<Content extends object>(content: Content) {
+  return { ...content, passages: [] as Passage[] };
+}
+
+const contentSchemaV3 = createContentSchema(3, shortResponseAssessmentV2).extend({ passages: z.array(passageSchema) });
+
 /** Every layout that stored snapshots may have. Older ones are read into today's definitions. */
-const contentSchemasByVersion = new Map([
-  [1, createContentSchema(1, shortResponseAssessmentV1)],
-  [SNAPSHOT_FORMAT_VERSION, createContentSchema(SNAPSHOT_FORMAT_VERSION, shortResponseAssessmentV2)],
+const contentSchemasByVersion = new Map<number, z.ZodType<z.infer<typeof contentSchemaV3>>>([
+  [1, createContentSchema(1, shortResponseAssessmentV1).transform(withoutPassages)],
+  [2, createContentSchema(2, shortResponseAssessmentV2).transform(withoutPassages)],
+  [SNAPSHOT_FORMAT_VERSION, contentSchemaV3],
 ]);
 
 type ParsedDefinition = z.infer<ReturnType<typeof createDefinitionSchema>>;
@@ -185,17 +202,18 @@ export function readQuestionSnapshot(snapshot: { formatVersion: number; content:
     throw new InvalidQuestionDefinitionError("A stored question snapshot does not match its declared format.");
   }
 
-  const { subject, definition, source } = parsed.data;
+  const { subject, definition, source, passages } = parsed.data;
 
   switch (definition.type) {
     case "multiple-choice":
     case "short-response":
-      return { subject, source, definition: toDefinition(definition) };
+      return { subject, source, passages, definition: toDefinition(definition) };
     case "extended-response":
     case "argumentative-writing":
       return {
         subject,
         source,
+        passages,
         definition: { ...definition, assessment: toWrittenAssessment(definition.id, definition.assessment) },
       };
   }

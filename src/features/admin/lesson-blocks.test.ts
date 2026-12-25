@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { learningContentSchema, type LearningContent } from "@/features/learning/content";
-import { blocksFromContent, contentFromBlocks, emptyBlock, listItemsFromText } from "./lesson-blocks";
+import { blocksFromContent, contentFromBlocks, emptyBlock, listItemsFromText, tableRowFromText, tableRowToText } from "./lesson-blocks";
 
 function keys() {
   let next = 0;
@@ -15,6 +15,7 @@ const content: LearningContent = {
     { type: "list", ordered: true, items: [[{ type: "text", text: "Първо" }], [{ type: "text", text: "Второ" }]] },
     { type: "example", title: "Пример", content: [{ type: "text", text: "Детето чете." }] },
     { type: "quotation", content: [{ type: "text", text: "Тестов цитат." }], attribution: "Тестов източник" },
+    { type: "table", caption: "Тестова таблица", headers: ["", "Първа | втора"], rows: [["Ред \\ едно", ""], ["", "2"]] },
   ],
 };
 
@@ -25,6 +26,12 @@ describe("lesson blocks", () => {
 
   it("turns non-empty lines into list items", () => {
     expect(listItemsFromText(" едно \n\n две\n")).toEqual(["едно", "две"]);
+  });
+
+  it("keeps separators and backslashes inside table cells", () => {
+    const cells = ["а|б", "в\\г", "", "\\|"];
+    expect(tableRowFromText(tableRowToText(cells))).toEqual(cells);
+    expect(tableRowFromText("едно|две | ")).toEqual(["едно", "две", ""]);
   });
 
   it("produces content the server schema accepts once fields are filled", () => {

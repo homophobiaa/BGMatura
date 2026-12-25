@@ -6,6 +6,8 @@ import { BookOpen, CircleCheck, CircleMinus, CircleX, Clock, PenLine, type Lucid
 import { CelebrationSparks } from "@/components/celebration-sparks";
 import { CountUp } from "@/components/count-up";
 import { ProgressRing } from "@/components/progress-ring";
+import { PassagePanel, passageLabel } from "@/features/passages/components/passage-panel";
+import { passagesOf, startsPassageGroup } from "@/features/passages/passage";
 import { formatPoints, questionOutcome, type AttemptResultView, type AttemptView } from "../attempt-view";
 import { AnsweredQuestion, OutcomeLine } from "./question-feedback";
 import { StartPracticeButton } from "./start-practice-button";
@@ -71,6 +73,7 @@ export function PracticeSummary({ view, topicId, lessons }: { view: AttemptView;
       <h2 id="review-heading">Преглед на въпросите</h2>
       <ol className="space-y-4">
         {view.questions.map((item, index) => <li key={item.question.id} className={`outcome-edge space-y-3 rounded-lg border border-hairline bg-canvas p-4 md:p-6 ${edgeByOutcome[questionOutcome(item)]}`}>
+          {startsPassageGroup(view.questions[index - 1], item) && <PassagePanel defaultOpen={false} passages={passagesOf(item, view.passages)} label={passageLabel(view.questions, index, { one: "въпрос", many: "въпроси" })} />}
           <div className="flex items-center gap-3">
             <span aria-hidden="true" className="number-badge">{index + 1}</span>
             <p className="text-label">Въпрос {index + 1}</p>

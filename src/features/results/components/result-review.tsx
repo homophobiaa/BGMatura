@@ -5,6 +5,8 @@ import { useState } from "react";
 import { BookOpen, CircleCheck, CircleMinus, CircleX, Clock, Lightbulb, ListFilter, PenLine } from "lucide-react";
 
 import type { AttemptQuestionView } from "@/features/attempts/attempt-view";
+import { PassagePanel, passageLabel } from "@/features/passages/components/passage-panel";
+import { passagesOf, startsPassageGroup, type Passage } from "@/features/passages/passage";
 import { WrittenSelfReview } from "@/features/questions/components/WrittenSelfReview";
 import { cn } from "@/lib/utils";
 import { formatScore, matchesFilter, outcomeLabels, questionOutcome, type QuestionOutcome, type ReviewFilter } from "../outcome";
@@ -30,7 +32,7 @@ const filters: { value: ReviewFilter; label: string }[] = [
  * Every task as it was captured when the exam started (the attempt's snapshot), with the student's answer,
  * the correct or reference answer where there is one, points, the explanation and where to study next.
  */
-export function ResultReview({ questions }: { questions: readonly AttemptQuestionView[] }) {
+export function ResultReview({ questions, passages }: { questions: readonly AttemptQuestionView[]; passages: readonly Passage[] }) {
   const [filter, setFilter] = useState<ReviewFilter>("all");
   const items = questions.map((item, index) => ({ item, index, outcome: questionOutcome(item) }));
   const visible = items.filter(({ outcome }) => matchesFilter(outcome, filter));
@@ -57,14 +59,16 @@ export function ResultReview({ questions }: { questions: readonly AttemptQuestio
         <p className="flex items-center gap-3 rounded-lg border border-dashed border-border-control bg-canvas p-4 text-muted"><ListFilter aria-hidden="true" className="size-5 shrink-0" />Няма задачи в този изглед.</p>
       ) : (
         <ol className="space-y-4">
-          {visible.map(({ item, index, outcome }) => <ReviewItem key={item.question.id} item={item} index={index} outcome={outcome} />)}
+          {visible.map(({ item, index, outcome }, shown) => <ReviewItem key={item.question.id} item={item} index={index} outcome={outcome}
+            passages={startsPassageGroup(visible[shown - 1]?.item, item) ? passagesOf(item, passages) : []}
+            passagesLabel={passageLabel(questions, index, { one: "задача", many: "задачи" })} />)}
         </ol>
       )}
     </section>
   );
 }
 
-function ReviewItem({ item, index, outcome }: { item: AttemptQuestionView; index: number; outcome: QuestionOutcome }) {
+function ReviewItem({ item, index, outcome, passages, passagesLabel }: { item: AttemptQuestionView; index: number; outcome: QuestionOutcome; passages: Passage[]; passagesLabel: string }) {
   const { Icon, className, edge } = outcomeStyle[outcome];
   const { question, answer, evaluation, feedback, related } = item;
   const headingId = `review-${question.id}`;
@@ -85,6 +89,8 @@ function ReviewItem({ item, index, outcome }: { item: AttemptQuestionView; index
           </span>
         </div>
       </div>
+
+      {passages.length > 0 && <PassagePanel defaultOpen={false} passages={passages} label={passagesLabel} />}
 
       {question.type === "multiple-choice" ? (
         <div className="space-y-3">

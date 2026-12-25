@@ -378,6 +378,17 @@ How the origin of imported questions is recorded in `QuestionProvenance`:
 | The teacher's own task | `ORIGINAL` | The teacher's name, which the import reads from its local settings and never from this repository. Never present such a task as an official exam question. |
 | A task the package marks for rewriting | as above | as above, with `NEEDS_REVISION` and the package's reason in `reviewNotes` |
 
+## Reading passages
+
+`Passage` holds a text or table that questions refer to (#273), and `QuestionPassage` links them in reading order.
+See [reading-passages.md](FEATURES/reading-passages.md) for the behavior.
+
+- `content` is a [learning content](FEATURES/learning-content.md) document. The database checks only that it is an object.
+- Origin, credit and review are columns of the passage itself, with the same review rule as `QuestionProvenance`.
+- `sourceKey`, `externalId` and `sourceVersion` work as on `Question` and `Work`.
+- Both foreign keys of a link include `subject`, so a question and its passage always have the same one.
+- A position is used once per question. Deleting a question removes its links; a passage in use cannot be deleted.
+
 ## Question snapshots
 
 `QuestionSnapshot` is an immutable copy of a published question as it was when an

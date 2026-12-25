@@ -7,6 +7,7 @@ import { QuestionPreview, type QuestionPreviewData } from "@/features/admin/comp
 import { editorialEditPath, publicationStatusLabels } from "@/features/admin/learning-kind-labels";
 import { requireAdminPage } from "@/features/admin/server/page-authorization";
 import { readQuestionForEditor } from "@/features/admin/server/question-editing";
+import { toPublicPassages } from "@/features/passages/server/public-passages";
 import type { Question } from "@/features/questions/types";
 
 export const metadata: Metadata = { title: "Преглед на въпрос — BG Matura", robots: { index: false, follow: false } };
@@ -33,6 +34,7 @@ export default async function QuestionPreviewPage({ params }: { params: Promise<
   const rubric = rubricSchema.safeParse(question.rubric);
   const data: QuestionPreviewData = {
     question: presentation(question),
+    passages: toPublicPassages(question.passages),
     assessmentMode: question.assessmentMode,
     maximumPoints: question.maximumPoints?.toNumber() ?? null,
     correctOptionId: question.correctOptionId,

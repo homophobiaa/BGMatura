@@ -15,7 +15,7 @@ function questionView(questionId: string, answer: SubmittedAnswer | null, revisi
   const question = questionId === choiceId
     ? { id: choiceId, type: "multiple-choice" as const, prompt: "?", options: [{ id: optionId, text: "а" }] }
     : { id: essayId, type: "extended-response" as const, prompt: "?" };
-  return { question, position: 0, answer, revision, savedAt: answer ? "2026-12-15T10:00:00.000Z" : null };
+  return { question, passageIds: [], position: 0, answer, revision, savedAt: answer ? "2026-12-15T10:00:00.000Z" : null };
 }
 
 function essayAnswer(text: string): SubmittedAnswer {
@@ -25,7 +25,7 @@ function essayAnswer(text: string): SubmittedAnswer {
 function view(questions: AttemptQuestionView[], state: AttemptView["state"] = "ACTIVE"): AttemptView {
   return {
     id: attemptId, title: "Т", mode: "EXAM", state, startedAt: "", deadline: null, completedAt: null, serverNow: "",
-    position: 0, configuration: null, questions, result: null,
+    position: 0, configuration: null, passages: [], questions, result: null,
   };
 }
 

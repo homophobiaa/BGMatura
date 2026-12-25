@@ -19,6 +19,13 @@ const inlineSchema = z.discriminatedUnion("type", [
 ]);
 const inlines = z.array(inlineSchema).min(1).max(100);
 
+/** One line of plain text. A cell may be empty, for example the corner of a table. */
+const cell = z.string().max(2000).refine((value) => !/[\r\n]/.test(value), "A table cell is a single line.");
+const tableBlockSchema = z.strictObject({
+  type: z.literal("table"), caption: text,
+  headers: z.array(cell).min(1).max(12), rows: z.array(z.array(cell)).min(1).max(100),
+}).refine(({ headers, rows }) => rows.every((row) => row.length === headers.length), { path: ["rows"], message: "Every row needs one cell for each column." });
+
 /** Versioned, deliberately small structured editor format. Empty blocks are valid drafts. */
 export const learningContentSchema = z.strictObject({
   version: z.literal(1),
@@ -28,6 +35,7 @@ export const learningContentSchema = z.strictObject({
     z.strictObject({ type: z.literal("list"), ordered: z.boolean(), items: z.array(inlines).min(1).max(100) }),
     z.strictObject({ type: z.literal("example"), title: text, content: inlines }),
     z.strictObject({ type: z.literal("quotation"), content: inlines, attribution: text }),
+    tableBlockSchema,
   ])).max(500),
 });
 

@@ -15,12 +15,13 @@ One row holds a **versioned JSON document**:
 
 ```json
 {
-  "formatVersion": 2,
+  "formatVersion": 3,
   "subject": "LITERATURE",
   "definition": { "id": "…", "type": "multiple-choice", "prompt": "…", "options": [ … ],
                   "assessment": { "mode": "objective", "maximumPoints": 2,
                                   "explanation": "…", "correctOptionId": "…" } },
-  "source": { "origin": "ADAPTED", "attribution": "…" }
+  "source": { "origin": "ADAPTED", "attribution": "…" },
+  "passages": [ { "id": "…", "title": "…", "content": { "version": 1, "blocks": [ … ] }, "attribution": null } ]
 }
 ```
 
@@ -30,6 +31,7 @@ One row holds a **versioned JSON document**:
 | `subject` | `BULGARIAN_LANGUAGE` or `LITERATURE` |
 | `definition` | The server-side `QuestionDefinition` exactly as the graders use it: prompt, options in order, accepted answers and their case setting, or correct option, points, explanation (objective) or reference guidance and rubric (written) |
 | `source` | Public provenance only: origin and attribution, or `null` when unclassified |
+| `passages` | The reading texts of the question in order, each with its title, content and public credit (see [reading-passages.md](reading-passages.md)) |
 
 The table also stores the source `questionId`, the `formatVersion`, and a SHA-256
 `contentHash` of the exact content text. Editor names, source references, review
@@ -93,3 +95,4 @@ stored snapshot.
 | --- | --- |
 | 1 | First layout |
 | 2 | `caseSensitive` on objective short responses (#274). Version 1 is read as `false`, because every short response was then graded ignoring case. |
+| 3 | `passages` (#273). Versions 1 and 2 are read as having none. |

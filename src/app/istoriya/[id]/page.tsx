@@ -9,6 +9,8 @@ import { getSignedInUser } from "@/features/admin/server/authorization";
 import { hasAdminConfiguration } from "@/features/admin/server/environment";
 import { AttemptError } from "@/features/attempts/server/errors";
 import { readAttempt } from "@/features/attempts/server/session";
+import { PassagePanel, passageLabel } from "@/features/passages/components/passage-panel";
+import { passagesOf, startsPassageGroup } from "@/features/passages/passage";
 
 export const metadata: Metadata = { title: "Резултат — BG Matura", robots: { index: false, follow: false } };
 
@@ -80,6 +82,7 @@ export default async function HistoryEntryPage({ params }: { params: Promise<{ i
           const feedback = "feedback" in question ? question.feedback : undefined;
           return (
             <li key={question.question.id} className="space-y-2 rounded-lg border border-hairline bg-canvas p-4 md:p-6">
+              {startsPassageGroup(attempt.questions[index - 1], question) ? <PassagePanel defaultOpen={false} passages={passagesOf(question, attempt.passages)} label={passageLabel(attempt.questions, index, { one: "въпрос", many: "въпроси" })} /> : null}
               <p className="text-caption text-muted">Въпрос {index + 1} · {outcome(question)}</p>
               <p className="font-semibold">{question.question.prompt}</p>
               <p><span className="text-muted">Твоят отговор: </span>{text ?? "—"}</p>

@@ -19,6 +19,8 @@ The chosen block form needs no upload system or general-purpose CMS.
 - `list`: `ordered` plus an ordered array of inline arrays (`items`).
 - `example`: plain `title` and inline `content`; render as a labeled example.
 - `quotation`: inline `content` and mandatory plain `attribution`.
+- `table`: plain `caption`, `headers` and `rows` of one-line plain-text cells. Every row has one
+  cell for each column, and a cell may be empty.
 - Inline text is `{ type: "text", text: "..." }`; a link is
   `{ type: "link", text: "...", href: "..." }`. No nested links or markup.
 
@@ -58,5 +60,6 @@ Synthetic unverified illustration, not study material and not seeded/published:
 ```
 
 Publication completeness, editorial review, UI forms, and the public renderer
-remain their own issues. Changing the structure requires a new version plus a
-deliberate reader/migration strategy, rather than changing the meaning of v1.
+remain their own issues. Adding a block type keeps v1, because no stored
+document changes its meaning (`table` was added this way in #273). Changing the structure of an
+existing block requires a new version plus a deliberate reader/migration strategy, rather than changing the meaning of v1.

@@ -189,6 +189,7 @@ model Question {
   options           QuestionOption[]    @relation("QuestionOptions")
   topics            QuestionTopic[]
   works             QuestionWork[]
+  passages          QuestionPassage[]
   provenance        QuestionProvenance?
   exams             ExamQuestion[]
   /// Set only on imported records: the package, the record's ID in it, and the package version it came from.
@@ -287,6 +288,7 @@ model ContentSource {
   locationNote String?
   questions    Question[]
   works        Work[]
+  passages     Passage[]
   createdAt    DateTime   @default(now()) @db.Timestamptz(3)
   updatedAt    DateTime   @updatedAt @db.Timestamptz(3)
 }
@@ -305,6 +307,53 @@ model QuestionTopic {
 }
 
 /// Optionally links a literature question to a relevant work. Works only exist for literature.
+/// A reading text or table that one or more questions refer to.
+model Passage {
+  id              String            @id @default(uuid()) @db.Uuid
+  title           String
+  subject         Subject
+  /// Structured learning content (`learningContentSchema`), never HTML. It must not contain answers.
+  content         Json
+  origin          QuestionOrigin    @default(ORIGINAL)
+  /// Shown to students under the text.
+  attribution     String?
+  /// Private, as in QuestionProvenance.
+  editorName      String?
+  sourceReference String?
+  reviewNotes     String?
+  reviewStatus    ReviewStatus      @default(UNREVIEWED)
+  reviewedBy      String?
+  reviewedAt      DateTime?         @db.Timestamptz(3)
+  /// Set only on imported records, as on Question.
+  sourceKey       String?
+  source          ContentSource?    @relation(fields: [sourceKey], references: [key], onDelete: Restrict, onUpdate: Restrict)
+  externalId      String?
+  sourceVersion   String?
+  status          PublicationStatus @default(DRAFT)
+  questions       QuestionPassage[]
+  createdAt       DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime          @updatedAt @db.Timestamptz(3)
+
+  @@unique([id, subject])
+  @@unique([sourceKey, externalId])
+  @@index([status, title, id])
+}
+
+/// The passages of a question, in the order the student reads them.
+model QuestionPassage {
+  questionId String   @db.Uuid
+  passageId  String   @db.Uuid
+  /// Shared by both foreign keys, so a question and its passage always have the same subject.
+  subject    Subject
+  position   Int
+  question   Question @relation(fields: [questionId, subject], references: [id, subject], onDelete: Cascade, onUpdate: Restrict)
+  passage    Passage  @relation(fields: [passageId, subject], references: [id, subject], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([questionId, passageId])
+  @@unique([questionId, position])
+  @@index([passageId, questionId])
+}
+
 model QuestionWork {
   questionId String   @db.Uuid
   workId     String   @db.Uuid

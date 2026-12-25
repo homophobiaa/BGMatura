@@ -22,7 +22,7 @@ describe("admin overview", () => {
     const authorsAfter = after.counts.find(({ kind }) => kind === "author");
     expect(authorsAfter?.draft).toBe((authorsBefore?.draft ?? 0) + 1);
     expect(authorsAfter?.published).toBe((authorsBefore?.published ?? 0) + 1);
-    expect(after.counts.map(({ kind }) => kind)).toEqual(["author", "work", "topic", "lesson", "question", "exam"]);
+    expect(after.counts.map(({ kind }) => kind)).toEqual(["author", "work", "topic", "lesson", "question", "passage", "exam"]);
     expect(after.recent[0]).toMatchObject({ kind: "author", id: latest.id, label: "Публикуван", published: true });
     expect(after.recent.length).toBeLessThanOrEqual(8);
   });

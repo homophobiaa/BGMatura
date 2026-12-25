@@ -30,10 +30,10 @@ const ids = {
 
 const choice: AttemptQuestionView = {
   question: { id: ids.first, type: "multiple-choice", prompt: "Коя дума е съществително?", options: [{ id: ids.wrong, text: "бягам" }, { id: ids.right, text: "маса" }] },
-  position: 0, answer: null, revision: 0,
+  passageIds: [], position: 0, answer: null, revision: 0,
 };
-const written: AttemptQuestionView = { question: { id: ids.second, type: "short-response", prompt: "Напиши „тест“." }, position: 1, answer: null, revision: 0 };
-const view: AttemptView = { id: ids.attempt, title: "Тестова тема", mode: "PRACTICE", state: "ACTIVE", position: 0, questions: [choice, written], result: null };
+const written: AttemptQuestionView = { question: { id: ids.second, type: "short-response", prompt: "Напиши „тест“." }, passageIds: [], position: 1, answer: null, revision: 0 };
+const view: AttemptView = { id: ids.attempt, title: "Тестова тема", mode: "PRACTICE", state: "ACTIVE", position: 0, passages: [], questions: [choice, written], result: null };
 
 afterEach(() => {
   cleanup();

@@ -7,11 +7,14 @@ import { MultipleChoiceAnswer } from "@/features/questions/components/MultipleCh
 import { QuestionNavigator } from "@/features/questions/components/QuestionNavigator";
 import { WrittenAnswer } from "@/features/questions/components/WrittenAnswer";
 import { formatPoints, type AssessmentModeValue, type PublicationStatusValue } from "../exam-draft";
+import { QuestionBesidePassages } from "@/features/passages/components/passage-panel";
+import type { Passage } from "@/features/passages/passage";
 import type { Question } from "@/features/questions/types";
 
 /** One question of the protected preview. The key fields are for editors only. */
 export type ExamPreviewItem = {
   question: Question;
+  passages: Passage[];
   points: number;
   assessmentMode: AssessmentModeValue;
   status: PublicationStatusValue;
@@ -41,6 +44,7 @@ export function ExamPreview({ items, durationMinutes }: { items: ExamPreviewItem
 
   if (!item) return <p>Матурата още няма въпроси.</p>;
   const { question } = item;
+  const passageLinks = items.map(({ passages }) => ({ passageIds: passages.map(({ id }) => id) }));
   const answer = answers[question.id] ?? "";
   const setAnswer = (value: string) => setAnswers((current) => ({ ...current, [question.id]: value }));
   const objective = item.assessmentMode === "OBJECTIVE";
@@ -61,33 +65,35 @@ export function ExamPreview({ items, durationMinutes }: { items: ExamPreviewItem
       </div>
     </div>
 
-    <section aria-labelledby="preview-question-heading" className="space-y-4 rounded-lg bg-surface-card p-4 md:p-6">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="preview-question-heading" className="text-title font-sans">Въпрос {index + 1}</h2>
-        <p className="text-caption text-muted">
-          {item.sectionLabel && <>{item.sectionLabel} · </>}
-          {objective ? `${formatPoints(item.points)} т.` : "Писмен отговор, без автоматичен резултат"}
-        </p>
-      </div>
-      {item.status === "DRAFT" && <p className="text-caption text-warning">Този въпрос е чернова в банката и няма да се покаже на учениците.</p>}
+    <QuestionBesidePassages questions={passageLinks} index={index} passages={item.passages} nouns={{ one: "въпрос", many: "въпроси" }}>
+      <section aria-labelledby="preview-question-heading" className="space-y-4 rounded-lg bg-surface-card p-4 md:p-6">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="preview-question-heading" className="text-title font-sans">Въпрос {index + 1}</h2>
+          <p className="text-caption text-muted">
+            {item.sectionLabel && <>{item.sectionLabel} · </>}
+            {objective ? `${formatPoints(item.points)} т.` : "Писмен отговор, без автоматичен резултат"}
+          </p>
+        </div>
+        {item.status === "DRAFT" && <p className="text-caption text-warning">Този въпрос е чернова в банката и няма да се покаже на учениците.</p>}
 
-      {question.type === "multiple-choice"
-        ? <MultipleChoiceAnswer question={question} selectedOptionId={answer || null} onSelect={setAnswer} />
-        : <WrittenAnswer question={question} value={answer} onChange={setAnswer} />}
+        {question.type === "multiple-choice"
+          ? <MultipleChoiceAnswer question={question} selectedOptionId={answer || null} onSelect={setAnswer} />
+          : <WrittenAnswer question={question} value={answer} onChange={setAnswer} />}
 
-      <div className="border-t border-hairline pt-4">
-        <Button type="button" variant="secondary" aria-expanded={showKey} aria-controls="preview-key" onClick={() => setShowKey(!showKey)}>
-          <KeyRound aria-hidden="true" />{showKey ? "Скрий ключа" : "Покажи ключа"}
-        </Button>
-        {showKey && <div id="preview-key" className="mt-4 space-y-2 rounded-md border border-hairline bg-canvas p-4 transition-opacity duration-(--duration-base) ease-enter starting:opacity-0">
-          <p className="text-label">Ключ (вижда се само в редакторския преглед)</p>
-          <p>Точки по разпределение: {formatPoints(item.points)}{objective ? "" : " (не се оценяват автоматично)"}</p>
-          {question.type === "multiple-choice" && <p>Верен отговор: {item.correctOptionText ?? "не е отбелязан"}</p>}
-          {question.type === "short-response" && objective && <p>Приемливи отговори: {item.acceptedAnswers.length ? item.acceptedAnswers.join("; ") : "няма"}{item.caseSensitive ? " (различават се главни и малки букви)" : ""}</p>}
-          {objective && <p className="whitespace-pre-wrap">Обяснение: {item.explanation || "не е попълнено"}</p>}
-          {!objective && <p className="whitespace-pre-wrap">Насоки: {item.referenceGuidance || "не са попълнени"}</p>}
-        </div>}
-      </div>
-    </section>
+        <div className="border-t border-hairline pt-4">
+          <Button type="button" variant="secondary" aria-expanded={showKey} aria-controls="preview-key" onClick={() => setShowKey(!showKey)}>
+            <KeyRound aria-hidden="true" />{showKey ? "Скрий ключа" : "Покажи ключа"}
+          </Button>
+          {showKey && <div id="preview-key" className="mt-4 space-y-2 rounded-md border border-hairline bg-canvas p-4 transition-opacity duration-(--duration-base) ease-enter starting:opacity-0">
+            <p className="text-label">Ключ (вижда се само в редакторския преглед)</p>
+            <p>Точки по разпределение: {formatPoints(item.points)}{objective ? "" : " (не се оценяват автоматично)"}</p>
+            {question.type === "multiple-choice" && <p>Верен отговор: {item.correctOptionText ?? "не е отбелязан"}</p>}
+            {question.type === "short-response" && objective && <p>Приемливи отговори: {item.acceptedAnswers.length ? item.acceptedAnswers.join("; ") : "няма"}{item.caseSensitive ? " (различават се главни и малки букви)" : ""}</p>}
+            {objective && <p className="whitespace-pre-wrap">Обяснение: {item.explanation || "не е попълнено"}</p>}
+            {!objective && <p className="whitespace-pre-wrap">Насоки: {item.referenceGuidance || "не са попълнени"}</p>}
+          </div>}
+        </div>
+      </section>
+    </QuestionBesidePassages>
   </div>;
 }
