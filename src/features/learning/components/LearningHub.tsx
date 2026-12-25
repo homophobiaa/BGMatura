@@ -103,7 +103,6 @@ export function LearningHub({ works, lessons, totals }: LearningHubProps) {
     <section aria-labelledby="uchi-path" className={styles.path}>
       <div className={styles.pathHeader}>
         <h2 id="uchi-path" className="text-display-md">След урока</h2>
-        <Link href="/#kak-raboti" className={styles.allLink}>Виж как работи <ArrowRight aria-hidden="true" /></Link>
       </div>
       <div className={styles.pathTrack}>
       <span aria-hidden="true" className={styles.pathLine} />

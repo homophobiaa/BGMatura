@@ -5,7 +5,7 @@ test("public introduction is readable without registration", async ({ page }) =>
   expect(response?.status()).toBe(200);
   await expect(page.locator("html")).toHaveAttribute("lang", "bg");
   await expect(page).toHaveTitle("BG Matura — подготовка за ДЗИ по БЕЛ");
-  await expect(page.getByRole("heading", { name: /Учи с разбиране/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Влез в света на творбите" })).toBeVisible();
   await expect(page.getByText(/Платформата е в разработка/)).toBeVisible();
   const dimensions = await page.evaluate(() => ({
     width: window.innerWidth,
@@ -14,12 +14,8 @@ test("public introduction is readable without registration", async ({ page }) =>
   expect(dimensions.contentWidth).toBeLessThanOrEqual(dimensions.width);
 });
 
-const sectionHeadings = [
-  "Откъде да започнеш",
-  "Всичко за матурата на едно място",
-  "Четири стъпки до спокойна матура",
-  "Започни безплатно, без регистрация.",
-];
+// The works and the question depend on what is published; the mock exam is always there.
+const sectionHeadings = [/Пробна матура\s+като истинската/];
 
 /** Opacity of the element times that of every ancestor: what the reader actually sees. */
 function seenOpacity(element: Element) {
@@ -35,7 +31,7 @@ test.describe("homepage without JavaScript", () => {
   // past its chunk size. A loading boundary above the homepage would hide it without JavaScript.
   test("shows the hero, every section, and the call to action", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1, name: /Учи с разбиране/ })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Влез в света на творбите" })).toBeVisible();
     for (const name of sectionHeadings) await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
     await expect(page.getByRole("link", { name: /Избери какво да учиш/ }).first()).toBeVisible();
   });
@@ -54,20 +50,28 @@ test.describe("homepage with reduced motion", () => {
       await heading.scrollIntoViewIfNeeded();
       expect(await heading.evaluate(seenOpacity)).toBe(1);
     }
-    // The demo clock does not run with reduced motion.
-    const clock = page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: "Цял вариант с часовник" }) }).locator("time");
-    const shown = await clock.textContent();
-    await page.waitForTimeout(1500);
-    await expect(clock).toHaveText(shown ?? "");
   });
 });
 
-test("the learning hub's link lands on how it works", async ({ page }) => {
-  await page.goto("/uchi");
-  await page.getByRole("link", { name: /Виж как работи/ }).click();
-  await expect(page).toHaveURL(/\/#kak-raboti$/);
-  await expect(page.getByRole("heading", { name: "Четири стъпки до спокойна матура" })).toBeInViewport();
-  await expect.poll(() => page.getByRole("heading", { name: "Четири стъпки до спокойна матура" }).evaluate(seenOpacity)).toBeGreaterThan(0.95);
+test("a visitor answers a real question on the home page", async ({ page }) => {
+  await page.goto("/");
+  const section = page.getByRole("region", { name: "Опитай един въпрос" });
+  test.skip(await section.count() === 0, "No suitable question is published in this database.");
+  await section.getByRole("radio").first().check({ force: true });
+  await section.getByRole("button", { name: "Провери отговора" }).click();
+  await expect(section.locator("p[data-feedback-marker]")).toBeFocused();
+  await expect(section.locator("p[data-feedback-marker]")).toHaveText(/^(Вярно|Грешно)$/);
+  await expect(section.getByRole("button", { name: "Още въпроси" })).toBeVisible();
+});
+
+test("the hills of the landscape part as the page scrolls", async ({ page }) => {
+  await page.goto("/");
+  const layer = page.locator(".home-landscape svg .scene-depth-mountains").first();
+  await expect(layer).toBeVisible();
+  const height = () => layer.evaluate((element) => new DOMMatrix(getComputedStyle(element).transform).m42);
+  expect(await height()).toBe(0);
+  await page.evaluate(() => scrollTo(0, 400));
+  await expect.poll(height).toBeGreaterThan(50);
 });
 
 test("missing public content returns HTTP 404", async ({ page }) => {

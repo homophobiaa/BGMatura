@@ -43,7 +43,6 @@ describe("LearningHub", () => {
     expect(within(path).getAllByRole("listitem")).toHaveLength(3);
     expect(within(path).getByRole("link", { name: "Към тестовете" }).getAttribute("href")).toBe("/testove");
     expect(within(path).getByRole("link", { name: "Към пробната матура" }).getAttribute("href")).toBe("/matura");
-    expect(within(path).getByRole("link", { name: /Виж как работи/ }).getAttribute("href")).toBe("/#kak-raboti");
   });
 });
 
