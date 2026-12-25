@@ -11,6 +11,8 @@ import { clamp, ease } from "./wind.ts";
 interface PlayedScene {
   readonly advance: (seconds: number) => void;
   seen: boolean;
+  /** Whether it should be moving. A scene that is told to rest slows down to a stop. */
+  awake: boolean;
   /** 0 still, 1 full speed: scenes ease in and out of moving, never jump. */
   rate: number;
 }
@@ -22,6 +24,7 @@ let pending = 0;
 let averageGap = 0.016;
 let tooSlow = false;
 
+const isMoving = (scene: PlayedScene) => scene.seen && (scene.awake || scene.rate > 0);
 const paused = () => document.documentElement.dataset.ambientMotion === "paused";
 const mayMove = () => !tooSlow && !document.hidden && !paused() && !prefersReducedMotion();
 /** Slow movement needs no more than 60 pictures a second, or 30 on a phone. */
@@ -41,8 +44,8 @@ function play(now: number) {
     const seconds = pending;
     pending = 0;
     for (const scene of scenes) {
-      if (!scene.seen) continue;
-      scene.rate = clamp(scene.rate + seconds * 0.8);
+      if (!isMoving(scene)) continue;
+      scene.rate = clamp(scene.rate + (scene.awake ? seconds : -seconds) * 0.8);
       scene.advance(seconds * ease(scene.rate));
     }
   }
@@ -50,7 +53,7 @@ function play(now: number) {
 }
 
 function wake() {
-  if (frame !== 0 || !mayMove() || ![...scenes].some((scene) => scene.seen)) return;
+  if (frame !== 0 || !mayMove() || ![...scenes].some(isMoving)) return;
   if (performance.now() - last > 200) {
     last = performance.now();
     averageGap = 0.016;
@@ -83,18 +86,31 @@ export async function prepareScene(svg: Element, signal: AbortSignal): Promise<S
   return scene;
 }
 
-/** Starts playing a prepared drawing. Returns the function that stops and forgets it. */
-export function playScene(svg: Element, { advance }: Scene): () => void {
+export interface Playing {
+  /** Moves the scene, or lets it slow down to a stop. */
+  readonly setAwake: (awake: boolean) => void;
+  /** Stops the scene for good and forgets it. */
+  readonly stop: () => void;
+}
+
+/** Starts playing a prepared drawing. */
+export function playScene(svg: Element, { advance }: Scene, awake = true): Playing {
   listenOnce();
-  const scene: PlayedScene = { advance, seen: false, rate: 0 };
+  const scene: PlayedScene = { advance, seen: false, awake, rate: 0 };
   scenes.add(scene);
   const observer = new IntersectionObserver(([entry]) => {
     scene.seen = entry?.isIntersecting ?? false;
     wake();
   }, { rootMargin: "60px" });
   observer.observe(svg);
-  return () => {
-    observer.disconnect();
-    scenes.delete(scene);
+  return {
+    setAwake(next) {
+      scene.awake = next;
+      wake();
+    },
+    stop() {
+      observer.disconnect();
+      scenes.delete(scene);
+    },
   };
 }

@@ -21,6 +21,7 @@ The rules for motion (tiers, tokens, choreography, reduced motion, budget) are i
 | `src/app/micro-interactions.css` | Focus rings, button press/ripple/sheen, arrow and icon nudges, link underlines, the contents marker, back to top, the result celebration, and admin page entrances (#256). |
 | `src/components/pointer-effects.tsx` | `PointerEffects`, mounted once in the root layout. It plays the button ripple. |
 | `src/features/scenes/motion/` | The moving pictures of the works: wind, movers and the player (#294). See [work scenes](FEATURES/work-scenes.md). |
+| `src/app/practice-feedback-motion.css`, `src/app/notebook.css` | Answer feedback, the pen loop, the rising sun and the stamp in practice (#187, #301). |
 | `src/components/ambient-motion-toggle.tsx` | The button that stops the pictures on every page, remembered between visits. |
 | `src/components/back-to-top.tsx`, `src/components/celebration-sparks.tsx` | The back-to-top button, and the sparks of a good result. |
 

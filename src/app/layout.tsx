@@ -36,7 +36,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
     <html lang="bg" className={`${alegreya.variable} ${sofiaSans.variable} ${shantellSans.variable}`}>
       <body className="flex min-h-screen flex-col">
         <SiteNavigation />
-        <main id="main-content" tabIndex={-1} className="mx-auto w-full overflow-x-clip max-w-[1200px] flex-1 px-4 pb-16 pt-6 md:pb-24 md:pt-10"><PageTransition>{children}</PageTransition></main>
+        <main id="main-content" tabIndex={-1} className="page-frame w-full flex-1 overflow-x-clip pb-16 pt-6 md:pb-24 md:pt-10"><PageTransition>{children}</PageTransition></main>
         <SiteFooter />
         <PointerEffects />
       </body>

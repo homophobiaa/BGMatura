@@ -25,6 +25,12 @@ request fails, the finished picture stays. Drawing code never reaches the browse
 
 Authors are shown through one of their works, so no photographs with unknown rights are needed (#272, #275).
 
+## Landscapes of pages
+
+`wide-scenes.ts` holds landscapes that cross a whole page, such as `wide-practice` above the questions. They are not tied to
+a work. `WorkScene` takes `awake={false}` to keep one at rest. Parts with the classes `scene-sun` and `scene-warmth`
+answer to the page through CSS (`src/app/notebook.css`).
+
 ## Adding or changing a picture
 
 1. Read the text, or a reliable source, and note its place, season, hour, weather and objects.

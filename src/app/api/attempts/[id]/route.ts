@@ -1,8 +1,9 @@
 import { z } from "zod";
 import type { NextRequest } from "next/server";
 import { parseAttemptInput } from "@/features/attempts/server/errors";
-import { attemptAccess, attemptJson, attemptResponse, requireAttemptOrigin } from "@/features/attempts/server/http";
+import { attemptAccess, attemptJson, attemptResponse, createdAttemptResponse, requireAttemptOrigin } from "@/features/attempts/server/http";
 import { claimAttempt, finishAttempt, readAttempt, saveAttemptAnswer, saveAttemptPosition } from "@/features/attempts/server/session";
+import { retryPracticeMistakes } from "@/features/attempts/server/start";
 import { getSignedInUser } from "@/features/admin/server/authorization";
 import { privateHeaders, readBoundedJson } from "@/server/http";
 
@@ -12,6 +13,7 @@ const action = z.discriminatedUnion("operation", [
   z.strictObject({ operation: z.literal("position"), position: z.unknown(), expectedPosition: z.unknown() }),
   z.strictObject({ operation: z.literal("finish") }),
   z.strictObject({ operation: z.literal("claim") }),
+  z.strictObject({ operation: z.literal("retry-mistakes") }),
 ]);
 
 export function GET(request: NextRequest, context: Context) {
@@ -25,7 +27,7 @@ export function GET(request: NextRequest, context: Context) {
 
 export function POST(request: NextRequest, context: Context) {
   return attemptResponse(async () => {
-    requireAttemptOrigin(request);
+    const origin = requireAttemptOrigin(request);
     const access = attemptAccess(request, (await context.params).id);
     const command = parseAttemptInput(action, await readBoundedJson(request));
     switch (command.operation) {
@@ -36,6 +38,10 @@ export function POST(request: NextRequest, context: Context) {
         const user = await getSignedInUser(request.headers).catch(() => null);
         if (!user) return Response.json({ error: "sign-in-required", message: "Влез, за да запазиш резултата в профила си." }, { status: 401, headers: privateHeaders });
         return attemptJson(await claimAttempt(access, user.id));
+      }
+      case "retry-mistakes": {
+        const user = await getSignedInUser(request.headers).catch(() => null);
+        return createdAttemptResponse(await retryPracticeMistakes({ ...access, userId: user?.id }), origin);
       }
     }
   });

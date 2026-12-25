@@ -6,18 +6,19 @@ import { describe, expect, it } from "vitest";
 
 import { sceneNames, sceneSvg } from "./drawing/scenes.ts";
 import { createScene, movers } from "./motion/movers.ts";
-import { allSceneNames, sceneForAuthor, sceneForWork } from "./scene-names";
+import { allSceneNames, sceneForAuthor, sceneForWork, wideSceneNames } from "./scene-names";
 import { stillScene } from "./still-scene.ts";
 
 const folder = "public/scenes";
+const everyName = [...allSceneNames, ...wideSceneNames];
 
 describe("the drawings", () => {
   it("are the same list the pages choose from", () => {
-    expect([...sceneNames].sort()).toEqual([...allSceneNames].sort());
-    expect(readdirSync(folder).sort()).toEqual(allSceneNames.map((name) => `${name}.svg`).sort());
+    expect([...sceneNames].sort()).toEqual([...everyName].sort());
+    expect(readdirSync(folder).sort()).toEqual(everyName.map((name) => `${name}.svg`).sort());
   });
 
-  it.each(allSceneNames)("%s: the published file is current, small, safe and moves", (name) => {
+  it.each(everyName)("%s: the published file is current, small, safe and moves", (name) => {
     const file = readFileSync(`${folder}/${name}.svg`, "utf8").replaceAll("\r\n", "\n");
     expect(file, "run `npm run scenes:draw`").toBe(stillScene(name));
     expect(gzipSync(file).length).toBeLessThan(16_000);
@@ -33,7 +34,7 @@ describe("the drawings", () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it.each(allSceneNames)("%s: starts moving from exactly the still picture, and stays valid", (name) => {
+  it.each(everyName)("%s: starts moving from exactly the still picture, and stays valid", (name) => {
     const file = readFileSync(`${folder}/${name}.svg`, "utf8");
     const svg = new JSDOM(file, { contentType: "image/svg+xml" }).window.document.documentElement;
     const numbers = () => [...svg.querySelectorAll("[transform], [d]")].flatMap((element) =>

@@ -1,26 +1,31 @@
 /*
- * Answer feedback in practice (#187). Practice answering screens are the FOCUS tier
- * (.claude/DESIGN.md section 10.1): only essential feedback, each step at most `base` long and
- * at most `sm` far, no overshoot. The steps follow each other in one fixed order and the whole
- * sequence ends by 560ms:
+ * Answer feedback in practice (#187, #301). Practice answering screens are the FOCUS tier (.claude/DESIGN.md
+ * section 10.1): each step is at most `base` long and `sm` far, no overshoot, and the whole sequence ends by 560ms:
  *
- *   0ms    the chosen option (or the sent text) settles in place      fast, scale 0.98 -> 1
- *   120ms  the right / wrong markers and the outcome line appear      base, sm rise + fade
+ *   0ms    the highlighter runs behind the right answer                base
+ *   120ms  the pen signs are drawn and the verdict appears            base
  *   240ms  the explanation, accepted answers, or guidance unfurl      base, clip-path wipe
- *   360ms  the progress bar and the navigator's check mark advance    base
+ *   360ms  the sign in the question's box is drawn                    base
  *
  * It runs only while the practice session marks the question it just graded with
  * [data-feedback-reveal]; returning to an answered question shows the final state with no
  * motion. With reduced motion everything is simply in its final state. The motion only repeats
- * what the text and icons already say. Feature notes: documentation/FEATURES/practice.md.
+ * what the text and signs already say. Feature notes: documentation/FEATURES/practice.md.
  */
-
-.practice-progress-fill {
-  transition: transform var(--duration-base) var(--ease-standard, cubic-bezier(0.2, 0, 0, 1));
+/* The next question slides in as a whole. */
+@keyframes question-arrive {
+  from {
+    opacity: 0.2;
+    translate: var(--motion-distance-sm) 0;
+  }
 }
 
-@keyframes feedback-settle {
-  from { scale: 0.98; }
+@keyframes feedback-draw {
+  from { stroke-dashoffset: 1; }
+}
+
+@keyframes feedback-highlight {
+  from { background-size: 0 84%; }
 }
 
 @keyframes feedback-arrive {
@@ -37,38 +42,29 @@
   }
 }
 
-@keyframes feedback-check {
-  from {
-    opacity: 0;
-    scale: 0.96;
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  [data-feedback-reveal] label:has(input:checked),
-  [data-feedback-reveal] [data-feedback-answer] {
-    animation: feedback-settle var(--duration-fast) var(--ease-standard, cubic-bezier(0.2, 0, 0, 1)) backwards;
+  .question-arrival {
+    animation: question-arrive var(--duration-base) var(--ease-enter);
+  }
+
+  [data-feedback-reveal] .marked-right {
+    animation: feedback-highlight var(--duration-base) var(--ease-standard) backwards;
   }
 
   [data-feedback-reveal] [data-feedback-marker] {
-    animation: feedback-arrive var(--duration-base) var(--ease-enter, cubic-bezier(0.16, 1, 0.3, 1)) 120ms backwards;
+    animation: feedback-arrive var(--duration-base) var(--ease-enter) 120ms backwards;
+  }
+
+  [data-feedback-reveal] .pen-sign path {
+    stroke-dasharray: 1;
+    animation: feedback-draw var(--duration-base) ease-out 120ms backwards;
   }
 
   [data-feedback-reveal] [data-feedback-explanation] {
-    animation: feedback-unfurl var(--duration-base) var(--ease-enter, cubic-bezier(0.16, 1, 0.3, 1)) 240ms backwards;
+    animation: feedback-unfurl var(--duration-base) var(--ease-enter) 240ms backwards;
   }
 
-  [data-feedback-reveal] .practice-progress-fill {
-    transition-delay: 360ms;
-  }
-
-  [data-feedback-reveal] nav [aria-current="step"] svg {
-    animation: feedback-check var(--duration-base) var(--ease-standard, cubic-bezier(0.2, 0, 0, 1)) 360ms backwards;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .practice-progress-fill {
-    transition: none;
+  [data-feedback-reveal] nav [aria-current="step"] .pen-sign path {
+    animation-delay: 360ms;
   }
 }

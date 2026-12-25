@@ -15,7 +15,7 @@
 | `src/features/exams/components/ExamCountdown.tsx` | The time inside a `.timer-chip`; in the last five minutes its edge turns `warning`. |
 | `src/features/exams/components/SubmissionReview.tsx` | Answered share as a ring, answered/unanswered tiles, the "final" notice with an icon. |
 | `src/features/questions/components/QuestionNavigator.tsx` | Tiles change colour within `fast`; a new check mark arrives within `base`; the legend shows a sample of each tile state. |
-| `src/features/practice/components/practice-session.tsx`, `question-feedback.tsx`, `practice-summary.tsx` | Hero band with progress, question panel, outcome pill, explanation with an icon, summary ring and outcome tiles, review items with a coloured start edge. |
+| `src/features/practice/components/*` | The notebook sheet on a landscape since #301: see [practice.md](practice.md#layout-and-feedback-motion-187-301). |
 | `src/features/results/components/*` | Result hero band with facts (handed in, time taken, tasks), score ring, outcome tiles, review items with number badges and coloured edges, "what next" link cards. |
 | `src/app/profil/page.tsx`, `src/app/istoriya/page.tsx`, `src/app/istoriya/[id]/page.tsx`, `src/features/account/components/history-list.tsx` | `PageHero`, cards with `.icon-badge`, `EmptyState` for an empty history, a ring per history entry with automatic points. |
 
@@ -28,7 +28,7 @@
   summary used to grow one after another; that stagger was removed to stay inside the focus tier.
 - **Profile and history** are the content tier (not listed in §10.1): `PageHero`, `.enter-stagger` for the history
   cards, `.card-lift` on history entries (whole card is one link), the history ring fills within `moderate`.
-- **Finished results and the practice summary celebrate** (#256, the owner's request; a proposed DESIGN.md change, see
+- **Finished exam results celebrate** (#256, the owner's request; a proposed DESIGN.md change, see
   [MOTION.md](../MOTION.md#proposed-designmd-changes)). Taking the exam and answering in practice stay in the focus tier.
   - The score ring fills over 1.2s (`.result-ring-arc`).
   - Whole-number points and the outcome counts count up (`CountUp`: the text is always the real number).

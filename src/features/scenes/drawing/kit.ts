@@ -19,7 +19,9 @@ export const circle = (x: number, y: number, radius: number, fill: string, opaci
 /** Wraps a part so that it moves: see motion/movers.ts for the kinds and their numbers. */
 export const moving = (kind: string, numbers: string, body: string, attributes = ""): string => `<g data-move="${kind}" data-with="${numbers}"${attributes}>${body}</g>`;
 
-export const sky = (...colours: string[]): string => `<defs><linearGradient id="§sky" x1="0" y1="0" x2="0" y2="1">${colours.map((colour, index) => `<stop offset="${index / (colours.length - 1)}" stop-color="${colour}"/>`).join("")}</linearGradient></defs><path d="M0 0H300V430H0Z" fill="url(#§sky)"/>`;
+/** The sky behind a drawing of any size, from the top colour down. */
+export const backdrop = (width: number, height: number, ...colours: string[]): string => `<defs><linearGradient id="§sky" x1="0" y1="0" x2="0" y2="1">${colours.map((colour, index) => `<stop offset="${index / (colours.length - 1)}" stop-color="${colour}"/>`).join("")}</linearGradient></defs><path d="M0 0H${width}V${height}H0Z" fill="url(#§sky)"/>`;
+export const sky = (...colours: string[]): string => backdrop(sceneWidth, sceneHeight, ...colours);
 
 /** A disc with two soft rings of light around it. */
 export const glow = (x: number, y: number, radius: number, light: string, disc = light): string => `${circle(x, y, radius * 2.1, light, 0.09)}${circle(x, y, radius * 1.5, light, 0.14)}${circle(x, y, radius, disc)}`;
@@ -29,7 +31,8 @@ export function stars(count: number, seed: number, height: number, colour = "#ff
   return moving("stars", "0", repeat(count, () => circle(Math.round(random() * 300), Math.round(random() * height), Number((0.8 + random() * 1.7).toFixed(1)), colour, Number((0.35 + random() * 0.6).toFixed(2)))));
 }
 
-export const cloud = (x: number, y: number, scale: number, top: string, under: string, opacity = 0.9): string => moving("cloud", `${x} ${(5.5 * scale).toFixed(1)} 720`, place(x, y, scale, `<g opacity="${opacity}">${shape("M0 0C-4-14 18-24 32-16C40-38 78-40 88-20C104-32 134-22 132-6C150-8 160 0 156 6H-6Z", top)}${shape("M-6 6C20-2 50 4 74-2C100-8 130 2 156 6C130 12 20 12-6 6Z", under)}</g>`));
+/** `room`: how far it drifts before it comes round again. */
+export const cloud = (x: number, y: number, scale: number, top: string, under: string, opacity = 0.9, room = 720): string => moving("cloud", `${x} ${(5.5 * scale).toFixed(1)} ${room}`, place(x, y, scale, `<g opacity="${opacity}">${shape("M0 0C-4-14 18-24 32-16C40-38 78-40 88-20C104-32 134-22 132-6C150-8 160 0 156 6H-6Z", top)}${shape("M-6 6C20-2 50 4 74-2C100-8 130 2 156 6C130 12 20 12-6 6Z", under)}</g>`));
 
 export const birds = (route: string, colour: string, count = 3): string => `<g data-move="birds" data-with="${route}" fill="none" stroke="${colour}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${repeat(count, () => "<path/>")}</g>`;
 export const glint = (rows: string, colour: string, width = 3, opacity = 0.7): string => `<path data-move="glint" data-with="${rows}" fill="none" stroke="${colour}" stroke-width="${width}" stroke-linecap="round" opacity="${opacity}"/>`;

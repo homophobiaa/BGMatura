@@ -3,7 +3,7 @@
 import { useId } from "react";
 
 import type { MultipleChoiceQuestion, QuestionOption } from "../types";
-import { CircleCheckIcon, CircleXIcon } from "./feedback-icons";
+import { PenSign } from "./pen-sign";
 
 /**
  * Shown only after the server has confirmed the answer. It is passed in separately from the
@@ -28,14 +28,8 @@ export interface MultipleChoiceAnswerProps {
   readonly disabled?: boolean;
 }
 
-const rowBase =
-  "flex min-h-12 w-full items-start gap-3 rounded-md border bg-canvas px-4 py-3 text-left";
-
-const answeringRow =
-  "cursor-pointer border-border-control has-[:checked]:border-primary has-[:checked]:bg-surface-strong " +
-  "has-[:checked]:shadow-[inset_0_0_0_1px_var(--primary)] has-[:disabled]:cursor-default";
-
-const feedbackRow = "cursor-default";
+/** The letters the matura gives its answers. Drawn by CSS, so they are not part of an answer's accessible name. */
+export const optionLetters = ["А", "Б", "В", "Г", "Д", "Е", "Ж", "З"] as const;
 
 function optionStatus(
   option: QuestionOption,
@@ -49,15 +43,12 @@ function optionStatus(
   return option.id === selectedOptionId ? "incorrect" : "neutral";
 }
 
-const feedbackRowByStatus = {
-  correct: "border-success shadow-[inset_0_0_0_1px_var(--success)]",
-  incorrect: "border-error shadow-[inset_0_0_0_1px_var(--error)]",
-  neutral: "border-border-control",
-} as const;
+const textClassByStatus = { correct: "marked-right font-bold", incorrect: "marked-wrong", neutral: "" } as const;
 
 /**
  * A group of labelled choices. It is a native radio group, so arrow keys, Tab, and touch work
- * without extra code, and each whole row is one tap target of at least 48px.
+ * without extra code, and each whole row is one tap target of at least 48px. On a notebook sheet the circles stand in
+ * its margin (src/app/notebook.css).
  */
 export function MultipleChoiceAnswer({
   question,
@@ -70,49 +61,39 @@ export function MultipleChoiceAnswer({
   const locked = disabled || feedback !== undefined;
 
   return (
-    <fieldset className="m-0 min-w-0 border-0 p-0">
-      <legend className="mb-4 max-w-reading whitespace-pre-line p-0 font-serif text-body-lg text-ink">{question.prompt}</legend>
+    <fieldset className="min-w-0 border-0 p-0">
+      <legend className="mb-4 max-w-reading whitespace-pre-line p-0 font-serif text-display-md text-ink [overflow-wrap:anywhere]">{question.prompt}</legend>
 
-      <div className="flex flex-col gap-2">
-        {question.options.map((option) => {
+      <div className="flex flex-col gap-1">
+        {question.options.map((option, index) => {
           const isSelected = option.id === selectedOptionId;
-          const status = feedback ? optionStatus(option, selectedOptionId, feedback) : null;
-          const rowClass = [
-            rowBase,
-            feedback && status ? `${feedbackRow} ${feedbackRowByStatus[status]}` : answeringRow,
-          ].join(" ");
+          const status = feedback ? optionStatus(option, selectedOptionId, feedback) : "neutral";
 
           return (
-            <label key={option.id} className={rowClass}>
-              <input
-                type="radio"
-                name={groupName}
-                value={option.id}
-                checked={isSelected}
-                disabled={locked}
-                onChange={() => onSelect(option.id)}
-                className="mt-0.5 size-5 shrink-0 accent-primary"
-              />
-              <span className="flex min-w-0 flex-1 flex-col gap-1">
-                <span className="text-body text-ink">{option.text}</span>
-                {/* Under the text rather than beside it, so a long option keeps the full width on a phone. */}
-                {status === "correct" || status === "incorrect" || (feedback && isSelected) ? (
-                  <span data-feedback-marker="" className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                    {status === "correct" ? (
-                      <span className="flex items-center gap-1 text-label text-success">
-                        <CircleCheckIcon />
-                        Вярно
-                      </span>
-                    ) : null}
-                    {status === "incorrect" ? (
-                      <span className="flex items-center gap-1 text-label text-error">
-                        <CircleXIcon />
-                        Грешно
-                      </span>
-                    ) : null}
-                    {feedback && isSelected ? <span className="text-caption text-muted">Твоят отговор</span> : null}
+            <label key={option.id} className="answer-option">
+              {/* The real radio button lies unseen over the drawn circle. */}
+              <span className="relative flex-none">
+                <input
+                  type="radio"
+                  name={groupName}
+                  value={option.id}
+                  checked={isSelected}
+                  disabled={locked}
+                  onChange={() => onSelect(option.id)}
+                  className="absolute inset-0 z-10 size-full cursor-[inherit] opacity-0"
+                />
+                <span aria-hidden="true" className="answer-mark" data-letter={optionLetters[index] ?? index + 1} />
+              </span>
+              <span className="min-w-0 flex-1 pt-0.5 text-body-lg text-ink [overflow-wrap:anywhere]">
+                <span className={`answer-text ${textClassByStatus[status]}`}>{option.text}</span>
+                {status !== "neutral" ? (
+                  <span data-feedback-marker="" className="ml-2 inline-block align-middle">
+                    <PenSign right={status === "correct"} className={`size-6 ${status === "correct" ? "text-success" : "text-primary"}`} />
+                    <span className="sr-only"> {status === "correct" ? "Вярно" : "Грешно"}</span>
                   </span>
                 ) : null}
+                {/* Seen as the pen loop around its letter. */}
+                {feedback && isSelected ? <span className="sr-only"> Твоят отговор</span> : null}
               </span>
             </label>
           );

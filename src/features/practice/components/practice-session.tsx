@@ -1,20 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { CircleCheck, Flag, Lock, Send, TriangleAlert } from "lucide-react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { ArrowRight, ChevronLeft, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Feedback } from "@/components/ui/feedback";
 import { ContentImageFigure } from "@/features/images/components/content-image";
 import { QuestionBesidePassages } from "@/features/passages/components/passage-panel";
 import { choiceFromDraft, isAnswered, useAnswerDrafts } from "@/features/questions/answer-drafts";
-import { MultipleChoiceAnswer } from "@/features/questions/components/MultipleChoiceAnswer";
-import { QuestionNavigator } from "@/features/questions/components/QuestionNavigator";
+import { MultipleChoiceAnswer, optionLetters } from "@/features/questions/components/MultipleChoiceAnswer";
 import { WrittenAnswer } from "@/features/questions/components/WrittenAnswer";
 import type { SubmittedAnswer } from "@/features/questions/types";
-import { feedbackAnnouncement, type AttemptQuestionView, type AttemptView } from "../attempt-view";
+import { feedbackAnnouncement, questionOutcome, type AttemptQuestionView, type AttemptView } from "../attempt-view";
 import { finishPracticeAttempt, readPracticeAttempt, savePracticePosition, submitPracticeAnswer } from "./practice-api";
+import { PracticeLandscape } from "./practice-landscape";
 import { PracticeSummary } from "./practice-summary";
+import { QuestionBoxes } from "./question-boxes";
 import { AnsweredQuestion } from "./question-feedback";
 import { StartPracticeButton } from "./start-practice-button";
 
@@ -25,6 +26,30 @@ function toSubmittedAnswer(item: AttemptQuestionView, draft: string): SubmittedA
   const { question } = item;
   if (question.type === "multiple-choice") return { questionId: question.id, type: "multiple-choice", selectedOptionId: choiceFromDraft(draft) };
   return { questionId: question.id, type: question.type, text: draft };
+}
+
+/** Where to go next: the first question without an answer after this one, then from the start. Null when none is left. */
+function nextOpenQuestion(questions: readonly AttemptQuestionView[], position: number): number | null {
+  const open = questions.flatMap((item, index) => item.answer === null && index !== position ? [index] : []);
+  return open.find((index) => index > position) ?? open[0] ?? null;
+}
+
+/** The option a key stands for: its letter in the matura (А, Б, В, Г) or its number. */
+function optionForKey(key: string): number {
+  const letter = optionLetters.findIndex((candidate) => candidate === key.toLocaleUpperCase("bg"));
+  return letter >= 0 ? letter : Number.parseInt(key, 10) - 1;
+}
+
+/** The frame of every state of a practice: the landscape, the topic, and the desk in front of it. */
+function PracticeFrame({ view, children }: { view: AttemptView | null; children: ReactNode }) {
+  const outcomes = view?.questions.map(questionOutcome) ?? [];
+  return <div>
+    <PracticeLandscape rightAnswers={outcomes.filter((outcome) => outcome === "correct" || outcome === "self-review").length} questionCount={outcomes.length} />
+    <div className="relative -mt-32 md:-mt-56">
+      <h1 className="mx-auto min-h-8 max-w-[46rem] font-serif text-display-md text-ink [overflow-wrap:anywhere] md:min-h-10 md:text-display-lg">{view?.title}</h1>
+      {children}
+    </div>
+  </div>;
 }
 
 /**
@@ -48,6 +73,12 @@ export function PracticeSession({ attemptId, topicId, lessons }: { attemptId: st
   // choreography (#187); moving to another question clears it, so nothing replays on return.
   const [justGradedId, setJustGradedId] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState("");
+  const ready = view?.state === "ACTIVE";
+
+  // The student came here to answer, and the key shortcuts work only from inside the question.
+  useEffect(() => {
+    if (ready) questionHeading.current?.focus({ preventScroll: true });
+  }, [ready]);
 
   useEffect(() => {
     let cancelled = false;
@@ -84,14 +115,14 @@ export function PracticeSession({ attemptId, topicId, lessons }: { attemptId: st
       </div>
     </div>;
   }
-  if (!view) return <PracticeSessionSkeleton />;
-  if (view.state !== "ACTIVE") return <PracticeSummary view={view} topicId={topicId} lessons={lessons} />;
+  if (!view) return <PracticeFrame view={null}><PracticeSessionSkeleton /></PracticeFrame>;
+  if (view.state !== "ACTIVE") return <PracticeFrame view={view}><PracticeSummary view={view} topicId={topicId} lessons={lessons} /></PracticeFrame>;
 
   const current = view.questions[position];
   if (!current) return <Feedback tone="error">Упражнението няма въпроси.</Feedback>;
   const draft = drafts[current.question.id] ?? "";
-  const answeredCount = view.questions.filter((item) => item.answer !== null).length;
-  const unansweredCount = view.questions.length - answeredCount;
+  const unansweredCount = view.questions.filter((item) => item.answer === null).length;
+  const nextOpen = nextOpenQuestion(view.questions, position);
   const written = current.question.type !== "multiple-choice" && current.question.type !== "short-response";
 
   function navigate(index: number) {
@@ -135,94 +166,89 @@ export function PracticeSession({ attemptId, topicId, lessons }: { attemptId: st
     });
   }
 
-  const progress = view.questions.length > 0 ? answeredCount / view.questions.length : 0;
+  function goOn() {
+    if (nextOpen === null) finish();
+    else navigate(nextOpen);
+  }
 
-  return <div className="practice-session space-y-8" data-feedback-reveal={justGradedId === current.question.id ? "" : undefined}>
-    <header className="hero-panel space-y-4 p-6 md:p-8">
-      <div className="space-y-2">
-        <p className="inline-flex items-center gap-2 text-label text-primary">
-          <span aria-hidden="true" className="size-2 rounded-pill bg-rose-decorative" />Упражнение
-        </p>
-        <h1 className="[overflow-wrap:anywhere]">{view.title}</h1>
-      </div>
-      <div className="flex items-center gap-4">
-        <div aria-hidden="true" className="h-2 flex-1 overflow-hidden rounded-pill bg-canvas">
-          <div className="practice-progress-fill h-full origin-left rounded-pill bg-primary" style={{ transform: `scaleX(${progress})` }} />
-        </div>
-        <p className="shrink-0 text-caption text-muted tabular-nums">{answeredCount} от {view.questions.length} с отговор</p>
-      </div>
-    </header>
-    <p role="status" className="sr-only">{announcement}</p>
+  /** А–Г or 1–4 choose an answer, and Enter does what the main button does. Only inside the question (WCAG 2.1.4). */
+  function onShortcut(event: KeyboardEvent<HTMLElement>, item: AttemptQuestionView) {
+    if (event.repeat || event.ctrlKey || event.metaKey || event.altKey || busy) return;
+    const target = event.target;
+    if (target instanceof HTMLTextAreaElement || target instanceof HTMLButtonElement || target instanceof HTMLAnchorElement) return;
+    if (event.key === "Enter") {
+      event.preventDefault();
+      if (item.answer) goOn();
+      else if (isAnswered(item.question, draft)) submitAnswer(item);
+      return;
+    }
+    if (item.answer || item.question.type !== "multiple-choice") return;
+    const option = item.question.options[optionForKey(event.key)];
+    if (option) setDraft(item.question.id, option.id);
+  }
 
-    <div className="grid gap-8 lg:grid-cols-[17rem_minmax(0,1fr)] lg:items-start lg:gap-12">
-      <div className="rounded-2xl border border-hairline bg-surface-soft p-4 md:p-6 lg:sticky lg:top-8">
-        <QuestionNavigator items={view.questions.map((item) => ({ id: item.question.id, answered: item.answer !== null }))} currentIndex={position} onNavigate={navigate} />
-      </div>
+  return <PracticeFrame view={view}>
+    <div className="practice-session mt-3 space-y-4 md:mt-4 md:space-y-5" data-feedback-reveal={justGradedId === current.question.id ? "" : undefined}>
+      <p role="status" className="sr-only">{announcement}</p>
+      <div className="mx-auto max-w-[46rem]"><QuestionBoxes questions={view.questions} currentIndex={position} onNavigate={navigate} /></div>
 
-      <div className="min-w-0 space-y-8">
+      <div className={current.passageIds.length > 0 ? "mx-auto max-w-[46rem] xl:max-w-none" : "mx-auto max-w-[46rem]"}>
         <QuestionBesidePassages questions={view.questions} index={position} passages={view.passages} nouns={{ one: "въпрос", many: "въпроси" }}>
-          <section aria-labelledby="current-question" className="assessment-panel space-y-6 p-4 md:p-8">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-4">
-                <span aria-hidden="true" className="number-badge">{position + 1}</span>
-                <h2 id="current-question" ref={questionHeading} tabIndex={-1} className="text-display-md">Въпрос {position + 1}</h2>
-              </div>
-              {current.answer && <span className="inline-flex items-center gap-2 rounded-pill border border-hairline bg-canvas px-3 py-1 text-label text-ink">
-                <Lock aria-hidden="true" className="size-4 text-primary" />Отговорът е изпратен
-              </span>}
+          <section aria-labelledby="current-question" className="notebook-sheet" onKeyDown={(event) => onShortcut(event, current)}>
+            <h2 id="current-question" ref={questionHeading} tabIndex={-1} className="mb-2 w-fit font-hand text-note text-pen">Въпрос {position + 1} от {view.questions.length}</h2>
+            <div key={current.question.id} className="question-arrival space-y-5">
+              {current.image && <ContentImageFigure image={current.image} />}
+              {current.answer
+                ? <>
+                  <AnsweredQuestion item={current} />
+                  <Button type="button" busy={busy} onClick={goOn}>{nextOpen === null ? "Виж резултата" : "Следващ въпрос"}<ArrowRight aria-hidden="true" /></Button>
+                </>
+                : <>
+                  {current.question.type === "multiple-choice"
+                    ? <MultipleChoiceAnswer question={current.question} selectedOptionId={choiceFromDraft(draft)} disabled={busy}
+                      onSelect={(optionId) => setDraft(current.question.id, optionId)} />
+                    : <WrittenAnswer question={current.question} value={draft} disabled={busy} onChange={(value) => setDraft(current.question.id, value)} />}
+                  <div className="flex flex-wrap items-center gap-3">
+                    <Button type="button" busy={busy} disabled={!isAnswered(current.question, draft)} onClick={() => submitAnswer(current)}>
+                      {written ? "Изпрати отговора" : "Провери отговора"}
+                    </Button>
+                    {nextOpen !== null && <Button type="button" variant="ghost" disabled={busy} onClick={goOn}>Пропусни засега</Button>}
+                  </div>
+                  <p className="text-caption text-muted">
+                    Изпратеният отговор не може да се промени.
+                    {current.question.type === "multiple-choice" && <span className="hidden pointer-fine:inline"> От клавиатурата: А–{optionLetters[current.question.options.length - 1] ?? "Г"} избира, Enter проверява.</span>}
+                  </p>
+                </>}
+              {actionError && <Feedback tone="error">{actionError}</Feedback>}
             </div>
-            {current.image && <ContentImageFigure key={current.image.id} image={current.image} />}
-            {current.answer
-              ? <div className="space-y-4"><AnsweredQuestion item={current} /></div>
-              : <div className="space-y-4">
-                {current.question.type === "multiple-choice"
-                  ? <MultipleChoiceAnswer question={current.question} selectedOptionId={choiceFromDraft(draft)} disabled={busy}
-                    onSelect={(optionId) => setDraft(current.question.id, optionId)} />
-                  : <WrittenAnswer question={current.question} value={draft} disabled={busy} onChange={(value) => setDraft(current.question.id, value)} />}
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-hairline pt-4">
-                  <Button type="button" busy={busy} disabled={!isAnswered(current.question, draft)} onClick={() => submitAnswer(current)}>
-                    {written ? <Send aria-hidden="true" /> : <CircleCheck aria-hidden="true" />}
-                    {written ? "Изпрати отговора" : "Провери отговора"}
-                  </Button>
-                  <p className="text-caption text-muted">След като изпратиш отговора, той не може да се промени.</p>
-                </div>
-              </div>}
-            {actionError && <Feedback tone="error">{actionError}</Feedback>}
           </section>
         </QuestionBesidePassages>
-
-        <section aria-labelledby="finish-heading" className="space-y-3 border-t border-hairline pt-6">
-          <h2 id="finish-heading" className="sr-only">Приключване</h2>
-          {!confirmingFinish
-            ? <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              <Button type="button" variant="secondary" disabled={busy} onClick={() => unansweredCount > 0 ? setConfirmingFinish(true) : finish()}><Flag aria-hidden="true" />Приключи упражнението</Button>
-              <p className="text-caption text-muted">{unansweredCount === 0 ? "Отговорил си на всички въпроси." : "Можеш да приключиш по всяко време."}</p>
-            </div>
-            : <div role="group" aria-label="Потвърди приключването" className="space-y-3 rounded-lg border border-hairline bg-surface-soft p-4 transition-[opacity,translate] duration-(--duration-base) ease-enter starting:translate-y-(--motion-distance-sm) starting:opacity-0">
-              <p className="flex items-start gap-3"><TriangleAlert aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-warning" /><span>{unansweredCount === 1 ? "Един въпрос е без отговор." : `${unansweredCount} въпроса са без отговор.`} Ще се отчетат като пропуснати. Да приключа ли?</span></p>
-              <div className="flex flex-wrap gap-3">
-                <Button type="button" busy={busy} onClick={finish}>Да, приключи</Button>
-                <Button type="button" variant="secondary" disabled={busy} onClick={() => setConfirmingFinish(false)}>Продължи упражнението</Button>
-              </div>
-            </div>}
-        </section>
       </div>
+
+      <section aria-labelledby="finish-heading" className="mx-auto max-w-[46rem]">
+        <h2 id="finish-heading" className="sr-only">Други действия</h2>
+        {!confirmingFinish
+          ? <div className="flex flex-wrap items-center justify-between gap-2">
+            <Button type="button" variant="ghost" disabled={busy || position === 0} onClick={() => navigate(position - 1)}><ChevronLeft aria-hidden="true" />Предишен въпрос</Button>
+            {unansweredCount > 0 && <Button type="button" variant="ghost" disabled={busy} onClick={() => setConfirmingFinish(true)}>Приключи упражнението</Button>}
+          </div>
+          : <div role="group" aria-label="Потвърди приключването" className="space-y-3 rounded-lg bg-surface-card p-4 transition-[opacity,translate] duration-(--duration-base) ease-enter starting:translate-y-(--motion-distance-sm) starting:opacity-0 md:p-6">
+            <p className="flex items-start gap-3"><TriangleAlert aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-warning" /><span>{unansweredCount === 1 ? "Един въпрос е без отговор." : `${unansweredCount} въпроса са без отговор.`} Ще се отчетат като пропуснати. Да приключа ли?</span></p>
+            <div className="flex flex-wrap gap-3">
+              <Button type="button" busy={busy} onClick={finish}>Да, приключи</Button>
+              <Button type="button" variant="secondary" disabled={busy} onClick={() => setConfirmingFinish(false)}>Продължи упражнението</Button>
+            </div>
+          </div>}
+      </section>
     </div>
-  </div>;
+  </PracticeFrame>;
 }
 
 /** Shaped like the session, so nothing jumps when it arrives. Static: no shimmer. */
 function PracticeSessionSkeleton() {
-  return <div className="space-y-8" aria-busy="true">
+  return <div className="mx-auto mt-3 max-w-[46rem] space-y-4 md:mt-4 md:space-y-5" aria-busy="true">
     <p role="status" className="sr-only">Зареждане на упражнението…</p>
-    <div aria-hidden="true" className="space-y-4 rounded-[1.25rem] border border-hairline bg-surface-soft p-6 md:p-8">
-      <div className="h-5 w-28 rounded-md bg-surface-card" />
-      <div className="h-9 w-2/3 rounded-md bg-surface-card" />
-      <div className="h-2 rounded-pill bg-canvas" />
-    </div>
-    <div aria-hidden="true" className="grid gap-8 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-12">
-      <div className="h-32 rounded-lg bg-surface-soft" />
-      <div className="h-80 rounded-lg bg-surface-card" />
-    </div>
+    <div aria-hidden="true" className="h-11" />
+    <div aria-hidden="true" className="notebook-sheet min-h-96" />
   </div>;
 }
