@@ -2,14 +2,14 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import type { PrismaClient } from "@/generated/prisma/client";
-import { learningContentSchema } from "@/features/learning/content";
+import { readingTextSchema } from "@/features/learning/content";
 import { requireImage } from "@/features/images/server/content-images";
 import { checkDraftVersion, draftIdentity, EditorialError, editorialId, editorialMutation, editorialTitle, parseEditorialInput } from "@/server/editorial";
 import { provenanceSchema, reviewedProvenance } from "@/server/editorial-provenance";
 
 export const passageDraftSchema = z.strictObject({
   ...draftIdentity, title: editorialTitle, subject: z.enum(["BULGARIAN_LANGUAGE", "LITERATURE"]),
-  content: learningContentSchema, imageId: editorialId.nullable().default(null), provenance: provenanceSchema,
+  content: readingTextSchema, imageId: editorialId.nullable().default(null), provenance: provenanceSchema,
 });
 
 const saved = { id: true, status: true, updatedAt: true } as const;
@@ -36,7 +36,7 @@ type PublishablePassage = { content: unknown; editorName: string | null; origin:
 /** What is still missing: text, an editor, the credit the origin requires, or a confirmed review. */
 export function passagePublicationProblems(passage: PublishablePassage): Record<string, string[]> {
   const fields: Record<string, string[]> = {};
-  const content = learningContentSchema.safeParse(passage.content);
+  const content = readingTextSchema.safeParse(passage.content);
   if (!content.success) fields.content = ["Fix the structured content and unsafe links."];
   else if (content.data.blocks.length === 0) fields.content = ["Add the text of the passage."];
   const provenance: string[] = [];

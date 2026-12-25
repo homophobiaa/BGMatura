@@ -33,7 +33,7 @@ export function lessonPublicationProblems(content: unknown): FieldProblems {
   const parsed = learningContentSchema.safeParse(content);
   if (!parsed.success) return { content: ["Fix the structured content and unsafe links."] };
   const blocks = parsed.data.blocks;
-  if (!blocks.some((block) => block.type === "paragraph") || !blocks.some((block) => block.type === "example")) {
+  if (!blocks.some((block) => block.type === "paragraph") || !blocks.some((block) => block.type === "example" || block.type === "comparison")) {
     return { content: ["Include an explanation paragraph and an illustrative example."] };
   }
   return {};

@@ -1,3 +1,5 @@
+import { LessonChoice } from "@/features/learning/components/lesson-choice";
+import { Comparison, RuleSheet } from "@/features/learning/components/lesson-rules";
 import { learningContentSchema, type LearningContent as LearningDocument } from "@/features/learning/content";
 
 type Inline = Extract<LearningDocument["blocks"][number], { type: "paragraph" }>["content"][number];
@@ -51,7 +53,7 @@ export function LearningContent({ content, headingIdPrefix }: { content: unknown
           }
           case "example":
             return <aside key={index} aria-label={block.title} className="rounded-lg bg-surface-soft p-6">
-              <p className="mb-2 font-sans text-label text-ink"><span className="reading-highlight">{block.title}</span></p>
+              <p className="mb-2 font-sans text-label text-ink">{block.title}</p>
               <p className="whitespace-pre-wrap"><InlineText content={block.content} /></p>
             </aside>;
           case "quotation":
@@ -72,6 +74,9 @@ export function LearningContent({ content, headingIdPrefix }: { content: unknown
                 </tr>)}</tbody>
               </table>
             </div>;
+          case "rule": return <RuleSheet key={index} rule={block} />;
+          case "comparison": return <Comparison key={index} comparison={block} />;
+          case "choice": return <LessonChoice key={index} choice={block} />;
         }
       })}
     </div>

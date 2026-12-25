@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isSafeContentLink, learningContentSchema } from "./content";
+import { isSafeContentLink, learningContentSchema, readingTextSchema } from "./content";
 
 describe("learning content format", () => {
   it("accepts an empty draft and the supported structured blocks", () => {
@@ -39,5 +39,26 @@ describe("learning content format", () => {
   it("preserves HTML-looking text as literal text, never an HTML node", () => {
     const content = { version: 1, blocks: [{ type: "paragraph", content: [{ type: "text", text: "<img src=x onerror=alert(1)>" }] }] };
     expect(learningContentSchema.parse(content)).toEqual(content);
+  });
+});
+
+describe("blocks that teach", () => {
+  const document = (block: unknown) => ({ version: 1, blocks: [block] });
+  const choice = { type: "choice", question: "Кое е вярно?", options: ["а", "б"], correct: 1, explanation: "Защото." };
+  const comparison = { type: "comparison", title: "Сравни", pairs: [{ wrong: "незнам", right: "не знам", why: "" }] };
+  const rule = { type: "rule", title: "Правило", cases: [{ when: "подлог", write: "-ът", example: "" }] };
+
+  it("accepts rules, comparisons and exercises in a lesson", () => {
+    for (const block of [rule, comparison, choice]) expect(learningContentSchema.safeParse(document(block)).success).toBe(true);
+  });
+
+  it("refuses an exercise without a real right answer and pairs with an empty side", () => {
+    expect(learningContentSchema.safeParse(document({ ...choice, correct: 2 })).success).toBe(false);
+    expect(learningContentSchema.safeParse(document({ ...comparison, pairs: [{ wrong: "незнам", right: " ", why: "" }] })).success).toBe(false);
+  });
+
+  it("never lets them into a reading text of the exam", () => {
+    for (const block of [rule, comparison, choice]) expect(readingTextSchema.safeParse(document(block)).success).toBe(false);
+    expect(readingTextSchema.safeParse(document({ type: "heading", level: 2, text: "Текст" })).success).toBe(true);
   });
 });

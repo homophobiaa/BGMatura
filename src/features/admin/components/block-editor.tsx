@@ -4,20 +4,24 @@ import { ArrowDown, ArrowUp, Trash2 } from "lucide-react";
 import { useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
+import { teachingBlockTypes } from "@/features/learning/content";
 import { fieldMessages } from "../editorial-messages";
 import { blockTypeLabels, emptyBlock, type EditableBlock, type EditableBlockType } from "../lesson-blocks";
 import { TextAreaField, TextField } from "./form-fields";
 
 export const blockLinkHint = "Връзка се пише така: [текст](/адрес) или [текст](https://…).";
-const blockTypes = Object.keys(blockTypeLabels) as EditableBlockType[];
+const allBlockTypes = Object.keys(blockTypeLabels) as EditableBlockType[];
+const readingTextBlockTypes = allBlockTypes.filter((type) => !teachingBlockTypes.some((teaching) => teaching === type));
 
 /** Edits structured content as an ordered list of blocks. Lessons and passages share it. */
-export function BlockEditor({ idPrefix, blocks, fields, emptyText, onChange }: {
+export function BlockEditor({ idPrefix, blocks, fields, emptyText, readingText = false, onChange }: {
   idPrefix: string;
   blocks: readonly EditableBlock[];
   /** The server's messages for the whole form; block messages are found under `content.blocks`. */
   fields: Readonly<Record<string, readonly string[]>>;
   emptyText: string;
+  /** A passage of the exam: without the blocks that teach. */
+  readingText?: boolean;
   onChange: (change: (current: EditableBlock[]) => EditableBlock[]) => void;
 }) {
   // Saved blocks arrive with "saved-" keys; blocks added here get "new-" keys.
@@ -61,7 +65,7 @@ export function BlockEditor({ idPrefix, blocks, fields, emptyText, onChange }: {
       </li>)}
     </ol>
     <div role="group" aria-label="Добави блок" className="flex flex-wrap gap-2">
-      {blockTypes.map((type) => <Button key={type} type="button" variant="secondary" onClick={() => addBlock(type)}>+ {blockTypeLabels[type]}</Button>)}
+      {(readingText ? readingTextBlockTypes : allBlockTypes).map((type) => <Button key={type} type="button" variant="secondary" onClick={() => addBlock(type)}>+ {blockTypeLabels[type]}</Button>)}
     </div>
   </>;
 }
@@ -98,6 +102,26 @@ function BlockFields({ block, prefix, errors, onChange }: { block: EditableBlock
         <TextField id={`${prefix}-caption`} label="Заглавие на таблицата" value={block.caption} onChange={(event) => onChange({ ...block, caption: event.target.value })} />
         <TextField id={`${prefix}-headers`} label="Колони" hint="Разделяй клетките с | например: Година | Събитие" value={block.headersText} onChange={(event) => onChange({ ...block, headersText: event.target.value })} />
         <TextAreaField id={`${prefix}-rows`} label="Редове" hint="Всеки ред на таблицата е на нов ред, а клетките са разделени с |. За знака | в клетка пиши \\|." rows={6} errors={errors} value={block.rowsText} onChange={(event) => onChange({ ...block, rowsText: event.target.value })} />
+      </div>;
+    case "rule":
+      return <div className="space-y-4">
+        <TextField id={`${prefix}-title`} label="Заглавие на правилото" value={block.title} onChange={(event) => onChange({ ...block, title: event.target.value })} />
+        <TextAreaField id={`${prefix}-cases`} label="Случаи" hint="Всеки случай е на нов ред: кога | как се пише | пример. Примерът може да липсва." rows={4} errors={errors} value={block.casesText} onChange={(event) => onChange({ ...block, casesText: event.target.value })} />
+      </div>;
+    case "comparison":
+      return <div className="space-y-4">
+        <TextField id={`${prefix}-title`} label="Заглавие на сравнението" value={block.title} onChange={(event) => onChange({ ...block, title: event.target.value })} />
+        <TextAreaField id={`${prefix}-pairs`} label="Двойки" hint="Всяка двойка е на нов ред: грешно | правилно | защо. Обяснението може да липсва." rows={6} errors={errors} value={block.pairsText} onChange={(event) => onChange({ ...block, pairsText: event.target.value })} />
+      </div>;
+    case "choice":
+      return <div className="space-y-4">
+        <TextField id={`${prefix}-question`} label="Въпрос на упражнението" hint="Отговорът се вижда в урока. Не използвай тук въпроси от банката." value={block.question} onChange={(event) => onChange({ ...block, question: event.target.value })} />
+        <TextAreaField id={`${prefix}-options`} label="Отговори" hint="От два до четири, всеки на нов ред." rows={4} errors={errors} value={block.optionsText} onChange={(event) => onChange({ ...block, optionsText: event.target.value })} />
+        <div className="space-y-2"><label htmlFor={`${prefix}-correct`} className="block text-label">Верен отговор</label>
+          <Select id={`${prefix}-correct`} value={block.correct} onChange={(event) => onChange({ ...block, correct: Number(event.target.value) })}>
+            {[0, 1, 2, 3].map((position) => <option key={position} value={position}>{position + 1}</option>)}
+          </Select></div>
+        <TextAreaField id={`${prefix}-explanation`} label="Обяснение" rows={3} value={block.explanation} onChange={(event) => onChange({ ...block, explanation: event.target.value })} />
       </div>;
   }
 }

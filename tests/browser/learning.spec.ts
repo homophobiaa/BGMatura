@@ -166,7 +166,7 @@ test("language hierarchy leads to safe, readable lesson blocks", async ({ page }
   await expect(page.getByRole("complementary", { name: "Пример" })).toBeVisible();
   await expect(page.locator("main blockquote")).toHaveText("Цитат за тест");
   await expect(page.locator(".learning-content ol li")).toHaveText(["Първо", "Второ"]);
-  await expect(page.locator("main img")).toHaveCount(0);
+  await expect(page.locator("main article img:not([alt=''])")).toHaveCount(0);
   const dimensions = await page.evaluate(() => ({ width: innerWidth, content: document.documentElement.scrollWidth }));
   expect(dimensions.content).toBeLessThanOrEqual(dimensions.width);
   await expect(page).toHaveTitle(`${lessonTitle} — BG Matura`);

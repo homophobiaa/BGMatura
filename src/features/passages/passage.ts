@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { contentImageSchema } from "@/features/images/image";
-import { learningContentSchema } from "@/features/learning/content";
+import { readingTextSchema } from "@/features/learning/content";
 
 /**
  * A reading text as a student sees it. It carries nothing about answers, reviews or private
@@ -9,7 +9,7 @@ import { learningContentSchema } from "@/features/learning/content";
 export const passageSchema = z.strictObject({
   id: z.string(),
   title: z.string(),
-  content: learningContentSchema,
+  content: readingTextSchema,
   /** Public credit of the source; null when there is nothing to credit. */
   attribution: z.string().nullable(),
   image: contentImageSchema.nullable(),

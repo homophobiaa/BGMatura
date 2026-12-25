@@ -55,7 +55,7 @@ export function sceneForAuthor(slug: string, works: readonly { readonly slug: st
 export const sceneArchClass = "aspect-[300/430] [border-radius:50%_50%_0.875rem_0.875rem/35%_35%_0.875rem_0.875rem]";
 
 /** Landscapes that cross a whole page. They belong to a page, never to a work. */
-export const wideSceneNames = ["wide-practice", "wide-home", "wide-home-phone"] as const;
+export const wideSceneNames = ["wide-practice", "wide-home", "wide-home-phone", "wide-language"] as const;
 /** A scene continued to the left, for the head of a page about the work. */
 type PanoramaName = `panorama-${SceneName}`;
 export const panoramaOf = (scene: SceneName): PanoramaName => `panorama-${scene}`;

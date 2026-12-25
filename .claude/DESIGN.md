@@ -183,6 +183,12 @@ Built on shadcn/ui and themed with the tokens above.
 - **Badge:** `surface-card` background, `ink` text, `rounded-pill`.
 - **Exam timer:** always visible (sticky on mobile), `ink` text; switches to `warning` with an icon in the last 5 minutes. Announced to screen readers at fixed intervals, not every second.
 
+### Lessons
+
+The topics of the language section are pages of the notebook. Inside a lesson a rule is squared paper with what to write
+set largest, an example in handwriting, and wrong beside right with a cross and a tick. A small „Опитай“ exercise has a
+pen line on its left. The text itself does not move.
+
 ### The notebook page (questions)
 
 A question sits on one sheet: `canvas` paper with a faint square grid (28px, `hill` at 11% opacity), a 2px `ink` outline, `rounded-lg`, and a red margin line on the left. The answer circles stand in the margin, so question, answers and explanation share one left edge.
