@@ -71,7 +71,7 @@ export function MultipleChoiceAnswer({
 
   return (
     <fieldset className="m-0 min-w-0 border-0 p-0">
-      <legend className="mb-4 max-w-reading p-0 font-serif text-body-lg text-ink">{question.prompt}</legend>
+      <legend className="mb-4 max-w-reading whitespace-pre-line p-0 font-serif text-body-lg text-ink">{question.prompt}</legend>
 
       <div className="flex flex-col gap-2">
         {question.options.map((option) => {

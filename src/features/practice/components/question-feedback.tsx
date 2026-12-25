@@ -27,7 +27,7 @@ export function AnsweredQuestion({ item }: { item: AttemptQuestionView }) {
       ? <MultipleChoiceAnswer question={question} selectedOptionId={answer.selectedOptionId} onSelect={() => undefined}
         {...(feedback.correctOptionId ? { feedback: { correctOptionId: feedback.correctOptionId } } : { disabled: true })} />
       : <div data-feedback-answer="" className="space-y-2">
-        <p className="max-w-reading font-serif text-body-lg text-ink">{question.prompt}</p>
+        <p className="max-w-reading whitespace-pre-line font-serif text-body-lg text-ink">{question.prompt}</p>
         <p className="text-caption text-muted">Твоят отговор</p>
         <p className="whitespace-pre-wrap rounded-md bg-surface-soft p-3 [overflow-wrap:anywhere]">{"text" in answer ? answer.text : ""}</p>
       </div>}

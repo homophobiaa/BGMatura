@@ -82,7 +82,7 @@ export function PracticeSummary({ view, topicId, lessons }: { view: AttemptView;
           {item.image && <ContentImageFigure image={item.image} />}
           {item.answer
             ? <AnsweredQuestion item={item} />
-            : <><p className="max-w-reading font-serif text-body-lg text-ink">{item.question.prompt}</p><OutcomeLine item={item} /></>}
+            : <><p className="max-w-reading whitespace-pre-line font-serif text-body-lg text-ink">{item.question.prompt}</p><OutcomeLine item={item} /></>}
         </li>)}
       </ol>
     </section>

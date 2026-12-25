@@ -60,7 +60,7 @@ export function WrittenSelfReview({ prompt, submittedText, status, referenceGuid
 
   return (
     <article aria-label="Преглед на писмен отговор" className="flex flex-col gap-6">
-      <p className="max-w-reading font-serif text-body-lg text-ink">{prompt}</p>
+      <p className="max-w-reading whitespace-pre-line font-serif text-body-lg text-ink">{prompt}</p>
 
       <div data-feedback-marker="" className="flex flex-col gap-2 rounded-lg bg-surface-soft p-4">
         <p className="flex items-center gap-2 text-label text-pending">

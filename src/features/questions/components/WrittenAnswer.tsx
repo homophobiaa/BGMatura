@@ -94,7 +94,7 @@ export function WrittenAnswer({ question, value, onChange, error, disabled = fal
 
   return (
     <div className="flex flex-col gap-3">
-      <label htmlFor={id} className="max-w-reading font-serif text-body-lg text-ink">
+      <label htmlFor={id} className="max-w-reading whitespace-pre-line font-serif text-body-lg text-ink">
         {question.prompt}
       </label>
 

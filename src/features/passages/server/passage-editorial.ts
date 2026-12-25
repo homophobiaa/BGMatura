@@ -31,8 +31,24 @@ export function savePassageDraft(input: unknown, requestHeaders: Headers, databa
 
 const publicationSchema = z.strictObject({ id: editorialId, publish: z.boolean() });
 
+type PublishablePassage = { content: unknown; editorName: string | null; origin: string; attribution: string | null; reviewStatus: string };
+
+/** What is still missing: text, an editor, the credit the origin requires, or a confirmed review. */
+export function passagePublicationProblems(passage: PublishablePassage): Record<string, string[]> {
+  const fields: Record<string, string[]> = {};
+  const content = learningContentSchema.safeParse(passage.content);
+  if (!content.success) fields.content = ["Fix the structured content and unsafe links."];
+  else if (content.data.blocks.length === 0) fields.content = ["Add the text of the passage."];
+  const provenance: string[] = [];
+  if (!passage.editorName) provenance.push("Record the editor of the passage.");
+  if (passage.origin !== "ORIGINAL" && !passage.attribution) provenance.push("Add the attribution that credits the source of adapted or official material.");
+  if (passage.reviewStatus !== "REVIEWED") provenance.push("Review the passage and record the review before publishing.");
+  if (provenance.length) fields.provenance = provenance;
+  return fields;
+}
+
 /**
- * A passage needs text, an editor, the credit its origin requires and a confirmed review. Unpublishing
+ * Publishes a passage that is complete and reviewed. Unpublishing
  * keeps questions linked, but takes them out of new practice sessions and exams until it is published again.
  */
 export function setPassagePublication(input: unknown, requestHeaders: Headers, database?: PrismaClient) {
@@ -40,15 +56,7 @@ export function setPassagePublication(input: unknown, requestHeaders: Headers, d
     const { id, publish } = parseEditorialInput(publicationSchema, input);
     const passage = await transaction.passage.findUniqueOrThrow({ where: { id } });
     if (publish) {
-      const fields: Record<string, string[]> = {};
-      const content = learningContentSchema.safeParse(passage.content);
-      if (!content.success) fields.content = ["Fix the structured content and unsafe links."];
-      else if (content.data.blocks.length === 0) fields.content = ["Add the text of the passage."];
-      const provenance: string[] = [];
-      if (!passage.editorName) provenance.push("Record the editor of the passage.");
-      if (passage.origin !== "ORIGINAL" && !passage.attribution) provenance.push("Add the attribution that credits the source of adapted or official material.");
-      if (passage.reviewStatus !== "REVIEWED") provenance.push("Review the passage and record the review before publishing.");
-      if (provenance.length) fields.provenance = provenance;
+      const fields = passagePublicationProblems(passage);
       if (Object.keys(fields).length) throw new EditorialError("invalid", "Complete and review this passage before publication.", fields);
     }
     return transaction.passage.update({ where: { id }, data: { status: publish ? "PUBLISHED" : "DRAFT" }, select: saved });

@@ -53,7 +53,7 @@ export function QuestionPreview({ data }: { data: QuestionPreviewData }) {
           : null}
         {!objective && <WrittenSelfReview prompt={question.prompt} submittedText={draft} status={data.assessmentMode === "UNGRADED" ? "ungraded" : "self-review"}
           referenceGuidance={data.referenceGuidance || "Насоките още не са попълнени."} rubric={data.rubric} />}
-        {objective && question.type !== "multiple-choice" && <p className="max-w-reading font-serif text-body-lg">{question.prompt}</p>}
+        {objective && question.type !== "multiple-choice" && <p className="max-w-reading whitespace-pre-line font-serif text-body-lg">{question.prompt}</p>}
         {objective && <div className="space-y-2 rounded-lg bg-surface-soft p-4">
           <p className="text-label">Обяснение</p>
           <p className="whitespace-pre-wrap">{data.explanation || "Обяснението още не е попълнено."}</p>
