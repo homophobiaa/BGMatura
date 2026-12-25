@@ -299,5 +299,4 @@ body:has(.exam-desk) > :is(.site-header, .site-footer) {
 body:has(.exam-desk) > main {
   padding-inline: max(1rem, calc((100% - 90rem) / 2 + 1rem));
   padding-top: 0;
-  overflow-x: visible;
 }

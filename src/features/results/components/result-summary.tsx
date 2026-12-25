@@ -8,11 +8,11 @@ import { PenSign } from "@/features/questions/components/pen-sign";
 import { formatScore, outcomeLabels, questionOutcome, type QuestionOutcome } from "../outcome";
 
 const counts = [
-  { key: "correct", label: "Верни" },
-  { key: "incorrect", label: "Грешни или частично верни" },
-  { key: "unanswered", label: "Без отговор" },
-  { key: "selfReview", label: "За самооценка" },
-  { key: "ungraded", label: "Без автоматична оценка" },
+  { key: "correct", one: "вярна", many: "верни" },
+  { key: "incorrect", one: "грешна или частично вярна", many: "грешни или частично верни" },
+  { key: "unanswered", one: "без отговор", many: "без отговор" },
+  { key: "selfReview", one: "за самооценка", many: "за самооценка" },
+  { key: "ungraded", one: "без автоматична оценка", many: "без автоматична оценка" },
 ] as const;
 
 /** The address of a task in the review below. */
@@ -55,7 +55,7 @@ export function ResultSummary({ result, questions, parts, onOpenTask }: {
       </div>
 
       <ul aria-label="Разпределение на отговорите" className="flex flex-wrap gap-x-6 gap-y-1">
-        {counts.map(({ key, label }) => result[key] > 0 && <li key={key}><strong className="text-ink">{result[key]}</strong> {label.toLocaleLowerCase("bg")}</li>)}
+        {counts.map(({ key, one, many }) => result[key] > 0 && <li key={key}><strong className="text-ink">{result[key]}</strong> {result[key] === 1 ? one : many}</li>)}
       </ul>
 
       <div className="space-y-4">{placed.map((part) => <section key={part.number} aria-label={placed.length > 1 ? `Част ${part.number}` : "Задачите"}>

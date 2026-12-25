@@ -96,6 +96,26 @@ The key was read from the extracted PDF text, whose points column is shifted by 
 the first tasks. The per-part totals were rebuilt task by task and add up to exactly 100,
 which confirms them; recheck the table against the PDF before relying on one task's points.
 
+### Part 1 of three past papers
+
+Read on 2026-12-25 from the ministry's papers with keys, for the partial exams of #281:
+[17 May 2024](https://www.mon.bg/nfs/2024/05/dzi-bel_17052024-otgovori.pdf),
+[22 August 2025](https://www.mon.bg/nfs/2025/08/dzi-bel-22.08.2025-otgovori.pdf) and
+[20 May 2026](https://www.mon.bg/nfs/2026/05/dzi_bel_otgovori_20.05.2026.pdf).
+Part 1 has the same shape in all three: 60 minutes, 21 tasks, 37 points.
+
+| Tasks | Kind on the site | Points each |
+| --- | --- | --- |
+| 1–7 | Multiple choice | 1 |
+| 8–12 | Short response | 2 |
+| 13 | Written, self-reviewed: punctuation in a text | 5 |
+| 14–17 | Multiple choice, about two texts | 1 |
+| 18 | Written, self-reviewed | 1 |
+| 19–20 | Written, self-reviewed | 2 |
+| 21 | Written, self-reviewed: text of up to five sentences | 6 |
+
+So 21 of the 37 points are checked automatically and the other 16 are left to the student's own review.
+
 ## Conflicts between sources
 
 - The programme annex says the exam has **31 tasks**. The 2026 exam has **41 tasks**.
