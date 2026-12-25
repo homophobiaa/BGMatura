@@ -47,19 +47,19 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
     ...lists.map(({ id, title }) => ({ id, title })),
     ...(work.interpretation?.trim() ? [{ id: "nasoki", title: "Насоки за прочит" }] : []),
   ];
-  const facts = [work.genre, work.year].filter(Boolean).join(" · ");
   const authorHref = work.author && `/avtori/${encodeURIComponent(work.author.slug)}`;
   return <article id={readingArticleId} className="reading-article study-page space-y-10 md:space-y-14">
     <SceneHead kind="work" slug={work.slug} title={work.title} scene={sceneForWork(work.slug, work.topic?.slug)}
       breadcrumbs={<Breadcrumbs items={[{ label: "Литература", href: "/literatura" }, { label: work.title }]} />}>
       <p className="mt-3">
         {work.author && authorHref && <Link href={authorHref} prefetch={true} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">{work.author.name}</Link>}
-        {work.author && facts && " · "}{facts}
+        {work.genre && <>{work.author && " · "}<span>{work.genre}</span></>}
+        {work.year !== null && <>{(work.author || work.genre) && " · "}<time dateTime={String(work.year)}>{work.year}</time></>}
       </p>
       {work.topic && <p>Тема: <Link href={`/literatura?topic=${encodeURIComponent(work.topic.slug)}`} className="inline-flex min-h-11 items-center underline underline-offset-4">{work.topic.title}</Link></p>}
     </SceneHead>
     <StudyLayout articleId={readingArticleId} chapters={chapters} beside={(work.year !== null || questionCount > 0) && <>
-      {work.year !== null && <p className="font-hand text-[1.5rem] leading-tight text-pen">Запомни годината: <time dateTime={String(work.year)}>{work.year}</time></p>}
+      {work.year !== null && <p className="font-hand text-[1.5rem] leading-tight text-pen">Запомни годината: {work.year}</p>}
       {questionCount > 0 && <PracticeCard title="Провери се" text={`${countPhrase(questionCount, "въпрос", "въпроса")} върху произведението, с обяснение след всеки отговор.`}>
         <StartPracticeButton from={{ workIds: [work.id] }} label="Упражни творбата" />
       </PracticeCard>}
