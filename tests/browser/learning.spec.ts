@@ -58,13 +58,18 @@ test.afterAll(async () => {
 test("literature filters survive the URL and link public work and author details", async ({ page }) => {
   await page.goto(`/literatura?q=${suffix}`);
   await expect(page.getByRole("heading", { name: "Литература", exact: true })).toBeVisible();
-  // On a phone the other filters open from the filters of the address, or with the button.
+  // On a phone the other filters are in a sheet.
   const more = page.getByRole("button", { name: "Още филтри" });
   if (await more.isVisible()) await more.click();
   await page.getByLabel("Автор", { exact: true }).selectOption(authorSlug);
   await page.getByLabel("Жанр", { exact: true }).selectOption(`Тестов жанр ${suffix}`);
   await expect(page).toHaveURL(new RegExp(`author=${authorSlug}`));
   await expect(page.getByLabel("Автор", { exact: true })).toHaveValue(authorSlug);
+  const showWorks = page.getByRole("button", { name: "Покажи произведенията" });
+  if (await showWorks.isVisible()) {
+    await showWorks.click();
+    await expect(page.getByRole("button", { name: "Още филтри (2)" })).toBeVisible();
+  }
   await page.getByRole("link", { name: title, exact: true }).click();
   await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
   for (const section of ["Накратко", "Теми", "Важни идеи", "Насоки за прочит"]) await expect(page.getByRole("heading", { name: section, exact: true })).toBeVisible();
@@ -147,9 +152,13 @@ test.describe("without JavaScript", () => {
     }
     await expect(page.getByRole("heading", { name: "Правило", exact: true })).toBeVisible();
     await expect(page.getByRole("navigation", { name: "Навигация на урока" })).toBeVisible();
-    // The filters are a plain form then.
+    // The filters are a plain form then; on a phone their sheet still opens.
     await page.goto("/literatura");
+    const more = page.getByRole("button", { name: "Още филтри" });
+    const inSheet = await more.isVisible();
+    if (inSheet) await more.click();
     await page.getByLabel("Автор", { exact: true }).selectOption(authorSlug);
+    if (inSheet) await page.getByRole("button", { name: "Покажи произведенията" }).click();
     await page.getByRole("button", { name: "Търси", exact: true }).click();
     await expect(page.getByRole("link", { name: title, exact: true })).toBeVisible();
     await expect(page.getByRole("status")).toHaveText("1 произведение");
@@ -196,29 +205,20 @@ test("empty search offers a real reset destination", async ({ page }) => {
   await expect(page.getByLabel("Заглавие или автор", { exact: true })).toHaveValue("");
 });
 
-test("anonymous navigation supports keyboard, current location, and mobile menu", async ({ page }) => {
+test("anonymous navigation supports keyboard, current location, and the bar on a phone", async ({ page }) => {
   await page.goto("/");
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Към съдържанието", exact: true })).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.locator("#main-content")).toBeFocused();
-  const mobileMenu = page.getByRole("button", { name: "Меню", exact: true });
-  if (await mobileMenu.isVisible()) {
-    await mobileMenu.click();
-    await expect(mobileMenu).toHaveAttribute("aria-expanded", "true");
-    await page.getByRole("navigation", { name: "Мобилна навигация" }).getByRole("link", { name: "Учи", exact: true }).focus();
-    await page.keyboard.press("Escape");
-    await expect(mobileMenu).toHaveAttribute("aria-expanded", "false");
-    await expect(mobileMenu).toBeFocused();
-    await mobileMenu.click();
-  }
-  const navigation = page.getByRole("navigation", { name: await mobileMenu.isVisible() ? "Мобилна навигация" : "Основна навигация" });
+  // Below 1024px the sections are in the bar at the bottom.
+  const bar = page.getByRole("navigation", { name: "Основни раздели" });
+  const onPhone = await bar.isVisible();
+  const navigation = onPhone ? bar : page.getByRole("navigation", { name: "Основна навигация" });
   await navigation.getByRole("link", { name: "Тестове", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Какво ще упражниш?" })).toBeVisible();
-  await expect(page.getByRole("navigation", { name: "Основна навигация", includeHidden: true }).getByRole("link", { name: "Тестове", exact: true, includeHidden: true })).toHaveAttribute("aria-current", "page");
-  if (await mobileMenu.isVisible()) await mobileMenu.click();
   await expect(navigation.getByRole("link", { name: "Тестове", exact: true })).toHaveAttribute("aria-current", "page");
-  await navigation.getByRole("link", { name: "Пробна матура", exact: true }).click();
+  await navigation.getByRole("link", { name: onPhone ? "Матура" : "Пробна матура", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Пробна матура", exact: true })).toBeVisible();
   await page.getByRole("contentinfo").getByRole("link", { name: "За проекта" }).click();
   await expect(page.getByRole("heading", { name: "За BG Matura" })).toBeVisible();

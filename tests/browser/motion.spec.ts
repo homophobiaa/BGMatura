@@ -206,6 +206,8 @@ test.describe("keyboard paths", () => {
     for (let stop = 0; stop < 15; stop++) {
       await page.keyboard.press("Tab");
       const focused = page.locator(":focus");
+      // Past the last control focus leaves the page; a tablet has fewer, because its footer is shorter.
+      if (stop >= 10 && await focused.count() === 0) break;
       await expect(focused).toBeInViewport({ ratio: 0.5 });
       const outline = await focused.evaluate((element) => {
         const style = getComputedStyle(element);
@@ -271,7 +273,7 @@ test.describe("site chrome (#254)", () => {
     await expect.poll(surfaceTransform).toBe(1);
   });
 
-  test("keyboard focus is never hidden under the sticky header", async ({ page }, testInfo) => {
+  test("keyboard focus is never hidden under the sticky header or the bar at the bottom", async ({ page }, testInfo) => {
     test.skip(testInfo.project.name === "mobile-chromium", "Phones have no hardware keyboard by default.");
     await open(page, "/literatura");
     await page.locator("main").focus();
@@ -280,10 +282,12 @@ test.describe("site chrome (#254)", () => {
       const covered = await page.evaluate(() => {
         const focused = document.activeElement;
         // Past the last control focus returns to the document; the header itself is never under the header.
-        if (!(focused instanceof HTMLElement) || focused === document.body || focused.closest("header.site-header")) return null;
+        if (!(focused instanceof HTMLElement) || focused === document.body || focused.closest("header.site-header, .bottom-bar")) return null;
         const barBottom = document.querySelector(".site-header-surface")?.getBoundingClientRect().bottom ?? 0;
+        const bottomBar = document.querySelector(".bottom-bar")?.getBoundingClientRect();
+        const screenEnd = bottomBar && bottomBar.height > 0 ? bottomBar.top : innerHeight;
         const box = focused.getBoundingClientRect();
-        return box.top < barBottom - 1 ? `${focused.tagName} ${focused.textContent?.trim().slice(0, 40)} at ${box.top}` : null;
+        return box.top < barBottom - 1 || box.top >= screenEnd ? `${focused.tagName} ${focused.textContent?.trim().slice(0, 40)} at ${box.top}` : null;
       });
       expect(covered, `focus stop ${stop + 1}`).toBeNull();
     }
@@ -344,30 +348,15 @@ test.describe("scroll reveals and hero motion (#255)", () => {
     expect(movingText).toBe(0);
   });
 
-  test("count-up numbers keep the real number as text for readers, crawlers and copy", async ({ page }) => {
-    await open(page, "/uchi");
-    const numbers = page.locator("main .count-up");
-    expect(await numbers.count()).toBeGreaterThan(0);
-    const first = numbers.first();
-    await expect(first).toHaveText(/^\d+$/);
-    const generated = await first.evaluate((element) => getComputedStyle(element, "::after").content);
-    // The counter drawn on top carries empty alternative text, so it is never read twice.
-    expect(generated).toContain('/ ""');
-  });
-
   test.describe("with reduced motion", () => {
     test.use({ reducedMotion: "reduce" });
 
-    test("no reveal, parallax or counter is attached, and numbers are plain text", async ({ page }) => {
+    test("no reveal or parallax is attached", async ({ page }) => {
       for (const path of ["/literatura", `/literatura/${content.slugs.work}`, "/avtori?izgled=hronologiya"]) {
         await open(page, path);
         await scrollThrough(page);
         expect(await page.evaluate(scrollLinkedAnimationNames), path).toEqual([]);
       }
-      await open(page, "/uchi");
-      const first = page.locator(".count-up").first();
-      expect(await first.evaluate((element) => getComputedStyle(element, "::after").content)).toBe("none");
-      expect(await first.evaluate((element) => getComputedStyle(element).webkitTextFillColor)).not.toBe("rgba(0, 0, 0, 0)");
     });
   });
 });

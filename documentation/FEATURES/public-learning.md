@@ -75,7 +75,7 @@ Lessons link the visible topic's catalog anchor. Optional empty literary section
 are omitted. Unknown and unpublished slugs resolve to the same missing view.
 
 The shared public shell includes current-location markers, skip-to-content,
-44px controls, responsive menu, Escape/focus return, and useful footer links.
+44px controls, a bar with the sections on phones, and useful footer links.
 Buttons/inputs follow shadcn/ui composition with Radix Slot for link buttons;
 Lucide feedback icons supplement text. `src/lib/utils.ts` contains only the
 conventional class-merging helper `cn`. Native disabled/busy buttons cannot fire;
@@ -98,8 +98,8 @@ Bulgarian count phrases are in `src/features/learning/catalog-text.ts`.
 - **Results at once.** `LiteratureFilters` replaces the address on every choice, and 250 ms after the last letter; the
   server answers with the new page. So a selection can be shared or reloaded, and there is no second search in the
   browser. Letters typed while an answer is on its way are kept. The number of results is a live region.
-- **Without JavaScript** the same form is sent with a button, and all filters are open. On a phone the theme, author and
-  genre are otherwise behind „Още филтри“.
+- **Without JavaScript** the same form is sent with a button. On a phone „Още филтри“ opens the theme, author and
+  genre in a sheet from the bottom (a native popover, so it needs no JavaScript); from 768px they stand on the page.
 - The map and the timeline show each work's picture as a still image: dozens of living ones would be too many.
 
 **Shared-element transitions (#184).** A card's surface and title morph into the detail

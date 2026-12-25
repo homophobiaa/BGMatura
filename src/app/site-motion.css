@@ -57,6 +57,20 @@
   animation: none;
 }
 
+/* So is the bar at the bottom of a phone. */
+::view-transition-group(bottom-bar) {
+  z-index: 100;
+  animation: none;
+}
+
+::view-transition-old(bottom-bar) {
+  display: none;
+}
+
+::view-transition-new(bottom-bar) {
+  animation: none;
+}
+
 /* The active-link indicator slides from the old link to the new one with a soft overshoot. */
 ::view-transition-group(site-nav-indicator) {
   z-index: 101;
@@ -177,7 +191,7 @@ html:has(.site-header[data-sticky]) {
 
 @supports (animation-timeline: scroll()) {
   @media (prefers-reduced-motion: no-preference) {
-    .site-header[data-sticky] :is(.site-header-surface, .site-header-row, .site-header-logo, .site-menu),
+    .site-header[data-sticky] :is(.site-header-surface, .site-header-row, .site-header-logo),
     .site-header[data-sticky] .site-header-surface::after {
       animation-timing-function: linear;
       animation-fill-mode: both;
@@ -189,13 +203,7 @@ html:has(.site-header[data-sticky]) {
     .site-header[data-sticky] .site-header-surface::after { animation-name: site-header-condense-shadow; }
     .site-header[data-sticky] .site-header-row { animation-name: site-header-condense-row; }
     .site-header[data-sticky] .site-header-logo { animation-name: site-header-condense-logo; transform-origin: left center; }
-    /* The open menu hangs from the bottom of the condensed bar, not from the taller header box. */
-    .site-header[data-sticky] .site-menu { animation-name: site-header-condense-menu; }
   }
-}
-
-@keyframes site-header-condense-menu {
-  to { transform: translateY(-0.75rem); }
 }
 
 /* Without scroll-driven animations the shadow still separates a sticky header from the page. */
@@ -205,81 +213,63 @@ html:has(.site-header[data-sticky]) {
   }
 }
 
-/* ---------- Mobile menu ---------- */
+/* ---------- The bar with the sections on a phone (#305) ---------- */
 
-/* The panel wipes open from the top while it fades in; its items follow one after another. */
-.site-menu {
-  clip-path: inset(0 0 -2rem 0);
-  transition:
-    clip-path var(--duration-moderate) var(--ease-enter),
-    opacity var(--duration-base) var(--ease-standard);
+/* `--bottom-bar` is its height where it is shown, so whatever else sticks to the bottom can stand above it. */
+:root {
+  --bottom-bar: 0px;
 }
 
-@starting-style {
-  .site-menu {
-    clip-path: inset(0 0 100% 0);
-    opacity: 0;
+@media (width < 64rem) {
+  :root:has(.bottom-bar) {
+    --bottom-bar: calc(4rem + env(safe-area-inset-bottom));
+    /* Nothing that receives focus ends up behind the bar. */
+    scroll-padding-bottom: calc(var(--bottom-bar) + 1rem);
   }
 }
 
-.site-menu-item {
-  transition:
-    opacity var(--duration-moderate) var(--ease-enter),
-    translate var(--duration-moderate) var(--ease-enter);
-  transition-delay: min(calc(var(--menu-index, 0) * var(--stagger-tight) + var(--stagger-tight)), var(--stagger-max-total));
-}
-
-@starting-style {
-  .site-menu-item {
-    opacity: 0;
-    translate: calc(-1 * var(--motion-distance-md)) 0;
-  }
-}
-
-.site-menu-backdrop {
+.bottom-bar {
   position: fixed;
-  z-index: -2;
-  inset: 0;
-  background: color-mix(in srgb, var(--ink) 22%, transparent);
-  pointer-events: none;
-  transition: opacity var(--duration-moderate) var(--ease-standard);
+  z-index: 30;
+  inset: auto 0 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  height: var(--bottom-bar);
+  border-top: 1px solid var(--hairline);
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--canvas);
+  /* Keeps its place while the page under it changes. */
+  view-transition-name: bottom-bar;
 }
 
-@starting-style {
-  .site-menu-backdrop {
-    opacity: 0;
-  }
-}
-
-/* The menu and close icons turn into place when they swap. */
-@keyframes site-menu-icon-in {
-  from {
-    opacity: 0;
-    rotate: -90deg;
-    scale: 0.6;
+@media (width >= 64rem) {
+  .bottom-bar {
+    display: none;
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .site-menu-icon {
-    animation: site-menu-icon-in var(--duration-moderate) var(--ease-spring-expressive);
-  }
+.bottom-bar-link {
+  position: relative;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.125rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.2;
 }
 
-/* Reduced motion: the panel and its items fade in place; nothing wipes, slides, or turns. */
-@media (prefers-reduced-motion: reduce) {
-  .site-menu,
-  .site-menu-item {
-    transition-property: opacity;
-    transition-duration: var(--duration-base);
-    transition-delay: 0ms;
-  }
+.bottom-bar-link:active {
+  background: var(--surface-soft);
+}
 
-  @starting-style {
-    .site-menu {
-      clip-path: inset(0 0 -2rem 0);
-    }
-  }
+.bottom-bar-link .site-nav-indicator {
+  inset: -1px 25% auto;
+  height: 3px;
+}
+
+.site-footer {
+  margin-bottom: var(--bottom-bar);
 }
 
 /* The logo: its sun rises a little when the link around it is pointed at or focused (#293). */

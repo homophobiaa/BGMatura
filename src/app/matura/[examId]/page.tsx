@@ -67,7 +67,7 @@ export default async function ExamStartPage({ params }: Params) {
       <FocusHeadingOnNavigation headingId={headingId} />
     </PaperScene>
 
-    <div className="exam-notes">
+    <div className="folds">
       <details>
         <summary><h2>Какво да знаеш, преди да започнеш</h2></summary>
         <dl className="grid gap-x-10 gap-y-5 md:grid-cols-2">{rules(exam.durationMinutes).map(({ title, text }) => <div key={title}>

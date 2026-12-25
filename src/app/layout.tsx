@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Alegreya, Shantell_Sans, Sofia_Sans } from "next/font/google";
 import type { ReactNode } from "react";
 
@@ -25,11 +25,15 @@ export const metadata: Metadata = {
   title: { default: homeTitle, template: `%s — ${brandName}` },
   description: brandDescription,
   applicationName: brandName,
+  appleWebApp: { title: brandName, statusBarStyle: "default" },
   openGraph: { type: "website", locale: "bg_BG", siteName: brandName },
   twitter: { card: "summary_large_image" },
   // Share images need full addresses. Without SITE_URL (local work) Next.js falls back to localhost.
   ...(siteOrigin ? { metadataBase: siteOrigin } : {}),
 };
+
+// The page reaches the edges of a phone with a rounded screen; bars keep clear of them with `env(safe-area-inset-*)`.
+export const viewport: Viewport = { viewportFit: "cover", themeColor: "#fffdf9" };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (

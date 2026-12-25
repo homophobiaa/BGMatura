@@ -6,7 +6,7 @@ Signing in is optional. Learning, practice and mock exams work without an accoun
 
 - `/vhod` — "Вход и регистрация": one sheet on the school landscape (`PaperScene`) with one button, "Вход или регистрация с Google". With Google the first sign-in creates the account, so signing in and registering are the same step. One small paragraph says what is kept, that there is no password, the age of 14, and links to the privacy notice.
 - `/registraciya` — redirects to `/vhod`, keeping a safe `next` path.
-- Header — an anonymous visitor sees "Вход". From 1024px wide a signed-in student sees a button with their name that opens a small menu: "Профил", "Моята история", "Администрация" (admins only) and "Изход"; Escape, a press outside, or moving to another page closes it. Below that width the same links sit in the "Меню" panel under the destinations. The account area keeps room for "Вход" while `/api/account/me` loads, so a visitor sees no layout shift; a signed-in name is wider (truncated at 12rem) and moves the navigation slightly once, about 0.002 CLS.
+- Header — an anonymous visitor sees "Вход". A signed-in student sees a button with their name (an icon below 1024px) that opens a small menu: "Профил", "Моята история", "Администрация" (admins only) and "Изход"; Escape, a press outside, or moving to another page closes it. The account area keeps room for "Вход" while `/api/account/me` loads, so a visitor sees no layout shift; a signed-in name is wider (truncated at 12rem) and moves the navigation slightly once, about 0.002 CLS.
 
 ## How it works
 
