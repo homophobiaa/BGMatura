@@ -86,7 +86,7 @@ export default async function HistoryEntryPage({ params }: { params: Promise<{ i
               {startsPassageGroup(attempt.questions[index - 1], question) ? <PassagePanel defaultOpen={false} passages={passagesOf(question, attempt.passages)} label={passageLabel(attempt.questions, index, { one: "въпрос", many: "въпроси" })} /> : null}
               <p className="text-caption text-muted">Въпрос {index + 1} · {outcome(question)}</p>
               {question.image ? <ContentImageFigure image={question.image} /> : null}
-              <p className="font-semibold">{question.question.prompt}</p>
+              <p className="whitespace-pre-line font-semibold">{question.question.prompt}</p>
               <p><span className="text-muted">Твоят отговор: </span>{text ?? "—"}</p>
               {feedback && "explanation" in feedback && feedback.explanation ? <p><span className="text-muted">Обяснение: </span>{feedback.explanation}</p> : null}
               {feedback && "referenceGuidance" in feedback && feedback.referenceGuidance ? <p><span className="text-muted">Насоки за самооценка: </span>{feedback.referenceGuidance}</p> : null}

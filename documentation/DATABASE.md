@@ -348,6 +348,9 @@ An imported `Question` or `Work` carries three fields, and a CHECK requires all 
 | `externalId` | Its ID inside that package, unique per source |
 | `sourceVersion` | The package version it was last taken from |
 
+`importedHash` is a hash of what the last import wrote. When the record no longer matches it, an editor has changed
+it and the import leaves it alone ([content-import.md](FEATURES/content-import.md)). It is empty on a work that was only linked.
+
 They identify the record when the package is imported again, so a second import finds it instead of creating a copy.
 Editors cannot change them, and saving a draft leaves them as they are. A source that records refer to cannot be
 deleted.
