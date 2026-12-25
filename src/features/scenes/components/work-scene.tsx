@@ -6,7 +6,7 @@ import { prefersReducedMotion } from "@/lib/reduced-motion";
 import { cn } from "@/lib/utils";
 
 import type { Playing } from "../motion/player";
-import { isWideScene, sceneFile, type SceneName, type WideSceneName } from "../scene-names";
+import { isWideScene, sceneFile, sceneSize, type SceneName, type WideSceneName } from "../scene-names";
 
 /**
  * A work's picture, or the landscape of a page. The page arrives with a plain image, so it is complete without JavaScript, with reduced motion
@@ -67,9 +67,10 @@ export function WorkScene({ name, className, awake = true }: {
     };
   }, [name]);
 
+  const [width, height] = sceneSize(name);
   return <div aria-hidden="true" data-scene={name} className={cn("relative isolate overflow-hidden", className)}>
     {/* eslint-disable-next-line @next/next/no-img-element -- a small SVG file: there is nothing for the image optimiser to do */}
-    <img ref={image} src={sceneFile(name)} alt="" width={isWideScene(name) ? 1440 : 300} height={name === "wide-practice" ? 250 : 430} loading="lazy" decoding="async"
+    <img ref={image} src={sceneFile(name)} alt="" width={width} height={height} loading="lazy" decoding="async"
       className={cn("absolute inset-0 size-full object-cover", isWideScene(name) && "object-right-bottom")} />
     <div ref={stage} className="absolute inset-0" />
   </div>;

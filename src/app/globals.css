@@ -11,6 +11,8 @@
 @import "./notebook.css";
 
 @import "./study-pages.css";
+
+@import "./home.css";
 /* Page transitions and the sticky, condensing site header (#254). */
 @import "./site-motion.css";
 /* Scroll-driven reveals, count-up numbers, and hero parallax on the public pages (#255). */

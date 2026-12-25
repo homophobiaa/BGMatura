@@ -90,3 +90,22 @@ export async function listRelatedWorks(work: { id: string; author: { slug: strin
     author: author?.status === "PUBLISHED" ? author.name : null,
   }));
 }
+
+/** Works for the home page, best first: different pictures, times and moods. */
+const homeWorkSlugs = ["zhelezniyat-svetilnik", "andreshko", "spi-ezeroto", "gradushka", "pod-igoto", "hadzhi-dimitar", "bay-ganyo", "po-zhitsata"] as const;
+const homeWorkCount = 4;
+
+/** Those of them that are public, filled up with other public works. */
+export async function listHomeWorks(database: CatalogDatabase = getDatabase()) {
+  const select = { title: true, slug: true, author: { select: { name: true, status: true } }, topic: { select: { slug: true, status: true } } } satisfies Prisma.WorkSelect;
+  const [chosen, others] = await Promise.all([
+    database.work.findMany({ where: { status: "PUBLISHED", slug: { in: [...homeWorkSlugs] } }, select }),
+    database.work.findMany({ where: { status: "PUBLISHED", slug: { notIn: [...homeWorkSlugs] } }, select, orderBy: [{ title: "asc" }, { id: "asc" }], take: homeWorkCount }),
+  ]);
+  const inOrder = homeWorkSlugs.flatMap((slug) => chosen.find((work) => work.slug === slug) ?? []);
+  return [...inOrder, ...others].slice(0, homeWorkCount).map(({ topic, author, ...work }) => ({
+    ...work,
+    scene: sceneForWork(work.slug, topic?.status === "PUBLISHED" ? topic.slug : null),
+    author: author?.status === "PUBLISHED" ? author.name : null,
+  }));
+}

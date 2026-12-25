@@ -1,0 +1,188 @@
+/*
+ * The home page (#296). One scroll moment: the hills of the landscape part as the page moves on
+ * (documentation/FEATURES/home-page.md). Everything else stands still.
+ */
+
+@layer components {
+  .home-page {
+    margin-top: -1.5rem;
+  }
+
+  .home-page h2 {
+    font-size: clamp(2.125rem, 1.4rem + 2.6vw, 3.25rem);
+    line-height: 1.08;
+    max-width: 16ch;
+    text-wrap: balance;
+  }
+
+  .home-hero {
+    position: relative;
+    height: 50rem;
+    /* The sky, until the picture arrives. */
+    background: linear-gradient(#fbd3a6, #f9b99a, #ee8f8f 70%, var(--deep) 92%);
+  }
+
+  .home-hero-words {
+    position: relative;
+    padding-top: 3.5rem;
+  }
+
+  .home-hero h1 {
+    max-width: 11ch;
+    color: var(--ink);
+    font-size: clamp(2.75rem, 1.5rem + 5vw, 5.25rem);
+    line-height: 1.04;
+  }
+
+  .home-hero-words p {
+    margin-block: 1.125rem 1.625rem;
+    max-width: 34ch;
+    color: var(--ink);
+    font-size: clamp(1.125rem, 1rem + 0.4vw, 1.25rem);
+  }
+
+  .home-pause {
+    position: absolute;
+    right: 1rem;
+    bottom: 1rem;
+  }
+
+  .home-works {
+    padding-block: clamp(3.25rem, 7vw, 6rem);
+    --ink: var(--on-deep);
+    --muted: color-mix(in srgb, var(--on-deep) 82%, var(--deep));
+    color: var(--on-deep);
+  }
+
+  .home-works h2 {
+    color: inherit;
+  }
+
+  .home-works h2 {
+    margin-bottom: 2.125rem;
+  }
+
+  .home-all-works {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    margin-top: 2rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.25rem;
+  }
+
+  .home-question,
+  .home-exam {
+    padding-block: clamp(3.25rem, 7vw, 6rem);
+  }
+
+  .home-question {
+    display: grid;
+    gap: 1.75rem;
+  }
+
+  .home-question + .home-exam {
+    padding-top: 0;
+  }
+
+  .home-exam {
+    display: grid;
+    align-items: center;
+    gap: 2rem clamp(1.75rem, 5vw, 5rem);
+  }
+
+  .home-question > div:first-child p {
+    margin-top: 1.125rem;
+    max-width: 30ch;
+    font-size: 1.25rem;
+  }
+
+  .home-exam p {
+    margin-block: 1.125rem 1.625rem;
+    max-width: 40ch;
+    font-size: 1.25rem;
+  }
+
+  .home-exam li {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    border-top: 1px solid var(--hairline);
+    padding-block: 0.875rem;
+    color: var(--ink);
+    font-size: 1.1875rem;
+    font-weight: 600;
+  }
+
+  /* A highlighter over the words, as on a page of notes. */
+  .home-marked {
+    margin-inline: -0.14em;
+    padding-inline: 0.14em;
+    background: linear-gradient(var(--highlight), var(--highlight)) 0 60% / 100% 78% no-repeat;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  @media (width >= 48rem) {
+    .home-page {
+      margin-top: -2.5rem;
+    }
+
+    .home-hero {
+      height: clamp(38rem, calc(92vh - var(--site-header-height)), 50rem);
+    }
+
+    .home-hero-words {
+      padding-top: clamp(3rem, 8vh, 5.5rem);
+    }
+  }
+
+  @media (width >= 64rem) {
+    .home-question {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr);
+      gap: clamp(1.75rem, 5vw, 5rem);
+    }
+
+    .home-exam {
+      grid-template-columns: 1.1fr 1fr;
+    }
+  }
+}
+
+/* At the top of the page the site header has the colour of the sky it stands on. */
+@keyframes home-header-sky {
+  to { opacity: 0; }
+}
+
+/* The far layers stay behind while the near ones go up with the page. */
+@keyframes home-depth {
+  to { transform: translateY(var(--depth)); }
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .home-landscape :is(.scene-depth-sun, .scene-depth-clouds, .scene-depth-mountains, .scene-depth-hills, .scene-depth-village) {
+      animation: home-depth linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 56rem;
+    }
+
+    html:has(.home-hero) .site-header-surface::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 -1px;
+      background: #fbd3a6;
+      animation: home-header-sky linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 20rem;
+    }
+
+    .home-landscape .scene-depth-sun { --depth: 400px; }
+    .home-landscape .scene-depth-clouds { --depth: 340px; }
+    .home-landscape .scene-depth-mountains { --depth: 280px; }
+    .home-landscape .scene-depth-hills { --depth: 180px; }
+    .home-landscape .scene-depth-village { --depth: 80px; }
+  }
+}
