@@ -1,3 +1,5 @@
+import type { SceneName } from "@/features/scenes/scene-names";
+
 import { formatLifespan } from "./years";
 
 export type TimelineWork = {
@@ -5,6 +7,7 @@ export type TimelineWork = {
   slug: string;
   year: number;
   genre: string | null;
+  scene: SceneName;
   /** Null while the author is unpublished: the work is public, the author page is not. */
   author: { name: string; slug: string; birthYear: number | null; deathYear: number | null } | null;
 };

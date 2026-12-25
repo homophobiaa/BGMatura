@@ -16,7 +16,7 @@ The rules for motion (tiers, tokens, choreography, reduced motion, budget) are i
 | `src/lib/route-motion.ts` | `isFocusRoute()` (exam attempts, practice sessions, admin) and `pageTransitionKey()`: which routes get the sticky header and when a navigation animates. |
 | `src/app/site-motion.css` | The site chrome: page transitions, the sticky condensing header, the sliding active-link indicator, and the mobile menu (#254). |
 | `src/components/page-transition.tsx` | The keyed `<ViewTransition>` around every page in the root layout. Its `data-motion-tier` (`public` or `focus`) scopes scroll reveals to public pages. |
-| `src/app/scroll-motion.css` | Scroll-driven reveal utilities, reading-block reveals, count-up numbers, the timeline's dots and decades, and the practice question meters (#255). |
+| `src/app/scroll-motion.css` | Scroll-driven reveal utilities, reading-block reveals, count-up numbers, the timeline's decades, and the practice question meters (#255). |
 | `src/components/count-up.tsx` | `CountUp`: a whole number that counts up; its text is always the real number. |
 | `src/app/micro-interactions.css` | Focus rings, button press/ripple/sheen, arrow and icon nudges, link underlines, the contents marker, back to top, the result celebration, and admin page entrances (#256). |
 | `src/components/pointer-effects.tsx` | `PointerEffects`, mounted once in the root layout. It plays the button ripple. |
@@ -91,7 +91,7 @@ screen, such as the editors' lesson preview, stays still.
 | `.section-heading` | A short rose rule under a section heading (finished design). With motion the heading slides in and the rule draws. In a reading body only the rule draws, because the heading keeps its line wipe (#186). |
 | `.learning-content` blocks | Paragraphs rise, list items slide in one by one, example boxes zoom, and quotes come into focus while a rose rule grows down their side. `h2` gets the drawn rule. |
 | `.count-up` (`CountUp`) | The real number is the text. With motion the text is painted transparent and a generated `counter()` (alternative text `""`) counts from `--count-from` to `--count-to` over a registered `@property --count`. Tabular digits keep the width. It counts once on load (hero facts and result counts) or scrubs with the scroll (`data-trigger="scroll"`). The counter animates a custom property on the main thread, so use it for a handful of numbers, never for every item of a long list. Timeline years stopped counting in #256 for this reason. Forced colours and reduced motion show the plain number. |
-| Literature timeline | Decade labels slide in, and each entry's dot springs onto the spine. The existing spine draw and entry reveal are unchanged. |
+| Literature timeline | Decade labels slide in. The existing spine draw and entry reveal are unchanged. |
 | `/testove` | The theme pictures that are part of the chosen practice move; the others rest. |
 | Author index | Letter headings slide in and their divider draws. |
 
@@ -266,7 +266,7 @@ amend DESIGN.md, which agents do not edit.
    once it has arrived."
 6. Removed with #295: hero parallax.
 7. **§10.3 rule 5:** allow `reveal-pop` (scale from 0 with a 1.25 overshoot) for small decorative
-   marks only: timeline dots and count pills.
+   marks only: count pills.
 8. Removed with #295: drawn heading rules.
 
 ### From #256 (micro-interactions, reading aids, results)

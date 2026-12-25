@@ -345,7 +345,7 @@ test.describe("scroll reveals and hero motion (#255)", () => {
   });
 
   test("count-up numbers keep the real number as text for readers, crawlers and copy", async ({ page }) => {
-    await open(page, "/literatura");
+    await open(page, "/balgarski-ezik");
     const numbers = page.locator("main .count-up");
     expect(await numbers.count()).toBeGreaterThan(0);
     const first = numbers.first();
@@ -364,7 +364,7 @@ test.describe("scroll reveals and hero motion (#255)", () => {
         await scrollThrough(page);
         expect(await page.evaluate(scrollLinkedAnimationNames), path).toEqual([]);
       }
-      await open(page, "/literatura");
+      await open(page, "/balgarski-ezik");
       const first = page.locator(".count-up").first();
       expect(await first.evaluate((element) => getComputedStyle(element, "::after").content)).toBe("none");
       expect(await first.evaluate((element) => getComputedStyle(element).webkitTextFillColor)).not.toBe("rgba(0, 0, 0, 0)");

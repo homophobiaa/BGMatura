@@ -58,10 +58,11 @@ test.afterAll(async () => {
 test("literature filters survive the URL and link public work and author details", async ({ page }) => {
   await page.goto(`/literatura?q=${suffix}`);
   await expect(page.getByRole("heading", { name: "Литература", exact: true })).toBeVisible();
-  await page.getByLabel("Заглавие или автор", { exact: true }).fill(`ТЕСТОВО ПРОИЗВЕДЕНИЕ ${suffix}`);
+  // On a phone the other filters open from the filters of the address, or with the button.
+  const more = page.getByRole("button", { name: "Още филтри" });
+  if (await more.isVisible()) await more.click();
   await page.getByLabel("Автор", { exact: true }).selectOption(authorSlug);
   await page.getByLabel("Жанр", { exact: true }).selectOption(`Тестов жанр ${suffix}`);
-  await page.getByRole("button", { name: "Търси", exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`author=${authorSlug}`));
   await expect(page.getByLabel("Автор", { exact: true })).toHaveValue(authorSlug);
   await page.getByRole("link", { name: title, exact: true }).click();
@@ -78,6 +79,33 @@ test("literature filters survive the URL and link public work and author details
   await expect(page.getByRole("heading", { name: `Тестов автор ${suffix}` })).toBeVisible();
   await expect(page.getByRole("link", { name: title, exact: true })).toBeVisible();
   await expect(page.getByText("Скрито произведение", { exact: true })).toHaveCount(0);
+});
+
+test("the catalogue answers while the student types, and keeps every letter", async ({ page }) => {
+  await page.goto("/literatura");
+  const search = page.getByLabel("Заглавие или автор", { exact: true });
+  const query = `ТЕСТОВО ПРОИЗВЕДЕНИЕ ${suffix}`;
+  await search.pressSequentially(query, { delay: 15 });
+  await expect(page.getByRole("status")).toHaveText("1 произведение");
+  await expect(page.getByRole("link", { name: title, exact: true })).toBeVisible();
+  await expect(search).toHaveValue(query);
+  await expect(search).toBeFocused();
+  await expect.poll(() => new URL(page.url()).searchParams.get("q")).toBe(query);
+  // The address alone brings the same list back.
+  await page.reload();
+  await expect(search).toHaveValue(query);
+  await expect(page.getByRole("status")).toHaveText("1 произведение");
+});
+
+test("a school year keeps only its own works, and clearing brings everything back", async ({ page }) => {
+  await page.goto("/literatura");
+  await page.getByRole("radio", { name: "12. клас" }).check({ force: true });
+  await expect(page).toHaveURL(/class=12/);
+  await expect(page.getByRole("link", { name: title, exact: true })).toHaveCount(0);
+  await page.getByRole("link", { name: "Изчисти филтрите" }).click();
+  await expect(page).toHaveURL(/\/literatura$/);
+  await expect(page.getByRole("radio", { name: "Всички" })).toBeChecked();
+  await expect(page.getByRole("link", { name: title, exact: true })).toBeVisible();
 });
 
 test("the authors index lists published authors and focuses the opened author page", async ({ page }) => {
@@ -119,6 +147,12 @@ test.describe("without JavaScript", () => {
     }
     await expect(page.getByRole("heading", { name: "Правило", exact: true })).toBeVisible();
     await expect(page.getByRole("navigation", { name: "Навигация на урока" })).toBeVisible();
+    // The filters are a plain form then.
+    await page.goto("/literatura");
+    await page.getByLabel("Автор", { exact: true }).selectOption(authorSlug);
+    await page.getByRole("button", { name: "Търси", exact: true }).click();
+    await expect(page.getByRole("link", { name: title, exact: true })).toBeVisible();
+    await expect(page.getByRole("status")).toHaveText("1 произведение");
   });
 });
 

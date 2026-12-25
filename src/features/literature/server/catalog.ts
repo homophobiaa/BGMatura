@@ -3,6 +3,7 @@ import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import type { CatalogFilters } from "@/features/literature/catalog-filters";
 import { sceneForWork } from "@/features/scenes/scene-names";
+import { schoolYearOf } from "@/features/topics/school-year";
 import { publishedTopicIds } from "@/features/topics/server/visibility";
 import { getDatabase } from "@/server/database";
 
@@ -11,7 +12,7 @@ type CatalogDatabase = Pick<Prisma.TransactionClient, "work" | "author" | "topic
 const workPreview = {
   title: true, slug: true, genre: true, summary: true,
   author: { select: { name: true, slug: true, status: true } },
-  topic: { select: { slug: true, status: true } },
+  topicId: true,
 } satisfies Prisma.WorkSelect;
 
 export async function getLiteratureCatalog(filters: CatalogFilters, database: CatalogDatabase = getDatabase()) {
@@ -21,14 +22,16 @@ export async function getLiteratureCatalog(filters: CatalogFilters, database: Ca
     where: { id: { in: [...await publishedTopicIds(database)] }, subject: "LITERATURE", works: { some: publicWhere } },
     select: { id: true, title: true, slug: true }, orderBy: [{ position: "asc" }, { title: "asc" }, { id: "asc" }],
   });
-  const topicId = topics.find((topic) => topic.slug === filters.topic)?.id;
+  const chosenTopics = topics.filter(({ slug }) =>
+    (!filters.topic || slug === filters.topic) && (!filters.schoolYear || schoolYearOf(slug) === filters.schoolYear));
+  const byTopic = Boolean(filters.topic || filters.schoolYear);
   // An unknown or hidden theme finds nothing, as an unknown author does.
-  const works = filters.topic && !topicId ? [] : await database.work.findMany({
+  const works = byTopic && chosenTopics.length === 0 ? [] : await database.work.findMany({
     where: {
       ...publicWhere,
       ...(filters.author ? { author: { status: "PUBLISHED", slug: filters.author } } : {}),
       ...(filters.genre ? { genre: filters.genre } : {}),
-      ...(topicId ? { topicId } : {}),
+      ...(byTopic ? { topicId: { in: chosenTopics.map(({ id }) => id) } } : {}),
     },
     select: workPreview,
     orderBy: [{ title: "asc" }, { id: "asc" }],
@@ -42,11 +45,15 @@ export async function getLiteratureCatalog(filters: CatalogFilters, database: Ca
   // The portable local cluster uses C collation, whose ILIKE does not fold Cyrillic.
   // Fold the small public MVP catalog explicitly so search works across hosts.
   const searchText = filters.query.normalize("NFC").toLocaleLowerCase("bg");
-  const publicWorks = works.map(({ author, topic, ...work }) => ({
-    ...work,
-    scene: sceneForWork(work.slug, topic?.status === "PUBLISHED" ? topic.slug : null),
-    author: author?.status === "PUBLISHED" ? { name: author.name, slug: author.slug } : null,
-  }));
+  const publicWorks = works.map(({ author, topicId, ...work }) => {
+    const topicSlug = topics.find(({ id }) => id === topicId)?.slug ?? null;
+    return {
+      ...work,
+      topicSlug,
+      scene: sceneForWork(work.slug, topicSlug),
+      author: author?.status === "PUBLISHED" ? { name: author.name, slug: author.slug } : null,
+    };
+  });
   return {
     works: publicWorks.filter((work) => [work.title, work.author?.name ?? ""].some((value) => value.normalize("NFC").toLocaleLowerCase("bg").includes(searchText))),
     authors,

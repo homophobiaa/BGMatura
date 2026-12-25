@@ -262,23 +262,13 @@
 
 /* ---------- Literature timeline (LiteratureTimeline) ---------- */
 
-/* Decades slide in from the spine's side, and each entry's dot springs onto the spine. */
+/* Decades slide in from the spine's side. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .timeline-decade-label {
       animation: reveal-from-left linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 90%;
-    }
-
-    .timeline-entry {
-      view-timeline-name: --timeline-entry;
-    }
-
-    .timeline-entry::before {
-      animation: reveal-pop linear both;
-      animation-timeline: --timeline-entry;
-      animation-range: entry 30% cover 35%;
     }
   }
 }

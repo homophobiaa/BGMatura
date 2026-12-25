@@ -20,26 +20,6 @@ export function countPhrase(count: number, singular: string, plural: string): st
   return `${count.toLocaleString("bg-BG")} ${count === 1 ? singular : plural}`;
 }
 
-export type InitialGroup<Item> = { initial: string; items: Item[] };
-
-/**
- * Groups already sorted entries by the first letter of their label, for an alphabetical index.
- * Labels that start with a bracket or other mark (for example the „[ДЕМО]“ label of demo
- * content) are grouped by their first letter or digit, and anything without one goes under „#“.
- */
-export function groupByInitial<Item>(items: readonly Item[], label: (item: Item) => string): InitialGroup<Item>[] {
-  const groups = new Map<string, Item[]>();
-  for (const item of items) {
-    const initial = label(item).normalize("NFC").match(/[\p{L}\p{N}]/u)?.[0]?.toLocaleUpperCase("bg") ?? "#";
-    const group = groups.get(initial);
-    if (group) group.push(item);
-    else groups.set(initial, [item]);
-  }
-  return [...groups.entries()]
-    .sort(([left], [right]) => left.localeCompare(right, "bg"))
-    .map(([initial, groupItems]) => ({ initial, items: groupItems }));
-}
-
 /** A count split for a hero fact chip: value „3“, label „произведения“. */
 export function countFact(count: number, singular: string, plural: string): { value: string; label: string } {
   return { value: count.toLocaleString("bg-BG"), label: count === 1 ? singular : plural };

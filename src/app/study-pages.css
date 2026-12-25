@@ -183,4 +183,235 @@
     font-size: 1.75rem;
     line-height: 1.1;
   }
+
+  /* ---------- Catalogues (#297) ---------- */
+
+  .scene-head[data-low] .scene-head-picture {
+    height: 13rem;
+  }
+
+  .literature-views ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.75rem;
+  }
+
+  .literature-views a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-family: var(--font-serif);
+    font-size: 1.1875rem;
+    font-weight: 700;
+    text-underline-offset: 0.25em;
+  }
+
+  .literature-views a:hover {
+    text-decoration: underline;
+  }
+
+  /* A highlighter over the view that is open, as on a page of notes. */
+  .literature-views [aria-current] span {
+    margin-inline: -0.375rem;
+    padding-inline: 0.375rem;
+    background: linear-gradient(var(--highlight), var(--highlight)) 0 60% / 100% 78% no-repeat;
+  }
+
+  .catalog-school-year {
+    font-size: 2rem;
+  }
+
+  /* A theme is as wide as its works, up to three; the pictures of one row stand on one line. */
+  .catalog-themes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 0.75rem;
+  }
+
+  .catalog-theme {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    grid-column: span 3;
+    row-gap: 0.75rem;
+    min-width: 0;
+    padding-bottom: 2rem;
+  }
+
+  .catalog-theme h4 {
+    align-self: end;
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.15;
+    hyphens: auto;
+  }
+
+  .catalog-theme[data-works="1"] {
+    grid-column: span 1;
+  }
+
+  .catalog-theme[data-works="2"] {
+    grid-column: span 2;
+  }
+
+  .catalog-theme-works {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem 0.75rem;
+    align-content: start;
+  }
+
+  .catalog-theme[data-works="1"] ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .catalog-theme[data-works="2"] ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .catalog-filters {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .catalog-filters-main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .catalog-filters-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    color: var(--primary);
+    font-weight: 600;
+  }
+
+  .catalog-filters-more {
+    display: none;
+    gap: 0.75rem;
+  }
+
+  .catalog-filters-more[data-open] {
+    display: grid;
+  }
+
+  .catalog-filters-more label {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  .school-year-choice {
+    display: flex;
+    border: 1px solid var(--border-control);
+    border-radius: 9999px;
+    padding: 0.1875rem;
+  }
+
+  .school-year-choice label {
+    position: relative;
+    cursor: pointer;
+  }
+
+  .school-year-choice input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    cursor: pointer;
+    opacity: 0;
+  }
+
+  .school-year-choice span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    border-radius: 9999px;
+    padding-inline: 1rem;
+    font-weight: 600;
+  }
+
+  .school-year-choice input:hover + span {
+    background: var(--surface-soft);
+  }
+
+  .school-year-choice input:checked + span {
+    background: var(--deep);
+    color: var(--on-deep);
+  }
+
+  .school-year-choice input:focus-visible + span {
+    outline: 3px solid var(--pen);
+    outline-offset: 2px;
+  }
+
+  /* The old results stay readable while the new ones are on their way. */
+  .catalog-results {
+    transition: opacity var(--duration-base) var(--ease-standard);
+  }
+
+  .catalog-filters[data-pending] ~ .catalog-results {
+    opacity: 0.6;
+  }
+
+  @media (scripting: none) {
+    .catalog-filters-toggle {
+      display: none;
+    }
+
+    .catalog-filters-more {
+      display: grid;
+    }
+  }
+
+  @media (width >= 48rem) {
+    .scene-head[data-low] .scene-head-picture {
+      height: clamp(19rem, 25vw, 26rem);
+    }
+
+    .scene-head[data-low] .scene-head-text {
+      margin-top: 5rem;
+    }
+
+    .literature-views a {
+      font-size: 1.375rem;
+    }
+
+    .catalog-filters-toggle {
+      display: none;
+    }
+
+    .catalog-filters-more {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .catalog-school-year {
+      font-size: 2.5rem;
+    }
+  }
+
+  @media (width >= 40rem) {
+    .catalog-themes,
+    .catalog-theme-works {
+      column-gap: 1.25rem;
+    }
+
+    .catalog-theme h4 {
+      font-size: 1.5rem;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .catalog-themes {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
 }
