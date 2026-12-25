@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
-import { ClipboardCheck, Hourglass, NotebookPen, Target } from "lucide-react";
 
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { EmptyState } from "@/components/empty-state";
 import { PageHero } from "@/components/page-hero";
+import { StepList } from "@/components/step-list";
 import { Feedback } from "@/components/ui/feedback";
 import { ExamCard } from "@/features/exams/components/exam-card";
 import { ResumeExamBanner } from "@/features/exams/components/resume-exam-banner";
-import { revealOnEnter } from "@/features/exams/components/reveal";
 import { examCatalogPath } from "@/features/exams/exam-paths";
 import { listPublicExams } from "@/features/exams/server/catalog";
 
@@ -19,9 +18,9 @@ export const metadata: Metadata = {
 };
 
 const steps = [
-  { Icon: ClipboardCheck, title: "Избери вариант", text: "Виж времето, задачите и откъде идва форматът, преди да започнеш." },
-  { Icon: Hourglass, title: "Решавай с време", text: "Отговорите се запазват автоматично. Можеш да се връщаш към всяка задача." },
-  { Icon: NotebookPen, title: "Прегледай резултата", text: "Тестовите задачи се проверяват веднага, а писмените сравняваш с насоки." },
+  { title: "Избери вариант", text: "Виж времето, задачите и откъде идва форматът, преди да започнеш." },
+  { title: "Решавай с време", text: "Отговорите се запазват автоматично. Можеш да се връщаш към всяка задача." },
+  { title: "Прегледай резултата", text: "Тестовите задачи се проверяват веднага, а писмените сравняваш с насоки." },
 ];
 
 type Catalog = Awaited<ReturnType<typeof listPublicExams>>;
@@ -43,27 +42,13 @@ export default async function ExamCatalogPage({ searchParams }: { searchParams: 
       <div className="space-y-6">
         <PageHero
           breadcrumbs={<Breadcrumbs items={[{ label: "Начало", href: "/" }, { label: "Пробна матура" }]} />}
-          eyebrow="ДЗИ по БЕЛ · симулация с време"
           title="Пробна матура"
           lede={<p>Реши цял вариант при условия, близки до изпита. Без регистрация: опитът се пази в този браузър, а ако влезеш в профила си, остава и в историята ти.</p>}
-          illustration="clock"
         />
 
         <ResumeExamBanner />
 
-        <ol aria-label="Как протича" className="relative grid gap-4 md:grid-cols-3">
-          {steps.map(({ Icon, title, text }, index) => (
-            <li key={title} className={`relative flex gap-4 overflow-clip rounded-lg border border-hairline bg-canvas p-4 md:p-6 ${revealOnEnter}`} style={{ transitionDelay: `${index * 80}ms` }}>
-              <span aria-hidden="true" className="pointer-events-none absolute -right-2 -bottom-6 font-serif text-[6rem] leading-none text-surface-strong">{index + 1}</span>
-              <span aria-hidden="true" className="icon-badge relative bg-surface-card"><Icon /></span>
-              <div className="relative space-y-1">
-                <p className="text-caption text-primary" aria-hidden="true">Стъпка {index + 1}</p>
-                <p className="text-title text-ink"><span className="sr-only">Стъпка {index + 1}: </span>{title}</p>
-                <p className="text-caption text-muted">{text}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+        <StepList label="Как протича" steps={steps} />
       </div>
 
       <section aria-labelledby="available-exams" className="space-y-6">
@@ -95,7 +80,7 @@ export default async function ExamCatalogPage({ searchParams }: { searchParams: 
       </section>
 
       <aside aria-labelledby="scoring-note" className="reveal-zoom hero-panel grid gap-4 p-4 md:grid-cols-[auto_1fr] md:p-8">
-        <h2 id="scoring-note" className="flex items-center gap-3 text-title md:w-56"><span aria-hidden="true" className="icon-badge"><Target /></span>Как се оценява</h2>
+        <h2 id="scoring-note" className="text-display-md md:w-56">Как се оценява</h2>
         <div className="max-w-reading space-y-3">
           <p>Задачите с избор на отговор и кратък отговор се проверяват автоматично и ти дават точки.</p>
           <p>Писмените задачи (теза, есе, по-дълъг отговор) нямат автоматична оценка. След като предадеш, ще видиш насоки и критерии, по които сам да прецениш текста си. Затова резултатът тук не е официална оценка и не предсказва успех на изпита.</p>

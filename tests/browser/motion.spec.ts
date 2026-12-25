@@ -326,26 +326,24 @@ function scrollLinkedAnimationNames() {
 }
 
 test.describe("scroll reveals and hero motion (#255)", () => {
-  test("reading pages reveal their sections, draw heading rules and move the hero's layers with the scroll", async ({ page }, testInfo) => {
+  test("reading pages reveal their sections with the scroll and leave the heading and the lede still", async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== "desktop-chromium", "The same CSS runs at every width.");
     await open(page, `/literatura/${content.slugs.work}`);
     await scrollThrough(page);
     const names = await page.evaluate(scrollLinkedAnimationNames);
-    for (const expected of ["reveal-draw-x", "reveal-rise", "site-header-condense-surface"]) expect(names, expected).toContain(expected);
+    for (const expected of ["reveal-rise", "site-header-condense-surface"]) expect(names, expected).toContain(expected);
 
     await open(page, "/literatura");
-    const heroNames = await page.evaluate(scrollLinkedAnimationNames);
-    for (const expected of ["hero-art-drift", "hero-grid-drift", "hero-parallax-up", "hero-parallax-down"]) expect(heroNames, expected).toContain(expected);
     // The heading and the lede never move with the scroll.
     const movingText = await page.evaluate(() => document.getAnimations()
-      .filter((animation) => animation.effect instanceof KeyframeEffect && animation.effect.target instanceof Element && animation.effect.target.closest("h1, .hero-panel .text-body-lg"))
+      .filter((animation) => animation.effect instanceof KeyframeEffect && animation.effect.target instanceof Element && animation.effect.target.closest("h1, h1 + .text-body-lg"))
       .length);
     expect(movingText).toBe(0);
   });
 
   test("count-up numbers keep the real number as text for readers, crawlers and copy", async ({ page }) => {
     await open(page, "/literatura");
-    const numbers = page.locator(".hero-panel .count-up");
+    const numbers = page.locator("main .count-up");
     expect(await numbers.count()).toBeGreaterThan(0);
     const first = numbers.first();
     await expect(first).toHaveText(/^\d+$/);
@@ -411,87 +409,14 @@ test.describe("micro-interactions and reading aids (#256)", () => {
     await expect(button).toBeHidden();
   });
 
-  test("cards turn towards a mouse pointer", async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== "desktop-chromium", "Tilt needs a fine pointer that can hover.");
-    await open(page, "/literatura");
-    const card = page.locator(".card-lift").first();
-    await card.scrollIntoViewIfNeeded();
-    const box = await card.boundingBox();
-    if (!box) throw new Error("No catalog card to point at.");
-    await page.mouse.move(box.x + box.width * 0.9, box.y + box.height * 0.1);
-    await page.mouse.move(box.x + box.width * 0.9 + 2, box.y + box.height * 0.1 + 2);
-    await expect.poll(() => card.evaluate((element) => element.style.getPropertyValue("--tilt-y"))).not.toBe("");
-    await page.mouse.move(0, 0);
-    await expect.poll(() => card.evaluate((element) => element.style.getPropertyValue("--tilt-y"))).toBe("");
-  });
-
   test.describe("with reduced motion", () => {
     test.use({ reducedMotion: "reduce" });
 
-    test("cards do not tilt and back to top only fades", async ({ page }, testInfo) => {
-      test.skip(testInfo.project.name !== "desktop-chromium", "Tilt needs a fine pointer that can hover.");
-      await open(page, "/literatura");
-      const card = page.locator(".card-lift").first();
-      await card.scrollIntoViewIfNeeded();
-      const box = await card.boundingBox();
-      if (!box) throw new Error("No catalog card to point at.");
-      await page.mouse.move(box.x + box.width * 0.9, box.y + box.height * 0.1);
-      await page.mouse.move(box.x + box.width * 0.9 + 2, box.y + box.height * 0.1 + 2);
-      await page.waitForTimeout(200);
-      expect(await card.evaluate((element) => getComputedStyle(element).transform)).toBe("none");
-
+    test("back to top only fades", async ({ page }, testInfo) => {
+      test.skip(testInfo.project.name !== "desktop-chromium", "The same CSS runs at every width.");
       await open(page, lessonPath());
       const transition = await page.locator(".back-to-top").evaluate((element) => getComputedStyle(element).transitionProperty);
       expect(transition).not.toMatch(/translate|scale/);
-    });
-  });
-});
-
-test.describe("hero drawings (#268)", () => {
-  /** Names of the ambient loops running on the hero drawing. */
-  function ambientLoops() {
-    return document.getAnimations()
-      .filter((animation) => animation.playState === "running")
-      .map((animation) => (animation as CSSAnimation).animationName)
-      .filter((name) => /^hero-(ambient|loop)-/.test(name));
-  }
-
-  test("keep moving after they are drawn, and the pause control stops them on every page until resumed", async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== "desktop-chromium", "The drawing is shown from the md breakpoint.");
-    await open(page, "/balgarski-ezik");
-    const drawing = page.locator(".hero-ambient");
-    // The drawing keeps its one-time draw-in class (tailwind-merge used to drop it beside stroke-draw-quick).
-    await expect(drawing).toHaveClass(/(^|\s)stroke-draw(\s|$)/);
-    await expect.poll(() => page.evaluate(ambientLoops)).toEqual(expect.arrayContaining([
-      "hero-ambient-orbit", "hero-ambient-breathe", "hero-ambient-float", "hero-loop-rewrite", "hero-loop-pencil",
-    ]));
-
-    const pause = page.getByRole("button", { name: "Спри анимацията на рисунката" });
-    await pause.click();
-    await expect(page.getByRole("button", { name: "Пусни анимацията на рисунката" })).toBeVisible();
-    await expect(page.locator("html")).toHaveAttribute("data-ambient-motion", "paused");
-    expect(await page.evaluate(ambientLoops)).toEqual([]);
-
-    // Remembered on other pages and after reloading.
-    await open(page, "/testove");
-    await expect(page.getByRole("button", { name: "Пусни анимацията на рисунката" })).toBeVisible();
-    await expect(page.locator("html")).toHaveAttribute("data-ambient-motion", "paused");
-    expect(await page.evaluate(ambientLoops)).toEqual([]);
-
-    await page.getByRole("button", { name: "Пусни анимацията на рисунката" }).click();
-    await expect(page.locator("html")).not.toHaveAttribute("data-ambient-motion", /.*/);
-    await expect.poll(() => page.evaluate(ambientLoops)).toEqual(expect.arrayContaining(["hero-ambient-orbit", "hero-loop-rewrite"]));
-  });
-
-  test.describe("with reduced motion", () => {
-    test.use({ reducedMotion: "reduce" });
-
-    test("nothing loops and the pause control is not shown", async ({ page }, testInfo) => {
-      test.skip(testInfo.project.name !== "desktop-chromium", "The drawing is shown from the md breakpoint.");
-      await open(page, "/balgarski-ezik");
-      await page.waitForTimeout(2500);
-      expect(await page.evaluate(ambientLoops)).toEqual([]);
-      await expect(page.getByRole("button", { name: /анимацията на рисунката/ })).toBeHidden();
     });
   });
 });

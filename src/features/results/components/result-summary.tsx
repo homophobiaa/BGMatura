@@ -11,7 +11,7 @@ const segments = [
   { key: "correct", label: "Верни", Icon: CircleCheck, bar: "bg-success", text: "text-success" },
   { key: "incorrect", label: "Грешни или частично верни", Icon: CircleX, bar: "bg-error", text: "text-error" },
   { key: "unanswered", label: "Без отговор", Icon: CircleMinus, bar: "bg-border-control", text: "text-muted" },
-  { key: "selfReview", label: "За самооценка", Icon: PenLine, bar: "bg-coral-decorative", text: "text-primary" },
+  { key: "selfReview", label: "За самооценка", Icon: PenLine, bar: "bg-rose-decorative", text: "text-primary" },
   { key: "ungraded", label: "Без автоматична оценка", Icon: Clock, bar: "bg-surface-strong", text: "text-muted" },
 ] as const;
 

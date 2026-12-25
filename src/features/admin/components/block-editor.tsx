@@ -3,7 +3,7 @@
 import { ArrowDown, ArrowUp, Trash2 } from "lucide-react";
 import { useRef } from "react";
 import { Button } from "@/components/ui/button";
-import { inputClassName } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import { fieldMessages } from "../editorial-messages";
 import { blockTypeLabels, emptyBlock, type EditableBlock, type EditableBlockType } from "../lesson-blocks";
 import { TextAreaField, TextField } from "./form-fields";
@@ -73,9 +73,9 @@ function BlockFields({ block, prefix, errors, onChange }: { block: EditableBlock
     case "heading":
       return <div className="grid gap-4 md:grid-cols-[10rem_1fr]">
         <div className="space-y-2"><label htmlFor={`${prefix}-level`} className="block text-label">Ниво</label>
-          <select id={`${prefix}-level`} className={inputClassName} value={block.level} onChange={(event) => onChange({ ...block, level: event.target.value === "3" ? 3 : 2 })}>
+          <Select id={`${prefix}-level`} value={block.level} onChange={(event) => onChange({ ...block, level: event.target.value === "3" ? 3 : 2 })}>
             <option value="2">Раздел</option><option value="3">Подраздел</option>
-          </select></div>
+          </Select></div>
         <TextField id={`${prefix}-text`} label="Текст на заглавието" errors={errors} value={block.text} onChange={(event) => onChange({ ...block, text: event.target.value })} />
       </div>;
     case "list":

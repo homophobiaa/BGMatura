@@ -85,7 +85,7 @@ export function LearningHub({ works, lessons, totals }: LearningHubProps) {
     ...(totals.lessons > 0 ? [countFact(totals.lessons, "урок по език", "урока по език")] : []),
   ];
   return <div className={styles.hub}>
-    <PageHero eyebrow="Литература и български език" title="Учи" illustration="pages" quickIllustration={false}
+    <PageHero title="Учи"
       lede={<p>Избери област за преговор. Материалите са достъпни без регистрация.</p>} facts={facts}
       actions={<Link href="/testove" className={styles.allLink}><ClipboardCheck aria-hidden="true" />Провери се с тест</Link>} />
 

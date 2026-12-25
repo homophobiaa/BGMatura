@@ -1,12 +1,9 @@
 import Link from "next/link";
-import { ArrowRight, BookOpen, Feather, PenLine } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { SharedElement } from "./shared-element";
 import type { LearningRecordKind } from "./transition-names";
-
-/** A decorative mark per kind of record, so a grid of cards reads at a glance. */
-const kindIcons = { work: BookOpen, author: Feather, lesson: PenLine } as const satisfies Record<LearningRecordKind, unknown>;
 
 /**
  * A catalog card for a work, an author, or a lesson. The whole card is one large target: the
@@ -26,17 +23,13 @@ export function LearningCard({ kind, slug, href, title, titleLevel = "h2", eyebr
   actionLabel: string;
 }) {
   const Heading = titleLevel;
-  const KindIcon = kindIcons[kind];
   return <SharedElement kind={kind} slug={slug} part="surface">
     <div className="card-lift group flex h-full min-w-0 flex-col gap-3 rounded-lg bg-surface-card p-4 md:p-6">
-      <div className="flex items-start justify-between gap-3">
-        {eyebrow ? <div className="text-caption text-muted">{eyebrow}</div> : <span />}
-        <span aria-hidden="true" className="icon-badge size-10 [&_svg]:size-5"><KindIcon /></span>
-      </div>
+      {eyebrow && <div className="text-caption text-muted">{eyebrow}</div>}
       <SharedElement kind={kind} slug={slug} part="title">
         <Heading className="font-serif text-title text-ink">
           <Link href={href} prefetch={true}
-            className="text-primary underline decoration-1 underline-offset-4 group-hover:decoration-2 focus-visible:outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-primary [overflow-wrap:anywhere]">
+            className="text-primary underline decoration-1 underline-offset-4 group-hover:decoration-2 focus-visible:outline-none after:absolute after:-inset-0.5 after:rounded-lg focus-visible:after:outline-3 focus-visible:after:outline-offset-2 focus-visible:after:outline-pen [overflow-wrap:anywhere]">
             {title}
           </Link>
         </Heading>

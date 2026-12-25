@@ -17,14 +17,14 @@ export function LiteratureTimeline({ works, withoutYear }: { works: TimelineWork
     {decades.length === 0
       ? <p className="max-w-reading rounded-lg bg-surface-soft p-4">Все още няма произведения с посочена година. Хронологията ще се попълни, когато ги добавим.</p>
       : <div className="literature-timeline relative pl-8 md:pl-0">
-        <div aria-hidden="true" className="literature-timeline-spine absolute inset-y-2 left-3 w-0.5 origin-top rounded-pill bg-coral-decorative md:left-[7.5rem]" />
+        <div aria-hidden="true" className="literature-timeline-spine absolute inset-y-2 left-3 w-0.5 origin-top rounded-pill bg-rose-decorative md:left-[7.5rem]" />
         <ol aria-label="Произведения по години" className="space-y-10">
         {decades.map(({ decade, label, works: decadeWorks }) => <li key={decade} className="relative md:grid md:grid-cols-[6.5rem_minmax(0,1fr)] md:gap-8">
           <h3 className="timeline-decade-label text-display-md tabular-nums text-ink md:pt-1 md:text-right" id={`desetiletie-${decade}`}>{label}</h3>
           <ol aria-labelledby={`desetiletie-${decade}`} className="mt-3 space-y-3 md:mt-0">
             {decadeWorks.map((work) => {
               const lifespan = authorLifespanLabel(work.author);
-              return <li key={work.slug} className="timeline-entry learning-scroll-reveal relative rounded-lg border border-hairline bg-canvas p-4 before:absolute before:top-6 before:-left-[1.6rem] before:size-3 before:rounded-full before:bg-coral-decorative before:ring-4 before:ring-canvas md:before:-left-[1.15rem]">
+              return <li key={work.slug} className="timeline-entry learning-scroll-reveal relative rounded-lg border border-hairline bg-canvas p-4 before:absolute before:top-6 before:-left-[1.6rem] before:size-3 before:rounded-full before:bg-rose-decorative before:ring-4 before:ring-canvas md:before:-left-[1.15rem]">
                 <p className="text-label tabular-nums text-muted"><time dateTime={String(work.year)}>{work.year}</time>{work.genre && <> · {work.genre}</>}</p>
                 <Link href={`/literatura/${encodeURIComponent(work.slug)}`} className="inline-flex min-h-11 items-center font-serif text-title text-primary underline underline-offset-4 [overflow-wrap:anywhere]">{work.title}</Link>
                 {work.author && <p className="text-caption text-muted">

@@ -33,7 +33,7 @@
   content: "";
   width: 1.5rem;
   height: 2px;
-  background: var(--coral-decorative);
+  background: var(--rose-decorative);
 }
 
 .featureLink {
@@ -92,7 +92,7 @@
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 9999px;
-  background: var(--coral-decorative);
+  background: var(--rose-decorative);
 }
 
 .heroTitle {
@@ -118,7 +118,7 @@
   bottom: -0.5em;
   width: 100%;
   height: 0.35em;
-  stroke: var(--coral-decorative);
+  stroke: var(--rose-decorative);
   stroke-width: 4px;
   stroke-linecap: round;
   overflow: visible;
@@ -177,7 +177,7 @@
   z-index: -1;
   inset: 8% 4% 4% 10%;
   border-radius: 9999px;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--coral-decorative) 34%, transparent), transparent);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--rose-decorative) 34%, transparent), transparent);
 }
 
 .layer {
@@ -192,7 +192,7 @@
   background: var(--canvas);
   padding: 1rem;
   color: var(--body);
-  box-shadow: 0 1px 3px rgba(20, 20, 19, 0.08);
+  box-shadow: 0 1px 3px rgba(23, 48, 47, 0.08);
 }
 
 .sheetCaption {
@@ -213,7 +213,7 @@
 
 .sheetTitle {
   color: var(--ink);
-  font-family: var(--font-literata), Georgia, serif;
+  font-family: var(--font-reading);
   font-size: 1.5rem;
   line-height: 1.2;
 }
@@ -223,7 +223,7 @@
   width: 82%;
   height: 0.75rem;
   border-radius: 9999px;
-  background: color-mix(in srgb, var(--coral-decorative) 34%, transparent);
+  background: color-mix(in srgb, var(--rose-decorative) 34%, transparent);
 }
 
 /* Five ruled lines drawn as one gradient. */
@@ -311,7 +311,7 @@
 
 .chipValue {
   color: var(--ink);
-  font-family: var(--font-literata), Georgia, serif;
+  font-family: var(--font-reading);
   font-size: 1.25rem;
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
@@ -343,7 +343,7 @@
   top: -6%;
   right: 6%;
   width: 4.5rem;
-  color: var(--coral-decorative);
+  color: var(--rose-decorative);
   stroke: currentColor;
   stroke-width: 2.5;
   stroke-linecap: round;
@@ -353,7 +353,7 @@
 .spark {
   position: absolute;
   border-radius: 9999px;
-  background: var(--coral-decorative);
+  background: var(--rose-decorative);
 }
 
 .sparkOne { top: 14%; right: -1%; width: 0.75rem; height: 0.75rem; }
@@ -365,7 +365,7 @@
   left: 46%;
   width: 1.25rem;
   height: 1.25rem;
-  border: 2px solid var(--coral-decorative);
+  border: 2px solid var(--rose-decorative);
   background: transparent;
 }
 
@@ -453,7 +453,7 @@
   width: 70%;
   aspect-ratio: 1;
   border-radius: 9999px;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--coral-decorative) 16%, transparent), transparent);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--rose-decorative) 16%, transparent), transparent);
   pointer-events: none;
 }
 
@@ -487,7 +487,7 @@
 }
 
 .highlight {
-  background: linear-gradient(transparent 55%, color-mix(in srgb, var(--coral-decorative) 30%, transparent) 55%);
+  background: linear-gradient(transparent 55%, color-mix(in srgb, var(--rose-decorative) 30%, transparent) 55%);
   box-decoration-break: clone;
 }
 
@@ -571,7 +571,7 @@
   bottom: -2rem;
   left: calc(1.75rem - 1px);
   width: 2px;
-  background: repeating-linear-gradient(to bottom, var(--coral-decorative) 0 8px, transparent 8px 14px);
+  background: repeating-linear-gradient(to bottom, var(--rose-decorative) 0 8px, transparent 8px 14px);
   transform-origin: top center;
 }
 
@@ -604,7 +604,7 @@
     /* Ends at the centre of the last icon: one column width, less half an icon, from the right edge. */
     right: calc((100% - 4.5rem) / 4 - 1.75rem);
     height: 2px;
-    background: repeating-linear-gradient(to right, var(--coral-decorative) 0 10px, transparent 10px 16px);
+    background: repeating-linear-gradient(to right, var(--rose-decorative) 0 10px, transparent 10px 16px);
     transform-origin: left center;
   }
 
@@ -656,7 +656,7 @@
   right: 4%;
   bottom: -32%;
   color: color-mix(in srgb, var(--on-primary) 9%, transparent);
-  font-family: var(--font-literata), Georgia, serif;
+  font-family: var(--font-reading);
   font-size: 16rem;
   line-height: 1;
   pointer-events: none;

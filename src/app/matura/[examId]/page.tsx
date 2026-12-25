@@ -97,8 +97,8 @@ export default async function ExamStartPage({ params }: Params) {
               {rules.map((rule, index) => (
                 <li key={rule.title} className={`space-y-3 rounded-lg border border-hairline bg-canvas p-4 md:p-6 ${revealOnEnter}`} style={{ transitionDelay: `${Math.min(index * 40, 400)}ms` }}>
                   <p className="flex items-center gap-3 text-title text-ink">
-                    <span aria-hidden="true" className="icon-badge bg-surface-card"><rule.Icon /></span>
-                    <span><span aria-hidden="true" className="mr-2 font-serif text-coral-decorative">{index + 1}</span>{rule.title}</span>
+                    <span aria-hidden="true" className="icon-badge"><rule.Icon /></span>
+                    <span><span aria-hidden="true" className="mr-2 font-serif text-rose-decorative">{index + 1}</span>{rule.title}</span>
                   </p>
                   <p>{rule.text(exam.durationMinutes)}</p>
                 </li>
@@ -157,11 +157,11 @@ function TaskMix({ objective, written }: { objective: number; written: number })
     <div className="space-y-2">
       <div aria-hidden="true" className="flex h-2 gap-1 overflow-clip rounded-pill">
         {objective > 0 && <span className="rounded-pill bg-primary" style={{ flexGrow: objective }} />}
-        {written > 0 && <span className="rounded-pill bg-coral-decorative" style={{ flexGrow: written }} />}
+        {written > 0 && <span className="rounded-pill bg-rose-decorative" style={{ flexGrow: written }} />}
       </div>
       <p className="flex flex-wrap gap-x-4 gap-y-1 text-caption text-muted">
         <span className="inline-flex items-center gap-2"><span aria-hidden="true" className="size-2.5 rounded-pill bg-primary" />{countTasks(objective)} с точки</span>
-        {written > 0 && <span className="inline-flex items-center gap-2"><span aria-hidden="true" className="size-2.5 rounded-pill bg-coral-decorative" />{countTasks(written)} за самооценка</span>}
+        {written > 0 && <span className="inline-flex items-center gap-2"><span aria-hidden="true" className="size-2.5 rounded-pill bg-rose-decorative" />{countTasks(written)} за самооценка</span>}
       </p>
     </div>
   );

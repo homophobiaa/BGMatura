@@ -107,28 +107,15 @@
   }
 }
 
-/* ---------- Section headings: a coral rule that draws itself ---------- */
+/* ---------- Section headings: a rose rule that draws itself ---------- */
 
 /*
- * The rule is part of the finished design (a short coral line under the heading). It is absolutely
+ * The rule is part of the finished design (a short rose line under the heading). It is absolutely
  * placed below the text, so it takes no space, and with motion it draws from the left as the heading
  * enters the viewport.
  */
 .section-heading {
   position: relative;
-}
-
-.section-heading::after {
-  content: "";
-  position: absolute;
-  bottom: -0.45em;
-  left: 0;
-  width: 3rem;
-  height: 3px;
-  border-radius: 9999px;
-  background: var(--coral-decorative);
-  transform-origin: left center;
-  pointer-events: none;
 }
 
 @supports (animation-timeline: view()) {
@@ -138,12 +125,6 @@
       animation: reveal-from-left linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 90%;
-    }
-
-    [data-motion-tier="public"] .section-heading::after {
-      animation: reveal-draw-x linear both;
-      animation-timeline: --section-heading;
-      animation-range: entry 40% cover 35%;
     }
   }
 }
@@ -166,18 +147,6 @@
  */
 .learning-content > h2 {
   position: relative;
-}
-
-.learning-content > h2::after {
-  content: "";
-  position: absolute;
-  bottom: -0.35em;
-  left: 0;
-  width: 2.5rem;
-  height: 3px;
-  border-radius: 9999px;
-  background: var(--coral-decorative);
-  transform-origin: left center;
 }
 
 @supports (animation-timeline: view()) {
@@ -207,7 +176,7 @@
       animation-range: entry 0% entry 90%;
     }
 
-    /* The quote's side rule is redrawn as a coral line that grows down beside the text. */
+    /* The quote's side rule is redrawn as a rose line that grows down beside the text. */
     [data-motion-tier="public"] .learning-content > figure {
       position: relative;
     }
@@ -219,21 +188,11 @@
       bottom: 0;
       left: -2px;
       width: 2px;
-      background: var(--coral-decorative);
+      background: var(--rose-decorative);
       transform-origin: top center;
       animation: reading-rule-grow linear both;
       animation-timeline: --reading-quote;
       animation-range: entry 30% cover 50%;
-    }
-
-    [data-motion-tier="public"] .learning-content > h2 {
-      view-timeline-name: --reading-heading;
-    }
-
-    [data-motion-tier="public"] .learning-content > h2::after {
-      animation: reveal-draw-x linear both;
-      animation-timeline: --reading-heading;
-      animation-range: entry 40% cover 35%;
     }
 
     /* A plain study text (author context) rises as a whole. */
@@ -304,141 +263,6 @@
       animation-delay: 0s;
       animation-timeline: --count-up;
       animation-range: entry 20% cover 45%;
-    }
-  }
-}
-
-/* ---------- Page heroes (PageHero, src/components/page-hero.tsx) ---------- */
-
-/*
- * Two pale coral orbs sit behind the hero, in the corners away from the text. They are part of the
- * finished design; with motion they bloom in when the page opens and, like the dotted grid and the
- * line drawing, drift at their own speed as the page scrolls away (parallax). The heading, lede,
- * and links never move with the scroll.
- */
-.hero-orb {
-  position: absolute;
-  z-index: -1;
-  border-radius: 9999px;
-  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--coral-decorative) 22%, transparent), transparent 70%);
-  pointer-events: none;
-}
-
-.hero-orb-a {
-  top: -30%;
-  right: -8%;
-  width: 22rem;
-  height: 22rem;
-}
-
-.hero-orb-b {
-  bottom: -45%;
-  left: 28%;
-  width: 16rem;
-  height: 16rem;
-  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--surface-strong) 90%, transparent), transparent 70%);
-}
-
-@keyframes hero-orb-bloom {
-  from {
-    opacity: 0;
-    scale: 0.6;
-  }
-}
-
-@keyframes hero-parallax-up {
-  to { translate: 0 -5rem; }
-}
-
-@keyframes hero-parallax-down {
-  to { translate: 0 4rem; }
-}
-
-@keyframes hero-art-drift {
-  to {
-    translate: 0 3rem;
-    rotate: -8deg;
-    scale: 0.92;
-  }
-}
-
-/* The dotted grid drifts slower than the page. */
-@keyframes hero-grid-drift {
-  to { transform: translateY(2.5rem); }
-}
-
-/* A soft sheen sweeps across the panel once when the page opens. */
-@keyframes hero-sheen {
-  from { transform: translateX(-120%) skewX(-18deg); }
-  to { transform: translateX(260%) skewX(-18deg); }
-}
-
-@keyframes hero-eyebrow-in {
-  from {
-    opacity: 0;
-    translate: calc(-1 * var(--motion-distance-md)) 0;
-  }
-}
-
-.hero-sheen {
-  position: absolute;
-  z-index: -1;
-  inset-block: 0;
-  left: 0;
-  width: 35%;
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--canvas) 55%, transparent), transparent);
-  transform: translateX(-120%) skewX(-18deg);
-  pointer-events: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .hero-orb {
-    animation: hero-orb-bloom var(--duration-deliberate) var(--ease-enter) backwards;
-  }
-
-  .hero-orb-b {
-    animation-delay: var(--stagger-base);
-  }
-
-  .hero-sheen {
-    animation: hero-sheen 1100ms var(--ease-standard) 250ms both;
-  }
-
-  .hero-eyebrow {
-    animation: hero-eyebrow-in var(--duration-slow) var(--ease-enter) backwards;
-  }
-
-  .hero-eyebrow-dot {
-    animation: surface-pop var(--duration-slow) var(--ease-spring-expressive) var(--stagger-base) backwards;
-  }
-}
-
-@supports (animation-timeline: scroll()) {
-  @media (prefers-reduced-motion: no-preference) {
-    /* Scroll parallax on the root scroller over the first 32rem: page heroes (the panels with orbs) always
-       open the page. Other hero panels, such as those on focus screens, stay still. */
-    .hero-orb-a {
-      animation: hero-orb-bloom var(--duration-deliberate) var(--ease-enter) backwards, hero-parallax-up linear both;
-      animation-timeline: auto, scroll(root block);
-      animation-range: normal, 0px 512px;
-    }
-
-    .hero-orb-b {
-      animation: hero-orb-bloom var(--duration-deliberate) var(--ease-enter) var(--stagger-base) backwards, hero-parallax-down linear both;
-      animation-timeline: auto, scroll(root block);
-      animation-range: normal, 0px 512px;
-    }
-
-    [data-motion-tier="public"] .hero-panel:has(> .hero-orb) > .hero-art > .hero-illustration {
-      animation: hero-art-drift linear both;
-      animation-timeline: scroll(root block);
-      animation-range: 0px 512px;
-    }
-
-    [data-motion-tier="public"] .hero-panel:has(> .hero-orb)::before {
-      animation: hero-grid-drift linear both;
-      animation-timeline: scroll(root block);
-      animation-range: 0px 512px;
     }
   }
 }

@@ -78,7 +78,7 @@ export function ExamResult({ attemptId }: { attemptId: string }) {
     <div className="space-y-10 md:space-y-12">
       <header className="hero-panel space-y-4 p-6 md:p-10">
         <p className="inline-flex items-center gap-2 text-label text-primary">
-          <span aria-hidden="true" className="size-2 rounded-pill bg-coral-decorative" />
+          <span aria-hidden="true" className="size-2 rounded-pill bg-rose-decorative" />
           {view.mode === "EXAM" ? "Резултат от пробна матура" : "Резултат от упражнение"}
         </p>
         <h1 className="text-display-xl [overflow-wrap:anywhere]">{view.title}</h1>

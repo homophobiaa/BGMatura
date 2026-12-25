@@ -8,12 +8,12 @@ import { cn } from "@/lib/utils";
 // shadcn/ui button composition, themed for the approved BG Matura tokens. Press, ripple, and sheen:
 // `[data-slot="button"]` in src/app/micro-interactions.css and PointerEffects.
 export const buttonVariants = cva(
-  "inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-5 py-3 text-label transition-[color,background-color,border-color,scale] duration-(--duration-fast) ease-standard motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:pointer-events-none aria-disabled:opacity-60 [&_svg]:size-5 [&_svg]:shrink-0",
+  "inline-flex min-h-12 min-w-12 items-center justify-center gap-2 rounded-pill px-6 py-3 text-label transition-[color,background-color,border-color,scale] duration-(--duration-fast) ease-standard motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:pointer-events-none aria-disabled:opacity-60 [&_svg]:size-5 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         default: "bg-primary text-on-primary hover:bg-primary-active active:bg-primary-active aria-pressed:bg-primary-active",
-        secondary: "border border-border-control bg-canvas text-ink hover:bg-surface-soft active:bg-surface-strong aria-pressed:bg-surface-strong",
+        secondary: "border-2 border-ink bg-transparent text-ink hover:bg-surface-card active:bg-surface-strong aria-pressed:bg-surface-strong",
       },
     },
     defaultVariants: { variant: "default" },

@@ -18,7 +18,7 @@ const outcomeStyle: Record<QuestionOutcome, { Icon: typeof CircleCheck; classNam
   partial: { Icon: CircleX, className: "text-warning", edge: "border-s-warning" },
   incorrect: { Icon: CircleX, className: "text-error", edge: "border-s-error" },
   unanswered: { Icon: CircleMinus, className: "text-muted", edge: "border-s-border-control" },
-  "self-review": { Icon: PenLine, className: "text-primary", edge: "border-s-coral-decorative" },
+  "self-review": { Icon: PenLine, className: "text-primary", edge: "border-s-rose-decorative" },
   ungraded: { Icon: Clock, className: "text-muted", edge: "border-s-border-control" },
 };
 

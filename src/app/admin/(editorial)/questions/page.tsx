@@ -4,7 +4,8 @@ import { Search } from "lucide-react";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { Button } from "@/components/ui/button";
 import { Feedback } from "@/components/ui/feedback";
-import { Input, inputClassName } from "@/components/ui/input";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import { editorialEditPath, editorialPreviewPath, publicationStatusLabels } from "@/features/admin/learning-kind-labels";
 import { assessmentModeLabels, questionListHref, questionTypeLabels, questionTypes, readQuestionListFilters } from "@/features/admin/question-list-filters";
 import { listTopicOptions } from "@/features/admin/server/learning-lists";
@@ -32,19 +33,19 @@ export default async function QuestionListPage({ searchParams }: { searchParams:
         <div><label htmlFor="question-query" className="mb-2 block text-label">Текст на условието</label>
           <Input id="question-query" type="search" name="q" maxLength={200} defaultValue={filters.query} /></div>
         <div><label htmlFor="question-topic" className="mb-2 block text-label">Тема</label>
-          <select id="question-topic" name="topic" defaultValue={filters.topicId} className={inputClassName}>
+          <Select id="question-topic" name="topic" defaultValue={filters.topicId}>
             <option value="">Всички теми</option>
             {topics.map((topic) => <option key={topic.id} value={topic.id}>{topic.title}</option>)}
-          </select></div>
+          </Select></div>
         <div><label htmlFor="question-type-filter" className="mb-2 block text-label">Вид</label>
-          <select id="question-type-filter" name="type" defaultValue={filters.type} className={inputClassName}>
+          <Select id="question-type-filter" name="type" defaultValue={filters.type}>
             <option value="all">Всички видове</option>
             {questionTypes.map((type) => <option key={type} value={type}>{questionTypeLabels[type]}</option>)}
-          </select></div>
+          </Select></div>
         <div><label htmlFor="question-status" className="mb-2 block text-label">Състояние</label>
-          <select id="question-status" name="status" defaultValue={filters.status} className={inputClassName}>
+          <Select id="question-status" name="status" defaultValue={filters.status}>
             <option value="all">Всички</option><option value="DRAFT">Чернови</option><option value="PUBLISHED">Публикувани</option>
-          </select></div>
+          </Select></div>
       </div>
       <div className="mt-4 flex flex-wrap gap-3">
         <Button type="submit"><Search aria-hidden="true" />Търси</Button>

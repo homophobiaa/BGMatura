@@ -85,7 +85,7 @@ function NavIndicator({ onPrimary = false }: { onPrimary?: boolean }) {
 
 function desktopLinkClass(href: string) {
   return href === "/matura"
-    ? cn(barLink, motion, "ml-1 bg-primary px-4 text-on-primary after:bg-on-primary hover:bg-primary-active aria-[current=page]:bg-primary-active")
+    ? cn(barLink, motion, "ml-1 rounded-pill bg-primary px-5 text-on-primary after:inset-x-5 after:bg-on-primary hover:bg-primary-active aria-[current=page]:bg-primary-active")
     : cn(barLink, motion, "text-ink after:bg-primary hover:text-primary-active");
 }
 
@@ -109,7 +109,7 @@ function AccountMenu({ account }: { account: NonNullable<Account> }) {
     </button>
     {open && <div id="account-menu"
       className={cn(
-        "absolute right-0 top-full z-30 mt-2 grid w-60 gap-1 rounded-lg border border-hairline bg-canvas p-2 shadow-[0_1px_3px_rgba(20,20,19,0.08)]",
+        "absolute right-0 top-full z-30 mt-2 grid w-60 gap-1 rounded-lg border border-hairline bg-canvas p-2 shadow-[0_1px_3px_rgba(23,48,47,0.12)]",
         "origin-top-right transition-[opacity,scale] duration-(--duration-base) ease-enter starting:scale-96 starting:opacity-0 motion-reduce:transition-none",
       )}>
       <Link href="/profil" className={itemClass} onClick={() => setOpenPath(null)}>Профил</Link>
@@ -157,7 +157,7 @@ export function SiteNavigation() {
     <a href="#main-content" className="sr-only z-50 rounded-md bg-canvas p-4 text-primary underline focus:not-sr-only focus:absolute focus:left-4 focus:top-4">Към съдържанието</a>
     <div className="site-header-row mx-auto flex min-h-18 max-w-[1200px] items-center justify-between gap-4 px-4">
       <Link href="/" aria-label={`${brandName} — начало`}
-        className={cn("site-header-logo brand-link inline-flex min-h-11 items-center gap-2.5 font-serif text-title text-ink underline decoration-transparent decoration-2 underline-offset-8 hover:decoration-coral-decorative", motion)}>
+        className={cn("site-header-logo brand-link inline-flex min-h-11 items-center gap-2.5 font-serif text-[1.625rem] font-extrabold leading-none text-ink", motion)}>
         <BrandMark />{brandName}
       </Link>
 
@@ -187,14 +187,14 @@ export function SiteNavigation() {
       </div>
 
       <button ref={menuButton} type="button" aria-expanded={open} aria-controls="mobile-navigation" onClick={() => setOpenPath(open ? null : pathname)}
-        className={cn("inline-flex min-h-11 items-center gap-2 rounded-md border border-border-control bg-canvas px-4 text-label text-ink hover:bg-surface-soft aria-expanded:bg-surface-strong lg:hidden", motion)}>
+        className={cn("inline-flex min-h-11 items-center gap-2 rounded-pill border-2 border-ink bg-canvas px-4 text-label text-ink hover:bg-surface-soft aria-expanded:bg-surface-strong lg:hidden", motion)}>
         {open ? <X key="close" aria-hidden="true" className="site-menu-icon size-5" /> : <Menu key="open" aria-hidden="true" className="site-menu-icon size-5" />} Меню
       </button>
     </div>
 
     {/* A dimmed backdrop under the open menu: a press on it closes the menu (useCloseOnOutsidePress). */}
     {open && <div aria-hidden="true" className="site-menu-backdrop lg:hidden" />}
-    {open && <div id="mobile-navigation" className="site-menu absolute inset-x-0 top-full border-b border-hairline bg-canvas shadow-[0_12px_24px_-12px_rgba(20,20,19,0.25)] lg:hidden">
+    {open && <div id="mobile-navigation" className="site-menu absolute inset-x-0 top-full border-b border-hairline bg-canvas shadow-[0_12px_24px_-12px_rgba(23,48,47,0.25)] lg:hidden">
       <div className="mx-auto grid max-w-[1200px] gap-4 px-4 pb-6 pt-2">
         <form role="search" action="/tarsene" onSubmit={closeMenu} className="site-menu-item relative">
           <label htmlFor="mobile-search" className="sr-only">Търсене</label>

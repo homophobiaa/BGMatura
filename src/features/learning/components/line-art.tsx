@@ -1,7 +1,7 @@
 import type { LearningRecordKind } from "./transition-names";
 
 /**
- * Decorative line art for learning headers: simple strokes in `coral-decorative` on cream,
+ * Decorative line art for learning headers: simple strokes in `rose-decorative` on cream,
  * as DESIGN.md section 6 describes. It carries no meaning and is hidden from assistive technology.
  */
 const drawings: Record<LearningRecordKind, React.ReactNode> = {
@@ -28,7 +28,7 @@ const drawings: Record<LearningRecordKind, React.ReactNode> = {
 
 export function LearningLineArt({ kind, className = "" }: { kind: LearningRecordKind; className?: string }) {
   return <svg aria-hidden="true" focusable="false" viewBox="0 0 120 120" fill="none" stroke="currentColor"
-    strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`text-coral-decorative ${className}`}>
+    strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`text-rose-decorative ${className}`}>
     {drawings[kind]}
   </svg>;
 }

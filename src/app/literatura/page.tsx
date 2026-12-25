@@ -33,9 +33,7 @@ export default async function LiteraturePage({ searchParams }: {
     <CatalogIntro
       breadcrumbs={<Breadcrumbs items={[{ label: "Учи", href: "/uchi" }, { label: "Литература" }]} />}
       title="Литература"
-      eyebrow="Учи · автори и произведения"
       lede="Намери произведение и разгледай автора, темите и насоките за прочит."
-      illustration="book"
       facts={[
         ...(authors.length > 0 ? [countFact(authors.length, "автор", "автори")] : []),
         ...(genres.length > 0 ? [countFact(genres.length, "жанр", "жанра")] : []),

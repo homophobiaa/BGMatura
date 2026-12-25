@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Literata } from "next/font/google";
+import { Alegreya, Shantell_Sans, Sofia_Sans } from "next/font/google";
 import type { ReactNode } from "react";
 
 import { PageTransition } from "@/components/page-transition";
@@ -12,17 +12,10 @@ import { getSiteOrigin } from "@/server/site-origin";
 
 import "./globals.css";
 
-const inter = Inter({
-  subsets: ["latin", "cyrillic"],
-  display: "swap",
-  variable: "--font-inter",
-});
-
-const literata = Literata({
-  subsets: ["latin", "cyrillic"],
-  display: "swap",
-  variable: "--font-literata",
-});
+const alegreya = Alegreya({ subsets: ["latin", "cyrillic"], display: "swap", variable: "--font-alegreya" });
+const sofiaSans = Sofia_Sans({ subsets: ["latin", "cyrillic"], display: "swap", variable: "--font-sofia" });
+// Handwriting appears in a few words only, so it never competes with the reading fonts for the first load.
+const shantellSans = Shantell_Sans({ subsets: ["latin", "cyrillic"], weight: "600", display: "swap", preload: false, variable: "--font-shantell" });
 
 const homeTitle = `${brandName} — ${brandTagline}`;
 const siteOrigin = getSiteOrigin();
@@ -40,10 +33,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="bg" className={`${inter.variable} ${literata.variable}`}>
+    <html lang="bg" className={`${alegreya.variable} ${sofiaSans.variable} ${shantellSans.variable}`}>
       <body className="flex min-h-screen flex-col">
         <SiteNavigation />
-        <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-12 md:py-16"><PageTransition>{children}</PageTransition></main>
+        <main id="main-content" tabIndex={-1} className="mx-auto w-full overflow-x-clip max-w-[1200px] flex-1 px-4 pb-16 pt-6 md:pb-24 md:pt-10"><PageTransition>{children}</PageTransition></main>
         <SiteFooter />
         <PointerEffects />
       </body>

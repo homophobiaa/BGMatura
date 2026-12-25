@@ -46,10 +46,10 @@
   position: absolute;
   left: -0.05em;
   bottom: 0.05em;
-  font-family: var(--font-literata), Georgia, serif;
+  font-family: var(--font-reading);
   font-size: 9rem;
   line-height: 1;
-  color: var(--coral-decorative);
+  color: var(--rose-decorative);
 }
 
 .principles {
@@ -120,10 +120,10 @@
 
 /* Large decorative numerals: coral is allowed for large decoration only, never for text that carries meaning. */
 .numeral {
-  font-family: var(--font-literata), Georgia, serif;
+  font-family: var(--font-reading);
   font-size: 4.5rem;
   line-height: 1;
-  color: var(--coral-decorative);
+  color: var(--rose-decorative);
 }
 
 .block {
@@ -157,7 +157,7 @@
   inset-inline: 0;
   top: 0;
   height: 3px;
-  background: var(--coral-decorative);
+  background: var(--rose-decorative);
   transform: scaleX(0);
   transform-origin: left center;
   transition: transform var(--duration-moderate) var(--ease-enter);

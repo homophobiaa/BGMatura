@@ -5,7 +5,8 @@ import { Search } from "lucide-react";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { Button } from "@/components/ui/button";
 import { Feedback } from "@/components/ui/feedback";
-import { Input, inputClassName } from "@/components/ui/input";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import { DeleteRecordControl } from "@/features/admin/components/delete-record-control";
 import { learningEditPath, learningKindLabels, learningListPath, publicationStatusLabels } from "@/features/admin/learning-kind-labels";
 import { learningListHref, readLearningListFilters } from "@/features/admin/learning-list-filters";
@@ -46,11 +47,11 @@ export default async function LearningListPage({ params, searchParams }: {
         <div><label htmlFor="list-query" className="mb-2 block text-label">Заглавие, име или адрес</label>
           <Input id="list-query" type="search" name="q" maxLength={200} defaultValue={filters.query} /></div>
         <div><label htmlFor="list-status" className="mb-2 block text-label">Състояние</label>
-          <select id="list-status" name="status" defaultValue={filters.status} className={inputClassName}>
+          <Select id="list-status" name="status" defaultValue={filters.status}>
             <option value="all">Всички</option>
             <option value="DRAFT">Чернови</option>
             <option value="PUBLISHED">Публикувани</option>
-          </select></div>
+          </Select></div>
       </div>
       <div className="mt-4 flex flex-wrap gap-3">
         <Button type="submit"><Search aria-hidden="true" />Търси</Button>

@@ -192,7 +192,7 @@ function ActiveExam({ initialView }: { initialView: AttemptView }) {
           <div className="min-w-0">
             {/* Hidden on a phone, where the sticky bar must stay short; the page title says it too. */}
             <p className="hidden items-center gap-2 text-label text-primary sm:inline-flex">
-              <span aria-hidden="true" className="size-2 rounded-pill bg-coral-decorative" />Пробна матура
+              <span aria-hidden="true" className="size-2 rounded-pill bg-rose-decorative" />Пробна матура
             </p>
             <h1 className="truncate text-title font-semibold">{initialView.title}</h1>
           </div>

@@ -1,5 +1,5 @@
 /*
- * The shared visual layer of the public pages (#230): page heroes, decorated panels, cards that
+ * The shared visual layer of the public pages (#230): panels, cards that
  * answer the pointer, and short entrances. Rules: .claude/DESIGN.md sections 6 and 10.
  * Feature notes: documentation/FEATURES/public-surfaces.md.
  *
@@ -11,34 +11,11 @@
 
 /* In the components layer, so Tailwind utilities on the same element can still adjust a detail. */
 @layer components {
-  /* ---------- Hero panel: the decorated opening of a page ---------- */
+  /* ---------- A panel that opens a focused step, such as a result ---------- */
 
-  /*
-   * A soft band behind a page's heading. The coral washes sit in the corners away from the text and
-   * are pale enough that `muted` text on them keeps at least 5:1 (checked with axe on every page).
-   */
   .hero-panel {
-    position: relative;
-    isolation: isolate;
-    overflow: clip;
-    border: 1px solid var(--hairline);
-    border-radius: 1.25rem;
-    background:
-      radial-gradient(60% 90% at 100% 0%, color-mix(in srgb, var(--coral-decorative) 14%, transparent), transparent 70%),
-      radial-gradient(50% 80% at 0% 100%, color-mix(in srgb, var(--surface-strong) 80%, transparent), transparent 70%),
-      var(--surface-soft);
-  }
-
-  /* A dotted paper grid that fades out towards the text. */
-  .hero-panel::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset: 0;
-    background-image: radial-gradient(color-mix(in srgb, var(--ink) 14%, transparent) 1px, transparent 1.5px);
-    background-size: 22px 22px;
-    mask-image: linear-gradient(to left, black, transparent 65%);
-    pointer-events: none;
+    border-radius: var(--radius-lg);
+    background: var(--surface-card);
   }
 
   /* ---------- Decorative line drawings that draw themselves once ---------- */
@@ -58,58 +35,6 @@
     /* Content-tier pages keep entrances at `moderate`. */
     .stroke-draw-quick :is(path, circle, rect, line, polyline) {
       animation-duration: var(--duration-moderate);
-    }
-  }
-
-  .hero-illustration-disc {
-    fill: color-mix(in srgb, var(--coral-decorative) 18%, transparent);
-    transform-origin: center;
-    transform-box: fill-box;
-  }
-
-  .hero-illustration-ring {
-    stroke: var(--coral-decorative);
-    stroke-width: 1.5;
-    stroke-dasharray: 0.012 0.018;
-  }
-
-  .hero-illustration-marks {
-    fill: var(--coral-decorative);
-    stroke: var(--coral-decorative);
-    stroke-width: 3;
-    stroke-linecap: round;
-  }
-
-  @keyframes surface-pop {
-    from {
-      opacity: 0;
-      scale: 0.85;
-    }
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    /* The dashed ring keeps its dashes: it turns into place instead of being drawn. */
-    .stroke-draw .hero-illustration-ring {
-      stroke-dasharray: 0.012 0.018;
-      transform-origin: center;
-      transform-box: fill-box;
-      animation: surface-ring-turn var(--duration-deliberate) var(--ease-enter) backwards;
-    }
-
-    .stroke-draw .hero-illustration-disc {
-      animation: surface-pop var(--duration-slow) var(--ease-spring-expressive) backwards;
-    }
-
-    .stroke-draw-quick .hero-illustration-ring,
-    .stroke-draw-quick .hero-illustration-disc {
-      animation-duration: var(--duration-moderate);
-    }
-  }
-
-  @keyframes surface-ring-turn {
-    from {
-      opacity: 0;
-      rotate: -40deg;
     }
   }
 
@@ -168,12 +93,12 @@
    * A card that is one large target lifts by `xs` on hover and settles back to 0.98 while pressed.
    * This goes past DESIGN.md 10.3 rule 6 (hover only changes colour); the amendment is proposed with
    * issue #230. Only transform and colours change, so the layout box never moves, and with reduced
-   * motion only the colours change. A coral rule along the top edge grows with it: decoration only.
+   * motion only the colours change.
    */
   .card-lift {
     position: relative;
     isolation: isolate;
-    border: 1px solid transparent;
+    border: 2px solid transparent;
     transition:
       translate var(--duration-fast) var(--ease-standard),
       scale var(--duration-fast) var(--ease-standard),
@@ -181,29 +106,9 @@
       background-color var(--duration-fast) var(--ease-standard);
   }
 
-  .card-lift::after {
-    content: "";
-    position: absolute;
-    z-index: 1;
-    inset-inline: 1rem;
-    top: -1px;
-    height: 3px;
-    border-radius: 0 0 9999px 9999px;
-    background: var(--coral-decorative);
-    transform: scaleX(0);
-    transform-origin: left center;
-    transition: transform var(--duration-moderate) var(--ease-enter);
-    pointer-events: none;
-  }
-
   .card-lift:hover,
   .card-lift:focus-within {
-    border-color: var(--border-control);
-  }
-
-  .card-lift:hover::after,
-  .card-lift:focus-within::after {
-    transform: scaleX(1);
+    border-color: var(--ink);
   }
 
   @media (hover: hover) {
@@ -219,45 +124,22 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .card-lift,
-    .card-lift::after {
-      transition-property: border-color, background-color, opacity;
-    }
-
-    .card-lift::after {
-      transform: none;
-      opacity: 0;
-    }
-
-    .card-lift:hover::after,
-    .card-lift:focus-within::after {
-      opacity: 1;
+    .card-lift {
+      transition-property: border-color, background-color;
     }
   }
 
-  /* An icon badge: the coloured square that leads a card. */
+  /* The icon that leads a card. */
   .icon-badge {
     display: inline-grid;
     flex-shrink: 0;
     place-items: center;
-    width: 3rem;
-    height: 3rem;
-    border-radius: 0.875rem;
-    background: var(--canvas);
-    color: var(--primary);
-    box-shadow: inset 0 0 0 1px var(--hairline);
-    transition: rotate var(--duration-moderate) var(--ease-spring-expressive), background-color var(--duration-fast) var(--ease-standard);
+    color: var(--hill);
   }
 
   .icon-badge svg {
-    width: 1.5rem;
-    height: 1.5rem;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .card-lift:hover .icon-badge {
-      rotate: -6deg;
-    }
+    width: 2rem;
+    height: 2rem;
   }
 
   /* An arrow that nudges forward when its card is hovered: decoration beside a label. */
@@ -278,11 +160,8 @@
     justify-items: start;
     gap: 1rem;
     overflow: clip;
-    border: 1px dashed var(--border-control);
-    border-radius: 1rem;
-    background:
-      radial-gradient(40% 70% at 100% 100%, color-mix(in srgb, var(--coral-decorative) 12%, transparent), transparent 70%),
-      var(--canvas);
+    border-radius: var(--radius-lg);
+    background: var(--surface-card);
     padding: 1.5rem;
   }
 

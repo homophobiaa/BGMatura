@@ -23,7 +23,7 @@ export function PracticeSummary({ view, topicId, lessons }: { view: AttemptView;
   return <div className="space-y-10">
     <header className="hero-panel space-y-2 p-6 md:p-10">
       <p className="inline-flex items-center gap-2 text-label text-primary">
-        <span aria-hidden="true" className="size-2 rounded-pill bg-coral-decorative" />Упражнението е завършено
+        <span aria-hidden="true" className="size-2 rounded-pill bg-rose-decorative" />Упражнението е завършено
       </p>
       <h1 className="[overflow-wrap:anywhere]">{view.title}</h1>
     </header>
@@ -102,7 +102,7 @@ const summaryCounts = [
 const edgeByOutcome: Record<ReturnType<typeof questionOutcome>, string> = {
   correct: "border-s-success",
   incorrect: "border-s-error",
-  "self-review": "border-s-coral-decorative",
+  "self-review": "border-s-rose-decorative",
   ungraded: "border-s-border-control",
   unanswered: "border-s-border-control",
 };

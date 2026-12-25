@@ -5,7 +5,7 @@
  * documentation/MOTION.md.
  *
  * Only transform, opacity, filter, and clip-path move, plus the focus ring's offset (paint only, see
- * below). Everything that travels or tilts is inside `prefers-reduced-motion: no-preference`; with
+ * below). Everything that travels is inside `prefers-reduced-motion: no-preference`; with
  * reduced motion hover and press feedback is colour only. Exam and practice answering screens
  * (`data-motion-tier="focus"`) get none of the decorative hover motion.
  */
@@ -138,8 +138,8 @@
   /* ---------- Text links: an underline that answers ---------- */
 
   /*
-   * Every text link is underlined at rest (DESIGN.md 7). On hover the underline turns coral and a
-   * second, thicker coral bar draws in from the left beneath single-line links (the `inline-flex`
+   * Every text link is underlined at rest (DESIGN.md 7). On hover the underline turns rose and a
+   * second, thicker rose bar draws in from the left beneath single-line links (the `inline-flex`
    * links of calls to action and lists). Links that already use their ::after (card stretch links,
    * navigation bars) are left alone.
    */
@@ -148,7 +148,7 @@
   }
 
   :where([data-motion-tier="public"], .site-footer) a.underline:hover {
-    text-decoration-color: var(--coral-decorative);
+    text-decoration-color: var(--rose-decorative);
   }
 
   :where([data-motion-tier="public"], .site-footer) a.underline.inline-flex:not([class*="after:"]) {
@@ -162,7 +162,7 @@
     bottom: calc(50% - 0.95em);
     height: 2px;
     border-radius: 9999px;
-    background: var(--coral-decorative);
+    background: var(--rose-decorative);
     transform: scaleX(0);
     transform-origin: left center;
     pointer-events: none;
@@ -178,59 +178,10 @@
     }
   }
 
-  /* ---------- Cards: tilt towards the pointer and glow ---------- */
-
-  /*
-   * PointerEffects sets --tilt-x/--tilt-y (at most 3 degrees) on the `.card-lift` under a fine pointer.
-   * The card turns in 3D around its centre; its layout box never moves. A pale coral glow fades in
-   * on hover. Phones, keyboards, and reduced motion get the existing lift and colours only.
-   */
-  .card-lift::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset: 0;
-    border-radius: inherit;
-    background: radial-gradient(120% 80% at 0% 0%, color-mix(in srgb, var(--coral-decorative) 16%, transparent), transparent 60%);
-    opacity: 0;
-    transition: opacity var(--duration-moderate) var(--ease-standard);
-    pointer-events: none;
-  }
-
-  .card-lift:hover::before,
-  .card-lift:focus-within::before {
-    opacity: 1;
-  }
-
-  @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
-    [data-motion-tier="public"] .card-lift {
-      transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
-      transition:
-        transform var(--duration-moderate) var(--ease-spring-calm),
-        translate var(--duration-fast) var(--ease-standard),
-        scale var(--duration-fast) var(--ease-standard),
-        border-color var(--duration-fast) var(--ease-standard),
-        background-color var(--duration-fast) var(--ease-standard);
-    }
-
-    /* While the pointer moves the card follows closely; the slower spring is for settling back. */
-    [data-motion-tier="public"] .card-lift[data-tilting] {
-      transition-duration: 80ms, var(--duration-fast), var(--duration-fast), var(--duration-fast), var(--duration-fast);
-    }
-
-    [data-motion-tier="public"] .icon-badge {
-      transition: rotate var(--duration-moderate) var(--ease-spring-expressive), scale var(--duration-moderate) var(--ease-spring-expressive), background-color var(--duration-fast) var(--ease-standard);
-    }
-
-    [data-motion-tier="public"] .card-lift:hover .icon-badge {
-      scale: 1.08;
-    }
-  }
-
   /* ---------- Reading pages: the table of contents marker ---------- */
 
   /*
-   * One coral bar on the contents' left rule marks the chapter being read. ReadingProgress moves it
+   * One rose bar on the contents' left rule marks the chapter being read. ReadingProgress moves it
    * with a transform (translateY to the item, scaleY to its height), so it slides from chapter to
    * chapter. Without JavaScript there is no current chapter and no marker.
    */
@@ -285,7 +236,7 @@
     border-radius: 9999px;
     background: var(--canvas);
     color: var(--primary);
-    box-shadow: 0 8px 20px -10px rgba(20, 20, 19, 0.35);
+    box-shadow: 0 8px 20px -10px rgba(23, 48, 47, 0.35);
     opacity: 1;
     transition:
       opacity var(--duration-base) var(--ease-standard),
@@ -331,7 +282,7 @@
   /*
    * A finished result may celebrate (the owner's request; proposed for DESIGN.md): the ring fills
    * slowly, the score and the outcome counts count up (CountUp), the outcome bar grows segment by
-   * segment, and a good score (`data-celebrate`, 80% or more) sends a small ring of coral sparks out
+   * segment, and a good score (`data-celebrate`, 80% or more) sends a small ring of rose sparks out
    * from the ring once. All of it runs once, ends within about a second and a half, and is absent with
    * reduced motion.
    */
@@ -373,7 +324,7 @@
     height: 0.5rem;
     margin: -0.25rem 0 0 -0.25rem;
     border-radius: 9999px;
-    background: var(--coral-decorative);
+    background: var(--rose-decorative);
     opacity: 0;
   }
 
