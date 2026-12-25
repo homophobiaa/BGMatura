@@ -276,9 +276,8 @@ amend DESIGN.md, which agents do not edit.
    decorative underline, nudge an icon by `xs`."
 10. Removed with #295: card tilt.
 11. **§10.1 Focus tier:** move "result review" out of the focus tier into a new **Celebration** row:
-   - the score ring may fill over 1.2s;
+   - the sun behind the result may climb for 2.4s;
    - scores and counts may count up;
-   - outcome tiles and the result bar may stagger;
    - a good score (80% or more) may send out a one-off spark burst that ends within 2s.
 
    The exam and practice answering screens stay in the focus tier.

@@ -3,6 +3,7 @@ import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import { publishedTopicIds } from "@/features/topics/server/visibility";
 import { getDatabase } from "@/server/database";
+import { blueprintParts } from "./configuration";
 import { checkExamAvailability, examWithQuestions, type ExamWithQuestions } from "./availability";
 
 type CatalogDatabase = Pick<Prisma.TransactionClient, "exam" | "topic">;
@@ -27,10 +28,7 @@ function projectExam(exam: ExamWithQuestions, topics: ReadonlySet<string>) {
     checkedOn: configuration.blueprint.checkedOn,
     durationMinutes: totals.durationMinutes,
     questionCount: totals.taskCount,
-    parts: configuration.blueprint.sections.map((section) => ({
-      durationMinutes: section.durationMinutes,
-      questionCount: section.tasks.reduce((sum, { count }) => sum + count, 0),
-    })),
+    parts: blueprintParts(configuration.blueprint),
     objectiveMaximumPoints: availability.objectiveMaximumPoints,
     writtenCount: availability.writtenCount,
   };

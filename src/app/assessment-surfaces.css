@@ -21,53 +21,6 @@
     background: var(--canvas);
   }
 
-  /* A numbered square that leads a question or a review item: `.icon-badge` with a serif number. */
-  .number-badge {
-    display: inline-grid;
-    flex-shrink: 0;
-    place-items: center;
-    min-width: 3rem;
-    height: 3rem;
-    padding-inline: 0.5rem;
-    border-radius: 0.875rem;
-    background: var(--canvas);
-    box-shadow: inset 0 0 0 1px var(--hairline);
-    color: var(--primary);
-    font-family: var(--font-reading);
-    font-size: 1.25rem;
-    font-variant-numeric: tabular-nums;
-    line-height: 1;
-  }
-
-  /* An outcome tile on a result: a tinted icon square beside a count and a label. */
-  .outcome-tile {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    border: 1px solid var(--hairline);
-    border-radius: 0.875rem;
-    background: var(--canvas);
-    padding: 0.75rem 1rem;
-  }
-
-  .outcome-tile-icon {
-    display: inline-grid;
-    flex-shrink: 0;
-    place-items: center;
-    width: 2.5rem;
-    height: 2.5rem;
-    border-radius: 0.75rem;
-    background: color-mix(in srgb, currentColor 10%, var(--canvas));
-  }
-
-  /*
-   * A review item marks its outcome with a coloured edge on the start side, beside the icon and the
-   * label that carry the meaning (colour is never the only signal).
-   */
-  .outcome-edge {
-    border-inline-start-width: 4px;
-  }
-
   /* ---------- Rings and meters ---------- */
 
   /* The filled arc of a `ProgressRing` (src/components/progress-ring.tsx) fills once, within `base`. */
@@ -78,18 +31,6 @@
   @media (prefers-reduced-motion: no-preference) {
     .progress-ring-arc {
       animation: assessment-arc-fill var(--duration-base) var(--ease-enter) backwards;
-    }
-  }
-
-  /* A thin meter whose fill follows a share. It moves only when the share changes. */
-  .progress-meter-fill {
-    transform-origin: left center;
-    transition: transform var(--duration-base) var(--ease-standard);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .progress-meter-fill {
-      transition: none;
     }
   }
 
@@ -142,4 +83,245 @@
       transition: none;
     }
   }
+
+  /* ---------- The exam desk (#303) ---------- */
+
+  .exam-bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    margin-inline: calc(50% - 50vw);
+    border-bottom: 2px solid var(--ink);
+    background: var(--canvas);
+  }
+
+  .exam-bar-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    max-width: 90rem;
+    min-height: 4.375rem;
+    margin-inline: auto;
+    padding: 0.5rem 1rem;
+  }
+
+  .exam-columns {
+    display: grid;
+    gap: 2rem;
+    padding-top: 1.25rem;
+  }
+
+  /* What takes focus must stop below the sticky bar. */
+  .exam-columns [tabindex="-1"] {
+    scroll-margin-top: 7rem;
+  }
+
+  /* An answered task is filled in; the current one keeps the pen ring of every `.question-box`. */
+  .exam-task {
+    position: relative;
+  }
+
+  .exam-task[data-answered] {
+    background: var(--ink);
+    color: var(--canvas);
+  }
+
+  .exam-task-mark {
+    position: absolute;
+    top: -0.5rem;
+    right: -0.375rem;
+    width: 1.25rem;
+    height: 1.25rem;
+    stroke: var(--ink);
+    fill: #f4b740;
+  }
+
+  .exam-mark[aria-pressed="true"] svg,
+  .exam-mark-sample {
+    stroke: var(--ink);
+    fill: #f4b740;
+  }
+
+  .exam-tasks {
+    display: grid;
+    align-content: start;
+    gap: 1rem;
+  }
+
+  @media (width < 64rem) {
+    .exam-tasks:not([data-open]) {
+      display: none;
+    }
+
+    .exam-tasks {
+      position: fixed;
+      inset: auto 0 0;
+      z-index: 40;
+      max-height: 85dvh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      border-top: 2px solid var(--ink);
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      padding: 0.75rem 1rem calc(1rem + env(safe-area-inset-bottom));
+      background: var(--canvas);
+    }
+
+    .exam-tasks-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background: rgb(23 48 47 / 45%);
+    }
+  }
+
+  @media (width >= 64rem) {
+    .exam-columns {
+      grid-template-columns: minmax(0, 1fr) 19.5rem;
+      align-items: start;
+      padding-top: 2rem;
+    }
+
+    .exam-tasks {
+      position: sticky;
+      top: 6rem;
+      max-height: calc(100dvh - 7rem);
+      overflow-y: auto;
+      padding: 0.375rem;
+    }
+
+    .question-box.exam-task {
+      width: 2.25rem;
+      height: 2.25rem;
+      font-size: 0.9375rem;
+    }
+
+    .exam-tasks-backdrop {
+      display: none;
+    }
+  }
+
+  /* ---------- The result (#303) ---------- */
+
+  /* Tall enough for its sun to be seen above the paper. */
+  .sunrise-landscape.result-landscape {
+    --sunrise-time: 2.4s;
+    height: 21rem;
+  }
+
+  .result-paper {
+    position: relative;
+    max-width: 60rem;
+    margin: -20rem auto 0;
+  }
+
+  .result-paper > h1 {
+    min-height: 15rem;
+  }
+
+  .result-task {
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-lg);
+    background: var(--canvas);
+  }
+
+  .result-task > summary {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: 3.75rem;
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .result-task > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .result-task > .notebook-sheet {
+    border-width: 2px 0 0;
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  }
+
+  .study-next {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .study-next > li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    align-items: flex-start;
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    background: var(--canvas);
+  }
+
+  .study-next > li > :last-child {
+    margin-top: auto;
+  }
+
+  .study-next a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--primary);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .topic-results {
+    display: grid;
+    gap: 1.25rem 3rem;
+  }
+
+  .topic-results > li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.375rem 1rem;
+    align-content: end;
+  }
+
+  .topic-results-bar {
+    grid-column: 1 / -1;
+    height: 0.5rem;
+    border-radius: 9999px;
+    background: linear-gradient(var(--hill), var(--hill)) 0 0 / calc(var(--share) * 100%) 100% no-repeat var(--surface-card);
+  }
+
+  @media (width >= 48rem) {
+    .sunrise-landscape.result-landscape {
+      height: 27rem;
+    }
+
+    .result-paper {
+      margin-top: -25rem;
+    }
+
+    .result-paper > h1 {
+      min-height: 17rem;
+    }
+
+    .study-next {
+      grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    }
+
+    .topic-results {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+}
+
+/* Taking an exam, only the exam is on the screen: no site header, no footer, and room for a text beside its task. */
+body:has(.exam-desk) > :is(.site-header, .site-footer) {
+  display: none;
+}
+
+body:has(.exam-desk) > main {
+  padding-inline: max(1rem, calc((100% - 90rem) / 2 + 1rem));
+  padding-top: 0;
+  overflow-x: visible;
 }

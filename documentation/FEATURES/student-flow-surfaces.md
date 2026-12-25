@@ -9,45 +9,37 @@
 
 | File | Owns |
 | --- | --- |
-| `src/app/assessment-surfaces.css` | `.assessment-panel`, `.number-badge`, `.outcome-tile`, `.outcome-edge`, `.progress-ring-arc`, `.progress-meter-fill`, `.timer-chip`, `.navigator-tile`, `.navigator-check`. In the `components` layer, imported by `globals.css`. |
-| `src/components/progress-ring.tsx` | `ProgressRing`: a decorative ring picturing a share, with readable text in the middle. `DurationDial` is now a `ProgressRing` too. |
-| `src/features/exams/components/exam-workspace.tsx` | Sticky exam bar with an answered-share meter, question panel with number badge and task-type badge, previous/next step buttons under the task. |
+| `src/app/assessment-surfaces.css` | `.assessment-panel`, `.progress-ring-arc`, `.timer-chip`, `.navigator-tile`, `.navigator-check`, the exam desk (`.exam-*`) and the result (`.result-*`, `.study-next`, `.topic-results`). In the `components` layer, imported by `globals.css`. |
+| `src/components/progress-ring.tsx` | `ProgressRing`: a decorative ring picturing a share, with readable text in the middle. |
+| `src/features/exams/components/exam-workspace.tsx` | The exam desk since #303: see [exam-pages.md](exam-pages.md#the-active-exam). |
 | `src/features/exams/components/ExamCountdown.tsx` | The time inside a `.timer-chip`; in the last five minutes its edge turns `warning`. |
-| `src/features/exams/components/SubmissionReview.tsx` | Answered share as a ring, answered/unanswered tiles, the "final" notice with an icon. |
-| `src/features/questions/components/QuestionNavigator.tsx` | Tiles change colour within `fast`; a new check mark arrives within `base`; the legend shows a sample of each tile state. |
+| `src/features/exams/components/SubmissionReview.tsx` | Counts, boxes of the unanswered and the marked tasks, the "final" notice. |
+| `src/features/questions/components/QuestionNavigator.tsx` | Only the admin preview of an exam uses it since #303. |
 | `src/features/practice/components/*` | The notebook sheet on a landscape since #301: see [practice.md](practice.md#layout-and-feedback-motion-187-301). |
-| `src/features/results/components/*` | Result hero band with facts (handed in, time taken, tasks), score ring, outcome tiles, review items with number badges and coloured edges, "what next" link cards. |
+| `src/features/results/components/*` | The result on the exam paper since #303: see [exam-pages.md](exam-pages.md#the-result). |
 | `src/app/profil/page.tsx`, `src/app/istoriya/page.tsx`, `src/app/istoriya/[id]/page.tsx`, `src/features/account/components/history-list.tsx` | `PageHero`, cards with `.icon-badge`, `EmptyState` for an empty history, a ring per history entry with automatic points. |
 
 ## Motion tiers
 
-- **Exam, practice, result review** are the focus tier (DESIGN.md §10.1). Every change is at most `base` and `sm`:
-  the question entrance (already there), the submission panel rising in by `sm`, the score ring filling once, the
-  meters moving when an answer is added, the check mark of a navigator tile, review items fading in when a filter
-  changes. Nothing is staggered, looping, or scroll-linked, and hover only changes colour. The bars of the result
-  summary used to grow one after another; that stagger was removed to stay inside the focus tier.
+- **Exam, practice, result review** are the focus tier (DESIGN.md §10.1). Nothing moves while a task is read or
+  answered; the only movement is the essential feedback of an answer or a save.
 - **Profile and history** are the content tier (not listed in §10.1): `PageHero`, `.enter-stagger` for the history
   cards, `.card-lift` on history entries (whole card is one link), the history ring fills within `moderate`.
 - **Finished exam results celebrate** (#256, the owner's request; a proposed DESIGN.md change, see
   [MOTION.md](../MOTION.md#proposed-designmd-changes)). Taking the exam and answering in practice stay in the focus tier.
-  - The score ring fills over 1.2s (`.result-ring-arc`).
-  - Whole-number points and the outcome counts count up (`CountUp`: the text is always the real number).
-  - The outcome tiles rise in one after another (`.enter-stagger`).
-  - The result bar grows segment by segment again (`.result-bar`).
-  - At 80% or more, twelve coral sparks fly out once from the ring (`CelebrationSparks`, `src/components/celebration-sparks.tsx`).
+  - The sun behind the paper climbs for 2.4s to the share of points (`SunriseLandscape`).
+  - Whole-number points count up (`CountUp`: the text is always the real number).
+  - At 80% or more, twelve coral sparks fly out once from the number (`CelebrationSparks`, `src/components/celebration-sparks.tsx`).
 
-  Everything runs once and ends within about 2 seconds.
-- With reduced motion the rings, meters, counts, and check marks are simply in their final state, and there are no sparks.
+  Everything runs once and ends within about 3 seconds.
+- With reduced motion the sun, rings, counts, and check marks are simply in their final state, and there are no sparks.
 
 ## Accessibility
 
-- Rings, meters, number badges and icon squares are `aria-hidden`; each pictures a fact written next to it
+- Rings, meters, and icon squares are `aria-hidden`; each pictures a fact written next to it
   (points, „Отговорени: N от M“, the task heading).
-- Outcomes keep colour, icon, and words together; the coloured edge of a review item only repeats its label.
-- The exam step buttons are named „Предишна задача“, „Следваща задача“ and „Към предаването“ so they do not clash
-  with the navigator's „Назад“ / „Напред“. The save line under a task keeps a fixed minimum height, so the
-  „Изчисти избора“ button appearing does not move the step buttons.
-- On a phone the exam bar drops its „Пробна матура“ eyebrow to stay short.
+- Outcomes keep colour and words together, never colour alone.
+- On a phone the exam bar shows the time, a save icon (words only when a save failed) and the list button.
 - `tests/browser/exam.spec.ts` and `practice.spec.ts` run axe (WCAG 2.1 AA, serious and critical) on the exam
   workspace, the submission review, the result, the practice feedback, and the practice summary
   (`tests/browser/support/axe.ts`).

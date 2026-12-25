@@ -1,73 +1,76 @@
-import { CircleCheck, CircleMinus, CircleX, Clock, PenLine } from "lucide-react";
-import type { CSSProperties } from "react";
-
 import { CelebrationSparks } from "@/components/celebration-sparks";
 import { CountUp } from "@/components/count-up";
-import { ProgressRing } from "@/components/progress-ring";
-import type { AttemptResultView } from "@/features/attempts/attempt-view";
-import { formatScore } from "../outcome";
+import { Minus } from "lucide-react";
 
-const segments = [
-  { key: "correct", label: "Верни", Icon: CircleCheck, bar: "bg-success", text: "text-success" },
-  { key: "incorrect", label: "Грешни или частично верни", Icon: CircleX, bar: "bg-error", text: "text-error" },
-  { key: "unanswered", label: "Без отговор", Icon: CircleMinus, bar: "bg-border-control", text: "text-muted" },
-  { key: "selfReview", label: "За самооценка", Icon: PenLine, bar: "bg-rose-decorative", text: "text-primary" },
-  { key: "ungraded", label: "Без автоматична оценка", Icon: Clock, bar: "bg-surface-strong", text: "text-muted" },
+import type { AttemptQuestionView, AttemptResultView } from "@/features/attempts/attempt-view";
+import { placeParts, type ExamPart } from "@/features/exams/exam-parts";
+import { PenSign } from "@/features/questions/components/pen-sign";
+import { formatScore, outcomeLabels, questionOutcome, type QuestionOutcome } from "../outcome";
+
+const counts = [
+  { key: "correct", label: "Верни" },
+  { key: "incorrect", label: "Грешни или частично верни" },
+  { key: "unanswered", label: "Без отговор" },
+  { key: "selfReview", label: "За самооценка" },
+  { key: "ungraded", label: "Без автоматична оценка" },
 ] as const;
 
+/** The address of a task in the review below. */
+export const reviewAnchor = (index: number): string => `zadacha-${index + 1}`;
+
+/** What a teacher would put in the box: a tick, a cross, a dash for work without a verdict, or nothing. */
+function BoxSign({ outcome, number }: { outcome: QuestionOutcome; number: number }) {
+  if (outcome === "correct") return <PenSign right className="size-7 text-success" />;
+  if (outcome === "incorrect" || outcome === "partial") return <PenSign right={false} className="size-7 text-primary" />;
+  if (outcome === "unanswered") return number;
+  return <Minus aria-hidden="true" strokeWidth={4} className="size-6 text-pen" />;
+}
+
 /**
- * The honest result: points only from automatically checked tasks, the counts of every outcome, and
- * written work shown as self-review without a made-up total. A finished result may celebrate (#256):
- * the ring fills slowly (`.result-ring-arc`), whole-number points and the outcome counts count up, the
- * outcome bar grows segment by segment, and a score of 80% or more sends out sparks once. With
- * reduced motion everything is simply there. Styles: src/app/micro-interactions.css.
+ * The honest result on the exam paper: points only from automatically checked tasks, the count of every outcome, and a
+ * box per task that leads to its review. Written work is shown as self-review, never as points. The score counts up
+ * while the sun behind it rises, and 80% or more sends out sparks once (#256); with reduced motion all is simply there.
  */
-export function ResultSummary({ result, total }: { result: AttemptResultView; total: number }) {
+export function ResultSummary({ result, questions, parts, onOpenTask }: {
+  result: AttemptResultView;
+  questions: readonly AttemptQuestionView[];
+  parts: readonly ExamPart[];
+  /** Called before the link to a task is followed, so the review can open that task. */
+  onOpenTask: (index: number) => void;
+}) {
   const hasObjective = result.objectiveMaximumPoints > 0;
-  const share = hasObjective ? result.earnedPoints / result.objectiveMaximumPoints : 0;
+  const placed = placeParts(parts, questions.length);
 
   return (
-    <section aria-labelledby="summary-heading" className="assessment-panel grid gap-8 p-4 md:grid-cols-[auto_minmax(0,1fr)] md:items-center md:p-8">
-      <div className="flex flex-col items-center gap-3 text-center">
-        {hasObjective ? (
-          <ProgressRing share={share} className="size-44 md:size-52" arcClassName="result-ring-arc">
-            <CelebrationSparks share={share} />
-            <p className="font-serif text-ink">
-              <span className="block text-[3rem] leading-none tabular-nums md:text-[3.5rem]">{Number.isInteger(result.earnedPoints) ? <CountUp value={result.earnedPoints} /> : formatScore(result.earnedPoints)}</span>
-              <span className="text-title text-muted">/ {formatScore(result.objectiveMaximumPoints)}</span>
-            </p>
-          </ProgressRing>
-        ) : (
-          <ProgressRing share={0} className="size-44 md:size-52">
-            <PenLine aria-hidden="true" className="size-10 text-primary" />
-          </ProgressRing>
-        )}
-        <p className="text-caption text-muted">Отговорени задачи: {result.answered} от {total}</p>
+    <section aria-labelledby="summary-heading" className="space-y-6">
+      <div>
+        {hasObjective
+          ? <p className="relative w-fit font-serif font-extrabold leading-none text-ink">
+            <span className="text-[clamp(5rem,3rem+9vw,9rem)] tabular-nums">{Number.isInteger(result.earnedPoints) ? <CountUp value={result.earnedPoints} /> : formatScore(result.earnedPoints)}</span>
+            <span className="text-display-xl text-muted"> / {formatScore(result.objectiveMaximumPoints)}</span>
+            <CelebrationSparks share={result.earnedPoints / result.objectiveMaximumPoints} />
+          </p>
+          : <p className="text-body-lg text-ink">В този вариант няма автоматично проверявани задачи.</p>}
+        <h2 id="summary-heading" className="mt-2 font-sans text-body-lg font-bold">Точки от автоматично проверените задачи</h2>
       </div>
 
-      <div className="min-w-0 space-y-5">
-        <div className="space-y-2">
-          <h2 id="summary-heading" className="text-display-md">Точки от автоматично проверените задачи</h2>
-          {!hasObjective && <p className="text-body-lg text-ink">В този вариант няма автоматично проверявани задачи.</p>}
-        </div>
-        <div aria-hidden="true" className="result-bar flex h-3 gap-1 overflow-hidden rounded-pill">
-          {segments.map(({ key, bar }, index) => result[key] > 0 && (
-            <div key={key} className={`h-full rounded-pill ${bar}`} style={{ flexGrow: result[key], "--bar-index": index } as CSSProperties} />
-          ))}
-        </div>
-        <ul aria-label="Разпределение на отговорите" className="enter-stagger grid gap-2 sm:grid-cols-2 [--enter-start:200ms]">
-          {segments.map(({ key, label, Icon, text }) => (
-            <li key={key} className="outcome-tile">
-              <span aria-hidden="true" className={`outcome-tile-icon ${text}`}><Icon className="size-5" /></span>
-              <span className="font-serif text-display-md tabular-nums text-ink"><CountUp value={result[key]} /></span>
-              <span className="text-caption text-muted">{label}</span>
-            </li>
-          ))}
-        </ul>
-        <p className="max-w-reading text-caption text-muted">
-          Резултатът не е официална оценка и не предсказва успех на изпита. Писмените задачи не получават точки тук: сравни текста си с насоките в прегледа по-долу.
-        </p>
-      </div>
+      <ul aria-label="Разпределение на отговорите" className="flex flex-wrap gap-x-6 gap-y-1">
+        {counts.map(({ key, label }) => result[key] > 0 && <li key={key}><strong className="text-ink">{result[key]}</strong> {label.toLocaleLowerCase("bg")}</li>)}
+      </ul>
+
+      <div className="space-y-4">{placed.map((part) => <section key={part.number} aria-label={placed.length > 1 ? `Част ${part.number}` : "Задачите"}>
+        {placed.length > 1 && <h3 className="mb-2 font-sans text-label text-ink">Част {part.number}</h3>}
+        <ol className="flex flex-wrap gap-2">{questions.slice(part.start, part.start + part.questionCount).map((item, offset) => {
+          const index = part.start + offset;
+          const outcome = questionOutcome(item);
+          return <li key={item.question.id}><a href={`#${reviewAnchor(index)}`} onClick={() => onOpenTask(index)} className="question-box"
+            aria-label={`Задача ${index + 1}, ${outcomeLabels[outcome].toLocaleLowerCase("bg")}`}><BoxSign outcome={outcome} number={index + 1} /></a></li>;
+        })}</ol>
+      </section>)}</div>
+
+      <p className="max-w-reading text-caption text-muted">
+        Резултатът не е официална оценка и не предсказва успех на изпита. Писмените задачи не получават точки тук: сравни текста си с насоките в прегледа по-долу.
+      </p>
     </section>
   );
 }

@@ -1,9 +1,8 @@
 "use client";
 
-import { CircleCheck, CircleMinus, LoaderCircle, Send, TriangleAlert } from "lucide-react";
+import { LoaderCircle } from "lucide-react";
 import { useEffect, useRef } from "react";
 
-import { ProgressRing } from "@/components/progress-ring";
 import { Button } from "@/components/ui/button";
 import { Feedback } from "@/components/ui/feedback";
 
@@ -21,6 +20,8 @@ export interface SubmissionReviewProps {
   readonly total: number;
   /** Zero-based indexes of the questions without an answer, in order. */
   readonly unansweredIndexes: readonly number[];
+  /** Zero-based indexes of the questions the student marked to come back to, in order. */
+  readonly markedIndexes?: readonly number[];
   readonly status: SubmissionStatus;
   /**
    * Called once when the student confirms. The page should first make sure pending answers are saved,
@@ -38,7 +39,7 @@ export interface SubmissionReviewProps {
  * sends the same request twice, and on a failure keeps the answers and offers to try again. When the
  * attempt is already submitted it shows the way to the result instead of the submit button.
  */
-export function SubmissionReview({ total, unansweredIndexes, status, onConfirm, onGoToQuestion }: SubmissionReviewProps) {
+export function SubmissionReview({ total, unansweredIndexes, markedIndexes = [], status, onConfirm, onGoToQuestion }: SubmissionReviewProps) {
   // Blocks a second request in the moment between a click and the page updating `status`. It is
   // released once the submission has failed or the page is back to reviewing, so a retry works.
   const requestSent = useRef(false);
@@ -77,63 +78,32 @@ export function SubmissionReview({ total, unansweredIndexes, status, onConfirm, 
 
   return (
     <section aria-labelledby="submission-heading" className="flex flex-col gap-6">
-      <h2 id="submission-heading" className="text-display-md">
+      <h2 id="submission-heading" className="text-display-lg">
         Преглед преди предаване
       </h2>
 
-      <div className="flex flex-wrap items-center gap-6">
-        {/* Pictures the answered count written beside it. */}
-        <ProgressRing share={total > 0 ? answered / total : 0} className="size-24">
-          <span aria-hidden="true" className="font-serif text-display-md tabular-nums text-ink">{total > 0 ? Math.round((answered / total) * 100) : 0}%</span>
-        </ProgressRing>
-        <dl className="grid min-w-0 flex-1 grid-cols-2 gap-3 sm:max-w-md">
-          <div className="outcome-tile flex-col items-start gap-1">
-            <dt className="flex items-center gap-2 text-caption text-muted"><CircleCheck aria-hidden="true" className="size-4 text-success" />Отговорени</dt>
-            <dd className="text-display-md text-ink">
-              {answered} <span className="text-caption text-muted">от {total}</span>
-            </dd>
-          </div>
-          <div className="outcome-tile flex-col items-start gap-1">
-            <dt className="flex items-center gap-2 text-caption text-muted"><CircleMinus aria-hidden="true" className="size-4 text-muted" />Без отговор</dt>
-            <dd className="text-display-md text-ink">
-              {unansweredIndexes.length} <span className="text-caption text-muted">от {total}</span>
-            </dd>
-          </div>
-        </dl>
-      </div>
-
-      {unansweredIndexes.length > 0 ? (
-        <div className="flex flex-col gap-3">
-          <p className="max-w-reading text-body">Тези въпроси още нямат отговор. Можеш да се върнеш към всеки от тях.</p>
-          <ul className="flex flex-wrap gap-2">
-            {unansweredIndexes.map((index) => (
-              <li key={index}>
-                <button
-                  type="button"
-                  onClick={() => onGoToQuestion(index)}
-                  disabled={submitting}
-                  aria-label={`Върни се към въпрос ${index + 1}`}
-                  className="inline-flex size-11 items-center justify-center rounded-md border border-border-control bg-canvas text-label tabular-nums text-ink transition-colors duration-(--duration-fast) ease-standard hover:border-primary hover:bg-surface-soft disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none"
-                >
-                  {index + 1}
-                </button>
-              </li>
-            ))}
-          </ul>
+      <dl className="exam-facts">
+        <div>
+          <dt>Отговорени</dt>
+          <dd>{answered} от {total}</dd>
         </div>
-      ) : (
-        <p className="max-w-reading text-body">Отговори си на всички въпроси.</p>
-      )}
-
-      <div className="flex max-w-reading gap-3 rounded-lg border border-hairline bg-canvas p-4">
-        <TriangleAlert aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-warning" />
-        <div className="flex flex-col gap-2">
-          <p className="text-label text-ink">Предаването е окончателно</p>
-          <p className="text-body">
-            След като предадеш матурата, не можеш да променяш отговорите си. Отговорите с писмен текст не получават
-            автоматична оценка — ще ги прецениш сам с насоките.
-          </p>
+        <div>
+          <dt>Без отговор</dt>
+          <dd>{unansweredIndexes.length} от {total}</dd>
         </div>
+      </dl>
+
+      {unansweredIndexes.length > 0
+        ? <QuestionLinks label="Още нямат отговор" indexes={unansweredIndexes} disabled={submitting} onGoToQuestion={onGoToQuestion} />
+        : <p className="max-w-reading text-body">Отговори си на всички въпроси.</p>}
+      {markedIndexes.length > 0 && <QuestionLinks label="Отбелязани за по-късно" indexes={markedIndexes} disabled={submitting} onGoToQuestion={onGoToQuestion} />}
+
+      <div className="max-w-reading">
+        <p className="font-bold text-ink">Предаването е окончателно</p>
+        <p className="text-body">
+          След като предадеш матурата, не можеш да променяш отговорите си. Отговорите с писмен текст не получават
+          автоматична оценка — ще ги прецениш сам с насоките.
+        </p>
       </div>
 
       {status.phase === "failed" ? <Feedback tone="error">{status.message} Отговорите ти са запазени и можеш да опиташ отново.</Feedback> : null}
@@ -146,9 +116,21 @@ export function SubmissionReview({ total, unansweredIndexes, status, onConfirm, 
       ) : null}
 
       <Button className="w-fit" onClick={confirm} disabled={submitting} aria-busy={submitting}>
-        {submitting ? null : <Send aria-hidden="true" />}
         {submitting ? "Предаване…" : status.phase === "failed" ? "Опитай отново" : "Предай окончателно"}
       </Button>
     </section>
   );
+}
+
+/** Numbered boxes that lead back to questions worth another look. */
+function QuestionLinks({ label, indexes, disabled, onGoToQuestion }: {
+  label: string; indexes: readonly number[]; disabled: boolean; onGoToQuestion: (index: number) => void;
+}) {
+  return <div className="space-y-2">
+    <p className="font-bold text-ink">{label}</p>
+    <ul aria-label={label} className="flex flex-wrap gap-2">{indexes.map((index) => <li key={index}>
+      <button type="button" onClick={() => onGoToQuestion(index)} disabled={disabled} aria-label={`Върни се към въпрос ${index + 1}`}
+        className="question-box size-11 disabled:cursor-not-allowed disabled:opacity-60">{index + 1}</button>
+    </li>)}</ul>
+  </div>;
 }

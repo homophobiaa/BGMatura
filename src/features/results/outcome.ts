@@ -35,6 +35,40 @@ export function matchesFilter(outcome: QuestionOutcome, filter: ReviewFilter): b
   return outcome === "self-review" || outcome === "ungraded";
 }
 
+type StudyLink = { readonly slug: string; readonly title: string };
+
+/** How the automatically checked tasks of one topic went, and where to read about it. */
+export interface TopicResult {
+  readonly id: string;
+  readonly title: string;
+  readonly correct: number;
+  readonly total: number;
+  readonly lessons: readonly StudyLink[];
+  /** Works behind the tasks that were not right. */
+  readonly works: readonly StudyLink[];
+}
+
+/**
+ * The checked tasks topic by topic, those with the most tasks still to learn first. A task with two topics counts in
+ * both. Written work has no verdict, so it never appears here. An unanswered task counts as not right.
+ */
+export function resultsByTopic(questions: readonly AttemptQuestionView[]): TopicResult[] {
+  const topics = new Map<string, { id: string; title: string; correct: number; total: number; lessons: readonly StudyLink[]; works: Map<string, StudyLink> }>();
+  for (const item of questions) {
+    if (item.question.type !== "multiple-choice" && item.question.type !== "short-response") continue;
+    const right = questionOutcome(item) === "correct";
+    for (const { id, title, lessons } of item.related?.topics ?? []) {
+      const topic = topics.get(id) ?? { id, title, correct: 0, total: 0, lessons, works: new Map() };
+      topic.total++;
+      if (right) topic.correct++;
+      else for (const work of item.related?.works ?? []) topic.works.set(work.slug, work);
+      topics.set(id, topic);
+    }
+  }
+  return [...topics.values()].map((topic) => ({ ...topic, works: [...topic.works.values()] }))
+    .sort((a, b) => (b.total - b.correct) - (a.total - a.correct) || a.title.localeCompare(b.title, "bg"));
+}
+
 /** Points with a decimal comma, as Bulgarian students write them. */
 export function formatScore(points: number): string {
   return points.toLocaleString("bg-BG", { maximumFractionDigits: 2 });

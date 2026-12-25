@@ -2,6 +2,7 @@ import "server-only";
 
 import { z } from "zod";
 import { Prisma, type PrismaClient } from "@/generated/prisma/client";
+import { blueprintParts, parseExamConfiguration } from "@/features/exams/server/configuration";
 import { evaluationSchema, type Evaluation } from "@/features/questions/evaluation";
 import { toPublicQuestion } from "@/features/questions/server/public-questions";
 import { toQuestionImage } from "@/features/images/image";
@@ -50,6 +51,14 @@ function projectPassages(attempt: CapturedAttempt): Passage[] {
   return [...passages.values()];
 }
 
+/** Which exam format the attempt follows, with its parts. The rest of the blueprint is for editors. */
+function projectConfiguration(configuration: CapturedAttempt["configuration"]) {
+  if (configuration === null) return null;
+  const { targetYear, session, version, verification } = configuration;
+  const parsed = parseExamConfiguration(configuration);
+  return { targetYear, session, version, verification, parts: parsed.success ? blueprintParts(parsed.data.blueprint) : [] };
+}
+
 function projectAttempt(attempt: CapturedAttempt, now: Date, related: Readonly<Record<string, RelatedStudy>> = {}) {
   const final = attempt.state !== "ACTIVE";
   return {
@@ -65,7 +74,7 @@ function projectAttempt(attempt: CapturedAttempt, now: Date, related: Readonly<R
     serverNow: now,
     remainingSeconds: final && attempt.deadline !== null ? 0 : remainingSeconds(attempt.deadline, now),
     position: attempt.position,
-    configuration: attempt.configuration,
+    configuration: projectConfiguration(attempt.configuration),
     passages: projectPassages(attempt),
     questions: attempt.questions.map((question) =>
       projectQuestion(question, attempt.mode === "PRACTICE" || final, final && attempt.mode === "EXAM", final ? related[question.questionId] : undefined)),

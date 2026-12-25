@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { CalendarCheck, ListChecks, Timer } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 
 import { Button } from "@/components/ui/button";
 import { Feedback } from "@/components/ui/feedback";
@@ -11,11 +11,14 @@ import { SaveProgressPrompt } from "@/features/account/components/save-progress-
 import { readAttempt } from "@/features/attempts/attempt-client";
 import type { AttemptView } from "@/features/attempts/attempt-view";
 import { forgetActiveExam } from "@/features/exams/active-exam-record";
+import { countTasks } from "@/features/exams/exam-presentation";
 import { examAttemptPath, examCatalogPath, examResultPath } from "@/features/exams/exam-paths";
-import { formatElapsed } from "../outcome";
+import { SunriseLandscape } from "@/features/scenes/components/sunrise-landscape";
+import { formatElapsed, type ReviewFilter } from "../outcome";
 import { ResultReview } from "./result-review";
-import { ResultSummary } from "./result-summary";
+import { ResultSummary, reviewAnchor } from "./result-summary";
 import { RetryExam } from "./retry-exam";
+import { TopicResults } from "./topic-results";
 
 type Load =
   | { readonly phase: "loading" }
@@ -50,13 +53,9 @@ export function ExamResult({ attemptId }: { attemptId: string }) {
   }, [attemptId, router]);
 
   if (load.phase === "loading") {
-    return (
-      <div aria-busy="true" className="space-y-6">
-        <p role="status" className="sr-only">Зареждане на резултата…</p>
-        <div className="h-24 animate-pulse rounded-lg bg-surface-soft motion-reduce:animate-none" />
-        <div className="h-64 animate-pulse rounded-lg bg-surface-card motion-reduce:animate-none" />
-      </div>
-    );
+    return <ResultFrame share={0} title={null}>
+      <div aria-busy="true"><p role="status" className="sr-only">Зареждане на резултата…</p><div aria-hidden="true" className="notebook-sheet min-h-96" /></div>
+    </ResultFrame>;
   }
   if (load.phase === "unavailable") {
     return (
@@ -71,38 +70,60 @@ export function ExamResult({ attemptId }: { attemptId: string }) {
     );
   }
 
-  const { view } = load;
+  return <FinishedResult view={load.view} />;
+}
+
+/** The valley, the name of the exam, and the paper in front of them. */
+function ResultFrame({ share, title, children }: { share: number; title: string | null; children: ReactNode }) {
+  return <div>
+    <SunriseLandscape share={share} className="result-landscape" />
+    <div className="result-paper">
+      <h1 className="text-display-lg [overflow-wrap:anywhere] md:text-display-xl">{title}</h1>
+      {children}
+    </div>
+  </div>;
+}
+
+function FinishedResult({ view }: { view: AttemptView }) {
+  const [filter, setFilter] = useState<ReviewFilter>("all");
+  const { result } = view;
+  // The box of a task leads to it: the task must be in the list, and open, before the browser goes there.
+  function openTask(index: number) {
+    flushSync(() => setFilter("all"));
+    const task = document.getElementById(reviewAnchor(index))?.querySelector("details.result-task");
+    if (task instanceof HTMLDetailsElement) task.open = true;
+  }
+  const earned = result && result.objectiveMaximumPoints > 0 ? result.earnedPoints / result.objectiveMaximumPoints : 0;
+  // The sun starts at the horizon and then climbs as high as the result.
+  const [share, setShare] = useState(0);
+  useEffect(() => {
+    const sunrise = requestAnimationFrame(() => requestAnimationFrame(() => setShare(earned)));
+    return () => cancelAnimationFrame(sunrise);
+  }, [earned]);
+
   const completed = view.completedAt ? dateFormat.format(new Date(view.completedAt)) : null;
   const elapsed = formatElapsed(view.startedAt, view.completedAt);
-  return (
-    <div className="space-y-10 md:space-y-12">
-      <header className="hero-panel space-y-4 p-6 md:p-10">
-        <p className="inline-flex items-center gap-2 text-label text-primary">
-          <span aria-hidden="true" className="size-2 rounded-pill bg-rose-decorative" />
-          {view.mode === "EXAM" ? "Резултат от пробна матура" : "Резултат от упражнение"}
-        </p>
-        <h1 className="text-display-xl [overflow-wrap:anywhere]">{view.title}</h1>
-        <ul aria-label="За опита" className="flex flex-wrap gap-3">
-          {completed && <li className="inline-flex items-center gap-2 rounded-pill border border-hairline bg-canvas px-4 py-2 text-caption text-muted">
-            <CalendarCheck aria-hidden="true" className="size-4 text-primary" />{view.state === "EXPIRED" ? "Приключена" : "Предадена"} на {completed}
-          </li>}
-          {elapsed && <li className="inline-flex items-center gap-2 rounded-pill border border-hairline bg-canvas px-4 py-2 text-caption text-muted">
-            <Timer aria-hidden="true" className="size-4 text-primary" />Време за решаване: {elapsed}
-          </li>}
-          <li className="inline-flex items-center gap-2 rounded-pill border border-hairline bg-canvas px-4 py-2 text-caption text-muted">
-            <ListChecks aria-hidden="true" className="size-4 text-primary" />{view.questions.length === 1 ? "1 задача" : `${view.questions.length} задачи`}
-          </li>
-        </ul>
-        {view.state === "EXPIRED" && <Feedback tone="warning">Времето изтече{completed ? ` на ${completed}` : ""}. Отчетени са последните запазени отговори.</Feedback>}
-      </header>
+  const facts = [
+    completed && `${view.state === "EXPIRED" ? "Приключена" : "Предадена"} на ${completed}`,
+    elapsed && `Време за решаване: ${elapsed}`,
+    countTasks(view.questions.length),
+  ].filter((fact) => fact !== null);
 
-      {view.result
-        ? <ResultSummary result={view.result} total={view.questions.length} />
-        : <Feedback>Обобщението още не е готово. Презареди страницата след малко.</Feedback>}
+  return <ResultFrame share={share} title={view.title}>
+    <div className="space-y-12 md:space-y-16">
+      <div className="notebook-sheet space-y-6">
+        <ul aria-label="За опита" className="flex flex-wrap gap-x-5 text-caption text-muted">{facts.map((fact) => <li key={fact}>{fact}</li>)}</ul>
+        {view.state === "EXPIRED" && <Feedback tone="warning">Времето изтече{completed ? ` на ${completed}` : ""}. Отчетени са последните запазени отговори.</Feedback>}
+        {result
+          ? <ResultSummary result={result} questions={view.questions} parts={view.configuration?.parts ?? []} onOpenTask={openTask} />
+          : <Feedback>Обобщението още не е готово. Презареди страницата след малко.</Feedback>}
+      </div>
+
+      <TopicResults questions={view.questions} />
 
       <SaveProgressPrompt attemptId={view.id} returnTo={examResultPath(view.id)} />
 
-      <ResultReview questions={view.questions} passages={view.passages} />
+      <ResultReview questions={view.questions} passages={view.passages} filter={filter} onFilter={setFilter} />
 
       {view.mode === "EXAM" && view.examId ? <RetryExam examId={view.examId} /> : (
         <div className="flex flex-wrap gap-3">
@@ -111,5 +132,5 @@ export function ExamResult({ attemptId }: { attemptId: string }) {
         </div>
       )}
     </div>
-  );
+  </ResultFrame>;
 }

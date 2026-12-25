@@ -17,7 +17,8 @@ export function OverallSaveIndicator({ status }: { status: SaveStatus }) {
   return (
     <p role="status" className={`flex items-center gap-2 text-label ${className}`}>
       <Icon aria-hidden="true" className={`size-4 shrink-0 ${status === "saving" ? "animate-spin motion-reduce:animate-none" : ""}`} />
-      {text}
+      {/* On a phone only trouble needs words; the icon and the line under the answer say the rest. */}
+      <span className={status === "failed" ? undefined : "max-sm:sr-only"}>{text}</span>
     </p>
   );
 }

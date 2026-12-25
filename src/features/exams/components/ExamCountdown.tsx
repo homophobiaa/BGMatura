@@ -147,7 +147,7 @@ function CountdownDisplay({ deadline, serverNow, onExpire, onResync }: ExamCount
       {/* The chip only frames the time; in the last minutes its edge turns `warning` beside the words below. */}
       <span data-state={state} className="timer-chip">
         <span className={state === "running" ? "text-primary" : "text-warning"}><ClockIcon /></span>
-        <span className="text-label text-muted">Оставащо време</span>
+        <span className="text-label text-muted max-sm:sr-only">Оставащо време</span>
         <time dateTime={remainingDuration(remaining)} role="timer" className="text-title text-ink tabular-nums">
           {formatRemaining(remaining)}
         </time>

@@ -52,8 +52,14 @@ its title, configuration session, and verification gaps.
   explicit confirmation). Confirming first saves everything pending; if any save fails, nothing is
   submitted and the student can retry. Then the finish operation runs (safe to repeat) and the student
   goes to the result page.
-- **Motion.** Focus tier (DESIGN.md §10.1): a question enters with at most `base` and `sm`, in the
-  direction of travel; dialogs fade in. Nothing moves while a question is being read or answered.
+- **The desk** (#303, `.exam-desk` in `assessment-surfaces.css`). The site header and footer are hidden while an exam is
+  on the screen. The sticky bar holds the time, the save state and, on a narrow screen, the button that opens the list
+  of tasks as a sheet (Escape, the backdrop or a chosen task closes it). `exam-tasks.tsx` shows every task under its
+  part (`exam-parts.ts`; the parts come from the blueprint as `configuration.parts` in the attempt API). A filled box
+  has an answer; „Към следващата без отговор“ goes to the next empty one.
+- **Marks.** „Отбележи за по-късно“ is the student's own reminder (`exam-marks.ts`): `localStorage` of this browser only,
+  never sent, no effect on the result, removed when the exam is handed in. The submission review lists marked tasks.
+- **Motion.** Nothing moves while a question is being read or answered. A new task simply takes the place of the last.
 
 ## The result
 
@@ -61,17 +67,18 @@ its title, configuration session, and verification gaps.
 client page for the same cookie reason. It reads the finished attempt; an attempt still in progress goes back to
 the exam, and one this browser cannot reach explains where results are kept (this browser, or „Моята история“).
 
-- **Summary** (`result-summary.tsx`): points only from automatically checked tasks, out of their maximum, and the
-  count of every outcome: correct, wrong or partly correct, unanswered, self-review, without automatic grading.
-  Written work never gets a number. A plain note says the result is not an official grade. The points sit in the
-  middle of a `ProgressRing` whose arc fills once within `base`; each outcome is a tile with an icon, a count and a
-  label. The heading band also shows when the attempt was handed in, how long it took (`formatElapsed` in
-  `outcome.ts`, a display only) and how many tasks it had. Visual notes: [student-flow-surfaces.md](student-flow-surfaces.md).
+- **Summary** (`result-summary.tsx`): points only from automatically checked tasks, out of their maximum, the count of
+  every outcome, and a box per task under its part that opens the review of that task. Written work never gets a number,
+  and a note says the result is not an official grade. Behind the paper the sun of `SunriseLandscape` climbs as high as
+  the share of points while the number counts up.
+- **By topic** (`topic-results.tsx`, `resultsByTopic` in `outcome.ts`): right and all checked tasks per topic, most
+  mistakes first. The three topics with most mistakes come first as „Какво да учиш сега“ with their lessons, the works
+  behind the mistakes, and a practice. A task with two topics counts in both; written work does not count.
 - **Review** (`result-review.tsx`): every task from the attempt's snapshot (later edits to a question do not change
   it), with the student's answer, the correct answer or accepted answers, points, the explanation, and for written
-  work the self-review panel with the reference guidance and rubric. Filters: all, mistakes, unanswered, written.
-  Outcomes come from `src/features/results/outcome.ts`; unanswered is never counted as wrong.
-- **Study next**: once an attempt is finished the attempt API adds `related` to each question: published works and
+  work the self-review panel with the reference guidance and rubric. The full list is closed rows; the filters
+  (mistakes, unanswered, written) show their tasks open. Unanswered is never counted as wrong.
+- **Study next**: once an attempt is finished the attempt API adds `related` to each question: its visible topics, published works and
   up to three published lessons per visible topic (`src/features/attempts/server/related-study.ts`). It reads the
   current public content, so nothing unpublished is linked.
 - **Again** (`retry-exam.tsx`): the same variant as a new attempt if it is still published; this result stays.

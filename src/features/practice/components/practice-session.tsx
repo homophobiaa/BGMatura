@@ -9,11 +9,11 @@ import { ContentImageFigure } from "@/features/images/components/content-image";
 import { QuestionBesidePassages } from "@/features/passages/components/passage-panel";
 import { choiceFromDraft, isAnswered, useAnswerDrafts } from "@/features/questions/answer-drafts";
 import { MultipleChoiceAnswer, optionLetters } from "@/features/questions/components/MultipleChoiceAnswer";
+import { SunriseLandscape } from "@/features/scenes/components/sunrise-landscape";
 import { WrittenAnswer } from "@/features/questions/components/WrittenAnswer";
 import type { SubmittedAnswer } from "@/features/questions/types";
 import { feedbackAnnouncement, questionOutcome, type AttemptQuestionView, type AttemptView } from "../attempt-view";
 import { finishPracticeAttempt, readPracticeAttempt, savePracticePosition, submitPracticeAnswer } from "./practice-api";
-import { PracticeLandscape } from "./practice-landscape";
 import { PracticeSummary } from "./practice-summary";
 import { QuestionBoxes } from "./question-boxes";
 import { AnsweredQuestion } from "./question-feedback";
@@ -41,8 +41,9 @@ function optionForKey(key: string): number {
 /** The frame of every state of a practice: the landscape, the topic, and the desk in front of it. */
 function PracticeFrame({ view, children }: { view: AttemptView | null; children: ReactNode }) {
   const outcomes = view?.questions.map(questionOutcome) ?? [];
+  const rightAnswers = outcomes.filter((outcome) => outcome === "correct" || outcome === "self-review").length;
   return <div>
-    <PracticeLandscape rightAnswers={outcomes.filter((outcome) => outcome === "correct" || outcome === "self-review").length} questionCount={outcomes.length} />
+    <SunriseLandscape share={outcomes.length > 0 ? rightAnswers / outcomes.length : 0} />
     <div className="relative -mt-32 md:-mt-56">
       <h1 className="mx-auto min-h-8 max-w-[46rem] font-serif text-display-md text-ink [overflow-wrap:anywhere] md:min-h-10 md:text-display-lg">{view?.title}</h1>
       {children}

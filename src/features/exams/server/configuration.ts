@@ -2,6 +2,7 @@ import "server-only";
 
 import { z } from "zod";
 import { ExamVerification, QuestionType, type PrismaClient } from "@/generated/prisma/client";
+import type { ExamPart } from "../exam-parts";
 import { editorialMutation, parseEditorialInput } from "@/server/editorial";
 
 export const examQuestionLimit = 100;
@@ -75,6 +76,11 @@ export function blueprintTotals({ sections }: Blueprint) {
     }
   }
   return { durationMinutes, taskCount, maximumPoints: maximumPointUnits / 100 };
+}
+
+/** Time and number of tasks of every part, in order. */
+export function blueprintParts({ sections }: Blueprint): ExamPart[] {
+  return sections.map(({ durationMinutes, tasks }) => ({ durationMinutes, questionCount: tasks.reduce((sum, { count }) => sum + count, 0) }));
 }
 
 export function parseExamConfiguration(input: unknown) {

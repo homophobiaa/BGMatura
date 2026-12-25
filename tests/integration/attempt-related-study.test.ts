@@ -76,12 +76,14 @@ async function finishedRelated(topicId: string, questionId: string) {
 describe("related study for finished attempts", () => {
   it("links only published works, and only once the attempt is finished", async () => {
     expect(await finishedRelated(literatureTopicId, questionIds[0] ?? "")).toEqual({
+      topics: [{ id: literatureTopicId, title: "Тема", lessons: [] }],
       works: [{ slug: `related-work-0-${suffix}`, title: "Творба 0" }], lessons: [],
     });
   });
 
   it("links only published lessons of the question's visible topics", async () => {
     expect(await finishedRelated(languageTopicId, questionIds[1] ?? "")).toEqual({
+      topics: [{ id: languageTopicId, title: "Тема", lessons: [{ slug: `related-lesson-0-${suffix}`, title: "Урок 0" }] }],
       works: [], lessons: [{ slug: `related-lesson-0-${suffix}`, title: "Урок 0" }],
     });
   });

@@ -96,7 +96,7 @@ title, and a desk in front of it.
 
 | Part | Where | What it does |
 | --- | --- | --- |
-| Landscape | `practice-landscape.tsx`, `public/scenes/wide-practice.svg` | Rests while the student reads. After a right answer its sun climbs and it moves for five seconds. |
+| Landscape | `src/features/scenes/components/sunrise-landscape.tsx`, `public/scenes/wide-practice.svg` | Rests while the student reads. After a right answer its sun climbs and it moves for five seconds. |
 | Question boxes | `question-boxes.tsx` | One box per question with a number, then a tick, a cross, or a dash where nothing is graded. They also move between questions. |
 | Sheet | `.notebook-sheet` in `src/app/notebook.css` | The question, the answers in the margin, and the next action right under them. |
 | Verdict | `OutcomeLine` in `question-feedback.tsx` | „Вярно“ or „Грешно“ in handwriting, the points, then the explanation. |

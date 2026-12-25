@@ -45,6 +45,7 @@ export const attemptQuestionViewSchema = z.object({
   feedback: feedbackSchema.optional(),
   /** Present once the attempt is finished: published pages to study next. */
   related: z.object({
+    topics: z.array(z.object({ id: z.uuid(), title: z.string(), lessons: z.array(z.object({ slug: z.string(), title: z.string() })) })),
     works: z.array(z.object({ slug: z.string(), title: z.string() })),
     lessons: z.array(z.object({ slug: z.string(), title: z.string() })),
   }).optional(),
@@ -67,7 +68,10 @@ export const attemptViewSchema = z.object({
   completedAt: z.string().nullable(),
   serverNow: z.string(),
   position: z.number().int().nonnegative(),
-  configuration: z.object({ targetYear: z.number(), session: z.string(), version: z.number(), verification: z.string() }).nullable(),
+  configuration: z.object({
+    targetYear: z.number(), session: z.string(), version: z.number(), verification: z.string(),
+    parts: z.array(z.object({ durationMinutes: z.number(), questionCount: z.number() })),
+  }).nullable(),
   passages: z.array(passageSchema),
   questions: z.array(attemptQuestionViewSchema),
   result: attemptResultViewSchema.nullable(),

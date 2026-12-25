@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { BookOpen, ListChecks, Timer } from "lucide-react";
 import { z } from "zod";
 
 import { StartExamPanel } from "@/features/exams/components/start-exam-panel";
@@ -11,9 +10,9 @@ import { examCatalogPath } from "@/features/exams/exam-paths";
 const publicExamSchema = z.object({ id: z.uuid(), durationMinutes: z.number().int().positive() });
 
 const nextSteps = [
-  { href: examCatalogPath, label: "Всички пробни матури", hint: "Друг вариант с таймер", Icon: Timer },
-  { href: "/testove", label: "Упражнения по теми", hint: "Обяснение след всеки отговор", Icon: ListChecks },
-  { href: "/uchi", label: "Учебни материали", hint: "Литература и български език", Icon: BookOpen },
+  { href: examCatalogPath, label: "Всички пробни матури" },
+  { href: "/testove", label: "Упражнения по теми" },
+  { href: "/uchi", label: "Учебни материали" },
 ] as const;
 
 type Availability = { state: "checking" } | { state: "available"; durationMinutes: number } | { state: "unavailable" };
@@ -38,8 +37,8 @@ export function RetryExam({ examId }: { examId: string }) {
   }, [examId]);
 
   return (
-    <section aria-labelledby="next-heading" className="space-y-4 rounded-2xl border border-hairline bg-surface-soft p-4 md:p-6">
-      <h2 id="next-heading" className="text-title">Какво следва</h2>
+    <section aria-labelledby="next-heading" className="space-y-5">
+      <h2 id="next-heading">Какво следва</h2>
       {availability.state === "available" && (
         <div className="space-y-2">
           <p>Реши същия вариант отново. Ще бъде нов опит, а този резултат остава.</p>
@@ -49,18 +48,9 @@ export function RetryExam({ examId }: { examId: string }) {
       {availability.state === "unavailable" && (
         <p>Този вариант вече не е достъпен за ново решаване. Избери друг от списъка или се упражнявай по теми.</p>
       )}
-      <ul className="grid gap-3 sm:grid-cols-3">
-        {nextSteps.map(({ href, label, hint, Icon }) => <li key={href}>
-          {/* Colour-only hover: this page is a result review (DESIGN.md 10.1, focus tier). */}
-          <Link href={href} className="flex h-full items-center gap-3 rounded-lg border border-hairline bg-canvas p-3 transition-colors duration-(--duration-fast) ease-standard hover:border-border-control hover:bg-surface-card motion-reduce:transition-none">
-            <span aria-hidden="true" className="icon-badge"><Icon /></span>
-            <span className="min-w-0">
-              <span className="block text-label text-primary underline underline-offset-4">{label}</span>
-              <span className="block text-caption text-muted">{hint}</span>
-            </span>
-          </Link>
-        </li>)}
-      </ul>
+      <ul className="flex flex-wrap gap-x-8 border-t border-hairline pt-3">{nextSteps.map(({ href, label }) => <li key={href}>
+        <Link href={href} className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">{label}</Link>
+      </li>)}</ul>
     </section>
   );
 }

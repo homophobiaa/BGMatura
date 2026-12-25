@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, ListChecks, PenLine, Send, TextCursorInput, type LucideIcon } from "lucide-react";
+import { Bookmark, ChevronLeft, ChevronRight, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Feedback } from "@/components/ui/feedback";
@@ -12,12 +12,15 @@ import type { AttemptView } from "@/features/attempts/attempt-view";
 import { ContentImageFigure } from "@/features/images/components/content-image";
 import { QuestionBesidePassages } from "@/features/passages/components/passage-panel";
 import { MultipleChoiceAnswer } from "@/features/questions/components/MultipleChoiceAnswer";
-import { QuestionNavigator } from "@/features/questions/components/QuestionNavigator";
 import { WrittenAnswer } from "@/features/questions/components/WrittenAnswer";
 import { forgetActiveExam, rememberActiveExam } from "../active-exam-record";
 import { draftHasAnswer, overallSaveStatus, unsavedDraftsKey } from "../exam-drafts";
+import { readMarks, storeMarks } from "../exam-marks";
+import { nextUnanswered, placeParts } from "../exam-parts";
 import { examCatalogPath, examResultPath } from "../exam-paths";
+import { countTasks } from "../exam-presentation";
 import { ExamCountdown } from "./ExamCountdown";
+import { ExamTasks } from "./exam-tasks";
 import { AnswerSaveState, OverallSaveIndicator } from "./save-indicator";
 import { SubmissionReview, type SubmissionStatus } from "./SubmissionReview";
 import { useExamAutosave } from "./use-exam-autosave";
@@ -27,21 +30,6 @@ type Load =
   | { readonly phase: "loading" }
   | { readonly phase: "unavailable"; readonly message: string }
   | { readonly phase: "active"; readonly view: AttemptView };
-
-const questionTypes = {
-  "multiple-choice": { label: "Избор на отговор", Icon: ListChecks },
-  "short-response": { label: "Кратък отговор", Icon: TextCursorInput },
-  "extended-response": { label: "Свободен отговор", Icon: PenLine },
-  "argumentative-writing": { label: "Писмен текст", Icon: PenLine },
-} as const satisfies Record<string, { label: string; Icon: LucideIcon }>;
-
-/** The kind of task, in words with an icon beside them. */
-function QuestionTypeBadge({ type }: { type: keyof typeof questionTypes }) {
-  const { label, Icon } = questionTypes[type];
-  return <span className="inline-flex items-center gap-2 rounded-pill border border-hairline bg-canvas px-3 py-1 text-label text-ink">
-    <Icon aria-hidden="true" className="size-4 text-primary" />{label}
-  </span>;
-}
 
 /**
  * The timed exam. It loads the attempt owned by this browser (the cookie travels with the request), sends
@@ -85,17 +73,13 @@ export function ExamWorkspace({ attemptId }: { attemptId: string }) {
   return <ActiveExam key={load.view.id} initialView={load.view} />;
 }
 
+/** Shaped like the exam, so nothing jumps when it arrives. Static: no shimmer. */
 function WorkspaceSkeleton() {
-  return (
-    <div aria-busy="true" className="space-y-6">
-      <p role="status" className="sr-only">Зареждане на матурата…</p>
-      <div className="h-16 animate-pulse rounded-lg bg-surface-soft motion-reduce:animate-none" />
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="h-80 animate-pulse rounded-lg bg-surface-card motion-reduce:animate-none" />
-        <div className="h-60 animate-pulse rounded-lg bg-surface-soft motion-reduce:animate-none" />
-      </div>
-    </div>
-  );
+  return <div aria-busy="true" className="exam-desk">
+    <p role="status" className="sr-only">Зареждане на матурата…</p>
+    <div aria-hidden="true" className="exam-bar min-h-18" />
+    <div aria-hidden="true" className="exam-columns"><div className="notebook-sheet mx-auto min-h-96 w-full max-w-[52rem]" /></div>
+  </div>;
 }
 
 function ActiveExam({ initialView }: { initialView: AttemptView }) {
@@ -104,7 +88,9 @@ function ActiveExam({ initialView }: { initialView: AttemptView }) {
   const questions = initialView.questions;
   const [clock, setClock] = useState({ deadline: initialView.deadline, serverNow: initialView.serverNow });
   const [position, setPosition] = useState(Math.min(initialView.position, Math.max(questions.length - 1, 0)));
-  const [direction, setDirection] = useState<"next" | "previous">("next");
+  const [marks, setMarks] = useState<readonly string[]>(() => readMarks(attemptId));
+  /** Only on narrow screens, where the list of tasks opens over the task. */
+  const [listOpen, setListOpen] = useState(false);
   const [reviewing, setReviewing] = useState(false);
   const [submission, setSubmission] = useState<SubmissionStatus>({ phase: "reviewing" });
   const [closing, setClosing] = useState<null | "expired" | "submitting">(null);
@@ -112,6 +98,8 @@ function ActiveExam({ initialView }: { initialView: AttemptView }) {
   const finishing = useRef(false);
   const questionHeading = useRef<HTMLHeadingElement>(null);
   const submitSection = useRef<HTMLElement>(null);
+  const listButton = useRef<HTMLButtonElement>(null);
+  const listPanel = useRef<HTMLElement>(null);
 
   const finishAndShowResult = useCallback(async (reason: "expired" | "submitted") => {
     if (finishing.current) return;
@@ -120,6 +108,7 @@ function ActiveExam({ initialView }: { initialView: AttemptView }) {
     const result = await finishAttempt(attemptId);
     if (result.ok) {
       forgetActiveExam(attemptId);
+      storeMarks(attemptId, []);
       try { window.sessionStorage.removeItem(unsavedDraftsKey(attemptId)); } catch { /* nothing to clean */ }
       router.replace(examResultPath(attemptId));
       return;
@@ -152,9 +141,9 @@ function ActiveExam({ initialView }: { initialView: AttemptView }) {
 
   function navigate(index: number) {
     if (index < 0 || index >= questions.length) return;
-    setDirection(index >= position ? "next" : "previous");
     setPosition(index);
     setReviewing(false);
+    setListOpen(false);
     requestAnimationFrame(() => questionHeading.current?.focus());
     // Remembering the position is a convenience after a refresh; a failure must not interrupt the exam.
     const expected = serverPosition.current;
@@ -164,7 +153,27 @@ function ActiveExam({ initialView }: { initialView: AttemptView }) {
   function openSubmission() {
     setSubmission({ phase: "reviewing" });
     setReviewing(true);
-    requestAnimationFrame(() => submitSection.current?.focus());
+    setListOpen(false);
+    requestAnimationFrame(() => {
+      submitSection.current?.focus({ preventScroll: true });
+      submitSection.current?.scrollIntoView();
+    });
+  }
+
+  function toggleMark(questionId: string) {
+    const next = marks.includes(questionId) ? marks.filter((id) => id !== questionId) : [...marks, questionId];
+    setMarks(next);
+    storeMarks(attemptId, next);
+  }
+
+  function openList() {
+    setListOpen(true);
+    requestAnimationFrame(() => listPanel.current?.focus());
+  }
+
+  function closeList() {
+    setListOpen(false);
+    listButton.current?.focus();
   }
 
   async function confirmSubmission() {
@@ -181,102 +190,101 @@ function ActiveExam({ initialView }: { initialView: AttemptView }) {
 
   const answeredFlags = questions.map((item) => draftHasAnswer(item.question, entries[item.question.id]?.draft ?? ""));
   const unansweredIndexes = answeredFlags.flatMap((answered, index) => answered ? [] : [index]);
+  const markedIndexes = questions.flatMap((item, index) => marks.includes(item.question.id) ? [index] : []);
   const answeredCount = questions.length - unansweredIndexes.length;
+  const nextOpen = nextUnanswered(answeredFlags, position);
+  const parts = placeParts(initialView.configuration?.parts ?? [], questions.length);
+  const part = parts.find(({ start, questionCount }) => position < start + questionCount);
   const current = questions[position];
   const entry = current ? entries[current.question.id] : undefined;
+  const marked = current ? marks.includes(current.question.id) : false;
 
   return (
-    <div className="space-y-6 md:space-y-8">
-      <header className="sticky top-0 z-20 -mx-4 border-b border-hairline bg-canvas/95 px-4 pt-3 backdrop-blur supports-[backdrop-filter]:bg-canvas/85">
-        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 pb-3">
-          <div className="min-w-0">
-            {/* Hidden on a phone, where the sticky bar must stay short; the page title says it too. */}
-            <p className="hidden items-center gap-2 text-label text-primary sm:inline-flex">
-              <span aria-hidden="true" className="size-2 rounded-pill bg-rose-decorative" />Пробна матура
-            </p>
-            <h1 className="truncate text-title font-semibold">{initialView.title}</h1>
-          </div>
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-            {clock.deadline && <ExamCountdown deadline={clock.deadline} serverNow={clock.serverNow} onExpire={() => { void finishAndShowResult("expired"); }} onResync={resync} />}
-            <OverallSaveIndicator status={overall} />
-          </div>
-        </div>
-        {/* The share of answered tasks, written out in the navigator; it moves only when that share changes. */}
-        <div aria-hidden="true" className="-mx-4 h-1 bg-surface-card">
-          <div className="progress-meter-fill h-full bg-primary" style={{ transform: `scaleX(${questions.length > 0 ? answeredCount / questions.length : 0})` }} />
+    <div className="exam-desk">
+      <header className="exam-bar">
+        <div className="exam-bar-row">
+          <h1 className="hidden min-w-0 flex-1 truncate text-title md:block">{initialView.title}</h1>
+          {clock.deadline && <ExamCountdown deadline={clock.deadline} serverNow={clock.serverNow} onExpire={() => { void finishAndShowResult("expired"); }} onResync={resync} />}
+          <OverallSaveIndicator status={overall} />
+          <button ref={listButton} type="button" aria-expanded={listOpen} aria-controls="exam-tasks" onClick={listOpen ? closeList : openList}
+            className="inline-flex min-h-11 items-center rounded-pill border-2 border-ink bg-canvas px-4 text-label text-ink lg:hidden">
+            Задачи<span className="ml-2 tabular-nums text-muted">{answeredCount}/{questions.length}</span>
+          </button>
         </div>
       </header>
 
-      {closing === "expired" && <Feedback tone="warning">Времето изтече. Предаваме последните запазени отговори…</Feedback>}
-      {restoredCount > 0 && (
-        <Feedback tone="warning">
-          {restoredCount === 1 ? "Възстановихме 1 отговор" : `Възстановихме ${restoredCount} отговора`}, които не бяха запазени преди презареждането. Запазваме ги сега.
-        </Feedback>
-      )}
-
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
-        <div className="min-w-0 space-y-6">
+      <div className="exam-columns">
+        <div className="mx-auto w-full min-w-0 space-y-6">
+          {closing === "expired" && <Feedback tone="warning">Времето изтече. Предаваме последните запазени отговори…</Feedback>}
+          {restoredCount > 0 && (
+            <Feedback tone="warning">
+              {restoredCount === 1 ? "Възстановихме 1 отговор, който не беше запазен" : `Възстановихме ${restoredCount} отговора, които не бяха запазени`} преди презареждането. Запазваме сега.
+            </Feedback>
+          )}
           {reviewing ? (
-            <section ref={submitSection} tabIndex={-1} aria-label="Предаване на матурата" className="assessment-panel space-y-6 p-4 transition-[opacity,translate] duration-(--duration-base) ease-enter starting:translate-y-(--motion-distance-sm) starting:opacity-0 md:p-8">
-              <SubmissionReview total={questions.length} unansweredIndexes={unansweredIndexes} status={submission}
+            <section ref={submitSection} tabIndex={-1} aria-label="Предаване на матурата" className="notebook-sheet mx-auto max-w-[52rem]">
+              <SubmissionReview total={questions.length} unansweredIndexes={unansweredIndexes} markedIndexes={markedIndexes} status={submission}
                 onConfirm={() => { void confirmSubmission(); }} onGoToQuestion={navigate} />
             </section>
           ) : current && entry ? (
-            <QuestionBesidePassages questions={questions} index={position} passages={initialView.passages} nouns={{ one: "задача", many: "задачи" }}>
-              <section aria-labelledby="question-heading" className="assessment-panel p-4 md:p-8">
-                {/* Keyed by question: a calm entrance of at most `base` and `sm` in the direction of travel (DESIGN.md §10.1 focus tier). */}
-                <div key={current.question.id} className={`space-y-6 transition-[opacity,translate] duration-(--duration-base) ease-enter starting:opacity-0 ${direction === "next" ? "starting:translate-x-(--motion-distance-sm)" : "starting:-translate-x-(--motion-distance-sm)"}`}>
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex items-center gap-4">
-                      <span aria-hidden="true" className="number-badge">{position + 1}</span>
-                      <div>
-                        <h2 id="question-heading" ref={questionHeading} tabIndex={-1} className="text-display-md">Задача {position + 1}</h2>
-                        <p className="text-caption text-muted">от {questions.length} в матурата</p>
-                      </div>
-                    </div>
-                    <QuestionTypeBadge type={current.question.type} />
+            <div className={current.passageIds.length > 0 ? undefined : "mx-auto max-w-[52rem]"}>
+              <QuestionBesidePassages questions={questions} index={position} passages={initialView.passages} nouns={{ one: "задача", many: "задачи" }}>
+                <section aria-labelledby="question-heading" className="notebook-sheet">
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                    <h2 id="question-heading" ref={questionHeading} tabIndex={-1} className="font-hand text-note text-pen">
+                      Задача {position + 1} от {questions.length}{parts.length > 1 && part && <span className="text-muted">, част {part.number}</span>}
+                    </h2>
+                    <button type="button" aria-pressed={marked} onClick={() => toggleMark(current.question.id)}
+                      className="exam-mark inline-flex min-h-11 items-center gap-2 text-label text-ink underline decoration-1 underline-offset-4">
+                      <Bookmark aria-hidden="true" className="size-5 shrink-0" />{marked ? "Отбелязана" : "Отбележи за по-късно"}
+                    </button>
                   </div>
-                  {current.image && <ContentImageFigure image={current.image} />}
-                  {current.question.type === "multiple-choice" ? (
-                    <MultipleChoiceAnswer question={current.question} selectedOptionId={entry.draft === "" ? null : entry.draft}
-                      onSelect={(optionId) => setDraft(current.question.id, optionId)} disabled={closing !== null} />
-                  ) : (
-                    <WrittenAnswer question={current.question} value={entry.draft}
-                      onChange={(value) => setDraft(current.question.id, value)} disabled={closing !== null} />
-                  )}
-                  <div className="flex min-h-15 flex-wrap items-center justify-between gap-3 border-t border-hairline pt-4">
-                    <AnswerSaveState status={entry.status} savedAt={entry.savedAt} error={entry.error} onRetry={() => { void retry(current.question.id); }} />
-                    {current.question.type === "multiple-choice" && entry.draft !== "" && closing === null && (
-                      <button type="button" onClick={() => setDraft(current.question.id, "")} className="inline-flex min-h-11 items-center text-label text-primary underline underline-offset-4">Изчисти избора</button>
+                  {/* Another task simply takes the place of the last one: nothing moves while the student thinks. */}
+                  <div key={current.question.id} className="space-y-6">
+                    {current.image && <ContentImageFigure image={current.image} />}
+                    {current.question.type === "multiple-choice" ? (
+                      <MultipleChoiceAnswer question={current.question} selectedOptionId={entry.draft === "" ? null : entry.draft}
+                        onSelect={(optionId) => setDraft(current.question.id, optionId)} disabled={closing !== null} />
+                    ) : (
+                      <WrittenAnswer question={current.question} value={entry.draft}
+                        onChange={(value) => setDraft(current.question.id, value)} disabled={closing !== null} />
                     )}
+                    <div className="flex min-h-11 flex-wrap items-center justify-between gap-3">
+                      <AnswerSaveState status={entry.status} savedAt={entry.savedAt} error={entry.error} onRetry={() => { void retry(current.question.id); }} />
+                      {current.question.type === "multiple-choice" && entry.draft !== "" && closing === null && (
+                        <button type="button" onClick={() => setDraft(current.question.id, "")} className="inline-flex min-h-11 items-center text-label text-primary underline underline-offset-4">Изчисти избора</button>
+                      )}
+                    </div>
                   </div>
-                  {/* On a phone the navigator sits below the task; these keep the next step under the thumb. */}
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    {position > 0
-                      ? <Button type="button" variant="secondary" onClick={() => navigate(position - 1)}><ChevronLeft aria-hidden="true" />Предишна задача</Button>
-                      : <span />}
-                    {position < questions.length - 1
-                      ? <Button type="button" variant="secondary" onClick={() => navigate(position + 1)}>Следваща задача<ChevronRight aria-hidden="true" /></Button>
-                      : <Button type="button" disabled={closing !== null} onClick={openSubmission}><Send aria-hidden="true" />Към предаването</Button>}
-                  </div>
+                </section>
+                <div className="mt-4 flex items-center justify-between gap-3">
+                  <Button type="button" variant="ghost" disabled={position === 0} onClick={() => navigate(position - 1)} aria-label="Предишна задача"><ChevronLeft aria-hidden="true" />Предишна</Button>
+                  {position < questions.length - 1
+                    ? <Button type="button" onClick={() => navigate(position + 1)}>Следваща задача<ChevronRight aria-hidden="true" /></Button>
+                    : <Button type="button" disabled={closing !== null} onClick={openSubmission}>Към предаването</Button>}
                 </div>
-              </section>
-            </QuestionBesidePassages>
+              </QuestionBesidePassages>
+            </div>
           ) : (
             <Feedback tone="error">Матурата няма задачи.</Feedback>
           )}
         </div>
 
-        <aside aria-label="Задачи и предаване" className="space-y-6 rounded-2xl border border-hairline bg-surface-soft p-4 md:p-6 lg:sticky lg:top-32">
-          <QuestionNavigator items={questions.map((item, index) => ({ id: item.question.id, answered: answeredFlags[index] ?? false }))}
-            currentIndex={position} onNavigate={navigate} />
-          <div className="space-y-3 border-t border-hairline pt-6">
-            <Button type="button" className="w-full" disabled={closing !== null || reviewing}
-              onClick={openSubmission}>
-              <Send aria-hidden="true" />
-              Предай матурата
-            </Button>
-            <p className="text-caption text-muted">Преди да предадеш, ще видиш кои задачи са без отговор и ще потвърдиш.</p>
+        {listOpen && <div aria-hidden="true" className="exam-tasks-backdrop" onClick={closeList} />}
+        <aside ref={listPanel} id="exam-tasks" tabIndex={-1} aria-label="Задачи и предаване" data-open={listOpen ? "" : undefined} className="exam-tasks"
+          onKeyDown={(event) => { if (event.key === "Escape" && listOpen) closeList(); }}>
+          <div className="flex min-h-11 items-center justify-between gap-3">
+            <p className="text-ink"><strong>{answeredCount} от {questions.length}</strong> с отговор</p>
+            <button type="button" aria-label="Затвори списъка" onClick={closeList} className="grid size-11 place-items-center rounded-pill text-ink hover:bg-surface-soft lg:hidden"><X aria-hidden="true" className="size-6" /></button>
+          </div>
+          <ExamTasks parts={parts} currentIndex={reviewing ? null : position} onNavigate={navigate}
+            tasks={questions.map((item, index) => ({ id: item.question.id, answered: answeredFlags[index] ?? false, marked: marks.includes(item.question.id) }))} />
+          {nextOpen !== null && <button type="button" onClick={() => navigate(nextOpen)} className="inline-flex min-h-11 items-center text-left text-label text-primary underline underline-offset-4">Към следващата без отговор</button>}
+          {markedIndexes.length > 0 && <p className="flex items-center gap-2 text-caption text-muted"><Bookmark aria-hidden="true" className="exam-mark-sample size-4 shrink-0" />{countTasks(markedIndexes.length)} за по-късно</p>}
+          <div className="grid gap-1 border-t border-hairline pt-4">
+            <Button type="button" variant="secondary" className="w-full" disabled={closing !== null || reviewing} onClick={openSubmission}>Предай матурата</Button>
+            <Link href={examCatalogPath} className="inline-flex min-h-11 items-center justify-center text-label text-muted underline underline-offset-4">Излез без предаване</Link>
+            <p className="text-caption text-muted">Отговорите се пазят, но часовникът продължава да тече.</p>
           </div>
         </aside>
       </div>

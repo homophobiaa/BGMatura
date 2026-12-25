@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { AttemptQuestionView } from "@/features/attempts/attempt-view";
-import { formatElapsed, matchesFilter, questionOutcome } from "./outcome";
+import { formatElapsed, matchesFilter, questionOutcome, resultsByTopic } from "./outcome";
 
 const base = {
   question: { id: "00000000-0000-4000-8000-000000000001", type: "short-response" as const, prompt: "?" },
@@ -25,6 +25,27 @@ describe("question outcome", () => {
     expect(matchesFilter("unanswered", "unanswered")).toBe(true);
     expect(matchesFilter("ungraded", "written")).toBe(true);
     expect(matchesFilter("correct", "all")).toBe(true);
+  });
+});
+
+describe("results by topic", () => {
+  const related = (id: string, work: string) => ({ topics: [{ id, title: `Тема ${id}`, lessons: [] }], works: [{ slug: work, title: work }], lessons: [] });
+  const right = { evaluation: { status: "scored" as const, earnedPoints: 1, maximumPoints: 1 }, correct: true };
+  const wrong = { evaluation: { status: "scored" as const, earnedPoints: 0, maximumPoints: 1 }, correct: false };
+
+  it("puts the topic with most to learn first and links only the works behind its mistakes", () => {
+    const topics = resultsByTopic([
+      { ...base, ...right, related: related("а", "а1") },
+      { ...base, ...wrong, related: related("б", "б1") },
+      { ...base, answer: null, related: related("б", "б2") },
+      { ...base, ...right, related: related("б", "б3") },
+    ]);
+    expect(topics.map(({ id, correct, total, works }) => [id, correct, total, works.map(({ slug }) => slug)])).toEqual([["б", 1, 3, ["б1", "б2"]], ["а", 1, 1, []]]);
+  });
+
+  it("leaves written work out: it has no verdict", () => {
+    const question = { ...base.question, type: "extended-response" as const };
+    expect(resultsByTopic([{ ...base, question, evaluation: { status: "self-review" }, related: related("а", "а1") }])).toEqual([]);
   });
 });
 

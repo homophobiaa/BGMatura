@@ -1,6 +1,5 @@
+import type { ExamPart } from "../exam-parts";
 import { countTasks, formatDuration, formatPoints } from "../exam-presentation";
-
-export interface ExamPart { readonly durationMinutes: number; readonly questionCount: number }
 
 export interface ExamFigures {
   readonly durationMinutes: number;
