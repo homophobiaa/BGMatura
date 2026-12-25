@@ -59,7 +59,7 @@ database answers, practice starts and grades an answer, an administrator signs i
 a visitor without the Vercel account gets only Vercel's sign-in page.
 
 Not checked there yet: `npm run deploy:check` (Vercel's protection stops it, see step 6), a student account being
-refused at `/admin` (checked locally), a mock exam (none exists yet), and the first nightly clean-up.
+refused at `/admin` (checked locally), and the first nightly clean-up.
 
 **To open the site to everyone:** turn the protection off, run the check, then publish the Google sign-in app as
 described in [admin-authentication.md](FEATURES/admin-authentication.md#google-sign-in-status). Google needs a home page
