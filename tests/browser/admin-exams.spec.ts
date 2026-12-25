@@ -130,7 +130,7 @@ test("the list keeps its filters and unpublishes after confirmation", async ({ p
   await expect(page.getByLabel("Година")).toHaveValue("2096");
   const item = page.getByRole("listitem").filter({ hasText: title });
   await expect(item.getByText("Публикуван", { exact: true })).toBeVisible();
-  await item.getByRole("button", { name: `Свали „${title}“ от публикация` }).click();
+  await item.getByRole("button", { name: `Свали от публикация „${title}“` }).click();
   await item.getByRole("button", { name: "Да, свали" }).click();
   await expect(item.getByText("Матурата е свалена от публикация")).toBeVisible();
   await expect(item.getByText("Чернова", { exact: true })).toBeVisible();

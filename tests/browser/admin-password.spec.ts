@@ -10,11 +10,11 @@ const adminEmails = adminTestEnvironment.ADMIN_EMAILS.split(",");
 
 test.afterAll(async () => database.$disconnect());
 
-test("an administrator signs in with email and password, and a wrong password reveals nothing", async ({ page }, testInfo) => {
-  const email = `password-${testInfo.project.name}@example.test`;
+test("an administrator signs in with email and password, and a wrong password reveals nothing", async ({ page }) => {
+  const email = "password-desktop-chromium@example.test";
   const password = generateAdminPassword();
-  // All projects run from 127.0.0.1; a distinct client address per project keeps their attempt limits apart.
-  const clientIp = { "desktop-chromium": "198.18.10.1", "mobile-chromium": "198.18.10.2", "tablet-chromium": "198.18.10.3" }[testInfo.project.name] ?? "198.18.10.9";
+  // An address of its own keeps this test's attempt limit apart from the other specs', which all come from 127.0.0.1.
+  const clientIp = "198.18.10.1";
   await page.setExtraHTTPHeaders({ "x-forwarded-for": clientIp });
   await setAdminPassword(database, { email, password, adminEmails });
   try {

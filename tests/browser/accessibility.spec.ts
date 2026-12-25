@@ -24,27 +24,34 @@ async function expectAccessibleLayout(page: Page, path: string) {
 
 test.afterAll(async () => database.$disconnect());
 
-test("search, sign-in, privacy and not-found pages have no serious axe problems and no sideways scroll", async ({ page }) => {
-  for (const path of publicPaths) {
+// One test for each page, so that the pages are scanned side by side.
+for (const path of publicPaths) {
+  test(`${decodeURIComponent(path)} has no serious axe problems and no sideways scroll`, async ({ page }) => {
     const response = await page.goto(path);
-    expect(response?.status(), path).toBe(200);
+    expect(response?.status()).toBe(200);
     await expectAccessibleLayout(page, path);
-  }
+  });
+}
+
+test("the not-found page has no serious axe problems and no sideways scroll", async ({ page }) => {
   const missing = await page.goto("/stranica-koyato-ne-sushtestvuva");
   expect(missing?.status()).toBe(404);
   await expectAccessibleLayout(page, "not found");
 });
 
-test("admin screens have no serious axe problems and no sideways scroll", async ({ page, context }, testInfo) => {
-  const admin = await createTestAdmin(database, `a11y-${testInfo.project.name}@example.test`);
-  try {
-    await context.addCookies(admin.cookies);
-    for (const path of adminPaths) {
+for (const [screen, path] of adminPaths.entries()) {
+  test(`${path} has no serious axe problems and no sideways scroll`, async ({ page, context }, testInfo) => {
+    const admin = await createTestAdmin(database, `a11y-${screen}-${testInfo.project.name}@example.test`);
+    try {
+      await context.addCookies(admin.cookies);
       const response = await page.goto(path);
-      expect(response?.status(), path).toBe(200);
+      expect(response?.status()).toBe(200);
+      // Without access the visitor is sent to sign-in or told so, and that page would be scanned instead.
+      await expect(page).toHaveURL(new RegExp(`${path}$`));
+      await expect(page.getByRole("navigation", { name: "Администрация" })).toBeVisible();
       await expectAccessibleLayout(page, path);
+    } finally {
+      await admin.cleanup();
     }
-  } finally {
-    await admin.cleanup();
-  }
-});
+  });
+}

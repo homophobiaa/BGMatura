@@ -4,16 +4,21 @@ import { prismaAdapter } from "@better-auth/prisma-adapter";
 import { testUtils } from "better-auth/plugins";
 import type { PrismaClient } from "../../src/generated/prisma/client";
 
+/**
+ * One administrator for each spec that signs in, in each browser project, because specs run side by side in one database.
+ * The accessibility spec signs in once for every admin screen it scans.
+ */
+const adminPrefixes = ["", "password-", "editor-", "questions-", "exams-", ...Array.from({ length: 10 }, (_, screen) => `a11y-${screen}-`)];
+const specAdminEmails = ["desktop-chromium", "mobile-chromium", "tablet-chromium"]
+  .flatMap((project) => adminPrefixes.map((prefix) => `${prefix}${project}@example.test`));
+
 /** Synthetic credentials, restricted to the isolated test runner. Never imported by src/. */
 export const adminTestEnvironment = {
   BETTER_AUTH_SECRET: "bgmatura-test-only-signing-secret-not-for-deployment-2026",
   BETTER_AUTH_URL: "http://127.0.0.1:3102",
   GOOGLE_CLIENT_ID: "test-client.apps.googleusercontent.com",
   GOOGLE_CLIENT_SECRET: "test-only-not-a-google-credential",
-  ADMIN_EMAILS: "admin@example.test,password-admin@example.test,password-desktop-chromium@example.test,password-mobile-chromium@example.test,password-tablet-chromium@example.test,desktop-chromium@example.test,mobile-chromium@example.test,tablet-chromium@example.test," +
-    "editor-desktop-chromium@example.test,editor-mobile-chromium@example.test,editor-tablet-chromium@example.test," +
-    "questions-desktop-chromium@example.test,questions-mobile-chromium@example.test,questions-tablet-chromium@example.test," +
-    "exams-desktop-chromium@example.test,exams-mobile-chromium@example.test,exams-tablet-chromium@example.test",
+  ADMIN_EMAILS: ["admin@example.test", "password-admin@example.test", ...specAdminEmails].join(","),
 };
 
 /**
